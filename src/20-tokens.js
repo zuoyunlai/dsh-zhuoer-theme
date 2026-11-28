@@ -480,6 +480,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     // 收尾色改成与侧栏当前底色同一个 rgba，渐变就接得上了。
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:linear-gradient(rgba(0,0,0,0),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ')) !important;}'
+    // 输入区上方那条 170px 的「透明 → 底色」渐变（`*_composerSeat`）是宿主为文字可读性加的，
+    // 在玻璃模式下它就是横在主栏底部的一条带，也是「空态/有内容态观感不同」的原因（两态的高度位置不一样）。
+    // 主栏已有 rgba(base, 1-imgOpacity) 蒙层兜可读性，这条可以直接去掉。
+    + 'html [data-composer-seat]{background-image:none !important;}'
     + hiddenInEmpty('html ' + sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
