@@ -490,6 +490,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'html [class*="_card"]:not([data-composer-seat] *){background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
       // 气泡：用户确认「可读没问题」，一起透；用同一个 α 保持与卡片同一档。
       + 'html [class*="_bubble"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
+      // 顶部的标题横幅（用户给的类名 `_bannerWrap_<hash>_<n>`，只在桌面端/会话页出现）：
+      // 它自带一层实色底，所以之前是“卡片透了、标题没透”。
+      + 'html [class*="bannerWrap"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
