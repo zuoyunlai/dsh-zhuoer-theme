@@ -7624,17 +7624,17 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   if (floor >= 0.99) return mainRules(mainSel);
   var glassAlpha = +(1 - (glass / 100) * (1 - floor)).toFixed(2);
   var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-  // 底部渐隐：mask 会连子元素一起遮，所以叠一层「透明 → 底色」的渐变在同一个 background 栈里。
-  var baseOpaque = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',1)';
-  var fadeLayer = 'linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 320px),' + baseOpaque + ' calc(100% - 60px))';
+  // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
+  // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
+  // 比接缝更碍眼。若以后又出现硬接缝，用更短的一段（≤80px）而不是 320px。
   // ⚠️ `_frame` 在宿主里**不唯一**：真机 dump 显示同一页面有 mP3x-q_frame(1970×1071，真 AppFrame)、
   // nV4vHZW_frame(1684×11379 的滚动容器)、以及一堆 240×131 的卡片。把图铺到 `[class*="_frame"]` 上，
   // 那一万多像素高的容器一 cover 就是「无限放大 + 色块 + 和侧栏错位」。
   // 按 skins ADR-0009 的结构化锚定：直接子元素里有 sidebarCol 的才是 AppFrame。
   var appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
-  return 'html ' + appFrame + '{background-image:' + fadeLayer + ',url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-size:cover,cover !important;background-position:50% 0,50% 0 !important;'
-      + 'background-repeat:no-repeat,no-repeat !important;}'
+  return 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
+      + 'background-size:cover !important;background-position:50% 0 !important;'
+      + 'background-repeat:no-repeat !important;}'
     + mainSel + '::before{display:none !important;}'
     + mainSel + '{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
