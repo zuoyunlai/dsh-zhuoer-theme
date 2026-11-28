@@ -516,6 +516,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
       + surfRule('[class*="_card"] [class*="_header_"]')
+      // 兜底：卡片里的「眉头」不一定是 `_header_` 命名（「已编辑 N 个文件」那张卡就取不到类名）。
+      // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
+      // 比「卡片内所有子元素」安全得多。
+      + surfRule('[class*="_card"] > :first-child')
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]')
