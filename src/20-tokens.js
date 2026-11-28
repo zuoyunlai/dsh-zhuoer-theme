@@ -474,7 +474,18 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     + mainSel + '{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
-      + 'background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
+      // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
+      // （用户实测：主栏压暗、侧栏没压 → x≈280 一条竖边）。同一组 α 值按 170px 折算成 calc：
+      //   0@(100%-170px)  0.06@(100%-116px)  0.17@(100%-82px)  0.38@(100%-51px)  0.66@(100%-27px)  0.95@100%
+      + 'background-image:'
+      + 'linear-gradient(180deg,'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) calc(100% - 170px),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.06) calc(100% - 116px),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.17) calc(100% - 82px),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.38) calc(100% - 51px),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) calc(100% - 27px),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%),'
+      + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
     // 侧栏列表底部那条 24px 的滚动渐隐（`*_scrollFade`）收尾色是旧的不透明 `rgb(34,25,23)`，
     // 侧栏进入玻璃后它就成了一条明显的色带（用户报的「下面的过渡色带」就是它）。
     // 收尾色改成与侧栏当前底色同一个 rgba，渐变就接得上了。
