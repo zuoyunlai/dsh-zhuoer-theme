@@ -7652,11 +7652,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     + 'html [data-composer-seat]{background-image:linear-gradient(180deg,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 0%,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 12%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.03) 32%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.10) 52%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.24) 70%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.44) 84%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.62) 100%) !important;}'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.06) 32%,'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.17) 52%,'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.38) 70%,'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) 84%,'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%) !important;}'
     + hiddenInEmpty('html ' + sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
