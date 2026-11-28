@@ -485,7 +485,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     ? 'html,html body,html body[style*="--dsw-alias-"]{'
       + '--dsw-alias-bg-layer-1:rgba(' + layer1Rgb[0] + ',' + layer1Rgb[1] + ',' + layer1Rgb[2] + ',' + layer1Alpha + ') !important;'
       + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;}'
-      + 'html [class*="_card"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
+      // 卡片：`[class*="_card"]` 会连**输入框**一起命中（它是 `GRgSLq_card`，在 [data-composer-seat] 里），
+      // 所以用 :not() 排掉 composer 内的卡片——用户明确要求输入框保持实底。
+      + 'html [class*="_card"]:not([data-composer-seat] *){background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
+      // 气泡：用户确认「可读没问题」，一起透；用同一个 α 保持与卡片同一档。
+      + 'html [class*="_bubble"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
