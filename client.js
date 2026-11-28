@@ -7681,8 +7681,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
       + surfRule('[class*="_card"] [class*="_header_"]')
-      // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)，单独按元素处理。
-      + 'html [class*="_newSession"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
+      // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
+      // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
+      + surfRule('[class*="_newSession"]')
+      // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
+      + surfRule('[class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"]')
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
