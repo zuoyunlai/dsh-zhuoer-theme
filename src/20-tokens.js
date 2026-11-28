@@ -475,6 +475,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   var layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
   var layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
   var layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
+  // 卡片再透一档：宿主的气泡/卡片并不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
+  // 卡片取 k=1.15（比侧栏更透，好让底纹从卡片里透出来），气泡保持实底——长文阅读优先。
+  var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
   var surfacesCss = (layer1Rgb && layer2Rgb)
     // 宿主管自己有一条 [style*="--dsw-alias-"], [style*="--dsw-font-"]{… !important}，
     // 专门给带内联令牌的元素（body）重刷 token；属性选择器 (0,1,0) 会压过 html body (0,0,2)，
@@ -482,6 +485,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     ? 'html,html body,html body[style*="--dsw-alias-"]{'
       + '--dsw-alias-bg-layer-1:rgba(' + layer1Rgb[0] + ',' + layer1Rgb[1] + ',' + layer1Rgb[2] + ',' + layer1Alpha + ') !important;'
       + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;}'
+      + 'html [class*="_card"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
