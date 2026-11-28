@@ -478,6 +478,14 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 卡片再透一档：宿主的气泡/卡片并不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
   // 卡片取 k=1.15（比侧栏更透，好让底纹从卡片里透出来），气泡保持实底——长文阅读优先。
   var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
+  // 侧栏的悬停/选中态确实读这两个令牌（实测选中行 = --dsw-alias-interactive-bg-hover #271f1c，
+  // 悬停态同源），所以直接把它们也换成带 α 的 rgba；「新会话」按钮不读令牌，单独按元素处理。
+  var hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
+  var activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
+  var hoverCss = (hoverRgb && activeRgb)
+    ? '--dsw-alias-interactive-bg-hover:rgba(' + hoverRgb[0] + ',' + hoverRgb[1] + ',' + hoverRgb[2] + ',' + cardAlpha + ') !important;'
+      + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + cardAlpha + ') !important;'
+    : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
   var surfTint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ')';
   var surfRule = function (sel) {
@@ -492,7 +500,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     // 所以这里必须再抬高一级：html body[style*="--dsw-alias-"] (0,1,2)。
     ? 'html,html body,html body[style*="--dsw-alias-"]{'
       + '--dsw-alias-bg-layer-1:rgba(' + layer1Rgb[0] + ',' + layer1Rgb[1] + ',' + layer1Rgb[2] + ',' + layer1Alpha + ') !important;'
-      + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;}'
+      + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;'
+      + hoverCss + '}'
       // ── 真正的「玻璃面」──────────────────────────────────────────────────
       // 只把 background-color 换 rgba 是看不出效果的：这些面下方是主栏那层 0.753 蒙层，
       // 图只剩 25%，再乘 0.69 只剩 ~7% ——用户反馈「气泡和卡片头没有透明度」就是这个原因。
@@ -507,6 +516,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
       + surfRule('[class*="_card"] [class*="_header_"]')
+      // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)，单独按元素处理。
+      + 'html [class*="_newSession"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
