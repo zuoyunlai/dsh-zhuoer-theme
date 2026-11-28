@@ -7643,6 +7643,14 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 卡片再透一档：宿主的气泡/卡片并不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
   // 卡片取 k=1.15（比侧栏更透，好让底纹从卡片里透出来），气泡保持实底——长文阅读优先。
   var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
+  // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
+  var surfTint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ')';
+  var surfRule = function (sel) {
+    return 'html ' + sel + '{background-color:transparent !important;'
+      + 'background-image:linear-gradient(' + surfTint + ',' + surfTint + '),url("' + cssUrl(bgUrl) + '") !important;'
+      + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+      + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}';
+  };
   var surfacesCss = (layer1Rgb && layer2Rgb)
     // 宿主管自己有一条 [style*="--dsw-alias-"], [style*="--dsw-font-"]{… !important}，
     // 专门给带内联令牌的元素（body）重刷 token；属性选择器 (0,1,0) 会压过 html body (0,0,2)，
@@ -7650,14 +7658,14 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     ? 'html,html body,html body[style*="--dsw-alias-"]{'
       + '--dsw-alias-bg-layer-1:rgba(' + layer1Rgb[0] + ',' + layer1Rgb[1] + ',' + layer1Rgb[2] + ',' + layer1Alpha + ') !important;'
       + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;}'
-      // 卡片：`[class*="_card"]` 会连**输入框**一起命中（它是 `GRgSLq_card`，在 [data-composer-seat] 里），
-      // 所以用 :not() 排掉 composer 内的卡片——用户明确要求输入框保持实底。
-      + 'html [class*="_card"]:not([data-composer-seat] *){background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
-      // 气泡：用户确认「可读没问题」，一起透；用同一个 α 保持与卡片同一档。
-      + 'html [class*="_bubble"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
-      // 顶部的标题横幅（用户给的类名 `_bannerWrap_<hash>_<n>`，只在桌面端/会话页出现）：
-      // 它自带一层实色底，所以之前是“卡片透了、标题没透”。
-      + 'html [class*="bannerWrap"]{background-color:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + cardAlpha + ') !important;}'
+      // ── 真正的「玻璃面」──────────────────────────────────────────────────
+      // 只把 background-color 换 rgba 是看不出效果的：这些面下方是主栏那层 0.753 蒙层，
+      // 图只剩 25%，再乘 0.69 只剩 ~7% ——用户反馈「气泡和卡片头没有透明度」就是这个原因。
+      // 所以让每个面自己铺一张**与视口对齐的固定图**，再压一层半透明底色：
+      //   linear-gradient(底色@α) 叠在 url(图) 上，attachment:fixed 保证与整窗图同一取景，接缝不错位。
+      + surfRule('[class*="_card"]:not([data-composer-seat] *)')
+      + surfRule('[class*="_bubble"]')
+      + surfRule('[class*="bannerWrap"]')
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
