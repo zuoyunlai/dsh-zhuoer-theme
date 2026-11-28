@@ -471,7 +471,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'background-size:cover !important;background-position:50% 0 !important;'
       + 'background-repeat:no-repeat !important;}'
     + mainSel + '::before{display:none !important;}'
-    + mainSel + '{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
+    // ⚠️ 蒙层只能上在最外层那一栏：mainSel 同时匹配 `_centerCol` 与 `_mainPanel`，而它们是父子，
+    //    两层各刷一次 rgba(…,0.753) 会复合出 0.939 的等效不透明度——实测主栏均值从 82 掉到 50，
+    //    这就是「滑块一动，主栏就变暗」的真因。做法：全部先透明，只给 `_centerCol` 上蒙层。
+    + mainSel + '{background-color:transparent !important;}'
+    + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
       // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
