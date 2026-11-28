@@ -504,6 +504,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 卡片眉头：真机 DOM 是 `_bannerWrap_<hash>_<n> > div._header_<hash>_<n>[data-code-block-banner="true"]`，
       // 外层 bannerWrap 透了不等于它透——内层 header 自己还刷一层底色。用 data 属性锚定（比 hash 类名稳）。
       + surfRule('[data-code-block-banner="true"]')
+      // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
+      // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
+      + surfRule('[class*="_card"] [class*="_header_"]')
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
