@@ -486,11 +486,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%),'
       + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
-    // 侧栏列表底部那条 24px 的滚动渐隐（`*_scrollFade`）收尾色是旧的不透明 `rgb(34,25,23)`，
-    // 侧栏进入玻璃后它就成了一条明显的色带（用户报的「下面的过渡色带」就是它）。
-    // 收尾色改成与侧栏当前底色同一个 rgba，渐变就接得上了。
-    + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:linear-gradient(rgba(0,0,0,0),'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ')) !important;}'
+    // 侧栏列表底部那条 24px 的滚动渐隐（`*_scrollFade`）直接去掉：它原本是给列表内容做淡出遮罩，
+    // 但在玻璃模式下它自己就是一条压在底图上的窄带（用户两次反馈「靠下有渐变」「能去掉吗」）。
+    // 去掉后列表末尾是硬切，但底部已有 170px 的压暗曲线接管观感，不留视觉断口。
+    + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
     // 输入区上方那条 170px 的「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感，
     // 但宿主的版本是近似线性的两挡，渐变顶端变化率突然中断 → 看起来是一条硬边。这里换成多挡缓入
     // （12/32/52/70/84/100%），每段增量都很小，视觉上就没有分界线；收尾压到 0.62，
