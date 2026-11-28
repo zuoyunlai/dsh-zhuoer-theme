@@ -7640,6 +7640,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
       + 'background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
+    // 侧栏列表底部那条 24px 的滚动渐隐（`*_scrollFade`）收尾色是旧的不透明 `rgb(34,25,23)`，
+    // 侧栏进入玻璃后它就成了一条明显的色带（用户报的「下面的过渡色带」就是它）。
+    // 收尾色改成与侧栏当前底色同一个 rgba，渐变就接得上了。
+    + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:linear-gradient(rgba(0,0,0,0),'
+      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ')) !important;}'
     + hiddenInEmpty('html ' + sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
