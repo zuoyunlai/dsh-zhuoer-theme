@@ -7632,7 +7632,24 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 那一万多像素高的容器一 cover 就是「无限放大 + 色块 + 和侧栏错位」。
   // 按 skins ADR-0009 的结构化锚定：直接子元素里有 sidebarCol 的才是 AppFrame。
   var appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
-  return 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
+  // 内容面的半透明：滑块不只作用于侧栏，也按「越靠前越实」的 k 值带着 T1/T2 两层走
+  // （卡片与卡片内分段）。α_i = 1 − (1 − α_侧栏) × k_i：
+  //   k=0.55 → 62% 时 T1=0.85；k=0.35 → T2=0.91。浮层/菜单/代码块/输入框一律不动。
+  // 滑块 0 时根本不走这条分支（早返回原实现），所以「不透明 = 原先效果」是代码级保证。
+  var layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
+  var layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
+  var layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
+  var layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
+  var surfacesCss = (layer1Rgb && layer2Rgb)
+    // 宿主管自己有一条 [style*="--dsw-alias-"], [style*="--dsw-font-"]{… !important}，
+    // 专门给带内联令牌的元素（body）重刷 token；属性选择器 (0,1,0) 会压过 html body (0,0,2)，
+    // 所以这里必须再抬高一级：html body[style*="--dsw-alias-"] (0,1,2)。
+    ? 'html,html body,html body[style*="--dsw-alias-"]{'
+      + '--dsw-alias-bg-layer-1:rgba(' + layer1Rgb[0] + ',' + layer1Rgb[1] + ',' + layer1Rgb[2] + ',' + layer1Alpha + ') !important;'
+      + '--dsw-alias-bg-layer-2:rgba(' + layer2Rgb[0] + ',' + layer2Rgb[1] + ',' + layer2Rgb[2] + ',' + layer2Alpha + ') !important;}'
+    : '';
+  return surfacesCss
+    + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 0 !important;'
       + 'background-repeat:no-repeat !important;}'
     + mainSel + '::before{display:none !important;}'
