@@ -23,16 +23,16 @@
 | S2 主题速选 Cmd/Ctrl+K | 已做 | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
 | 修 dev-sync 符号链接下 ERR_FS_CP_EINVAL | 已做 | `scripts/dev-sync.mjs` 的 `realpathSync` 判断 |
 
-**已真机验收（2026-11-29）**：
+**已真机验收（2026-11-29 23:06 全部通过）**：
 
 | 项 | 结果 |
 |---|---|
-| P0 镜像目录落点（web profile，22:55） | 修复前落全局 `~/.dsh/dsh-zhuoer-theme/`；修复后落 `~/.dsh/profiles/web/dsh-zhuoer-theme/` |
-| P0 镜像目录落点（desktop profile，23:02） | `profiles/desktop/pref.json` 23:02:29 写入，全局那份停在 22:50:51 |
-| `plugin-status.json` 的 dataDir / profile（desktop，23:01） | ✅ `dataDir=~\profiles\desktop\dsh-zhuoer-theme`、`profile=desktop` |
-
-**仍未验的一条**：**web profile 的 dataDir 字段** —— 该实例（3080，22:53:54 启动）
-早于字段修复，`plugin-status.json` 里两个字段仍为空。需该实例**再重启一次**。
+| P0 镜像落点（web，22:55） | 修复前落全局；修复后落 `profiles/web/dsh-zhuoer-theme/` |
+| P0 镜像落点（desktop，23:02） | `profiles/desktop/pref.json` 23:02:29 写入；全局停在 22:50:51 |
+| `plugin-status` 的 dataDir/profile（desktop，23:01） | `dataDir=~\profiles\desktop\…`、`profile=desktop` |
+| `plugin-status` 的 dataDir/profile（web，23:05） | `dataDir=~\profiles\web\…`、`profile=web` |
+| 两 profile 写入隔离（23:06） | 三个目录时间戳互不干扰：全局 22:50:51 / desktop 23:02:29 / web 23:06:59 |
+| 字号并轨复验（web，23:06） | `idle` → `scaled`(18/14/16) → `restored`(14/11/13)，`known` 全程为 1 |
 
 ## 0. 0.7.4 评审修订落地索引（2026-11-29）
 
