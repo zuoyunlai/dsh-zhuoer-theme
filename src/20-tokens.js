@@ -607,6 +607,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%),'
       + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
+    // 空态不压暗：那条 170px 曲线是为「输入框在底部」设计的，空态输入框在画面中部，
+    // 压暗会跟着上移、在中间拉出一条分界线（用户实拍）。侧栏同步撤回，避免两侧不一致。
+    + 'html[data-zr-state="empty"] ' + sideSel + '{background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
     // 侧栏列表底部那条 24px 的滚动渐隐（`*_scrollFade`）直接去掉：它原本是给列表内容做淡出遮罩，
     // 但在玻璃模式下它自己就是一条压在底图上的窄带（用户两次反馈「靠下有渐变」「能去掉吗」）。
     // 去掉后列表末尾是硬切，但底部已有 170px 的压暗曲线接管观感，不留视觉断口。
@@ -615,7 +618,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     // 但宿主的版本是近似线性的两挡，渐变顶端变化率突然中断 → 看起来是一条硬边。这里换成多挡缓入
     // （12/32/52/70/84/100%），每段增量都很小，视觉上就没有分界线；收尾压到 0.62，
     // 与主栏 0.753 的蒙层叠加后底部足够托住输入区文字，又不会在中间出现台阶。
-    + 'html [data-composer-seat]{background-image:linear-gradient(180deg,'
+    + 'html[data-zr-state="session"] [data-composer-seat]{background-image:linear-gradient(180deg,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 0%,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 12%,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.06) 32%,'
@@ -623,6 +626,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.38) 70%,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) 84%,'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%) !important;}'
+    + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
     + hiddenInEmpty('html ' + sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
@@ -655,6 +659,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
       + 'background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
+    + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
     + hiddenInEmpty('html ' + sideSel);
   /* 旧实现（保留行号参考）
   var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
@@ -673,7 +678,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     + mainSel + ' [class*="_root"]{background-color:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;' + blurCss + '}'
     + 'html ' + sideSel + ' [class*="_root"]{background-color:transparent !important;}'
-    + hiddenInEmpty('html body') + hiddenInEmpty('html ' + sideSel);
+    + hiddenInEmpty('html body') + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
+    + hiddenInEmpty('html ' + sideSel);
   */
 }
 
