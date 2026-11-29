@@ -17,7 +17,7 @@
 
 _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在跟着变——不是效果图。_
 
-![12 套内置主题 · 深浅两档](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/theme-grid.png)
+![12 套内置主题 · 各自一套配色语言](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/theme-grid.png)
 
 - **12 套内置 + 12 套风格预设**，每套都出明/暗两档（深色不是由浅色反算）。
 - **对比度有台账**：679 组正文/提示/语义色在两档底色上 ≥ 4.5:1，`npm run coverage` 可复核。
