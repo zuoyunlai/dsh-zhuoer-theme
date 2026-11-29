@@ -210,3 +210,69 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 `node scripts/git-doctor.mjs --fix`；② `git add -A` 会漏掉**等长改写**
 （0.6.2→0.6.3、0.6.3→0.6.4 两次踩中），提交前一律 `git add -A && git add --renormalize .`。
 
+## 7. 宿主选择器：结构锚点优先 —— 规则已入契约（2026-11-29）
+
+**结论**：不搞一次性重构，改成一条长期规则 + 一个能看的数字。
+
+规则写在 `contracts/host-contract.json` 的 `selectorPolicy` 里：新增或修改宿主选择器时，
+能写 `[data-*]` / `role` / `aria-*` / `:has()` 就不写 `[class*=]`；类名只在没有稳定锚点时用，
+且必须并联一条结构兜底。**放契约不放散文**——本文件开头自己就写了「散文最不可靠」。
+
+**为什么**：类名是 CSS Modules 哈希，宿主换一次构建就可能变；`data-slot` / `role` /
+`data-window-drag` 这类是宿主自己的契约。参照 `dsh-liang-skin` 的两处定位（都不认类名）：
+
+- `svg:has(> g[clip-path*="badge"]) > rect[width="52"]`（头像徽标，按几何特征）
+- `[role="dialog"][aria-modal="true"]:has(> header[data-window-drag] button[class*="_back"])`（账号页覆盖层）
+
+**现在能看到**：`npm run verify:host` 汇总行会打印
+「结构锚点占比 N%（M 条属性 / K 条宿主依赖）」。只打印、不进 exit code —— 它是方向不是单次门禁。
+
+**判据**：新增 `[class*=]` 前先问「这条有没有稳定锚点」；能换就换，换完 `verify:host --update` 补语义。
+**验收**：占比单调不降；替换过的点要在真机 DOM 里确认命中——`:has()` 命中的元素必须与类名命中的是同一个
+（2026-11-28 核过一次这个前提，别默认它还成立）。
+
+**没做的事**：没有把全部 `[class*=]` 一次性迁移（PTC 评审时测到 607 行，v0.6.24 口径，本轮未重测）。
+收益是长期的，风险集中在选择器优先级，混在大改动里没法归因。
+
+## 8. 宿主结构夹具回归 —— 已落地（选项 C，2026-11-29）
+
+**缺口**：现有两层都不够。`smoke-panel` 是假 window + 假 React 的**渲染**冒烟（抓「渲染时炸」），
+`verify:visual` 是需要真机 + 人工判读的截图基线。中间那层「给定一段宿主 HTML，注入后这些选择器
+命中数 > 0」是空的。参照 `dsh-liang-skin` 的 `scripts/test-client-compatibility.mjs` +
+`test-client-runtime.mjs`（假宿主页面 + playwright-core，还会模拟图片加载失败）；它的
+`docs/compatibility-validation.md` 还明确写了「夹具绿 ≠ 真机绿」——这句话也值得照抄进本仓文档。
+
+**卡点**：本仓 `package.json` 没有 devDependencies，加 `playwright-core` 等于给门禁引入新依赖，
+与既有纪律冲突。两个选项：
+
+| 选项 | 成本 | 价值 |
+|---|---|---|
+| A. 引 playwright-core，只对 3–5 个最易断的片段建夹具 | 一个新 devDependency + CI 要能跑浏览器 | 真断言，能抓「选择器语义变了但子串还在」 |
+| B. 夹具 HTML + 自写匹配器（零依赖） | 要写一个最小选择器匹配器 | 只能近似，`:has()` 与组合选择器会失真 |
+| C. 复用第 2 条已走通的路线：另起 `dsh web --port 3099` 拿带 token 的 URL，用 agent 浏览器的 CDP 注入后断言命中 | 零 npm 依赖；脚本要处理「已鉴权会话」 | **最接近真机**；缺点是只能在有宿主的机器上跑，进不了纯 CI |
+
+**倾向 C**：本仓已经证明 `--port 3099` 那条路能拿到真实 DOM（第 2 条 3/9 的采集就是走它），
+而 A 的浏览器依赖在离线/CI 里是新的不确定性。
+
+**判据**：先回答「准不准加这一个 devDependency」，答案决定做 A 还是 B。
+**验收（若开工）**：新脚本进 `npm test`，并做负向验证——把夹具里一个类名改掉，脚本必须变红。
+不做负向验证的门等于没有门。
+
+**落地（2026-11-29，选了 C）**：`scripts/verify-host-fixture.mjs`，零 npm 依赖
+（CDP + Node 内置 `WebSocket` 与 `fetch`）。`npm run verify:host-fixture -- --url "…" --cdp-port 7650`。
+
+- **断言集**：6 条关键类名片段（`_frame` / `_centerCol` / `_mainPanel` / `_root` / `sidebarCol` /
+  `composerHero`）必须命中——这些是底图、侧栏竖线、字体继承、空态判空的挂载点，缺一条就**静默失效**。
+  其余片段与属性只统计不判红：它们要「有消息 / 开了菜单 / 有按钮」才出现，拿它们当门只会得到一个随机红的门。
+- **先断言主题已挂载**（`data-zr-base`）：不装本插件的 profile 上，宿主类名自始至终都在，
+  直接统计会**假绿**。这条前置检查就是为了堵这个洞。
+- **负向验证过**：`--selfcheck` 往判红集塞一条必然不存在的片段，退出码 1、报 `MISS 关键锚点缺失`。
+- **不进口 `verify:all`**：它需要一台装着宿主且有 token URL 的机器，纯 CI 跑不了。没有 `--url` 时
+  SKIP 并退出 0（三值语义，与 `verify:drift` 一致）。
+- **真机实测基线**（2026-11-29，`dsh web --port 3099` + ego Chrome 7650）：空态页
+  类名片段 12/36 命中、属性 7/16 命中，6 条关键锚点全中。这个数字**随页面状态变**（另一次用过的页面上是 17/36），
+  不要拿它当进度指标——进度指标是第 7 条那个「结构锚点占比」。
+- **已知边界**：只验「元素在不在」，不验「样式对不对」。像素层面仍然只有 `verify:visual` 那条人工路线。
+
+
+
