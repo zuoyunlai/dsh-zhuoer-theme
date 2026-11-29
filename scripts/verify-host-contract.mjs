@@ -162,6 +162,26 @@ for (const a of removedAttrs) lines.push(`REMOVED  契约里的 [${a}] 代码已
 for (const f of missingIdFragments) lines.push(`MISSING  契约里的 id 片段 #${f} 代码已不再使用（品牌位会静默失效）`)
 for (const p of manifestProblems) lines.push('MANIFEST ' + p)
 
+// —— 功能反向映射与时序假设（2026-11-29，借 dsh-claude-style 的 D3）——
+// features 回答「动这条契约会坏什么」；timing 记时序假设——它和选择器一样是宿主契约的一部分，
+// 只是失败方式更隐蔽：不会红，只会静默不生效。两者都只做引用核对，不做语义判断。
+const featureEntries = Object.entries(contract.features || {}).filter(([k]) => k !== '$comment')
+const knownAll = new Set([...knownFragments, ...knownAttrs])
+for (const [name, def] of featureEntries) {
+  const uses = Array.isArray(def?.uses) ? def.uses : []
+  if (!uses.length) lines.push('FEATURE  features.' + name + ' 没有登记 uses（空映射等于没登记）')
+  for (const use of uses) {
+    if (!knownAll.has(use)) {
+      lines.push('FEATURE  features.' + name + ' 引用了不存在的条目：' + use + '（类名片段与属性都必须先在本契约登记）')
+    }
+  }
+}
+const timing = Array.isArray(contract.timing) ? contract.timing : []
+for (const [i, item] of timing.entries()) {
+  if (!item || !item.claim) lines.push('TIMING   timing[' + i + '] 缺 claim')
+  if (!item || !item.check) lines.push('TIMING   timing[' + i + '] 缺 check（没有核对方式的假设等于没写）')
+}
+
 if (lines.length && !update) {
   console.error('')
   for (const l of lines) console.error('  ' + l)
@@ -169,6 +189,9 @@ if (lines.length && !update) {
   process.exit(1)
 }
 console.log('PASS  宿主依赖与契约一致')
+
+// 功能映射与时序假设只是一份登记，没有语义判断能力 —— 打印条数是为了让「有没有在维护」可见。
+console.log(`INFO  功能映射 ${featureEntries.length} 项 / 时序假设 ${timing.length} 条（引用已核对；语义靠真机与 verify:host-fixture）`)
 
 // 结构锚点占比：类名依赖越少，宿主换构建时能活下来的比例越高。
 // 只打印、不进 exit code —— 它是长期方向而非单次门禁（规则见契约的 selectorPolicy）。
