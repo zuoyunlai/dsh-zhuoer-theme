@@ -120,21 +120,48 @@
       if (!obj || typeof obj !== 'object') return null;
       const allowed = {};
       ANCHOR_GROUPS.forEach(function (g) { allowed[g.anchor] = true; });
-      const light = {};
-      const src = obj.light && typeof obj.light === 'object' ? obj.light : {};
-      Object.keys(src).forEach(function (k) {
-        if (!allowed[k]) return;
-        const v = src[k];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) light[k] = v.trim().toLowerCase();
-      });
+      // 少量覆盖：锚点之外的 alias/specific 键（与宿主侧的 parseThemeSpec 同口径，最多 4 个）。
+      const EXTRA_RE = /^--dsw-(alias|specific)-[a-z0-9-]+$/;
+      const MAX_EXTRA = 4;
+      const pick = function (srcLike) {
+        const out = {};
+        const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
+        Object.keys(src).forEach(function (k) {
+          if (!allowed[k]) return;
+          const v = src[k];
+          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
+        });
+        return out;
+      };
+      const pickExtras = function (srcLike, anchors) {
+        const out = {};
+        const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
+        Object.keys(src).forEach(function (k) {
+          if (Object.keys(out).length >= MAX_EXTRA) return;
+          if (allowed[k] || anchors[k]) return;
+          if (!EXTRA_RE.test(k)) return;
+          const v = src[k];
+          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
+        });
+        return out;
+      };
+      const light = pick(obj.light);
       if (Object.keys(light).length < 4) return null;
+      Object.assign(light, pickExtras(obj.light, light));
+      // 深色是**显式**的一套锚点：不足 4 个当作没给，由编辑器退回 autoDark 反推。
+      // 原来这里只读 obj.light，模型按新提示词给出的 dark 被整块丢掉，
+      // 于是「对话里生成的主题」和「面板里生成的」出来是两套东西（评审 M4）。
+      const dark = pick(obj.dark);
+      const darkOk = Object.keys(dark).length >= 4;
+      if (darkOk) Object.assign(dark, pickExtras(obj.dark, dark));
       const font = obj.font && typeof obj.font === 'object' ? obj.font : {};
       return {
         label: typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim().slice(0, 24) : 'AI 主题',
         light: light,
+        dark: darkOk ? dark : {},
         font: { body: typeof font.body === 'string' ? font.body : '', chat: typeof font.chat === 'string' ? font.chat : '' },
         radiusScale: typeof obj.radiusScale === 'number' ? Math.max(0, Math.min(3, obj.radiusScale)) : 1,
-        dropped: Object.keys(src).filter(function (k) { return !light[k]; }),
+        dropped: Object.keys(obj.light || {}).filter(function (k) { return !light[k]; }),
       };
     }
 
@@ -512,6 +539,22 @@
       ['--dsw-alias-json-tree-property', 4.5],
       ['--dsw-alias-json-tree-punctuation', 4.5],
       ['--dsw-alias-json-tree-icon', 4.5],
+      // 0.7.4 补（评审 S7）：这一批同样是「画在 bg-base 上的文字」，但以前没进地板表。
+      // 为什么值得补：0.7.0 曾想用 OKLCH 派生统一解决「提亮锚点后文字跌破 AA」，
+      // 实测修好 12 条却倒退 7 条（ΔE 最大 30.8）——真正的病灶是**地板表不全**，
+      // 补表只动这几条文字 token，不牵动整条派生链。
+      ['--dsw-alias-label-error', 4.5],
+      ['--dsw-alias-state-warn-label', 4.5],
+      ['--dsw-alias-link', 4.5],
+      ['--dsw-alias-brand-text', 4.5],
+      ['--dsw-alias-markdown-placeholder', 3],
+      ['--dsw-alias-json-tree-string', 4.5],
+      ['--dsw-alias-json-tree-number', 4.5],
+      ['--dsw-alias-json-tree-keyword', 4.5],
+      // 刻意**不**进来的（也是文字，但底色不是 bg-base，套同一张地板会算错）：
+      //   label-on-color / label-primary-foreground（彩底上的字，跟的是填充色）
+      //   label-primary-inverted（反色面上的字）
+      //   tooltip-label（跟的是 tooltip-bg）
     ];
     function relLumOf(hex) {
       const rgb = parseHexColor(hex);

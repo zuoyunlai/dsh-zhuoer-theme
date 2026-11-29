@@ -19,7 +19,7 @@
     "verify:build": "node scripts/verify-build.mjs",
     "verify:release": "node scripts/verify-release-clean.mjs",
     "verify:assets": "node scripts/verify-assets.mjs",
-    "test": "npm run --silent verify:all && node scripts/test-derive.mjs && node scripts/test-photo-cap.mjs && node scripts/test-conflict.mjs && node scripts/test-isolation.mjs && node scripts/test-textmode.mjs && node scripts/test-drawer.mjs && node scripts/test-dwell.mjs && node scripts/test-persist.mjs && node scripts/test-nonce.mjs && node scripts/test-css-escape.mjs && node scripts/test-report-body.mjs && node scripts/test-cache-evict.mjs && node scripts/test-texture-pair.mjs && node scripts/test-texture-size.mjs && node scripts/test-svg-texture.mjs && node scripts/test-palette-anchors.mjs && node scripts/test-texture-normalize.mjs && node scripts/test-last-theme.mjs && node scripts/test-palette-tier.mjs && node scripts/test-card-source.mjs && node scripts/test-gen-gate.mjs && node scripts/test-gen-params.mjs && node scripts/test-gen-retry.mjs && node scripts/test-light-base.mjs && node scripts/test-md-table.mjs && node scripts/test-card-lifecycle.mjs && node scripts/test-release-precheck.mjs && node scripts/test-boot-css.mjs && node scripts/test-token-notes.mjs && node scripts/test-routes.mjs && node scripts/test-asset-etag.mjs && node scripts/test-autoslot.mjs",
+    "test": "npm run --silent verify:all && node scripts/test-derive.mjs && node scripts/test-photo-cap.mjs && node scripts/test-conflict.mjs && node scripts/test-isolation.mjs && node scripts/test-textmode.mjs && node scripts/test-drawer.mjs && node scripts/test-dwell.mjs && node scripts/test-persist.mjs && node scripts/test-nonce.mjs && node scripts/test-css-escape.mjs && node scripts/test-report-body.mjs && node scripts/test-cache-evict.mjs && node scripts/test-texture-pair.mjs && node scripts/test-texture-size.mjs && node scripts/test-svg-texture.mjs && node scripts/test-palette-anchors.mjs && node scripts/test-texture-normalize.mjs && node scripts/test-last-theme.mjs && node scripts/test-palette-tier.mjs && node scripts/test-card-source.mjs && node scripts/test-gen-gate.mjs && node scripts/test-gen-params.mjs && node scripts/test-gen-retry.mjs && node scripts/test-light-base.mjs && node scripts/test-md-table.mjs && node scripts/test-card-lifecycle.mjs && node scripts/test-release-precheck.mjs && node scripts/test-boot-css.mjs && node scripts/test-token-notes.mjs && node scripts/test-routes.mjs && node scripts/test-asset-etag.mjs && node scripts/test-autoslot.mjs && node scripts/test-profile-dir.mjs && node scripts/test-market-index.mjs && node scripts/test-css-text-gate.mjs && node scripts/test-pref-mirror.mjs && node scripts/test-bg-gc.mjs && node scripts/test-gen-parity.mjs",
     "verify:version": "node scripts/verify-version.mjs",
     "contrast:update": "node scripts/verify-contrast.mjs --update",
     "verify:texture": "node scripts/verify-texture.mjs",
@@ -29,6 +29,7 @@
     "git:guard": "node scripts/git-guard.mjs",
     "verify:visual": "node scripts/verify-visual.mjs",
     "verify:csssnap": "node scripts/verify-css-snapshot.mjs",
+    "verify:css-text": "node scripts/verify-css-text.mjs",
     "verify:i18n": "node scripts/verify-i18n.mjs",
     "verify:markdown": "node scripts/verify-markdown-css.mjs",
     "verify:hooks": "node scripts/verify-host-hooks.mjs",
@@ -46,7 +47,7 @@
     "verify:dpi": "node scripts/verify-dpi.mjs",
     "verify:chain": "node scripts/verify-release-chain.mjs",
     "chart:contrast": "node scripts/contrast-chart.mjs",
-    "verify:all": "node scripts/verify-syntax.mjs && node scripts/verify-anchors.mjs && node scripts/verify-globals.mjs && node scripts/git-guard.mjs && node scripts/git-doctor.mjs && node scripts/verify-build.mjs && node scripts/verify-version.mjs && node scripts/verify-assets.mjs && node scripts/verify-contrast.mjs && node scripts/verify-texture.mjs && node scripts/verify-css-grid.mjs && node scripts/verify-scale.mjs && node scripts/verify-dpi.mjs && node scripts/verify-important.mjs && node scripts/verify-themes.mjs && node scripts/verify-host-contract.mjs && node scripts/verify-host-drift.mjs && node scripts/verify-css-snapshot.mjs && node scripts/verify-text.mjs && node scripts/verify-keys.mjs && node scripts/verify-locale.mjs && node scripts/verify-market-index.mjs && node scripts/verify-claims.mjs && node scripts/verify-readme.mjs && node scripts/verify-i18n.mjs && node scripts/verify-markdown-css.mjs && node scripts/verify-host-hooks.mjs && node scripts/verify-schema-output.mjs && node scripts/smoke-panel.mjs && node scripts/token-surface.mjs && node --check client.js",
+    "verify:all": "node scripts/verify-syntax.mjs && node scripts/sync-i18n.mjs --check && node scripts/verify-anchors.mjs && node scripts/verify-globals.mjs && node scripts/git-guard.mjs && node scripts/git-doctor.mjs && node scripts/verify-build.mjs && node scripts/verify-version.mjs && node scripts/verify-assets.mjs && node scripts/verify-contrast.mjs && node scripts/verify-texture.mjs && node scripts/verify-css-grid.mjs && node scripts/verify-scale.mjs && node scripts/verify-dpi.mjs && node scripts/verify-important.mjs && node scripts/verify-themes.mjs && node scripts/verify-host-contract.mjs && node scripts/verify-host-drift.mjs && node scripts/verify-css-snapshot.mjs && node scripts/verify-css-text.mjs && node scripts/verify-text.mjs && node scripts/verify-keys.mjs && node scripts/verify-locale.mjs && node scripts/verify-market-index.mjs && node scripts/verify-claims.mjs && node scripts/verify-readme.mjs && node scripts/verify-i18n.mjs && node scripts/verify-markdown-css.mjs && node scripts/verify-host-hooks.mjs && node scripts/verify-schema-output.mjs && node scripts/smoke-panel.mjs && node scripts/token-surface.mjs && node --check client.js",
     "verify:anchors": "node scripts/verify-anchors.mjs"
   },
   "license": "MIT",
@@ -78,7 +79,6 @@
     "./client.js": "./client.js",
     "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json",
-    "./i18n/*.json": "./i18n/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -94,7 +94,6 @@
     "CHANGELOG.md",
     "llms.txt",
     "locale",
-    "i18n",
     "LICENSE",
     "assets"
   ],
@@ -131,9 +130,14 @@
     "disclosure": {
       "endpoints": [
         "POST /dsh-zhuoer-theme/api/report（宿主 webServer 同源端点，接收本插件客户端的诊断写盘）",
-        "GET /dsh-zhuoer-theme/api/gen-theme（同源端点，调用宿主已配置的模型生成主题 JSON）"
+        "GET /dsh-zhuoer-theme/api/nonce（同源端点，本次宿主进程的会话随机数，用于放行主题生成）",
+        "GET /dsh-zhuoer-theme/api/texture（同源端点，回传对话里生成的底纹图片字节，文件名限 16 位十六进制 + 白名单扩展名）",
+        "GET /dsh-zhuoer-theme/api/last-theme（同源端点，读取上次生效的配色，供进程外读取方使用）",
+        "GET /dsh-zhuoer-theme/api/pref（同源端点，读取/写入主题偏好镜像，供换实例时接上；只存偏好，不存图片字节）",
+        "GET /dsh-zhuoer-theme/api/boot-colors（同源端点，客户端回传首屏实际生效的配色）",
+        "POST /dsh-zhuoer-theme/api/gen-theme（同源端点，调用宿主已配置的模型生成主题 JSON）"
       ],
-      "retention": "诊断日志写 $DSH_HOME/dsh-zhuoer-theme/client-report.log（超 2 MiB 轮转为 .1，最多两份）；探针默认关闭，localStorage 设 dsh-zhuoer-theme:debug=1 才采集；主题偏好只存本机 localStorage；不上传任何数据"
+      "retention": "诊断日志写 <profile 数据目录>/client-report.log（超 2 MiB 轮转为 .1，最多两份）；探针默认关闭，localStorage 设 dsh-zhuoer-theme:debug=1 才采集；主题偏好存在浏览器 localStorage，并在宿主数据目录留一份镜像 <profile 数据目录>/pref.json（profile 数据目录 = $DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/，全局安装时为 $DSH_HOME/dsh-zhuoer-theme/）；**底图字节只存在浏览器 IndexedDB，不随偏好镜像同步**；上次生效的配色写 last-theme.json，首屏配色写 boot-colors.json，工具生成的底纹写 textures/；不上传任何数据"
     }
   },
   "engines": {

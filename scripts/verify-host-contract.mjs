@@ -182,6 +182,21 @@ for (const [i, item] of timing.entries()) {
   if (!item || !item.check) lines.push('TIMING   timing[' + i + '] 缺 check（没有核对方式的假设等于没写）')
 }
 
+// —— 占位语义不许留在契约里（2026-11-29，评审 M9）——
+// 为什么单独成一条：`--update` 会给新出现的片段**自动写** TODO 占位，
+// 而原来的对账只判「登记了没有」，不判「语义补齐了没有」——
+// 于是 53 条宿主依赖里有 16 条（30%）长期写着「TODO 补语义：用在哪」，
+// 看起来登记过、实际没人知道动它会坏什么。
+const PLACEHOLDER = /TODO 补语义|^\s*$/;
+for (const e of contract.host?.classFragments || []) {
+  if (PLACEHOLDER.test(String(e.usedFor || ''))) lines.push('SEMANTICS [class*="' + e.fragment + '"] usedFor 仍是占位')
+  if (PLACEHOLDER.test(String(e.breaksIfMissing || ''))) lines.push('SEMANTICS [class*="' + e.fragment + '"] breaksIfMissing 仍是占位')
+}
+for (const e of contract.host?.attributes || []) {
+  if (PLACEHOLDER.test(String(e.usedFor || ''))) lines.push('SEMANTICS [' + e.attribute + '] usedFor 仍是占位')
+  if (PLACEHOLDER.test(String(e.breaksIfMissing || ''))) lines.push('SEMANTICS [' + e.attribute + '] breaksIfMissing 仍是占位')
+}
+
 if (lines.length && !update) {
   console.error('')
   for (const l of lines) console.error('  ' + l)

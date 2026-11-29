@@ -141,16 +141,30 @@ const keyAllHit = (s) => !!s && REQUIRED_FRAGMENTS.every(([frag]) => s.frags[fra
 
 let cdp = null;
 let targetId = '';
+let sessionIdGuard = '';
 let failed = 0;
 try {
   const ws = await browserWs();
   cdp = connect(ws);
   await cdp.ready;
 
-  const created = await cdp.send('Target.createTarget', { url });
+  // 先开一个空白页并挂上「只读观察」守卫，**再**导航到目标 URL。
+  // 为什么不能直接 Target.createTarget({url})：新页挂载时插件会拉偏好镜像，
+  // 一次拉取就把镜像整份写进这个 origin 的 localStorage —— 真机踩过：
+  // 一次夹具跑完，日常实例的 9 套自定义主题被换成了测试态的 1 套。
+  // 守卫在 document-start 注入，早于插件 bundle 执行，所以拉取会被跳过。
+  const created = await cdp.send('Target.createTarget', { url: 'about:blank' });
   targetId = created.targetId;
   const attached = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const sessionId = attached.sessionId;
+  sessionIdGuard = sessionId;
+  try { await cdp.send('Page.enable', {}, sessionId); } catch { /* 老版本可以没有 Page 域 */ }
+  try {
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "try { localStorage.setItem('dsh-zhuoer-theme:no-pull','1') } catch (e) {}",
+    }, sessionId);
+  } catch { /* 注入失败就退回原行为（并在这里留一条可读的提示） */ }
+  await cdp.send('Page.navigate', { url }, sessionId);
 
   // 等主题注入：__DSH_BOOT__ 与 data-zr-base 都到位、且关键锚点全部出现，才叫「这一页能代表主题效果」。
   // 只等 readyState 不够 —— SPA 的 document 早就 complete 了，插件可能还没 apply；
@@ -232,6 +246,16 @@ try {
   failed++;
 } finally {
   if (cdp) {
+    // 摘掉「只读观察」守卫：留着它会让这个实例**永久**不拉偏好镜像（静默失效）。
+    // 守卫只是一个 localStorage 键，删掉即恢复原行为；删不掉也不影响 —— 它在下一个
+    // 真实标签页里仍然会被读成「跳过拉取」，所以这里必须尽力删。
+    if (sessionIdGuard) {
+      try {
+        await cdp.send('Runtime.evaluate', {
+          expression: "try { localStorage.removeItem('dsh-zhuoer-theme:no-pull') } catch (e) {}",
+        }, sessionIdGuard);
+      } catch { /* ignore */ }
+    }
     if (targetId) { try { await cdp.send('Target.closeTarget', { targetId }); } catch { /* ignore */ } }
     cdp.close();
   }

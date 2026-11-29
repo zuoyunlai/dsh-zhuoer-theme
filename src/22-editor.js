@@ -277,7 +277,16 @@
         // 避免把已经手输的名字覆盖掉。
         const suggested = cleanAiLabel(aiResult.label, aiPrompt);
         if (suggested && (!n.label || /^自定义\s*\d*$/.test(String(n.label).trim()))) n.label = suggested;
-        n.autoDark = true;
+        // 模型给了显式深色锚点就用它，否则退回「由浅色反推」。
+        // 原来这里无条件 `autoDark = true`，于是服务端/提示词辛苦给出的深色被就地丢弃，
+        // 生成出来的深色永远是反推的（评审 M4：两条路径产出不同）。
+        const hasDark = aiResult.dark && typeof aiResult.dark === 'object' && Object.keys(aiResult.dark).length >= 4;
+        if (hasDark) {
+          n.dark = Object.assign({}, n.dark || {}, aiResult.dark);
+          n.autoDark = false;
+        } else {
+          n.autoDark = true;
+        }
         // AI 给的是浅色锚点；autoDark 下必须切到浅色预览，否则深色模式下看不到变化。
         commitWith(n, 'light');
         if (props.onSwitchToLight) props.onSwitchToLight();
@@ -319,8 +328,12 @@
             if (!data || !data.ok) {
               throw new Error((data && (data.message || data.error)) || t('panel.ai.failed'));
             }
-            const parsed = extractAiTheme(data.text);
-            if (!parsed) throw new Error(t('panel.ai.badJson'));
+            // 服务端现在直接给「解析 + 体检后」的 spec（两条路径同一个解析器）。
+            // 老宿主/老响应只有 text，仍走客户端解析兜底。
+            const parsed = (data.spec && typeof data.spec === 'object' && data.spec.light)
+              ? data.spec
+              : extractAiTheme(data.text);
+            if (!parsed || !parsed.light) throw new Error(t('panel.ai.badJson'));
             setAiResult(parsed);
           })
           .catch(function (e) { setAiErr((e && e.message) || t('panel.ai.failed')); })
@@ -816,7 +829,7 @@
           }),
           h('div', { className: 'zp-hint' },
             st.mode === 'export'
-              ? t('panel.io.exportHint')
+              ? (st.backup ? t('panel.io.backupHint') : t('panel.io.exportHint'))
               : t('panel.io.importHint')
           ),
           h('div', { className: 'zp-ed-ft' },
@@ -1042,6 +1055,13 @@
         setJsonIO({ mode: 'export', text: JSON.stringify(spec, null, 2) });
       };
       const doImport = function () {
+        let parsed = null;
+        try { parsed = JSON.parse(jsonIO.text); } catch (e) { parsed = null; }
+        // 整库备份（导出全部的产物）：偏好 + 底图本体一起还原。
+        if (parsed && parsed.kind === 'zhuoer-backup' && parsed.pref && typeof parsed.pref === 'object' && !Array.isArray(parsed.pref)) {
+          doImportAll(parsed);
+          return;
+        }
         let spec = null;
         try { spec = sanitizeCustomSpec(JSON.parse(jsonIO.text)); } catch (e) { spec = null; }
         if (!spec) {
@@ -1056,16 +1076,67 @@
         set({ customThemes: customs.concat([spec]), theme: spec.id });
         setJsonIO(null);
       };
-      const deleteCustom = function () {
-        if (!currentCustom) return;
+      // ---- 整库导出 / 导入（M1）----
+      // 为什么需要：README 一直写着「自定义主题与全部偏好可导出 JSON、导入还原」，
+      // 而实际只有「导出当前这一套、且把底图剥掉」。于是「恢复默认设置」这个
+      // 不可逆操作之前，用户没有任何兜底手段 —— 而它删掉的正是底图本体。
+      // 这里的导出**含底图本体**（从 IndexedDB 读 data URL），导入时写回去。
+      const exportAll = function () {
+        try {
+          const raw = JSON.parse(window.localStorage.getItem(STORE) || '{}');
+          const keys = {};
+          (Array.isArray(raw.customThemes) ? raw.customThemes : []).forEach(function (c) {
+            const b = c && c.bg;
+            if (!b) return;
+            if (b.key) keys[b.key] = 1;
+            if (b.keyLight) keys[b.keyLight] = 1;
+          });
+          const pack = function (images) {
+            return { ezv: 1, kind: 'zhuoer-backup', at: new Date().toISOString(), pref: raw, images: images };
+          };
+          idbAll().then(function (pairs) {
+            const images = {};
+            pairs.forEach(function (p) { if (p[1] && keys[p[0]]) images[p[0]] = p[1]; });
+            setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack(images), null, 2) });
+          }).catch(function () {
+            // 读不到 IDB 也要能导出偏好：明确把 images 留空，导入时按「缺图」处理。
+            setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack({}), null, 2) });
+          });
+        } catch (e) { /* ignore */ }
+      };
+      const doImportAll = function (pack) {
+        const imgs = pack.images && typeof pack.images === 'object' ? pack.images : {};
+        const keys = Object.keys(imgs).filter(function (k) {
+          return /^img_[a-z0-9]{4,32}$/.test(k) && typeof imgs[k] === 'string' && imgs[k].indexOf('data:image/') === 0;
+        });
+        Promise.all(keys.map(function (k) {
+          return idbPut(k, imgs[k]).then(function () { imageCache.set(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
+        })).then(function () {
+          const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
+          try {
+            window.localStorage.setItem(STORE, JSON.stringify(next));
+            zrPushPrefMirror(next);
+          } catch (e) { /* ignore */ }
+          setPref(readPref());
+          emitChange();
+          setJsonIO(null);
+        });
+      };
+      const deleteCustom = function () {        if (!currentCustom) return;
         if (!deleteArmed) { setDeleteArmed(true); return; }
         setDeleteArmed(false);
-        // 主题自带的底图一并从 IndexedDB 清掉，否则删一个主题留一张图，越堆越多
-        const bgKey = currentCustom.bg && currentCustom.bg.key;
-        if (bgKey) {
-          try {
-            idbDelete(bgKey).then(function () { imageCache.delete(bgKey); }).catch(function () { /* ignore */ });
-          } catch (e) { /* ignore */ }
+        // 主题自带的底图一并从 IndexedDB 清掉，否则删一个主题留一张图，越堆越多。
+        // ⚠️ 两张都要删：对话生成的主题每套**带两张**（明/暗，key + keyLight），
+        // 只删 key 等于每删一套永久留下 1 张孤儿图（实测：IDB 只增不减）。
+        const bg = (currentCustom && currentCustom.bg) || null;
+        if (bg) {
+          ['key', 'keyLight'].forEach(function (slot) {
+            const k = bg[slot];
+            if (!k) return;
+            try {
+              idbDelete(k).then(function () { imageCache.delete(k); }).catch(function () { /* ignore */ });
+            } catch (e) { /* ignore */ }
+          });
         }
         set({
           customThemes: customs.filter(function (c) { return c.id !== currentCustom.id; }),
@@ -1193,6 +1264,9 @@
       // 也避免以后新增字段时重置漏写一个。
       const resetAll = function () {
         try { window.localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
+        // 宿主端那份偏好镜像也要清：只清本地的话，下次启动拉取会把旧偏好拉回来，
+        // 于是「重置」被撤销 —— 而且回来的主题底图永远补不上（底图字节不在镜像里）。
+        try { zrClearPrefMirror(); } catch (e) { /* ignore */ }
         // localStorage 之外还有 IDB：主题底图本体在那里，不清就是无主数据。
         try { idbClearAll().then(function () { imageCache.clear(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
         setPref(readPref());
@@ -1246,7 +1320,16 @@
         h('div', { className: 'zp-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, liveMsg),
         (!droppedDismissed && pref.droppedCustomIds && pref.droppedCustomIds.length)
           ? h('div', { className: 'zp-note', role: 'status' },
-              t('panel.custom.dropped', { n: pref.droppedCustomIds.length, max: CUSTOM_MAX, ids: pref.droppedCustomIds.join(', ') }),
+              t('panel.custom.dropped', {
+                n: pref.droppedCustomIds.length,
+                max: CUSTOM_MAX,
+                // 给**主题名**而不是内部 id：id 形如 c1a2b3，用户无从对应是哪一套（评审 S4）。
+                // 排队里的那几套在 customThemes 里还留着（zrMergePref 按 id 保留），所以查得到名字。
+                names: pref.droppedCustomIds.map(function (id) {
+                  const hit = (pref.customThemes || []).filter(function (c) { return c && c.id === id; })[0];
+                  return hit ? themeLabelOf(hit.label || id) : id;
+                }).join('、'),
+              }),
               h('button', { type: 'button', className: 'zp-btn', onClick: function () { setDroppedDismissed(true); } }, t('panel.custom.droppedClose'))
             )
           : null,
@@ -1344,7 +1427,11 @@
                     type: 'button', className: 'zp-btn' + (deleteArmed ? ' is-armed' : ''), 'data-tone': 'danger',
                     onClick: deleteCustom,
                   }, deleteArmed ? t('panel.theme.deleteConfirm') : t('panel.theme.delete'))
-                )
+                ),
+                // 武装态才提示「底图一并清除、不可恢复」：平时不占地方，点了才说要失去什么。
+                deleteArmed
+                  ? h('div', { className: 'zp-hint is-warn' }, t('panel.theme.deleteWarn'))
+                  : null
               )
             : h('div', { className: 'zp-cus' },
                 h('div', { className: 'zp-hint' }, t('panel.custom.empty')),
@@ -1356,6 +1443,19 @@
 
         // 4. 全局偏好：一条连续的台账，组内聚、组间用 1px 细线呼吸。
         h(Section, { title: t('panel.prefs.title'), note: t('panel.prefs.note') },
+          // 纯配色模式放在最前：它是「出问题时缩回最小面」的开关，应该一眼可见。
+          h(PrefGroup, { title: t('panel.pure.title'), note: t('panel.pure.note') },
+            h(Row, { label: t('panel.pure.toggle') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.pureColor === true,
+                  onChange: function (ev) { set({ pureColor: Boolean(ev.target.checked) }); },
+                }),
+                t('panel.pure.toggleHint')
+              ),
+              pref.pureColor ? h('span', { className: 'zp-hint' }, t('panel.pure.onHint')) : null
+            )
+          ),
           h(PrefGroup, { title: t('panel.bg.title'), note: t('panel.bg.note') },
             h(Row, { label: t('panel.bg.sourceRow') },
               h(Pills, { label: t('panel.bg.sourceAria'), opts: sources(), value: pref.bgSource,
@@ -1467,7 +1567,33 @@
                   label: t('panel.auto.night'), value: autoSlots[2] || '', noEmpty: true,
                   options: autoThemeOptions(), onChange: function (v) { setAutoSlot(2, v); },
                 })
-              )
+              ),
+              // 状态行：面板必须回答三个问题——现在生效的是哪套、下次几点切、能不能临时固定。
+              // 原来三样都没有，用户只能靠猜（真机：勾上开关 25 秒后主题自己变了，毫无提示）。
+              pref.autoTheme === true
+                ? h('div', { className: 'zp-hint' }, (function () {
+                  const hour = new Date().getHours();
+                  const slotIdx = zrAutoSlotAt(hour);
+                  const slotName = slotIdx === 0 ? t('panel.auto.morning')
+                    : slotIdx === 1 ? t('panel.auto.day') : t('panel.auto.night');
+                  const next = zrAutoNextBoundary(hour);
+                  const cur = themeLabelOf((THEMES[pref.theme] && THEMES[pref.theme].label) || pref.theme);
+                  return t('panel.auto.current', {
+                    theme: cur,
+                    slot: slotName,
+                    next: (next < 10 ? '0' + next : String(next)) + ':00',
+                  });
+                })())
+                : null,
+              pref.autoTheme === true
+                ? h('label', { className: 'zp-chk' },
+                  h('input', {
+                    type: 'checkbox', checked: zrAutoIsPinned(),
+                    onChange: function (ev) { zrAutoSetPinned(Boolean(ev.target.checked)); emitChange(); },
+                  }),
+                  zrAutoIsPinned() ? t('panel.auto.pinned') : t('panel.auto.pin')
+                )
+                : null
             )
           ),
 
@@ -1669,6 +1795,8 @@
         ),
 
         h('div', { className: 'zp-foot' },
+          // 「先导出全部」放在重置左边：重置是整库不可逆动作，导出是它唯一的兜底。
+          h('button', { type: 'button', className: 'zp-btn', onClick: exportAll }, t('panel.reset.exportAll')),
           h('button', {
             type: 'button', className: 'zp-btn',
             'data-tone': resetArmed ? 'danger' : 'normal',
@@ -1676,9 +1804,17 @@
           }, resetArmed ? t('panel.reset.armed') : t('panel.reset.label')),
           h('div', { className: 'zp-hint', 'aria-live': 'polite' },
             resetArmed
-              ? t('panel.reset.hint')
+              // 告知必须点名「几套自定义主题」和「底图不可恢复」——
+              // 这是整个插件里唯一不可逆的操作（删主题只删一套，重置删全部 + 全部底图）。
+              ? ((pref.customThemes || []).length > 0
+                ? t('panel.reset.hint', { n: (pref.customThemes || []).length })
+                : t('panel.reset.hintEmpty'))
               : t('panel.foot.build', { ver: PVERSION })
-          )
+          ),
+          // 「这份偏好从哪来」：换实例后外观突然变成另一端的样子，必须有一句话解释。
+          zrPrefSource() === 'mirror'
+            ? h('div', { className: 'zp-hint' }, t('panel.foot.fromMirror'))
+            : null
         )
       );
     }
