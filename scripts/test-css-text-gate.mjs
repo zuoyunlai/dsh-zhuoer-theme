@@ -44,6 +44,21 @@ assert.ok(baseCss.includes('bg-soft-zhuoer.webp'), 'base fixture 的 CSS 里应�
 assert.ok(!pureCss.includes('bg-soft-zhuoer.webp'), '纯配色 + 自带底图时，CSS 里**不该**再有主题底图的 URL');
 assert.ok(pureCss.length < baseCss.length, '纯配色的 CSS 应比常规短（底图层被压掉了）');
 
+// ---- 语义断言：全幅 + 自定义图片（2026-11-29 底部过渡返工的现场，锁三条行为）----
+// ① `全幅` 不再自带底部遮罩 —— 遮罩 × 座位渐变两层相乘会在某处产生曲率突变，人眼读成一条线；
+// ② 座位渐变被换成二次缓入（宿主原版是 `0 → 满值 @36px` 的陡梯，压在照片上就是硬边）；
+// ③ 照片只挂最内层那栏 —— 挂外层会被内层不透明底色整块盖死（当时真机表现：「设了底图但不可见」）。
+const fullCss = zrCaptureInjectedCss(join(root, 'client.js'), ZR_CSS_FIXTURES['full-photo']);
+assert.equal((fullCss.match(/mask-image/g) || []).length, 0, '全幅模式不该带 mask-image（底部过渡交给座位渐变）');
+assert.ok(/\[data-composer-seat\]\{background-image:linear-gradient/.test(fullCss),
+  '座位渐变必须被覆盖（否则宿主那条 36px 陡梯会留在照片上）');
+assert.ok(/rgba\([^)]*,0\.000\) 0%,/.test(fullCss),
+  '座位渐变的首挡必须是 0 透明度（顶部斜率 0，起点才没有硬边）');
+assert.ok(/::before\{content:""[^}]*url\("data:image\/png/.test(fullCss),
+  '自定义图片必须出现在 ::before 的 background-image 里（照片层）');
+assert.ok(/:not\(:has\(:is\(\[class\*="_centerCol"\]/.test(fullCss) || /:not\(:has\(/.test(fullCss),
+  '照片层必须挂在「最内层」选择器上（:not(:has(…)) 取法）');
+
 // ---- 整条门在 CSS 被改坏时必须红 ----
 let exitCode = 0;
 let out = '';

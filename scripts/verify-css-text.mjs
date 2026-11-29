@@ -83,9 +83,21 @@ const OWN_BG_PREF = Object.assign({}, BASE_PREF, {
   pureColor: true,
 })
 
+// 全幅 + 自定义图片（2026-11-29 补）：这条是用户实际在用的组合，也是底部过渡三轮返工的现场。
+// 它锁住三件事：① `全幅` 不再自带遮罩（过渡只由座位渐变负责）；
+//             ② 座位渐变被换成二次缓入（宿主原始版是 36px 就铺满的陡梯，压在照片上就是一条硬线）；
+//             ③ 照片只挂在最内层那栏（挂外层会被内层不透明底色盖死 → 底图整块不可见）。
+const FULL_PHOTO_PREF = Object.assign({}, BASE_PREF, {
+  bgSource: 'image',
+  bgStyle: 'full',
+  bgOpacity: 100,
+  bgImage: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+})
+
 export const ZR_CSS_FIXTURES = {
   base: BASE_PREF,
   'purecolor-ownbg': OWN_BG_PREF,
+  'full-photo': FULL_PHOTO_PREF,
 }
 
 // ---- 差分（纯函数，测试要靠它做负向验证）----

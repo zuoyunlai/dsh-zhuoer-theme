@@ -479,6 +479,20 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 归一化的极性跟着合成方式走：浅色要暗墨、深色要亮墨（zrTexNormalizePixels 的 wantDark）。
   // blend / 反相只对**线稿纹理**生效；手动上传的照片整张显示，不加任何混合。
   var isTexture = o.bgKind === 'texture';
+  // 底部交接只由**这一段**负责（见下方 seat 规则）：顶部斜率为 0 的二次缓入，
+  // 覆盖宿主的 `linear-gradient(0 → 满值 @36px)`——那条 36px 陡梯是「交界线」的直接来源。
+  var baseRgbEarly = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  var zrSeatGrad = (function () {
+    var ts = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1];
+    var parts = [];
+    for (var i = 0; i < ts.length; i++) {
+      var a = (0.95 * ts[i] * ts[i]).toFixed(3);   // 顶部斜率 0 → 起点没有硬边；越往下越实
+      parts.push('rgba(' + baseRgbEarly[0] + ',' + baseRgbEarly[1] + ',' + baseRgbEarly[2] + ',' + a + ') ' + Math.round(ts[i] * 100) + '%');
+    }
+    return 'linear-gradient(180deg,' + parts.join(',') + ')';
+  })();
+  var zrSeatCss = 'html[data-zr-state="session"] [data-composer-seat]{background-image:' + zrSeatGrad + ' !important;}'
+    + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}';
   var blendMode = o.scheme === 'light' ? 'normal' : 'lighten';
   var blendCss = (isImageBg && isTexture && blendMode !== 'normal') ? ('mix-blend-mode:' + blendMode + ' !important;') : '';
   // 反相只用于「同一张图顶两个方案」的兜底（缺浅色图 / 缺深色图）：反相后极性正好相反。
@@ -486,18 +500,40 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 照片路径可能被限幅（L1b）：滑块 100% 时实际不透明度 = min(0.7, 解出的上限)。
   var capMax = (typeof o.photoCap === 'number') ? Math.min(PHOTO_CAP_MAX, o.photoCap) : PHOTO_CAP_MAX;
   var imgOpacity = +(vis * capMax).toFixed(3);
-  // 淡化：另加一层垂直渐隐遮罩做出「边缘化开」；Zhuoer 的 faded 靠面板层不透明压暗，
-  // 我们的内容层是透明的，直接照抄会更浓，所以用 mask 达到同样效果。
-  // 底部对齐宿主：composer 自己有一条 36px 的「透明 → bg-base 实心」渐变（宿主 CSS 注释写明
-  // stops 用 px 不用 %）。第一版在离底 190→140px 淡完，实测仍有一条生硬的横带：
-  // 因为那时淡出已经结束，而宿主实心区还没开始，中间露出一段「无纹理」的纯底色。
-  // 现在把淡出拉长到 320→60px：纹理一直淡到 composer 内部（实心区起点约在离底 74px），
-  // 两者重叠，边界落在 alpha 已接近 0 的位置，看不出接口。
-  // 「淡化」仍额外压中间段（45% 处 0.55），与「全幅」保持可见差别。
-  var maskVal = bgStyle === 'fade'
-    ? 'linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.12) calc(100% - 320px),transparent calc(100% - 60px))'
-    : 'linear-gradient(180deg,#000 0%,#000 calc(100% - 320px),transparent calc(100% - 60px))';
-  var fadeMask = '-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;';
+  // 淡化：另加一层垂直渐隐遮罩做出「边缘化开」。
+  //   底部收口（2026-11-29 改）——原来是两段线性：`#000 → (100%-320px) → 透明 (100%-60px)`。
+  //   线性渐变在**两个端点都有斜率突变**，压在照片上就是一条看得见的横带；而终点 60px 又低于
+  //   宿主 composerSeat 的顶部，照片还留 ~40% 不透明度撞上宿主那条「36px 就铺满」的陡梯
+  //   （宿主 CSS 原文：`linear-gradient(180deg, color-mix(…0%…) 0px, var(--dsw-alias-bg-base) 36px)`
+  //   + `position:sticky; z-index:9`），于是座位区上方多出一道硬边。
+  //   现在：① 改成 S 形（smoothstep，两端斜率都为 0）；② 终点抬到离底 190px
+  //   （> 实测座位高约 170px），照片在座位区之前就淡完，座位底下是纯底色，没有交界。
+  //   `淡化` 与 `全幅` 的区别改成整体压低到 0.55，不再靠中段那个 45% 的折点（折点本身也会显形）。
+  //   过渡区位置（2026-11-29 第五版，终版结论）：不再由插件画底部遮罩。
+  //   用户连看三版后的反馈链是：① 分界线明显 → ② 实色块太高 → ③ 过渡带位置对了但「交界线还是明显」。
+  //   根因在于**两层各自带渐变**：遮罩的 alpha 曲线 × 座位自己的底色曲线，两者相乘会在某个位置
+  //   出现曲率的突变，人眼就把它读成一条线。玻璃模式之所以好看，正是因为它根本没有遮罩层
+  //   （用户原话：「侧边栏有透明度的时候，底部也有这个过渡，比这个效果好很多」）。
+  //   所以：`全幅` 一律不加遮罩 —— 底部过渡只由宿主座位那条渐变负责（下方已改成真 S 形）；
+  //        `淡化` 才保留遮罩（顾名思义就该有边缘渐隐）。
+  var isEmpty = o.empty === true;
+  var seatTop = (typeof o.seatPx === 'number' && o.seatPx > 60) ? Math.round(o.seatPx) : 190;
+  var ZR_FADE_TO = 8;
+  var ZR_FADE_FROM = seatTop + 40;
+  var zrMaskFor = function (mul) {
+    var span = ZR_FADE_FROM - ZR_FADE_TO;
+    var ts = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1];
+    var parts = [];
+    for (var i = 0; i < ts.length; i++) {
+      var s = 3 * ts[i] * ts[i] - 2 * ts[i] * ts[i] * ts[i];   // smoothstep：两端导数为 0
+      var a = (1 - s) * mul;
+      var d = Math.round(ZR_FADE_FROM - span * ts[i]);
+      parts.push('rgba(0,0,0,' + (Math.round(a * 1000) / 1000) + ') calc(100% - ' + d + 'px)');
+    }
+    return 'linear-gradient(180deg,#000 0%,' + parts.join(',') + ')';
+  };
+  var maskVal = bgStyle === 'fade' ? zrMaskFor(0.55) : 'none';
+  var fadeMask = maskVal === 'none' ? '' : ('-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;');
   var mainSel = ':is([class*="_centerCol"],[class*="_mainPanel"],div:has(> [data-slot="main"]))';
   // 语义锚点兜底：真机实测 `[data-slot="main"]` 是 `_mainPanel` 的子节点且 display:contents（0×0，不能上色），
   // 只能 `:has(> …)` 反选回上色盒子；`_centerCol` 在它外面一层，没有等价锚点，所以三者并存于 `:is()`。
@@ -507,10 +543,22 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     return 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + sel + '::before,'
       + 'html[data-zr-state="session"][data-zr-bg-session="0"] ' + sel + '::before{display:none !important;}';
   };
+  // ⚠️ 照片层只能铺一层，且必须铺在**最内层**那栏上。
+  //    mainSel 同时匹配 `_centerCol` 与它的子元素 `_mainPanel`（真机实测两者矩形完全相同）。
+  //    ① 两层各刷一张 → 复合 0.91，面板写 36% 实际渲染 59%，遮罩也乘了两遍；
+  //    ② 只在外层刷 → 内层子元素画在外层 ::before 之上，它的底色把照片整块盖死
+  //       （2026-11-29 真机坐实：设了底图但「不可见」，我第一版就栽在这里）。
+  //    正确做法：两层都保留底色（换透明会留缝），`::before` 只挂最内层——
+  //    最内层最后绘制、压在其它层之上，一定看得见；且只有一处，不叠。
+  //    玻璃分支早就是这么分的（见下方「蒙层只能上在最外层那一栏」），非玻璃分支之前漏了。
+  //    用 `:not(:has(mainSel))` 取「没有同类后代」的那个 = 最内层，宿主换层序也自洽。
+  var innerSel = mainSel + ':not(:has(' + mainSel + '))';
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 0% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
-      + sel + '::before{content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 0% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;}'
+      + innerSel + '::before{' + photoDecl + '}'
       + sel + ' [class*="_root"]{background-color:transparent !important;}'
+      + zrSeatCss
       + hiddenInEmpty(sel);
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
@@ -707,19 +755,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     // 但在玻璃模式下它自己就是一条压在底图上的窄带（用户两次反馈「靠下有渐变」「能去掉吗」）。
     // 去掉后列表末尾是硬切，但底部已有 170px 的压暗曲线接管观感，不留视觉断口。
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
-    // 输入区上方那条 170px 的「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感，
-    // 但宿主的版本是近似线性的两挡，渐变顶端变化率突然中断 → 看起来是一条硬边。这里换成多挡缓入
-    // （12/32/52/70/84/100%），每段增量都很小，视觉上就没有分界线；收尾压到 0.62，
-    // 与主栏 0.753 的蒙层叠加后底部足够托住输入区文字，又不会在中间出现台阶。
-    + 'html[data-zr-state="session"] [data-composer-seat]{background-image:linear-gradient(180deg,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 0%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0) 12%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.06) 32%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.17) 52%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.38) 70%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) 84%,'
-      + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%) !important;}'
-    + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
+    // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
+    // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
+    // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。
+    + zrSeatCss
     + hiddenInEmpty('html ' + sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
@@ -1212,7 +1251,19 @@ function applyTokens(theme, prefIn) {
         } catch (e) { /* ignore */ }
         // 底图几何诊断（见 zrProbeBgFit）：异步补写 <html data-zr-bg-fit>，不阻塞首帧。
         try { zrProbeBgFit(bgUrl); } catch (e) { /* ignore */ }
-        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        // 输入区座位（composerSeat）的实测高度 + 当前是否空态：底部收口要按这两者决定。
+        // 空态输入框在画面中部，底部没有东西可衔接 → 不压遮罩（否则白压一大块纯色）。
+        // 量不到时（无头夹具没有布局）传 0，bgCssFor 退回 190px 常量。
+        let seatPx = 0;
+        let isEmptyState = false;
+        try {
+          const seatEl = document.querySelector('[data-composer-seat]');
+          if (seatEl) seatPx = Math.max(0, Math.round(seatEl.getBoundingClientRect().height));
+        } catch (e) { seatPx = 0; }
+        try {
+          isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
+        } catch (e) { isEmptyState = false; }
+        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');
