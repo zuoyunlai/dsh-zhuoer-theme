@@ -23,15 +23,16 @@
 | S2 主题速选 Cmd/Ctrl+K | 已做 | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
 | 修 dev-sync 符号链接下 ERR_FS_CP_EINVAL | 已做 | `scripts/dev-sync.mjs` 的 `realpathSync` 判断 |
 
-**仍未真机验证的一条**：
+**已真机验收（2026-11-29）**：
 
-1. **`plugin-status.json` 的 dataDir / profile 字段**：修复已就位（`apply()` 与 `mount()`
-   两处写入都带），但需**下一次重启**才能在活实例上看到（符号链接安装下文件即最新，
-   只是进程还跑着重启前加载的 `index.js`）。重启后看 `plugin-status.json` 即可确认。
+| 项 | 结果 |
+|---|---|
+| P0 镜像目录落点（web profile，22:55） | 修复前落全局 `~/.dsh/dsh-zhuoer-theme/`；修复后落 `~/.dsh/profiles/web/dsh-zhuoer-theme/` |
+| P0 镜像目录落点（desktop profile，23:02） | `profiles/desktop/pref.json` 23:02:29 写入，全局那份停在 22:50:51 |
+| `plugin-status.json` 的 dataDir / profile（desktop，23:01） | ✅ `dataDir=~\profiles\desktop\dsh-zhuoer-theme`、`profile=desktop` |
 
-**已真机验收（2026-11-29 22:55 重启后）**：
-P0 镜像目录 —— 修复前落全局 `~/.dsh/dsh-zhuoer-theme/`，修复后落
-`~/.dsh/profiles/web/dsh-zhuoer-theme/`；两个 profile 各自落盘、互不影响。
+**仍未验的一条**：**web profile 的 dataDir 字段** —— 该实例（3080，22:53:54 启动）
+早于字段修复，`plugin-status.json` 里两个字段仍为空。需该实例**再重启一次**。
 
 ## 0. 0.7.4 评审修订落地索引（2026-11-29）
 
