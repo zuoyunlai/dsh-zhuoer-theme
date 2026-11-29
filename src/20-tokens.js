@@ -246,9 +246,9 @@ function brandCssFor(pref) {
 // 做法：载入后按 64×64 采样，解出「正文仍达 4.5:1 还能保留的最大不透明度」，再乘到可见度上。
 // 为什么是 4.5 而不是正文地板 7:1：7:1 会把大多数照片压到几乎不可见，失去「用自己照片」的意义。
 const PHOTO_CONTRAST_TARGET = 4.5;
-// 允许「极少数像素」低于目标（p95 判定）：一张照片里的一小块反光不该锁死整幅图的亮度。
+// 允许「少数像素」低于目标（p92 判定，2026-11-29 由 5% 放宽到 8%）：一小块反光不该锁死整幅图的亮度。
 // 但仍设硬地板 —— 最差像素不得低于 3.0:1，否则再怎么「多数达标」也说明这张图不适合铺那么亮。
-const PHOTO_ALLOWED_FRACTION = 0.05;
+const PHOTO_ALLOWED_FRACTION = 0.08;
 const PHOTO_WORST_FLOOR = 3.0;
 const PHOTO_CAP_MAX = 0.7;
 const photoCapCache = new Map();
@@ -264,7 +264,7 @@ function zrSolvePhotoCap(pixels, textHex, baseHex) {
   const textLum = zrHexLum(textHex);
   const b = parseHexColor(baseHex);
   if (textLum === null || !b) return PHOTO_CAP_MAX;
-  // 判定从「全部像素 ≥ 4.5」改成「最多 5% 像素低于 4.5，且最差像素 ≥ 3.0」。
+  // 判定从「全部像素 ≥ 4.5」改成「最多 8% 像素低于 4.5，且最差像素 ≥ 3.0」。
   // 早退条件相应改：低于目标的像素数超出预算、或最差像素跌破地板，都能立刻判这一档不合格。
   const count = Math.floor(pixels.length / 4);
   const budget = Math.floor(count * PHOTO_ALLOWED_FRACTION);
