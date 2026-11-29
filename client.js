@@ -7417,6 +7417,8 @@ const PHOTO_ALLOWED_FRACTION = 0.08;
 const PHOTO_WORST_FLOOR = 3.0;
 const PHOTO_CAP_MAX = 0.7;
 const photoCapCache = new Map();
+// 最近一次限幅求解的诊断（结果档与「再高一档为何不行」），由 <html data-zr-glass> 读出。
+let ZR_CAP_INFO = null;
 // 面板用它显示「已按对比度限制」；非照片路径恒为 0.7（即原口径「满格 = 70%」）。
 let currentPhotoCap = PHOTO_CAP_MAX;
 let zrReapply = null;   // 采样是异步的，回来后触发一次重算
@@ -7433,6 +7435,7 @@ function zrSolvePhotoCap(pixels, textHex, baseHex) {
   // 早退条件相应改：低于目标的像素数超出预算、或最差像素跌破地板，都能立刻判这一档不合格。
   const count = Math.floor(pixels.length / 4);
   const budget = Math.floor(count * PHOTO_ALLOWED_FRACTION);
+  let firstFail = null;   // 诊断：比结果高 0.01 的那一档为什么不合格
   for (let a = PHOTO_CAP_MAX; a >= 0.049; a -= 0.01) {
     let worst = Infinity;
     let below = 0;
@@ -7448,8 +7451,17 @@ function zrSolvePhotoCap(pixels, textHex, baseHex) {
       }
       if (worst < PHOTO_WORST_FLOOR) break;
     }
-    if (worst >= PHOTO_WORST_FLOOR && below <= budget) return +a.toFixed(2);
+    if (worst >= PHOTO_WORST_FLOOR && below <= budget) {
+      // 诊断口径：把「结果这一档」和「再高一档为什么不行」都记下来，供 <html data-zr-glass> 读取。
+      ZR_CAP_INFO = {
+        cap: +a.toFixed(2), worst: +worst.toFixed(2), below, count, budget,
+        next: firstFail,
+      };
+      return +a.toFixed(2);
+    }
+    if (firstFail === null) firstFail = { a: +a.toFixed(2), worst: +(worst === Infinity ? 0 : worst).toFixed(2), below, brokeBy: worst < PHOTO_WORST_FLOOR ? 'floor' : 'budget' };
   }
+  ZR_CAP_INFO = { cap: 0.05, worst: 0, below: 0, count, budget, next: firstFail };
   return 0.05;
 }
 
@@ -8291,6 +8303,7 @@ function applyTokens(theme, pref) {
             scheme: scheme,
             theme: pref.theme,
             bgLen: (bgUrl || '').length,
+            capInfo: ZR_CAP_INFO,
           }));
         } catch (e) { /* ignore */ }        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
