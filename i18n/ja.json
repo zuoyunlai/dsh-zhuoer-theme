@@ -492,5 +492,15 @@
   "panel.auto.current": "現在：{theme}（{slot}）· 次回 {next} に切り替え",
   "panel.auto.pin": "このセッションでは固定（再読み込みまで自動切替しない）",
   "panel.auto.pinned": "このページを再読み込みするまで固定。再読み込み後は時間帯切り替えに戻ります",
-  "panel.foot.fromMirror": "この設定はホスト側のミラーから復元されました（インスタンスを切り替えると自動で引き継ぎます。背景画像そのものはミラーされないため再アップロードが必要です）"
+  "panel.foot.fromMirror": "この設定はホスト側のミラーから復元されました（インスタンスを切り替えると自動で引き継ぎます。背景画像そのものはミラーされないため再アップロードが必要です）",
+  "pick.title": "テーマクイック選択",
+  "pick.placeholder": "テーマ・モード・文字サイズを検索…",
+  "pick.empty": "一致する項目がありません",
+  "pick.hint.move": "移動",
+  "pick.hint.pick": "適用",
+  "pick.hint.close": "閉じる",
+  "pick.group.theme": "組み込みテーマ",
+  "pick.group.custom": "カスタムテーマ",
+  "pick.group.toggle": "表示",
+  "pick.key": "{key} で開く"
 }

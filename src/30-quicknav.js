@@ -1181,6 +1181,12 @@
             if (typeof ctx.inject === 'function') ctx.inject(need, boot); else boot();
           } catch (e) { /* ignore */ }
           const disposeResizeHint = setupResizeHint();
+          // 主题速选（Cmd/Ctrl+K）：挂 shell.overlay + 全局 keydown（见 19-quick-pick-mount.js）。
+          // 与右侧栏导航一样只在 effect 里挂一次。
+          let disposeQuickPick = function () {};
+          try {
+            disposeQuickPick = zrMountQuickPick(ctx, React) || function () {};
+          } catch (e) { /* 速选不可用不影响主题 */ }
           const onMedia = function () { apply(); };
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) { /* ignore */ }
@@ -1227,7 +1233,9 @@
             try { if (mq && mq.removeEventListener) mq.removeEventListener('change', onMedia); } catch (e) { /* ignore */ }
             try { disposeLayer(); } catch (e) { /* ignore */ }
             try { disposeResizeHint(); } catch (e) { /* ignore */ }
+            try { disposeQuickPick(); } catch (e) { /* ignore */ }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) { /* ignore */ }
+            try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) { /* ignore */ }
             // 插件卸载/HMR：观察器与去抖/合并定时器都要断开，否则会继续挂在 document.body 上。
             try { clearTimeout(zrSkinT); zrSkinT = 0; } catch (e) { /* ignore */ }
             try { clearTimeout(lateProbeTimer); lateProbeTimer = 0; } catch (e) { /* ignore */ }

@@ -402,7 +402,10 @@
       "data-zr-narrow",
       "data-pri",
       "data-zhuoer-card",
-      "data-zr-bg-fit"
+      "data-zr-bg-fit",
+      "data-zr-pick-mounted",
+      "data-zr-pick-open",
+      "data-zr-pick-subs"
     ]
   },
   "$todoPlaceholders": 0

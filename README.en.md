@@ -9,7 +9,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.4**, MIT.
+- Current version **0.7.5**, MIT.
 
 ## At a glance
 
@@ -95,7 +95,8 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Plugin-page settings entry | Registered into the `plugins.bundle.config` slot (keyed slot, `key` = package name `dsh-zhuoer-theme`): the **plugin detail page** shows a one-line palette summary, and `view='page'` renders the same panel as the settings section (both read one pref store, so a change in either place shows up in the other) |
 | Market icon | `assets/icon-180.png` (180×180, rasterised from `assets/logo/zhuoer.svg`) |
 | Brand slot | Replaces the deepseek HARNESS wordmark; off by default. When on it uses the theme's own logo unless you upload an image (downscaled to 512px on the long edge) |
-| Text size | Five steps (90 / 100 / 110 / 125 / 140), enlarging **UI copy and message body** (three text paths: `--dsw-font-*` scaling, `--dsh-content-font-*` assignment, and a build-time host-class size table). No geometric zoom is injected — `body{zoom}` breaks the host's sidebar-drag coordinate math and is banned by the gate |
+| Text size | Five steps (90 / 100 / 110 / 125 / 140). **The host's three-role font model (text / code / terminal) is the single source of truth**: the plugin reads the host's current values, scales them by the chosen step, clamps them into the host's own ranges, and writes them back to the body inline variables (`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`) — so both directions work: changing the plugin's step moves bubbles and code blocks, and changing the size in DSH settings moves the plugin's markdown too. At 100% the host's own values are written back, i.e. nothing is overridden. No geometric zoom is injected — `body{zoom}` breaks the host's sidebar-drag coordinate math and is banned by the gate |
+| Quick theme picker | **Cmd / Ctrl + K** opens an overlay: 12 built-in themes + custom themes + light/dark/system + colour-only + the five text-size steps, with search (subsequence matching, works for Chinese), arrow keys, Enter to apply, Esc to close. Mounted on the host's `shell.overlay`; the shortcut listens on `document` directly (no dependency on the host shortcuts service) and never steals keys from inputs or IME composition |
 | Transcript width | 920 px by default (the host's own cap), narrowing automatically on small windows; enter 640–1600 to override. Only the host's `--dsh-chat-user-width` is written — no layout geometry is touched. The host's own formula self-measures the column and pins the width near its 680 floor, so this field is the escape hatch |
 | Accent colour | Candidate colours per theme plus a free colour picker; button foregrounds are derived to stay readable |
 | UI font | Override the UI font family; CJK glyphs fall back to the bundled subsets |
@@ -172,7 +173,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (13 entries today: 0.7.4 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (14 entries today: 0.7.5 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 
@@ -331,8 +332,13 @@ npm run coverage      # token coverage and the "deliberately not derived" allowl
 | `verify:release` | Release preflight: content-hash comparison of the working tree against HEAD (catches same-length edits swallowed by git's stat cache) plus the version triple |
 | `verify:chain` | **Release-chain check**: local tag → `origin/main` → npm registry (including `dist-tags.latest`) → GitHub Release, all four aligned. `PENDING` means CI has published but the registry is still propagating — not a failure |
 | `token-surface` | Which host tokens are covered and which are deliberately not derived |
+| `verify:token-contract` | **Token contract** (in `verify:all`): exact two-way diff against the host's token **definition sites** — ghosts (we model it, the host neither defines nor references it) and "the host defines it, we don't model it and there is no exemption reason". **No substring matching**: the host's brand alias has a duplicated suffix (`…new-colorprimary-new-color`), so a substring check cannot tell it apart from the short name and a one-suffix typo stays green. Exemptions are grouped by family with a reason each; new host tokens must be registered here |
 | `node --check` | Artefact syntax |
 | `test-derive` | Runs the derivation functions headlessly: 151 keys × 4 bases × 2 schemes |
+| `test-font-scale` | Font-size merge, pure functions: host three-role source, 100% is a no-op, per-step ratios, clamping, markdown unfreeze and idempotence |
+| `test-font-unfreeze-all` | **Full-scope** unfreeze check over all 14 real markdown font tokens in `themes.mjs` (frozen leftovers / paren balance / stray literal / host-variable reference) — it catches "the rule works on the sample but not on the real data" |
+| `test-quick-pick` | Quick picker, pure functions: row set, current-item marking, action mapping, patch purity (display fields never reach preferences), subsequence filter, case folding, junk input |
+| `test-profile-dir` | Data-directory resolution: host source / env var / install-path fallback in that order, **symlinked installs**, illegal names rejected, two profiles cannot share a directory |
 
 Theme card previews, AI and palette behaviour are verified in the real UI; gates only cover what is mechanically decidable. **Switch through every theme after changing colours** — see "Known limits".
 

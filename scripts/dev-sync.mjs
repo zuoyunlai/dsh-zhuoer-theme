@@ -4,7 +4,7 @@
 // Usage: node scripts/dev-sync.mjs [--no-build] [--watch] [--profile <name>] [--dir <dir>]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readFileSync, mkdirSync, statSync, watch } from 'node:fs';
+import { cpSync, existsSync, readFileSync, mkdirSync, statSync, watch, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +45,29 @@ function sync() {
     console.error('[dev-sync] installed package not found at ' + target);
     console.error('[dev-sync] install it from the plugin market (or pass --dir/--profile) and retry.');
     return false;
+  }
+  // 符号链接安装的兜底（2026-11-29 真机 P0 的连带）：
+  // 开发态常用 `pnpm link` —— profile 里的 node_modules/dsh-zhuoer-theme 是**指向工作区**的
+  // 符号链接。这时「源」与「目标」解析到同一处，cpSync 直接报 ERR_FS_CP_EINVAL
+  // （"src and dest cannot be the same"），整个同步中断在第一个目录上。
+  // 而文件级的 copyFileSync 反而没问题（它是覆盖写，不是搬目录）。
+  // 所以：先判「目标解析后是否等于源」，等于就说明已经是符号链接安装 —— 此时**只拷文件**
+  // （目录内容本来就是同一份，不用搬），跳过目录拷贝。
+  // 注意：**必须用 realpathSync**，不能用 resolve()。
+  // resolve() 只做路径规范化，不解引用符号链接；开发态的 profile 目录里
+  // node_modules/dsh-zhuoer-theme 指向工作区，resolve 出来的两个路径仍然不同，
+  // 于是判断失效、cpSync 照样报 "src and dest cannot be the same"（实测踩过）。
+  let sameTree = false;
+  try {
+    sameTree = realpathSync(target) === realpathSync(repo);
+  } catch (e) { /* ignore */ }
+  if (sameTree) {
+    // 目标就是工作区本身：每个文件都已经是同一份，**连文件都不能拷**
+    // （cpSync 对「src 与 dest 同一文件」同样报 ERR_FS_CP_EINVAL，不只是目录）。
+    // 整个同步是空操作，直接返回成功 —— 这时改源码即生效，只需要刷新客户端。
+    console.log('[dev-sync] 目标就是工作区本身（符号链接安装）—— 无需同步，改源码即生效。');
+    console.log('[dev-sync] next: 点刷新按钮（dsh-unlag）换掉客户端 bundle；index.js / cordis.patch.yml 要重载插件或重启。');
+    return true;
   }
   const copied = [];
   for (const f of FILES) {

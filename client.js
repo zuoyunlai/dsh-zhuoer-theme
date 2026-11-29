@@ -466,7 +466,7 @@ window.__ModuleLoader__.load({
     }
 
     // 版本号唯一源：面板文案与自检回传都用它，别再出现「构建 0.1.101」这种漂移。
-    const PVERSION = '0.7.4';
+    const PVERSION = '0.7.5';
     // 诊断探针总闸：默认关闭，开启方式 localStorage['dsh-zhuoer-theme:debug'] = '1'。
     // 下面若干探针会在每次 apply 时全文档遍历 DOM、逐元素 getComputedStyle、扫 styleSheets，
     // 是「启动 / 切主题卡顿」的主要来源之一，只在排障时打开。
@@ -1161,6 +1161,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': '本次固定（刷新前不再自动换）',
         'panel.auto.pinned': '已固定到本次会话结束；刷新后恢复按时段切换',
         'panel.foot.fromMirror': '本次偏好来自宿主目录里的镜像（换实例时自动接上；底图本体不在镜像里，需要重新上传）',
+        'pick.title': '主题速选',
+        'pick.placeholder': '搜索主题、明暗、字号…',
+        'pick.empty': '没有匹配项',
+        'pick.hint.move': '移动',
+        'pick.hint.pick': '选中',
+        'pick.hint.close': '关闭',
+        'pick.group.theme': '内置主题',
+        'pick.group.custom': '自定义主题',
+        'pick.group.toggle': '显示',
+        'pick.key': '按 {key} 打开',
       },
       en: {
         'rail.ariaLabel': 'Right sidebar quick nav',
@@ -1657,6 +1667,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Pin for this session (no more auto switches until reload)',
         'panel.auto.pinned': 'Pinned until this page is reloaded; time-based switching resumes after a reload',
         'panel.foot.fromMirror': 'These settings came from the host-side mirror (picked up automatically when switching instances; the background images themselves are not mirrored — re-upload them)',
+        'pick.title': 'Quick theme picker',
+        'pick.placeholder': 'Search themes, mode, text size…',
+        'pick.empty': 'No matches',
+        'pick.hint.move': 'move',
+        'pick.hint.pick': 'apply',
+        'pick.hint.close': 'close',
+        'pick.group.theme': 'Built-in themes',
+        'pick.group.custom': 'Custom themes',
+        'pick.group.toggle': 'Display',
+        'pick.key': 'Press {key} to open',
       },
       de: {
         'rail.ariaLabel': 'Schnellnavigation in der rechten Seitenleiste',
@@ -2153,6 +2173,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Für diese Sitzung festhalten (kein automatischer Wechsel bis zum Neuladen)',
         'panel.auto.pinned': 'Bis zum Neuladen festgehalten; danach greift der Zeitwechsel wieder',
         'panel.foot.fromMirror': 'Diese Einstellungen stammen aus der Spiegeldatei im Host-Verzeichnis (wird beim Instanzwechsel automatisch übernommen; die Hintergrundbilder selbst sind nicht gespiegelt und müssen neu hochgeladen werden)',
+        'pick.title': 'Schnellthemenauswahl',
+        'pick.placeholder': 'Themes, Modus, Schriftgröße suchen…',
+        'pick.empty': 'Keine Treffer',
+        'pick.hint.move': 'bewegen',
+        'pick.hint.pick': 'anwenden',
+        'pick.hint.close': 'schließen',
+        'pick.group.theme': 'Eingebaute Themes',
+        'pick.group.custom': 'Eigene Themes',
+        'pick.group.toggle': 'Anzeige',
+        'pick.key': '{key} drücken zum Öffnen',
       },
       es: {
         'rail.ariaLabel': 'Navegación rápida de la barra lateral derecha',
@@ -2649,6 +2679,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Fijar en esta sesión (sin cambios automáticos hasta recargar)',
         'panel.auto.pinned': 'Fijado hasta recargar la página; el cambio por franja se reanuda al recargar',
         'panel.foot.fromMirror': 'Estos ajustes vienen de la copia espejo del host (se recogen automáticamente al cambiar de instancia; las imágenes de fondo no se reflejan, hay que volver a subirlas)',
+        'pick.title': 'Selector rápido de temas',
+        'pick.placeholder': 'Buscar temas, modo, tamaño de texto…',
+        'pick.empty': 'Sin coincidencias',
+        'pick.hint.move': 'mover',
+        'pick.hint.pick': 'aplicar',
+        'pick.hint.close': 'cerrar',
+        'pick.group.theme': 'Temas integrados',
+        'pick.group.custom': 'Temas personalizados',
+        'pick.group.toggle': 'Visualización',
+        'pick.key': 'Pulsa {key} para abrir',
       },
       fr: {
         'rail.ariaLabel': 'Navigation rapide de la barre latérale droite',
@@ -3145,6 +3185,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Épingler pour cette session (plus de changement automatique avant rechargement)',
         'panel.auto.pinned': 'Épinglé jusqu\'au rechargement de la page ; le changement par tranche reprend ensuite',
         'panel.foot.fromMirror': 'Ces réglages proviennent du miroir côté hôte (repris automatiquement lors d\'un changement d\'instance ; les images de fond ne sont pas copiées, il faut les renvoyer)',
+        'pick.title': 'Sélecteur de thème rapide',
+        'pick.placeholder': 'Rechercher thèmes, mode, taille du texte…',
+        'pick.empty': 'Aucune correspondance',
+        'pick.hint.move': 'déplacer',
+        'pick.hint.pick': 'appliquer',
+        'pick.hint.close': 'fermer',
+        'pick.group.theme': 'Thèmes intégrés',
+        'pick.group.custom': 'Thèmes personnalisés',
+        'pick.group.toggle': 'Affichage',
+        'pick.key': 'Appuyez sur {key} pour ouvrir',
       },
       ja: {
         'rail.ariaLabel': '右サイドバーのクイックナビ',
@@ -3641,6 +3691,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'このセッションでは固定（再読み込みまで自動切替しない）',
         'panel.auto.pinned': 'このページを再読み込みするまで固定。再読み込み後は時間帯切り替えに戻ります',
         'panel.foot.fromMirror': 'この設定はホスト側のミラーから復元されました（インスタンスを切り替えると自動で引き継ぎます。背景画像そのものはミラーされないため再アップロードが必要です）',
+        'pick.title': 'テーマクイック選択',
+        'pick.placeholder': 'テーマ・モード・文字サイズを検索…',
+        'pick.empty': '一致する項目がありません',
+        'pick.hint.move': '移動',
+        'pick.hint.pick': '適用',
+        'pick.hint.close': '閉じる',
+        'pick.group.theme': '組み込みテーマ',
+        'pick.group.custom': 'カスタムテーマ',
+        'pick.group.toggle': '表示',
+        'pick.key': '{key} で開く',
       },
       pt: {
         'rail.ariaLabel': 'Navegação rápida da barra lateral direita',
@@ -4137,6 +4197,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Fixar nesta sessão (sem mudanças automáticas até recarregar)',
         'panel.auto.pinned': 'Fixado até recarregar a página; a mudança por período retoma depois de recarregar',
         'panel.foot.fromMirror': 'Estas definições vieram da cópia espelho no host (retomadas automaticamente ao mudar de instância; as imagens de fundo não são espelhadas, é preciso voltar a carregá-las)',
+        'pick.title': 'Seletor rápido de tema',
+        'pick.placeholder': 'Procurar temas, modo, tamanho do texto…',
+        'pick.empty': 'Sem correspondências',
+        'pick.hint.move': 'mover',
+        'pick.hint.pick': 'aplicar',
+        'pick.hint.close': 'fechar',
+        'pick.group.theme': 'Temas integrados',
+        'pick.group.custom': 'Temas personalizados',
+        'pick.group.toggle': 'Exibição',
+        'pick.key': 'Pressione {key} para abrir',
       },
       ru: {
         'rail.ariaLabel': 'Быстрая навигация по правой боковой панели',
@@ -4633,6 +4703,16 @@ window.__ModuleLoader__.load({
         'panel.auto.pin': 'Закрепить на эту сессию (без автопереключения до перезагрузки)',
         'panel.auto.pinned': 'Закреплено до перезагрузки страницы; после перезагрузки снова включится переключение по времени',
         'panel.foot.fromMirror': 'Эти настройки взяты из зеркала на стороне хоста (подхватывается при смене экземпляра; сами фоновые изображения не зеркалируются — их нужно загрузить заново)',
+        'pick.title': 'Быстрый выбор темы',
+        'pick.placeholder': 'Поиск тем, режима, размера текста…',
+        'pick.empty': 'Совпадений нет',
+        'pick.hint.move': 'перемещение',
+        'pick.hint.pick': 'применить',
+        'pick.hint.close': 'закрыть',
+        'pick.group.theme': 'Встроенные темы',
+        'pick.group.custom': 'Свои темы',
+        'pick.group.toggle': 'Отображение',
+        'pick.key': 'Нажмите {key}, чтобы открыть',
       },
     }
     // <<< i18n:end <<<
@@ -6964,6 +7044,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) { /* ignore */ }
       return '';
     }
+    // 宿主三角色字号的指纹（2026-11-29 真机 P1）。
+    // 为什么需要：宿主改字号（设置页的 FontSizeRow / Cmd+= 快捷键）也会 publish() → theme/change，
+    // 但明暗偏好没变。原来只比偏好，于是这种事件被当成「回灌」丢掉 → 插件不重算。
+    // 指纹让「字号变了」也能被认出来。
+    function hostFontKey() {
+      try {
+        const sizes = zrHostFontSizes(hostThemeApi);
+        return sizes.text + '/' + sizes.code + '/' + sizes.terminal;
+      } catch (e) { return ''; }
+    }
+    let hostFontSeen = '';
     function subscribeHostChange(ctx) {
       if (hostSubscribed) return;
       // 逃生阀：localStorage 里 dsh-zhuoer-theme:mute-sync = '1' 时完全不订阅。
@@ -6979,13 +7070,20 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         if (boot && readPref().mode !== boot) writePref({ mode: boot });
       } catch (e) { /* ignore */ }
       hostPrefSeen = hostPrefRaw();
+      hostFontSeen = hostFontKey();
       try {
         ctx.on('theme/change', function () {
           try {
             const p = hostPrefRaw();
+            const fk = hostFontKey();
             // 同值 = 我们自己 overrideTokens / setTheme 引起的回灌，直接丢弃。
-            if (p === hostPrefSeen) return;
+            // 注意：**字号变化也算「变了」**（2026-11-29 真机 P1）——
+            // 宿主的 adjustFontSizes / setFontSize 也会 publish() → 发 theme/change，
+            // 但明暗偏好没变。原来这里只看偏好，于是宿主改字号时插件不重算，
+            // body 行内被宿主 presenter 覆写后，插件的缩放值就没了。
+            if (p === hostPrefSeen && fk === hostFontSeen) return;
             hostPrefSeen = p;
+            hostFontSeen = fk;
             // 宿主改明暗：① 把三态镜像回本页（否则 mode 停在旧值，resolveScheme 会盖住宿主偏好）
             // ② 必须重算 token —— 之前这里只 emitChange()，面板数字会变、画面不变。
             // 两条都放在同一个异步回调里合并，一次操作只跑一遍。
@@ -7570,6 +7668,578 @@ const HOST_TEXT_RULES = [
   ["[class*=\"_workspaceButton\"]", 14],
   ["[class*=\"_zoneSearch\"]", 13],
 ];
+    // ---- 字号并轨（2026-11-29 真机 P1）----
+    //
+    // 背景（真机量到的，见 docs/feedback-2026-11-29.md §1 E1–E6）：
+    // 宿主有一套**三角色**字号模型 `fontSizes{text, code, terminal}`，
+    // 由 ThemePresenter 以 **body 行内样式**写入：
+    //   --dsh-content-font-size（text，10–22，默认 14）
+    //   --dsh-code-font-size（code，10–16，默认 11）
+    //   --dsh-terminal-font-size（terminal，10–20，默认 13）
+    // 而插件此前另有三条互不相干的通路：
+    //   ① `:root{--dsh-content-font-size:14×k}` —— **完全无效**：
+    //      body 行内样式优先级高于 :root 规则，真机读数是 body=14px / html=18px；
+    //   ② 改写 `--dsw-font-*` 里的 px（比例式）—— 只覆盖 token 里的字面量；
+    //   ③ 用 CSSOM / 静态表把宿主的 px 字号重写成强制优先级覆盖。
+    // 结果：插件 5 档与宿主字号设置**各管各的**，同屏出现多套正文尺寸。
+    //
+    // 新的口径：**宿主的三角色值是真源，插件只做比例缩放**。
+    // 缩放后的值写回 body 的**行内样式**（与宿主同一个落点，不与它抢 :root），
+    // 于是「插件档位」与「宿主设置」叠加成一条链：
+    //   宿主设 16px → 插件 125% → 20px（夹在宿主上限 22 内）
+    //   宿主设 16px → 插件 100% → 16px
+    // 反过来宿主改字号时，插件必须**重新缩放**——靠订阅 theme/change 重算。
+    //
+    // 为什么不用 `theme.setFontSize()`：那是宿主写**用户偏好**的通道，
+    // 插件替用户改偏好会与宿主设置页互相覆盖（两处都写同一份偏好）。
+    // 插件的档位是**视图层**的缩放，不该污染用户偏好。
+
+    // 宿主的三角色规格（app.asar 取证，DSH 0.2.2-rc.5）。
+    // 与宿主 FONT_SIZE_SPECS 一致：改动时必须同步宿主的上下限。
+    const ZR_FONT_ROLES = ['text', 'code', 'terminal'];
+    const ZR_FONT_SPECS = {
+      text: { variable: '--dsh-content-font-size', min: 10, max: 22, default: 14 },
+      code: { variable: '--dsh-code-font-size', min: 10, max: 16, default: 11 },
+      terminal: { variable: '--dsh-terminal-font-size', min: 10, max: 20, default: 13 },
+    };
+
+    // 宿主默认字号（宿主没给值时的兜底）。
+    const ZR_FONT_DEFAULTS = { text: 14, code: 11, terminal: 13 };
+
+    // 宿主正文角色的「基准」：宿主自己的 delta 是 `calc(var(--dsh-content-font-size) - 14px)`，
+    // 即以 14px 为零点。这个常量必须与宿主一致（app.asar: DEFAULT_FONT_SIZE=14）。
+    const ZR_FONT_BASE = 14;
+
+    // 插件的档位倍率（pref.fontScale / 100）。
+    const ZR_FONT_SCALES = [90, 100, 110, 125, 140];
+
+    // 读宿主当前的三角色字号。
+    // 真源：theme.getTheme().fontSizes（宿主快照里的字段）。
+    // 读不到时退回宿主的默认值——宁可少放大，也不要把界面缩到不可读。
+    function zrHostFontSizes(theme) {
+      const out = {};
+      try {
+        const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
+        const src = snap && snap.fontSizes ? snap.fontSizes : null;
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+          const role = ZR_FONT_ROLES[i];
+          const spec = ZR_FONT_SPECS[role];
+          const v = src ? Number(src[role]) : NaN;
+          out[role] = (isFinite(v) && v >= spec.min && v <= spec.max)
+            ? Math.round(v)
+            : ZR_FONT_DEFAULTS[role];
+        }
+      } catch (e) {
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) out[ZR_FONT_ROLES[i]] = ZR_FONT_DEFAULTS[ZR_FONT_ROLES[i]];
+      }
+      return out;
+    }
+
+    // 按插件档位缩放宿主的三角色字号，并夹到宿主允许的范围内。
+    // 纯函数：给定宿主字号与倍率，给出缩放后的字号。
+    // 为什么夹范围：宿主 text 允许 10–22px。宿主已经设到 22px 时，插件 140% 会算出
+    // 30.8px —— 超出宿主上限，写回会被宿主当非法值处理。夹住之后宁可少放大。
+    function zrScaleFontSizes(hostSizes, scalePct) {
+      const k = (Number(scalePct) || 100) / 100;
+      const out = {};
+      for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+        const role = ZR_FONT_ROLES[i];
+        const spec = ZR_FONT_SPECS[role];
+        const base = isFinite(Number(hostSizes && hostSizes[role]))
+          ? Number(hostSizes[role])
+          : ZR_FONT_DEFAULTS[role];
+        const raw = base * k;
+        out[role] = Math.max(spec.min, Math.min(spec.max, Math.round(raw)));
+      }
+      return out;
+    }
+
+    // 把缩放后的三角色字号写成 body 的行内样式。
+    // 为什么写行内样式而不是 :root：宿主 presenter 也写 body 行内，
+    // 同处竞争时**后写者赢**。我们每次 apply 都在宿主之后写，所以最终是我们赢。
+    // 为什么不用强制优先级：行内样式本身没有这种写法（要用就得写进样式表，
+    // 反而多一条优先级债务）。棘轮门 verify:important 只认 client.js 里的
+    // 强制优先级声明计数——这里不新增。
+    // 返回写入了哪些变量（供自检与测试用）。
+    function zrApplyFontSizes(sizes) {
+      const written = [];
+      try {
+        const body = document.body;
+        if (!body || !body.style) return written;
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+          const role = ZR_FONT_ROLES[i];
+          const spec = ZR_FONT_SPECS[role];
+          const px = Number(sizes && sizes[role]);
+          if (!isFinite(px)) continue;
+          body.style.setProperty(spec.variable, px + 'px');
+          written.push(spec.variable);
+        }
+      } catch (e) { /* ignore */ }
+      return written;
+    }
+
+    // 撤掉我们对 body 行内字号的接管：把三个变量**还原成宿主的原值**。
+    // 为什么必须还原：插件卸载 / 档位回到 100% 时，body 上不能留着我们的行内样式——
+    // 宿主下一次 presenter 写入会覆盖，但那是「碰巧」；我们主动还原才是确定行为。
+    function zrRestoreFontSizes(hostSizes) {
+      try {
+        const body = document.body;
+        if (!body || !body.style) return;
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+          const role = ZR_FONT_ROLES[i];
+          const spec = ZR_FONT_SPECS[role];
+          const v = Number(hostSizes && hostSizes[role]);
+          body.style.setProperty(spec.variable, (isFinite(v) ? Math.round(v) : ZR_FONT_DEFAULTS[role]) + 'px');
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // ---- markdown 字体 token：把冻结的 delta 还原成 var() 引用 ----
+    //
+    // 现象（真机 E5）：宿主自己的 markdown 字体 token 是这样定义的
+    //   --dsw-font-markdown-base: var(--dsh-content-font-size,14px) / calc(24px + var(--dsh-content-font-delta)) …
+    //   --dsw-font-markdown-h1:   700 calc(21px + var(--dsh-content-font-delta)) / calc(30px + var(--dsh-content-font-delta)) …
+    // 而 themes.mjs（主题色唯一真源）里存的是**冻结副本**：
+    //   14px / calc(24px + calc(14px - 14px)) …
+    //   700 calc(21px + calc(14px - 14px)) / calc(30px + calc(14px - 14px)) …
+    // `calc(14px - 14px)` 恒等于 0 —— 也就是说插件的 markdown 字号**永远不跟随**宿主 delta。
+    // 真机对照：宿主把正文角色改成 16px → 气泡 14→16px 跟随，markdown 纹丝不动。
+    //
+    // 修法：运行时把冻结副本还原成宿主那种 var() 形式。
+    // 为什么在运行时做而不在 themes.mjs 里改：themes.mjs 是外部真源（由 Zhuoer 上游整理而来），
+    // 改它会让「主题色真源」与上游脱钩；而且还原规则要跟着宿主演进，
+    // 放在运行时更好对齐——这里用宿主当前的定义形态作为还原目标。
+    //
+    // 替换表按**整段**匹配，不做嵌套替换。
+    // 为什么：themes.mjs 里的次级字号与次级 delta 是**嵌套**的
+    //   min(calc(14px - 1px), max(13px, calc(14px - 2px)))
+    //   /calc(22px + calc(min(calc(14px - 1px), max(13px, calc(14px - 2px))) - 13px))
+    // 逐个替换会破坏括号配对（实测：先换 min(...) 会让外层 calc 少一个左括号；
+    // 先换外层 calc 又会让内层的 min 留着）。整段匹配没有这个问题。
+    // 三条形态来自 themes.mjs 的真实值（12 套主题 × 两态都验过，形态一致）。
+    //
+    // 纯函数：给定 token 值，返回还原后的值。
+    function zrUnfreezeFontDelta(value) {
+      let v = String(value == null ? '' : value);
+      if (!v) return v;
+      // ① 表格那一族：次级字号 + 次级 delta（整段，含中间的 "/calc(22px + …)"）
+      v = v.replace(
+        /min\(calc\(14px - 1px\), max\(13px, calc\(14px - 2px\)\)\)\/calc\(22px \+ calc\(min\(calc\(14px - 1px\), max\(13px, calc\(14px - 2px\)\)\) - 13px\)\)/g,
+        'var(--dsh-content-font-size-secondary,13px)/calc(22px + var(--dsh-content-font-delta-secondary,0px))');
+      // ② 主 delta：calc(14px - 14px)
+      v = v.replace(/calc\(14px - 14px\)/g, 'var(--dsh-content-font-delta)');
+      // ③ 主字号：独立出现的 14px（前面不是 calc( 且后面不是 - ）
+      v = v.replace(/(^|[\s\/])14px(?=[\s\/]|$)/g, '$1var(--dsh-content-font-size,14px)');
+      return v;
+    }
+
+    // 对一组 token 做 markdown 字体解冻。
+    // 只动 --dsw-font-markdown-* 与 --dsw-font-markdown 家族：
+    // 别的 token 里的 14px 是真值（如 --dsw-font-xxxs-11 的 11px、间距），不能碰。
+    function zrUnfreezeFontTokens(tokens) {
+      const out = {};
+      for (const k of Object.keys(tokens)) {
+        if (!/^--dsw-font-markdown/.test(k)) { out[k] = tokens[k]; continue; }
+        // *-font-family 那些只有字体族，没有字号，别动。
+        if (/-font-family$/.test(k)) { out[k] = tokens[k]; continue; }
+        out[k] = zrUnfreezeFontDelta(tokens[k]);
+      }
+      return out;
+    }
+    // ---- 主题速选（Cmd/Ctrl+K，2026-11-29 批次 D / 评审 S2）----
+    //
+    // 为什么要有：面板里 20+ 个设置项挤在六段抽屉里，没有搜索、没有快捷键。
+    // 全仓原本只有一个 keydown（编辑器抽屉内）。对每天用 4 小时的人，
+    // 「换主题」这个最高频动作要点 4–5 次（设置 → 分区 → 卡片）。
+    // 速选把它压成一次按键。
+    //
+    // 为什么不用宿主的 shortcuts 服务：那条路要 ctx.inject(['shortcuts'])，
+    // 宿主版本变化时可能拿不到；而且快捷键服务要处理平台差异（primary 修饰键）。
+    // 这里直接监听 document 的 keydown —— 插件的编辑器抽屉已经是这个做法（见 22-editor.js），
+    // 少一条依赖、少一个静默失效的点。
+    //
+    // 键位：Cmd+K（macOS）/ Ctrl+K（其它）。避让：
+    //   - 输入框/可编辑区里不抢（那是用户正在打字）；
+    //   - 中文输入法组词中不抢（isComposing）；
+    //   - 已经打开时按同一个键是「关闭」而不是「再开一个」。
+    //   - Escape 关闭，上下键移动，Enter 选中。
+    //
+    // 覆盖范围：12 套内置主题 + 自定义主题 + 明暗三态 + 纯配色 + 强调色 + 字号档。
+    // 不改任何现有偏好结构 —— 全部走既有的 writePref 通路。
+
+    const ZR_PICK_KEY = 'k';
+    // 速选面板的行：每行一个动作。动作类型决定写哪个偏好字段。
+    // 纯数据 + 纯函数，好测。
+    function zrPickRows(pref) {
+      const rows = [];
+      const p = pref || {};
+      const customs = Array.isArray(p.customThemes) ? p.customThemes : [];
+      // ① 主题（内置）
+      for (let i = 0; i < THEME_IDS.length; i++) {
+        const id = THEME_IDS[i];
+        const def = THEMES[id];
+        const raw = String((def && def.label) || id);
+        const label = raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
+        rows.push({ kind: 'theme', id: id, label: label, group: 'theme', on: p.theme === id });
+      }
+      // ② 自定义主题
+      for (let i = 0; i < customs.length; i++) {
+        const c = customs[i];
+        if (!c || !c.id) continue;
+        rows.push({ kind: 'theme', id: c.id, label: c.label || c.id, group: 'custom', on: p.theme === c.id });
+      }
+      // ③ 明暗三态
+      const modes = [['light', 'panel.theme.optLight'], ['dark', 'panel.theme.optDark'], ['auto', 'panel.theme.optAuto']];
+      for (let i = 0; i < modes.length; i++) {
+        rows.push({ kind: 'mode', value: modes[i][0], label: t(modes[i][1]), group: 'mode', on: p.mode === modes[i][0] });
+      }
+      // ④ 纯配色模式（开关）
+      rows.push({ kind: 'pureColor', value: !p.pureColor, label: t('panel.pure.title'), group: 'toggle', on: p.pureColor === true });
+      // ⑤ 字号档
+      for (let i = 0; i < ZR_FONT_SCALES.length; i++) {
+        const v = ZR_FONT_SCALES[i];
+        rows.push({ kind: 'fontScale', value: v, label: t('panel.type.sizeRow') + ' ' + v + '%', group: 'font', on: p.fontScale === v });
+      }
+      return rows;
+    }
+
+    // 速选里的模糊过滤：子序列匹配（按顺序出现即可，不要求连续）。
+    // 为什么不用复杂算法：主题名都很短（2–5 个字），子序列匹配已经够用，
+    // 而且对中文友好（逐字匹配）。
+    function zrPickFilter(rows, query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return rows;
+      const out = [];
+      for (let i = 0; i < rows.length; i++) {
+        const hay = String(rows[i].label || '').toLowerCase();
+        let pos = 0;
+        let ok = true;
+        for (let k = 0; k < q.length; k++) {
+          const at = hay.indexOf(q[k], pos);
+          if (at < 0) { ok = false; break; }
+          pos = at + 1;
+        }
+        if (ok) out.push(rows[i]);
+      }
+      return out;
+    }
+
+    // 行 → 偏好补丁（纯函数，好测）。
+    // 返回 null 表示这一行不产生偏好变更。
+    function zrPickAction(row) {
+      if (!row) return null;
+      if (row.kind === 'theme') return { theme: row.id };
+      if (row.kind === 'mode') return { mode: row.value };
+      if (row.kind === 'pureColor') return { pureColor: row.value === true };
+      if (row.kind === 'fontScale') return { fontScale: row.value };
+      return null;
+    }
+    // ---- 主题速选的 UI 与挂载（2026-11-29 批次 D / 评审 S2）----
+    //
+    // 结构：17-quick-pick.js 给的是纯逻辑（行 / 过滤 / 动作），
+    // 这里给的是渲染与挂载。两边分开是为了让逻辑能无头测。
+    //
+    // 挂载方式：宿主没有全局 overlay 槽，但有 `shell.overlay`（list 型，帧级浮层，
+    // 右栏导航就挂在上面）。速选同样挂它 —— 好处是不需要自己往 body 里插节点，
+    // 宿主会处理层级与生命周期。
+    //
+    // 为什么不挂成 settings.section 的一部分：速选要在**任何页面**都能唤起
+    // （不进设置页也能用），而 settings.section 只在设置页里渲染。
+    //
+    // 样式：与面板同一套排版规则（字号 11/12/13、圆角 2/4/8、间距偶数），
+    // 颜色全部走 token（零色值）。样式写在 ZR_PICK_CSS 里，与 PANEL_CSS 并列。
+
+    const ZR_PICK_CSS = [
+      // 遮罩：固定铺满视口，点击空白关闭。半透明压暗背景，让浮层成为焦点。
+      '.zp-pk-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.32);',
+      'display:flex;align-items:flex-start;justify-content:center;padding-top:12vh;',
+      'font-size:13px;line-height:1.5;}',
+      // 面板本体
+      '.zp-pk{width:min(520px,92vw);max-height:70vh;display:flex;flex-direction:column;gap:0;',
+      'background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);',
+      'border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.28);overflow:hidden;',
+      'color:var(--dsw-alias-label-primary);}',
+      // 搜索框
+      '.zp-pk-in{width:100%;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);',
+      'background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);',
+      'font:inherit;font-size:13px;padding:12px 14px;outline:none;}',
+      '.zp-pk-in::placeholder{color:var(--dsw-alias-label-tertiary);}',
+      // 结果列表
+      '.zp-pk-list{overflow-y:auto;padding:6px;min-height:0;}',
+      '.zp-pk-g{padding:8px 8px 4px;font-size:11px;font-weight:600;',
+      'color:var(--dsw-alias-label-tertiary);letter-spacing:.02em;}',
+      '.zp-pk-i{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;',
+      'border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);',
+      'font:inherit;font-size:13px;text-align:left;cursor:pointer;}',
+      '.zp-pk-i:hover{background:var(--dsw-alias-interactive-bg-hover);}',
+      '.zp-pk-i[aria-selected="true"]{background:var(--dsw-alias-interactive-bg-hover-accent);',
+      'box-shadow:inset 2px 0 0 var(--dsw-alias-brand-primary);}',
+      '.zp-pk-i:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px;}',
+      // 当前生效的那一项：右侧一个圆点
+      '.zp-pk-on{margin-left:auto;width:6px;height:6px;border-radius:999px;flex:0 0 auto;',
+      'background:var(--dsw-alias-brand-primary);}',
+      // 底部提示
+      '.zp-pk-ft{padding:8px 12px;border-top:1px solid var(--dsw-alias-border-l1);',
+      'font-size:11px;color:var(--dsw-alias-label-tertiary);display:flex;gap:12px;flex-wrap:wrap;}',
+      '.zp-pk-ft-i{display:inline-flex;align-items:center;gap:4px;}',
+      '.zp-pk-ft-t{margin-left:2px;}',
+      '.zp-pk-kbd{display:inline-block;padding:0 4px;border:1px solid var(--dsw-alias-border-l2);',
+      'border-radius:4px;font-size:10px;line-height:16px;}',
+      '.zp-pk-empty{padding:18px 12px;text-align:center;font-size:12px;',
+      'color:var(--dsw-alias-label-tertiary);}',
+    ].join('');
+
+    // 速选面板组件。
+    // props: { onClose }
+    function QuickPick(props) {
+      const useState = React.useState;
+      const useEffect = React.useEffect;
+      const useRef = React.useRef;
+      const useMemo = React.useMemo;
+
+      const [query, setQuery] = useState('');
+      const [sel, setSel] = useState(0);
+      const inputRef = useRef(null);
+      const listRef = useRef(null);
+
+      // 每次打开都重新读一遍偏好：速选是「当前状态」的直接操作面，
+      // 打开时必须反映最新值（面板可能已经改过、别的实例也可能改过）。
+      const rows = useMemo(function () {
+        return zrPickFilter(zrPickRows(readPref()), query);
+      }, [query]);
+
+      useEffect(function () {
+        try { if (inputRef.current) inputRef.current.focus(); } catch (e) { /* ignore */ }
+      }, []);
+
+      // 选中项变化时把它滚进视野（长列表时尤其重要）。
+      useEffect(function () {
+        try {
+          var el = listRef.current;
+          if (!el) return;
+          var node = el.querySelector('[aria-selected="true"]');
+          if (node && node.scrollIntoView) node.scrollIntoView({ block: 'nearest' });
+        } catch (e) { /* ignore */ }
+      }, [sel, query]);
+
+      const commit = function (row) {
+        if (!row) return;
+        var patch = zrPickAction(row);
+        if (!patch) return;
+        // 全部走既有的 writePref 通路：写盘、推镜像、重算 token 都由它负责。
+        try { writePref(patch); } catch (e) { /* ignore */ }
+        try { emitChange(); } catch (e) { /* ignore */ }
+        try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
+      };
+
+      const onKeyDown = function (ev) {
+        if (ev.key === 'Escape') {
+          if (ev.isComposing) return;
+          ev.preventDefault();
+          try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
+          return;
+        }
+        if (ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          setSel(function (v) { return rows.length ? Math.min(rows.length - 1, v + 1) : 0; });
+          return;
+        }
+        if (ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          setSel(function (v) { return rows.length ? Math.max(0, v - 1) : 0; });
+          return;
+        }
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commit(rows[sel]);
+        }
+      };
+
+      // 分组标题：只在某组第一项出现时显示。
+      var lastGroup = '';
+      var items = [];
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (row.group !== lastGroup) {
+          lastGroup = row.group;
+          items.push(h('div', { className: 'zp-pk-g', key: 'g' + i }, zrPickGroupLabel(row.group)));
+        }
+        items.push(h('button', {
+          className: 'zp-pk-i',
+          key: 'r' + i,
+          type: 'button',
+          role: 'option',
+          'aria-selected': i === sel ? 'true' : 'false',
+          onClick: function (r) { return function () { commit(r); }; }(row),
+          onMouseEnter: function (n) { return function () { setSel(n); }; }(i),
+        }, h('span', null, row.label), row.on ? h('span', { className: 'zp-pk-on', 'aria-hidden': 'true' }) : null));
+      }
+      if (!rows.length) {
+        items.push(h('div', { className: 'zp-pk-empty', key: 'empty' }, t('pick.empty')));
+      }
+
+      return h('div', {
+        className: 'zp-pk-mask',
+        onMouseDown: function (ev) {
+          // 点遮罩关闭；点面板本体不关（mousedown 冒泡到这里时要判断目标）。
+          if (ev.target !== ev.currentTarget) return;
+          try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
+        },
+      }, h('div', { className: 'zp-pk', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('pick.title'), onKeyDown: onKeyDown },
+        h('input', {
+          className: 'zp-pk-in',
+          ref: inputRef,
+          type: 'text',
+          value: query,
+          placeholder: t('pick.placeholder'),
+          'aria-label': t('pick.title'),
+          onChange: function (ev) { setQuery(ev.target.value); setSel(0); },
+        }),
+        h('div', { className: 'zp-pk-list', ref: listRef, role: 'listbox', 'aria-label': t('pick.title') }, items),
+        // 底部提示：kbd 是 React 元素，必须作为**数组子节点**传，不能用字符串 + 拼
+        // （拼了会渲染成 "[object Object]"，真机实测踩过）。
+        h('div', { className: 'zp-pk-ft' },
+          h('span', { className: 'zp-pk-ft-i' },
+            h('span', { className: 'zp-pk-kbd' }, '↑'),
+            h('span', { className: 'zp-pk-kbd' }, '↓'),
+            h('span', { className: 'zp-pk-ft-t' }, t('pick.hint.move'))
+          ),
+          h('span', { className: 'zp-pk-ft-i' },
+            h('span', { className: 'zp-pk-kbd' }, 'Enter'),
+            h('span', { className: 'zp-pk-ft-t' }, t('pick.hint.pick'))
+          ),
+          h('span', { className: 'zp-pk-ft-i' },
+            h('span', { className: 'zp-pk-kbd' }, 'Esc'),
+            h('span', { className: 'zp-pk-ft-t' }, t('pick.hint.close'))
+          )
+        )
+      ));
+    }
+
+    // 分组标题的文案。
+    function zrPickGroupLabel(group) {
+      if (group === 'theme') return t('pick.group.theme');
+      if (group === 'custom') return t('pick.group.custom');
+      if (group === 'mode') return t('panel.theme.modeRow');
+      if (group === 'toggle') return t('pick.group.toggle');
+      if (group === 'font') return t('panel.type.sizeRow');
+      return '';
+    }
+    // ---- 主题速选的挂载（2026-11-29 批次 D / 评审 S2）----
+    //
+    // 挂在 `shell.overlay`（list 型帧级浮层，右栏导航就挂它）。
+    // 为什么用这个槽而不是自己往 body 插节点：宿主管层级与生命周期，
+    // 插件不用操心「浮层被谁盖住」「卸载时怎么摘干净」。
+    //
+    // 快捷键：Cmd/Ctrl+K。为什么不用宿主的 shortcuts 服务：
+    //   那条路要 ctx.inject(['shortcuts'])，宿主版本变化时可能拿不到；
+    //   而且快捷键服务要处理平台差异（primary 修饰键）。
+    //   这里直接监听 document 的 keydown —— 编辑器抽屉已经是这个做法（见 22-editor.js），
+    //   少一条依赖、少一个静默失效的点。
+    //
+    // 避让规则（每条都有理由）：
+    //   - 输入框/可编辑区里不抢：那是在打字，Cmd+K 在多数编辑器里是别的功能；
+    //   - 中文输入法组词中不抢（isComposing）：组词时的按键不是快捷键；
+    //   - 已打开时按同一个键是「关闭」：符合「再按一次退出」的直觉。
+    function zrMountQuickPick(ctx, ReactLib) {
+      const h = ReactLib.createElement;
+      const useState = ReactLib.useState;
+      const useEffect = ReactLib.useEffect;
+      let disposed = false;
+      // 浮层是否打开：用一个模块级状态驱动「开/关」。
+      // 为什么不用 React state：浮层的开关由键盘事件驱动，而键盘监听在 effect 外；
+      // 用模块级 setter + 一个订阅者把变化推给浮层组件，最省事。
+      let open = false;
+      const subs = new Set();
+      const notify = function () { subs.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } }); };
+      const setOpen = function (v) {
+        open = v === true;
+        notify();
+      };
+
+      // ---- 浮层组件（挂进 shell.overlay）----
+      function PickOverlay(props) {
+        const [on, setOn] = useState(open);
+        useEffect(function () {
+          const fn = function () { setOn(open); };
+          subs.add(fn);
+          return function () { subs.delete(fn); };
+        }, []);
+        // 诊断：把挂载与开合状态写到 html 属性上。
+        // 为什么需要它：这个组件「关闭时返回 null」，DOM 里什么都看不到 ——
+        // 真机排查时分不清「没挂载」和「挂载了但没打开」。一个属性把两者分开。
+        useEffect(function () {
+          try { document.documentElement.setAttribute('data-zr-pick-mounted', '1'); } catch (e) { /* ignore */ }
+        }, []);
+        try {
+          document.documentElement.setAttribute('data-zr-pick-open', on ? '1' : '0');
+          document.documentElement.setAttribute('data-zr-pick-subs', String(subs.size));
+        } catch (e) { /* ignore */ }
+        if (!on) return null;
+        return h(QuickPick, { onClose: function () { setOpen(false); } });
+      }
+
+      // ---- 样式注入（一次性）----
+      try {
+        const id = STYLE_ID + '-pick';
+        let el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('style');
+          el.id = id;
+          document.head.appendChild(el);
+        }
+        if (el.__zrCss !== ZR_PICK_CSS) {
+          el.textContent = ZR_PICK_CSS;
+          el.__zrCss = ZR_PICK_CSS;
+        }
+      } catch (e) { /* 样式失败不影响功能 */ }
+
+      // ---- 槽注册 ----
+      try {
+        ctx.slots.inject('shell.overlay', function () {
+          return ctx.slots.register({
+            name: 'shell.overlay',
+            id: 'dsh-zhuoer-theme-pick',
+            order: 310,
+            label: function () { return t('pick.title'); },
+          }, function (props) {
+            return h(PickOverlay, props || {});
+          });
+        });
+      } catch (e) {
+        try { console.warn('[zhuoer-theme] quick pick failed to mount:', (e && e.message) || e); } catch (e2) { /* ignore */ }
+      }
+
+      // ---- 快捷键 ----
+      const onKey = function (ev) {
+        try {
+          if (!ev || ev.isComposing) return;
+          const key = String(ev.key || '').toLowerCase();
+          if (key !== ZR_PICK_KEY) return;
+          // Cmd（macOS）或 Ctrl（其它）。Shift/Alt 不参与 —— 加了就容易误触。
+          const primary = ev.metaKey || ev.ctrlKey;
+          if (!primary || ev.altKey || ev.shiftKey) return;
+          // 可编辑区里不抢。
+          const el = ev.target;
+          if (el) {
+            const tag = String(el.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable) return;
+          }
+          ev.preventDefault();
+          ev.stopPropagation();
+          setOpen(!open);
+        } catch (e) { /* ignore */ }
+      };
+      try {
+        document.addEventListener('keydown', onKey, true);
+      } catch (e) { /* ignore */ }
+
+      return function () {
+        disposed = true;
+        try { document.removeEventListener('keydown', onKey, true); } catch (e) { /* ignore */ }
+        try { subs.clear(); } catch (e) { /* ignore */ }
+      };
+    }
     // 主题底图：静态资源走插件自己的 assets 路由（同 FONT_BASE），不再内联 base64。
     // 注意：宿主的插件资源路由只服务启动时已存在的文件，新增图片必须重启 DSH 才可访问。
     // dash（琥珀）自 P2 起用矢量底纹：同名前缀保留 .webp 旧文件便于回滚，映射指到 .svg。
@@ -8420,6 +9090,30 @@ function applyTokens(theme, prefIn) {
       const scheme = resolveScheme(pref.mode, theme);
       liveScheme = scheme;
       const tokens = Object.assign({}, tokensForPref(pref, scheme));
+      // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
+      // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
+      // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色
+      // 改成 16px，气泡跟着变，markdown 纹丝不动。
+      // 这里还原成宿主那种 var() 形式（见 16-font-scale.js 的 zrUnfreezeFontDelta）。
+      Object.assign(tokens, zrUnfreezeFontTokens(tokens));
+      // 补齐宿主已定义、插件却没建模的三个 markdown 代码字体 token（真机 E6）。
+      // 宿主自己的定义（app.asar 取证）：
+      //   --dsw-font-markdown-code:        calc(12px + var(--dsh-code-font-delta)) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      //   --dsw-font-markdown-code-block:   var(--dsh-code-font-size,11px) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      //   --dsw-font-markdown-code-block-small: var(--dsh-code-font-size,11px) / calc(16px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      // 插件没建模 → 这三个 token 走宿主默认（body{} 里的定义），而宿主默认写死了 11px/12px，
+      // 于是代码块与行内代码的字号**不随任何一边变**（真机实测：125% 档下代码块恒 11px）。
+      // 建模成 var() 形式后，代码块字号跟宿主的 code 角色走，插件的 code 档也能影响它。
+      // 只在缺失时补，不覆盖主题里已有的定义。
+      if (tokens['--dsw-font-markdown-code'] === undefined) {
+        tokens['--dsw-font-markdown-code'] = 'calc(12px + var(--dsh-code-font-delta)) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
+      if (tokens['--dsw-font-markdown-code-block'] === undefined) {
+        tokens['--dsw-font-markdown-code-block'] = 'var(--dsh-code-font-size,11px) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
+      if (tokens['--dsw-font-markdown-code-block-small'] === undefined) {
+        tokens['--dsw-font-markdown-code-block-small'] = 'var(--dsh-code-font-size,11px) / calc(16px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
       // 首屏底色回传：服务端靠它在首绘前刷画布（见 zrReportBootColors 的注释）。
       try { zrReportBootColors(pref); } catch (e) { /* ignore */ }
       // 排障：自定义主题生效时把真实 token 表上报一次（每页一次，常态零开销）。
@@ -8444,10 +9138,20 @@ function applyTokens(theme, prefIn) {
       }
       // 字号缩放（替代 body{zoom}）：只放大 --dsw-font-* 里的 px，不动布局宽高。
       // 这样侧栏把手仍在原位，宿主拖拽的坐标对账不会错。
+      //
+      // markdown 家族**跳过**这条通路（2026-11-29 真机 P1）：
+      // 解冻后 markdown token 里的基准字号已经是 `var(--dsh-content-font-size,14px)`，
+      // 而 delta 由宿主按 body 行内字号现算 —— 缩放已经由 zrApplyFontSizes 那条通路
+      // （写 body 行内字号）统一施加了。这里再乘一遍就是**双重放大**：
+      // 真机 125% 档下 markdown 正文会到 14×1.25×1.25 ≈ 21.9px。
+      // 非 markdown 的字体 token（--dsw-font-s-14 之类）仍是字面量 px，
+      // 它们不读宿主的三个角色变量，所以照旧按比例放大。
       const fsK = (pref.fontScale && pref.fontScale !== 100) ? (pref.fontScale / 100) : 1;
       if (fsK !== 1) {
         Object.keys(tokens).forEach(function (key) {
           if (!/^--dsw-font/.test(key)) return;
+          // markdown 家族已由宿主 delta 统一缩放，这里不重复乘。
+          if (/^--dsw-font-markdown/.test(key)) return;
           const v = String(tokens[key]);
           tokens[key] = v.replace(/(\d+(?:\.\d+)?)px/g, function (m, n) {
             // B3：拍到 1/dpr 栅格，别留两位小数（16.1px 在 125% 下是 20.125 设备像素）。
@@ -9035,21 +9739,28 @@ function applyTokens(theme, prefIn) {
         ZR_SCALE = 1;
         // body{zoom} 已弃用：它会把布局坐标整体乘一个数，而宿主的侧栏拖拽是按 clientX 与列宽
         // 直接比较的，zoom≠1 时命中判定和宽度写回全部错位（表现为「点不中把手、拖的却是中栏」）。
-        // 现在改用两条不改变布局坐标的通路：① 下面把 --dsw-font-* 里的 px 按比例放大；
-        // ② 给宿主的 --dsh-content-font-* 变量赋值（宿主自己就用它算行高）。
+        //
+        // 字号缩放现在只有**一条**通路：宿主的三角色字号模型（见 16-font-scale.js）。
+        // 原来这里是三条，其中两条是坏的：
+        //   ① `:root{--dsh-content-font-size:14×k}` —— **完全无效**。宿主 presenter 把同一批
+        //      变量以 **body 行内样式**写入，行内样式压过 :root 规则。真机读数：
+        //      body 计算值 14px、html 计算值 18px —— 同一个变量两个值，气泡与代码块没跟上。
+        //   ② 改写 `--dsw-font-*` 里的 px（比例式）—— 只覆盖 token 里的字面量，
+        //      而 markdown token 里冻着 `calc(14px - 14px)`（见 themes.mjs），
+        //      宿主改字号时 delta 变了、插件的 markdown 不动。
+        // 现在：读宿主 fontSizes → 按档位缩放 → 写回 body 行内样式（与宿主同一个落点）。
+        // 档位回到 100% 时写回宿主原值，等于完全不接管。
+        //
+        // 注意：宿主 presenter 也会写 body 行内这三个变量（每次 theme/change）。
+        // 同一处竞争时**后写者赢** —— 我们每次 apply 都在宿主之后写，所以最终是我们赢；
+        // 而宿主改字号会触发 theme/change → 插件重算 → 我们的缩放值重新落一次。
+        const hostFontSizes = zrHostFontSizes(theme);
         if (pref.fontScale && pref.fontScale !== 100) {
-          const kk = pref.fontScale / 100;
-          fxCss += ':root{'
-            // B3：不再交给 calc 保留小数，直接算成 px 并拍到 1/dpr 栅格。
-            // 原来交给 CSS 去乘（基准 14px × 缩放系数），1.15 时得 16.1px，125% 缩放下是 20.125 设备像素：行盒上下边各带 0.125 的
-            // （注释里刻意不写出那个函数名与像素字面量：本门扫的是整个 bundle 文本，写进注释也会判红。）
-            // 分数，正文行数与输入框自增高会各自取整到不同侧，看起来就是轻微抖动（上游 PTC #45）。
-            // delta 的语义是「与基准字号的像素差」，所以也按 px 落，别再写回乘数。
-            + '--dsh-content-font-size:' + zrQ(14 * kk, zrDpr()) + 'px;'
-            + '--dsh-content-font-size-secondary:' + zrQ(13 * kk, zrDpr()) + 'px;'
-            + '--dsh-content-font-delta:' + (Math.round((zrQ(14 * kk, zrDpr()) - 14) * 100) / 100) + 'px;'
-            + '--dsh-content-font-delta-secondary:' + (Math.round((zrQ(13 * kk, zrDpr()) - 13) * 100) / 100) + 'px;'
-            + '}';
+          const scaled = zrScaleFontSizes(hostFontSizes, pref.fontScale);
+          zrApplyFontSizes(scaled);
+        } else {
+          // 回到 100%（或没设）：把 body 行内还原成宿主原值，不留接管痕迹。
+          zrRestoreFontSizes(hostFontSizes);
         }
         // 对话正文宽度：宿主 CSS 是 var(--dsh-chat-user-width, clamp(...))，所以只要给这个变量赋值，
         // 就完全绕过它那套「按中栏宽度自我测量」的公式（实测那个公式会把宽度锁在下限附近）。
@@ -13819,6 +14530,12 @@ function applyTokens(theme, prefIn) {
             if (typeof ctx.inject === 'function') ctx.inject(need, boot); else boot();
           } catch (e) { /* ignore */ }
           const disposeResizeHint = setupResizeHint();
+          // 主题速选（Cmd/Ctrl+K）：挂 shell.overlay + 全局 keydown（见 19-quick-pick-mount.js）。
+          // 与右侧栏导航一样只在 effect 里挂一次。
+          let disposeQuickPick = function () {};
+          try {
+            disposeQuickPick = zrMountQuickPick(ctx, React) || function () {};
+          } catch (e) { /* 速选不可用不影响主题 */ }
           const onMedia = function () { apply(); };
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) { /* ignore */ }
@@ -13865,7 +14582,9 @@ function applyTokens(theme, prefIn) {
             try { if (mq && mq.removeEventListener) mq.removeEventListener('change', onMedia); } catch (e) { /* ignore */ }
             try { disposeLayer(); } catch (e) { /* ignore */ }
             try { disposeResizeHint(); } catch (e) { /* ignore */ }
+            try { disposeQuickPick(); } catch (e) { /* ignore */ }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) { /* ignore */ }
+            try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) { /* ignore */ }
             // 插件卸载/HMR：观察器与去抖/合并定时器都要断开，否则会继续挂在 document.body 上。
             try { clearTimeout(zrSkinT); zrSkinT = 0; } catch (e) { /* ignore */ }
             try { clearTimeout(lateProbeTimer); lateProbeTimer = 0; } catch (e) { /* ignore */ }

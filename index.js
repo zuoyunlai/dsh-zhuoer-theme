@@ -110,12 +110,31 @@ function dshHome() {
 }
 
 // 当前 profile 名（拿不到就空串）。
-// 为什么自己推而不是问宿主：宿主把 profile 放在 $DSH_HOME/profiles/<name> 下，
-// 而 profile 目录**不是**独立的 DSH_HOME（没有 per-profile 的 HOME 环境变量），
-// 宿主也没有把 profile 名暴露成服务（profileContext 里没有这一项）。
-// 插件自己被装在 <profile>/node_modules/dsh-zhuoer-theme/ 里——从自己的安装路径
-// 反推最稳，也不给宿主加新接口。
-export function zrProfileName(moduleUrl) {
+//
+// 真源顺序（2026-11-29 真机复现后重排）：
+//   ① 宿主给的 profileContext.name —— 权威，宿主自己知道自己在跑哪个 profile；
+//   ② 环境变量 DSH_PROFILE —— 宿主启动时设的，与 profileContext 同源但更早可得；
+//   ③ 从插件自己的安装路径反推 —— **只在前两条都没有时**才用，且只认
+//      <DSH_HOME>/profiles/<name>/node_modules/<pkg>/ 这一种形状。
+//
+// 为什么把路径反推降到第三位（2026-11-29 真机 P0）：
+//   开发态（`pnpm link` / 符号链接安装）下，插件的真实路径是**工作区**，
+//   形如 E:\Documents\...\dsh-zhuoer-theme\index.js —— 里面没有 node_modules 这一段，
+//   形状不匹配 → 反推返回空串 → 回落全局目录 → desktop 与 web 两个实例共用一份镜像，
+//   0.7.4 的 M2b（按 profile 分目录）在开发态等于没做。
+//   真机实测：桌面实例点一次字号档，pref.json 写进的是全局目录，
+//   profiles/desktop 与 profiles/web 两份都停在原地没动。
+//
+// 为什么不让宿主加新接口：profileContext 本来就有（name = options.profile），
+// 宿主侧不需要改一行；插件侧多读一次即可。
+export function zrProfileName(moduleUrl, ctx, env) {
+  // ① 宿主给的 profileContext.name（权威）
+  const fromCtx = zrProfileFromContext(ctx);
+  if (fromCtx) return fromCtx;
+  // ② 环境变量 DSH_PROFILE
+  const fromEnv = zrProfileFromEnv(env);
+  if (fromEnv) return fromEnv;
+  // ③ 路径反推（兜底）
   try {
     const raw = String(moduleUrl || import.meta.url);
     // 两种输入都收：import.meta.url 是 file:// URL，测试与调用方可能直接给原生路径。
@@ -126,10 +145,45 @@ export function zrProfileName(moduleUrl) {
     // <DSH_HOME>/profiles/<name>/node_modules/<pkg>/... → <name>
     const profile = parts[i - 1];
     if (parts[i - 2] !== 'profiles') return '';
-    return /^[A-Za-z0-9._-]{1,64}$/.test(profile) ? profile : '';
+    return zrValidProfileName(profile) ? profile : '';
   } catch (e) { return ''; }
 }
 
+// profile 名的合法性：只允许字母数字点下划线连字符，长度 1–64。
+// 为什么要卡：profile 名会拼进文件路径，放任特殊字符就是路径穿越。
+function zrValidProfileName(name) {
+  return typeof name === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(name);
+}
+
+// 从宿主的 profileContext 取 profile 名。
+// ctx.profileContext 是宿主在 profile 启动时提供的服务（name = options.profile），
+// 只有一个字段对本插件有用：`name`。
+// 注意 ctx.<service> 是 Proxy，未 inject 时直接访问会抛 —— 必须包在 try 里，
+// 且优先用 ctx.get()（它对缺失的服务返回 undefined 而不抛）。
+export function zrProfileFromContext(ctx) {
+  try {
+    if (!ctx) return '';
+    let pc = null;
+    try { pc = typeof ctx.get === 'function' ? ctx.get('profileContext') : null; } catch (e) { pc = null; }
+    if (!pc) {
+      try { pc = ctx.profileContext; } catch (e) { pc = null; }
+    }
+    if (!pc) return '';
+    const name = typeof pc.name === 'string' ? pc.name.trim() : '';
+    return zrValidProfileName(name) ? name : '';
+  } catch (e) { return ''; }
+}
+
+// 从环境变量取 profile 名（宿主启动时设的 DSH_PROFILE）。
+// 抽成纯函数是为了能无头测试（env 可以塞假值，不用改 process.env）。
+export function zrProfileFromEnv(env) {
+  try {
+    const e = env || (typeof process !== 'undefined' ? process.env : null);
+    if (!e) return '';
+    const name = String(e.DSH_PROFILE || '').trim();
+    return zrValidProfileName(name) ? name : '';
+  } catch (e) { return ''; }
+}
 // 插件的数据目录：**按 profile 分目录**。
 // 为什么改：原来落在全局 $DSH_HOME/dsh-zhuoer-theme/，于是所有 profile 共用一份——
 // 一次性测试 profile 的偏好会流回日常实例（实测：日常实例 9 套自定义主题被换成 1 套）。
@@ -141,7 +195,56 @@ export function zrDataDir(home, profile) {
   return path.join(base, STATUS_DIR);
 }
 
+// 宿主给的 profile 目录（权威，且**按实例区分**）。
+// 为什么优先用它而不是自己拼 <home>/profiles/<name>/：
+//   ① 同一个 web server 里可能同时装了两个 profile 的插件（desktop / web 各注一次），
+//      这时模块级变量会串——各自的目录必须按**这次 apply 的上下文**算；
+//   ② profileContext.dir 是宿主自己解析出来的路径，插件不用猜。
+// ctx.profileContext 是宿主在 profile 启动时提供的服务，只有一个字段对本插件有用：`dir`。
+export function zrProfileDirFromContext(ctx) {
+  try {
+    if (!ctx) return '';
+    let pc = null;
+    try { pc = typeof ctx.get === 'function' ? ctx.get('profileContext') : null; } catch (e) { pc = null; }
+    if (!pc) {
+      try { pc = ctx.profileContext; } catch (e) { pc = null; }
+    }
+    if (!pc || typeof pc.dir !== 'string') return '';
+    const d = pc.dir.trim();
+    return d ? path.resolve(d) : '';
+  } catch (e) { return ''; }
+}
+
+// 本次 apply 实例的数据目录。
+// 取值顺序：宿主给的 profileContext.dir → profile 名（context / env / 路径反推）→ 全局目录。
+// 抽成纯函数是为了能无头测试（不依赖真实宿主）。
+export function zrResolveDataDir(ctx, home, moduleUrl, env) {
+  const base = home && String(home).trim() ? String(home).trim() : path.join(process.env.USERPROFILE || process.env.HOME || '.', '.dsh');
+  // ① 宿主给的 profile 目录：最权威，且按实例区分（同一 server 装两个 profile 时不会串）。
+  const pdir = zrProfileDirFromContext(ctx);
+  if (pdir) return path.join(pdir, STATUS_DIR);
+  // ② profile 名 → <home>/profiles/<name>/
+  const profile = zrProfileName(moduleUrl, ctx, env);
+  if (profile) return path.join(base, 'profiles', profile, STATUS_DIR);
+  // ③ 认不出 profile：退回全局目录（保持旧行为，不让插件写不出东西）。
+  return path.join(base, STATUS_DIR);
+}
+
+// 当前 apply 实例解析出来的数据目录。
+// 为什么用模块级变量而不是每次重算：apply() 只跑一次，解析结果对整个实例是恒定的；
+// 而写盘点分散在十来个地方，逐个传参容易漏。
+// 关键：这是**每个模块实例一份**——同一进程装两个 profile 时，它们各自是独立的模块实例
+// （宿主按 bundle 装配，各自 import 各自的 index.js），不会互相覆盖。
+let DATA_DIR = '';
+
+// 由 apply() 设置一次。放在 apply 里而不是模块加载时，因为模块加载时还没有 ctx。
+function setDataDir(ctx) {
+  try { DATA_DIR = zrResolveDataDir(ctx, dshHome(), import.meta.url); } catch (e) { DATA_DIR = ''; }
+  return DATA_DIR;
+}
+
 function dir() {
+  if (DATA_DIR) return DATA_DIR;
   return zrDataDir(dshHome(), zrProfileName());
 }
 
@@ -241,6 +344,35 @@ function writeJsonAtomic(name, data) {
     return true;
   } catch (e) { return false; }
 }
+
+// ---- 旧全局目录的一次性迁移（2026-11-29 真机 P0 的收尾）----
+// 背景：0.7.4 之前偏好镜像落在全局 $DSH_HOME/dsh-zhuoer-theme/。
+// 修好目录推导之后，全局那份就成了「没人读但还在」的历史文件。
+// 但里面是**用户真实的偏好**（主题、底图引用键），直接删掉等于丢数据。
+// 所以：认得出 profile、且全局目录里确有旧文件、且目标目录里还没有时，
+// 把旧文件搬过去（只搬一次，目标已存在就不动）。
+// 底图本体不在镜像里（在浏览器 IndexedDB），所以搬镜像不会丢底图。
+function zrMigrateLegacyGlobal(dataDir) {
+  try {
+    if (!dataDir) return '';
+    const legacy = path.join(dshHome(), STATUS_DIR);
+    if (path.resolve(legacy) === path.resolve(dataDir)) return '';   // 已经是全局目录，没什么可搬
+    const names = ['pref.json', 'last-theme.json', 'boot-colors.json'];
+    let moved = 0;
+    for (const name of names) {
+      const from = path.join(legacy, name);
+      const to = path.join(dataDir, name);
+      try {
+        if (!fs.existsSync(from)) continue;
+        if (fs.existsSync(to)) continue;      // 目标已有 → 不覆盖（新的那份才是活的）
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.copyFileSync(from, to);
+        moved++;
+      } catch (e) { /* 单个文件搬不动就跳过，不影响别的 */ }
+    }
+    return moved ? legacy : '';
+  } catch (e) { return ''; }
+}
 // ---- 首屏底色（首绘之前就把画布刷成主题色）----
 // 为什么要做这件事（2026-11-28 真机实测）：宿主自己的 boot 主题会在首屏注入
 // `body{background-color:#fff}`（深色 #151517），注释原文是「CSS that colors the
@@ -319,6 +451,12 @@ export function zrBootStyleCss(colors) {
 }
 
 export function apply(ctx, config) {
+  // 数据目录先定下来：后面十来个落盘点都用它。
+  // 必须在任何写盘之前算好（plugin-status.json 是第一个写盘点）。
+  const dataDir = setDataDir(ctx);
+  // 旧全局目录里可能留着用户真实的偏好，搬一次（目标已有就不动）。
+  const migratedFrom = zrMigrateLegacyGlobal(dataDir);
+
   // 对话里的主题生成工具：用户在 DSH 对话框说「给我一套赛博朋克配色」时，
   // 模型调用它生成主题 spec，对话流里出现色卡卡片，用户确认后才应用。
   // 与面板里的 AI 生成并存，互不影响。
@@ -332,6 +470,11 @@ export function apply(ctx, config) {
     node: process.version,
     at: new Date().toISOString(),
     configKeys: config && typeof config === 'object' ? Object.keys(config) : [],
+    // 本次实例落在哪个目录、认出的 profile 是谁（排障第一手信息）。
+    dataDir: dataDir,
+    profile: zrProfileName(import.meta.url, ctx),
+    // 从旧全局目录搬过来的来源（没搬就是空串）。
+    migratedFrom: migratedFrom,
     // 生效色板的落盘位置（客户端「应用」成功后回传）：对话之外的读取方按这个路径找。
     lastTheme: path.join(dir(), 'last-theme.json'),
   });
