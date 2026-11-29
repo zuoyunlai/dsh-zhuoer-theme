@@ -263,6 +263,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     let zrAutoPinned = false;
     function zrAutoSetPinned(v) { zrAutoPinned = v === true; }
     function zrAutoIsPinned() { return zrAutoPinned; }
+    // 关掉自动换主题时，能不能回到「开自动之前手选的那套」。
+    // 只认仍然存在的主题：那期间用户可能把它删了，回到一个不存在的 id 会静默退回默认主题。
+    function zrAutoRestoreOk(prev, themeIds, customIds) {
+      if (typeof prev !== 'string' || !prev) return false;
+      if (Array.isArray(themeIds) && themeIds.indexOf(prev) !== -1) return true;
+      if (Array.isArray(customIds) && customIds.indexOf(prev) !== -1) return true;
+      return false;
+    }
     // #endregion autoslot
 
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
@@ -276,7 +284,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
-        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), pureColor: false,
+        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -361,6 +369,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 按时段自动换主题：默认关（新增能力默认关，不改变既有观感）。autoSlots 只接受内置 id。
           autoTheme: p.autoTheme === true,
           autoSlots: zrAutoSlots(p.autoSlots),
+          // 开自动之前手选的那套（关掉自动时恢复它）。空串 = 没记过。
+          // 为什么需要：边界一到，自动会用手选之外的主题覆盖 pref.theme，
+          // 用户关掉自动之后停在时段主题上，自己那套得重新点一次（真机实测）。
+          autoThemePrev: typeof p.autoThemePrev === 'string' ? p.autoThemePrev.slice(0, 40) : '',
           // 纯配色模式：关掉底纹 / 玻璃 / 品牌位，只留 token 配色（见 30-quicknav 的 apply）。
           // 偏好本身原样保留——关掉之后用户原来的底图与玻璃设置要能立刻回来。
           pureColor: p.pureColor === true,

@@ -31,8 +31,8 @@ sandbox.globalThis = sandbox;
 const ctx = vm.createContext(sandbox);
 vm.runInContext(body, ctx, { filename: '10-themes.js#autoslot' });
 
-const { zrAutoSlotAt, zrAutoSlots, zrAutoThemeFor, zrAutoNextBoundary, zrAutoSetPinned, zrAutoIsPinned } = sandbox;
-for (const name of ['zrAutoSlotAt', 'zrAutoSlots', 'zrAutoThemeFor', 'zrAutoNextBoundary', 'zrAutoSetPinned', 'zrAutoIsPinned']) {
+const { zrAutoSlotAt, zrAutoSlots, zrAutoThemeFor, zrAutoNextBoundary, zrAutoSetPinned, zrAutoIsPinned, zrAutoRestoreOk } = sandbox;
+for (const name of ['zrAutoSlotAt', 'zrAutoSlots', 'zrAutoThemeFor', 'zrAutoNextBoundary', 'zrAutoSetPinned', 'zrAutoIsPinned', 'zrAutoRestoreOk']) {
   if (typeof sandbox[name] !== 'function') {
     console.error('FAIL  抠出来的片段里没有 ' + name + '（region 标记的范围变了？）');
     process.exit(1);
@@ -91,6 +91,15 @@ zrAutoSetPinned(false);
 eq('可取消', zrAutoIsPinned(), false);
 zrAutoSetPinned('truthy 但非 true');
 eq('只认严格的 true', zrAutoIsPinned(), false);
+
+// 8. 关掉自动时「能不能回到手选那套」（评审 S9）
+const BUILTIN = ['zhuoer', 'rose'];
+const CUSTOM = ['cabc123'];
+eq('认得内置主题', zrAutoRestoreOk('rose', BUILTIN, CUSTOM), true);
+eq('认得自定义主题', zrAutoRestoreOk('cabc123', BUILTIN, CUSTOM), true);
+eq('主题已被删 → 不回去', zrAutoRestoreOk('gone', BUILTIN, CUSTOM), false);
+eq('没记过（空串）→ 不回去', zrAutoRestoreOk('', BUILTIN, CUSTOM), false);
+eq('脏输入不炸', zrAutoRestoreOk(null, null, null), false);
 
 let bad = 0;
 for (const c of cases) {
