@@ -23,10 +23,15 @@
 | S2 主题速选 Cmd/Ctrl+K | 已做 | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
 | 修 dev-sync 符号链接下 ERR_FS_CP_EINVAL | 已做 | `scripts/dev-sync.mjs` 的 `realpathSync` 判断 |
 
-**仍未真机验证的一条**：P0 的镜像目录（改的是 `index.js`，服务端半边，
-必须**重启宿主**才会加载新代码）。验收方式：重启后看 `plugin-status.json` 里的
-`dataDir` / `profile` 字段；再点一次设置，确认写入落在 `profiles/<name>/dsh-zhuoer-theme/`
-而不是全局目录。
+**仍未真机验证的一条**：
+
+1. **`plugin-status.json` 的 dataDir / profile 字段**：修复已就位（`apply()` 与 `mount()`
+   两处写入都带），但需**下一次重启**才能在活实例上看到（符号链接安装下文件即最新，
+   只是进程还跑着重启前加载的 `index.js`）。重启后看 `plugin-status.json` 即可确认。
+
+**已真机验收（2026-11-29 22:55 重启后）**：
+P0 镜像目录 —— 修复前落全局 `~/.dsh/dsh-zhuoer-theme/`，修复后落
+`~/.dsh/profiles/web/dsh-zhuoer-theme/`；两个 profile 各自落盘、互不影响。
 
 ## 0. 0.7.4 评审修订落地索引（2026-11-29）
 
