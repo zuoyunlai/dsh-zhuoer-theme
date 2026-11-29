@@ -3,7 +3,14 @@
      * 第二个模块的 factory 永远不会被 apply。所以把它的 factory 体整体包成一个
      * 函数，在本插件 apply 的作用域里手动调用，共享同一个 ctx 与 React。
      * 服务就绪由 ctx.inject 保证（只影响它自己，不塞进本插件的 inject 列表 ——
-     * 否则任一服务缺失会把整个主题插件一起拖成不激活）。 */
+     * 否则任一服务缺失会把整个主题插件一起拖成不激活）。
+     *
+     * 与上游同步时：**不要整文件覆盖**。合并版刻意改过三处，覆盖会丢：
+     *   ① 版本号去重 —— 上游的 QUICKNAV_VERSION 独立常量已删，现与 package.json 同源；
+     *   ② 语言与服务改为吃本插件的全局（上游自带的 navLang / serviceOf / t 已移除）；
+     *   ③ 三态读写改用共享的 SKIN_STORE key，与设置面板同一份。
+     * 同步流程：先 diff 上游 client.js，把**未被这三处覆盖的**改动手工挪进来，
+     * 再跑 verify:all + 真机看一眼导航是否仍在（服务缺失时会静默不激活，这是设计）。 */
     function makeQuicknavModule(ReactLib) {
       // 形参不能叫 React：下面原样保留的 factory 体里自己还有一行
       // const React = require('react')，同名会直接报重复声明。
