@@ -43,6 +43,16 @@
     // 插件的档位倍率（pref.fontScale / 100）。
     const ZR_FONT_SCALES = [90, 100, 110, 125, 140];
 
+    // 本页是否**曾经**在 body 上写过缩放后的字号。
+    // 为什么需要它（2026-11-29 追问核查后补的真缺陷）：
+    //   100% 档的语义是「不接管」—— 宿主 presenter 每次 theme/change 都会把三个变量
+    //   写到 body 上，插件**根本不需要帮忙**。如果 100% 档也无条件写一遍「还原值」，
+    //   一旦宿主快照读不到（theme 为 null / getTheme 抛错），就会用兜底默认 14/11/13
+    //   把用户在宿主里设的 16px 静默覆盖掉 —— 用户的设置没了，而且没有任何提示。
+    //   所以：只有「我们自己写过」才谈得上「还原」；从没写过就一个字节都不动。
+    let zrFontTakenOver = false;
+    function zrFontTakenOverNow() { return zrFontTakenOver; }
+
     // 读宿主当前的三角色字号。
     // 真源：theme.getTheme().fontSizes（宿主快照里的字段）。
     // 读不到时退回宿主的默认值——宁可少放大，也不要把界面缩到不可读。
@@ -63,6 +73,27 @@
         for (let i = 0; i < ZR_FONT_ROLES.length; i++) out[ZR_FONT_ROLES[i]] = ZR_FONT_DEFAULTS[ZR_FONT_ROLES[i]];
       }
       return out;
+    }
+
+    // 宿主字号是否**真的读到了**（三角色全在合法范围内）。
+    // 为什么需要这个判断（2026-11-29 追问核查后补）：
+    //   zrHostFontSizes 读不到时会退回默认 14/11/13。这是为了「少放大」的保守兜底，
+    //   但如果拿这个兜底值去**写** body，就会把用户在宿主里设的真实字号静默覆盖掉：
+    //   用户设 16px、插件读不到快照 → 插件写 14px → 用户的设置没了。
+    //   所以「读不到」与「读到了默认值」必须分开：读不到时**宁可不写**。
+    function zrHostFontsKnown(theme) {
+      try {
+        const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
+        const src = snap && snap.fontSizes ? snap.fontSizes : null;
+        if (!src) return false;
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+          const role = ZR_FONT_ROLES[i];
+          const spec = ZR_FONT_SPECS[role];
+          const v = Number(src[role]);
+          if (!isFinite(v) || v < spec.min || v > spec.max) return false;
+        }
+        return true;
+      } catch (e) { return false; }
     }
 
     // 按插件档位缩放宿主的三角色字号，并夹到宿主允许的范围内。
@@ -111,6 +142,8 @@
     // 撤掉我们对 body 行内字号的接管：把三个变量**还原成宿主的原值**。
     // 为什么必须还原：插件卸载 / 档位回到 100% 时，body 上不能留着我们的行内样式——
     // 宿主下一次 presenter 写入会覆盖，但那是「碰巧」；我们主动还原才是确定行为。
+    // **调用前提**：调用方已确认「宿主原值读得到」（见 zrHostFontsKnown）。
+    // 拿兜底默认值来还原等于覆盖用户设置，所以不读到时改用 zrClearFontSizes。
     function zrRestoreFontSizes(hostSizes) {
       try {
         const body = document.body;
@@ -120,6 +153,21 @@
           const spec = ZR_FONT_SPECS[role];
           const v = Number(hostSizes && hostSizes[role]);
           body.style.setProperty(spec.variable, (isFinite(v) ? Math.round(v) : ZR_FONT_DEFAULTS[role]) + 'px');
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // 摘掉我们在 body 行内写过的字号变量（不是「写一个值」，是「删掉这个声明」）。
+    // 为什么要它：宿主原值读不到时，「还原」没有正确答案 ——
+    // 写默认值会覆盖用户设置，写当前值等于没做。唯一安全动作是把行内声明删掉：
+    // 变量退回样式表/继承，宿主下一次 presenter 写入（每次 theme/change 都会）自然落回真值。
+    // 这正是「宁可短暂回到宿主样式，也不写一个可能错的数字」。
+    function zrClearFontSizes() {
+      try {
+        const body = document.body;
+        if (!body || !body.style) return;
+        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
+          body.style.removeProperty(ZR_FONT_SPECS[ZR_FONT_ROLES[i]].variable);
         }
       } catch (e) { /* ignore */ }
     }

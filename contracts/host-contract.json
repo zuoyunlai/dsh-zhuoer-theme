@@ -405,7 +405,10 @@
       "data-zr-bg-fit",
       "data-zr-pick-mounted",
       "data-zr-pick-open",
-      "data-zr-pick-subs"
+      "data-zr-pick-subs",
+      "data-zr-font-branch",
+      "data-zr-font-known",
+      "data-zr-font-taken"
     ]
   },
   "$todoPlaceholders": 0

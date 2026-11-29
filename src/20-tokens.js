@@ -1512,14 +1512,38 @@ function applyTokens(theme, prefIn) {
         // 注意：宿主 presenter 也会写 body 行内这三个变量（每次 theme/change）。
         // 同一处竞争时**后写者赢** —— 我们每次 apply 都在宿主之后写，所以最终是我们赢；
         // 而宿主改字号会触发 theme/change → 插件重算 → 我们的缩放值重新落一次。
+        //
+        // 三条分支（2026-11-29 追问核查后收紧）：
+        //   ① 档位 ≠ 100%：写缩放值，并记下「我们接管过」。
+        //   ② 档位 = 100% 且我们接管过：还原成宿主原值（读得到才写），然后清标记。
+        //   ③ 档位 = 100% 且我们从没接管过：**一个字节都不动**。
+        //      宿主 presenter 已经写好了，插件不该多此一举 ——
+        //      原来这里无条件还原，一旦快照读不到就会用兜底默认值把用户设的字号覆盖掉。
         const hostFontSizes = zrHostFontSizes(theme);
+        const hostFontsKnown = zrHostFontsKnown(theme);
+        let fontBranch = 'idle';
         if (pref.fontScale && pref.fontScale !== 100) {
-          const scaled = zrScaleFontSizes(hostFontSizes, pref.fontScale);
-          zrApplyFontSizes(scaled);
-        } else {
-          // 回到 100%（或没设）：把 body 行内还原成宿主原值，不留接管痕迹。
-          zrRestoreFontSizes(hostFontSizes);
+          zrApplyFontSizes(zrScaleFontSizes(hostFontSizes, pref.fontScale));
+          zrFontTakenOver = true;
+          fontBranch = 'scaled';
+        } else if (zrFontTakenOver) {
+          // 读到宿主原值才写回去；读不到就把我们的行内声明摘掉，
+          // 让变量退回样式表/继承 —— 宿主的真值会在下一次 presenter 写入时落回来。
+          if (hostFontsKnown) zrRestoreFontSizes(hostFontSizes);
+          else zrClearFontSizes();
+          zrFontTakenOver = false;
+          fontBranch = hostFontsKnown ? 'restored' : 'cleared';
         }
+        // 诊断：把「这一轮字号走了哪条分支」写到 html 上。
+        // 为什么需要：真机上没法直接看到插件内部状态 —— 宿主 presenter 也会写同一批
+        // body 行内变量，所以「body 的值被改了」既可能是插件干的，也可能是宿主干的，
+        // 光看 DOM 值区分不了。这个属性把两者分开，排障时才不会误判
+        // （2026-11-29 追问核查时就因为这个误判过一次）。
+        try {
+          document.documentElement.setAttribute('data-zr-font-branch', fontBranch);
+          document.documentElement.setAttribute('data-zr-font-known', hostFontsKnown ? '1' : '0');
+          document.documentElement.setAttribute('data-zr-font-taken', zrFontTakenOver ? '1' : '0');
+        } catch (e) { /* ignore */ }
         // 对话正文宽度：宿主 CSS 是 var(--dsh-chat-user-width, clamp(...))，所以只要给这个变量赋值，
         // 就完全绕过它那套「按中栏宽度自我测量」的公式（实测那个公式会把宽度锁在下限附近）。
         // 上限跟着宿主自己的列宽变量走（列宽 − 176px，176 = 两侧手柄预留，宿主 CONTENT_EDGE_BUDGET），
