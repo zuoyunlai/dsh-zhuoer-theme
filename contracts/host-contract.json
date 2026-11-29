@@ -217,6 +217,11 @@
         "fragment": "shell-tabs-wrap",
         "usedFor": "TODO 补语义：用在哪",
         "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "fragment": "_pane_",
+        "usedFor": "右栏面板容器（dsh-st/dockkit 的 _pane_<hash>_<n>）；玻璃模式下把它的浅色纸面降到 85% 不透明度",
+        "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）"
       }
     ],
     "attributes": [
@@ -287,6 +292,11 @@
       },
       {
         "attribute": "data-code-block-banner",
+        "usedFor": "TODO 补语义：用在哪",
+        "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "attribute": "data-rightbar-col",
         "usedFor": "TODO 补语义：用在哪",
         "breaksIfMissing": "TODO 补语义：失效后果"
       }
