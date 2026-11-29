@@ -170,6 +170,16 @@ if (lines.length && !update) {
 }
 console.log('PASS  宿主依赖与契约一致')
 
+// 结构锚点占比：类名依赖越少，宿主换构建时能活下来的比例越高。
+// 只打印、不进 exit code —— 它是长期方向而非单次门禁（规则见契约的 selectorPolicy）。
+// 分母用「类名 + 属性」：id 片段只有一条（品牌位），算进来会把比例摊薄到没有意义。
+{
+  const total = knownFragments.size + knownAttrs.size
+  const share = total === 0 ? 100 : Math.round((knownAttrs.size / total) * 100)
+  console.log(`INFO  结构锚点占比 ${share}%（${knownAttrs.size} 条属性 / ${total} 条宿主依赖）`
+    + ' —— 目标逐版上升；新选择器优先 data-* / role / :has()，见契约 selectorPolicy')
+}
+
 // ---- B2：宿主指纹 ----
 // 片段清单能对上，不代表清单仍适用于**当前这台宿主**：宿主升级时类名子串可能还在、语义已经变了。
 // 所以把核验当时的 asar 字节数记进契约，本机对不上就明确提示重抽，而不是无声沿用旧结论。
