@@ -30,14 +30,35 @@ function grab(name) {
 const consts = code.slice(0, code.indexOf('function zrHostFontSizes'))
   .replace(/^\s*\/\/.*$/gm, '')
   .replace(/^\s*\/\*[\s\S]*?\*\//gm, '');
-const scope = consts + '\n' + grab('zrHostFontSizes') + '\n' + grab('zrScaleFontSizes') + '\n' + grab('zrUnfreezeFontDelta') + '\n' + grab('zrUnfreezeFontTokens');
-const zr = new Function(scope + '\nreturn { zrHostFontSizes, zrScaleFontSizes, zrUnfreezeFontDelta, zrUnfreezeFontTokens, ZR_FONT_ROLES, ZR_FONT_SPECS, ZR_FONT_DEFAULTS, ZR_FONT_SCALES };')();
+const scope = consts + '\n' + grab('zrHostFontSizes') + '\n' + grab('zrHostFontsKnown') +
+  '\n' + grab('zrScaleFontSizes') + '\n' + grab('zrUnfreezeFontDelta') + '\n' + grab('zrUnfreezeFontTokens');
+const zr = new Function(scope + '\nreturn { zrHostFontSizes, zrHostFontsKnown, zrScaleFontSizes, zrUnfreezeFontDelta, zrUnfreezeFontTokens, ZR_FONT_ROLES, ZR_FONT_SPECS, ZR_FONT_DEFAULTS, ZR_FONT_SCALES };')();
 
 // ① 宿主字号读不到时的兜底：必须是宿主自己的默认值，不是插件拍的值
 const noneTheme = zr.zrHostFontSizes(null);
 assert.deepEqual(noneTheme, { text: 14, code: 11, terminal: 13 }, '读不到宿主字号时退回宿主默认值');
 const emptyTheme = zr.zrHostFontSizes({ getTheme: () => ({}) });
 assert.deepEqual(emptyTheme, { text: 14, code: 11, terminal: 13 }, '宿主快照没有 fontSizes 时退回默认值');
+
+// ①b **必须能区分「读到了默认值」与「读不到」**（2026-11-29 追问核查后补的真缺陷）。
+// 为什么：兜底默认值拿去做「还原」等于覆盖用户设置 —— 用户设 16px、插件读不到快照、
+// 插件写 14px，用户的设置就没了。所以调用方要能问「这个值可信吗」。
+assert.equal(zr.zrHostFontsKnown(null), false, 'theme 为 null 时必须报告「读不到」');
+assert.equal(zr.zrHostFontsKnown({ getTheme: () => ({}) }), false, '快照没有 fontSizes 时报告「读不到」');
+assert.equal(zr.zrHostFontsKnown({ getTheme: () => ({ fontSizes: { text: 99, code: 11, terminal: 13 } }) }), false,
+  '三角色里有一个越界 → 整体判为「读不到」（不能拿半份可疑数据去写）');
+assert.equal(zr.zrHostFontsKnown({ getTheme: () => ({ fontSizes: { text: 16, code: 13, terminal: 15 } }) }), true,
+  '三角色全在范围内 → 报告「读到了」');
+assert.equal(zr.zrHostFontsKnown({ getTheme: () => ({ fontSizes: { text: 14, code: 11, terminal: 13 } }) }), true,
+  '读到的正好等于默认值也要报告「读到了」（这是真值，不是兜底）');
+// 兜底值与真值可能相同，所以「值」不能代替「可信度」判断 —— 这条断言就是钉这个。
+{
+  const t = { getTheme: () => ({}) };
+  assert.deepEqual(zr.zrHostFontSizes(t), { text: 14, code: 11, terminal: 13 },
+    '读不到时值等于默认');
+  assert.equal(zr.zrHostFontsKnown(t), false,
+    '但可信度必须是 false —— 否则调用方会用默认值覆盖用户设置');
+}
 // 越界值也要退回（宿主自己会拦，不能让它进我们的计算）
 const badTheme = zr.zrHostFontSizes({ getTheme: () => ({ fontSizes: { text: 99, code: 5, terminal: 13 } }) });
 assert.deepEqual(badTheme, { text: 14, code: 11, terminal: 13 }, '宿主给的越界字号要退回默认值');
