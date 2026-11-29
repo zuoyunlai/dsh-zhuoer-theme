@@ -145,6 +145,33 @@ Enter 选中、Esc 关闭。全部走既有的 `writePref` 通路（不改偏好
 > 真机踩到并修掉的一处：footer 的 `kbd` 是 React 元素，用字符串 `+` 拼会渲染成
 > `[object Object]`（实测看到三个）。改成数组子节点后正常。
 
+> **深色态补验时又抓到一个真缺陷（同批修掉）**：速选切「深色」时只写了插件偏好，
+> 没同步给宿主 —— 结果是插件用 dark 的 token、画面是深的，但 `html[data-ds-theme-source]`
+> 仍是 `light`、`color-scheme` 也是 `light`、`body[data-ds-dark-theme]` 不存在，
+> 原生控件（滚动条/表单/UA 配色）全按浅色画；更明显的是**刷新后明暗会自己弹回浅色**
+> （启动对齐把插件偏好拉回宿主偏好）。
+> 根因：面板的模式切换走 `writeHostMode`（`22-editor.js:1170`），速选的提交没接这条通道。
+> 已补 `writeHostMode(patch.mode)`，且只在 `patch.mode !== undefined` 时调（切主题/字号不碰明暗）；
+> `test-quick-pick.mjs` 加两条源码结构断言钉住（调用存在 + 在 `patch.mode` 判断内），做过负向验证。
+> 真机复验：切深色后 `themeSource=dark`、`colorScheme=dark`、`body[data-ds-dark-theme]` 出现、
+> **刷新后保持**；切回浅色同理。
+
+### 补验：markdown 代码块 / 行内代码 / 深色态 / 极端组合 / 终端边界
+
+原报告 §6 列的 4 条未验项逐条处理：
+
+- **代码块**：内层字号 100% 档 11px → 125% 档 **14px**，与 `--dsh-code-font-size` 完全一致 ——
+  补齐的 `--dsw-font-markdown-code-block` 建模**确实生效**（此前只验了建模、没验渲染）。
+- **行内代码**：12.25px → 15.75px。宿主 CSS 是 `font-size: 0.875em`，**不读**我建模的
+  `--dsw-font-markdown-code`（对照实验：新元素直接应用该 token = 12px，真实元素 12.25px = 14×0.875）。
+  它靠父容器的 em **间接跟随**，比例恒定。记下来：「建模了 token」≠「控制住了这个元素」。
+- **深色态**：字号链路与浅色完全一致（14/11/13、140% 档 20/15/18，都在宿主上限内）。
+- **极端组合**：真机层改不了宿主偏好，但纯函数门禁已覆盖（宿主 22/16/20 + 140% → 仍是 22/16/20）。
+- **终端字号**：查清是**架构限制**，不是未验 —— 宿主 xterm 的 `new Terminal({ fontSize })`
+  读的是 JS 值 `theme.fontSizes.terminal`（依赖 `[fontFamily, fontSize, model]`），
+  **不读 CSS 变量**。所以本档位改 `--dsh-terminal-font-size` 不会让终端里的字变化。
+  这是刻意边界（正文档位不该越权改终端），已写进中英 README「已知边界」。
+
 ### 修 dev-sync 在符号链接安装下报 ERR_FS_CP_EINVAL
 
 **现象**：`node scripts/dev-sync.mjs --profile desktop --apply` 抛

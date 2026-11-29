@@ -99,4 +99,15 @@ assert.ok(dirty.length > 0, '脏 customThemes 不该抛');
 const empty = zr2.zrPickRows(null);
 assert.ok(empty.length > 0, 'null pref 不该抛');
 
-console.log('OK    主题速选：行集合、当前项标记、动作映射、补丁纯净、子序列过滤、大小写、脏数据，断言全过');
+// ⑧e **明暗必须同步给宿主**（2026-11-29 深色态真机验出来的缺陷）。
+// 为什么放在这里而不是纯函数测试里：这是「调用点有没有接对通道」的问题，
+// 纯函数本身没错（它只产出 { mode: 'dark' }），错在提交时没调 writeHostMode。
+// 所以按源码结构断言：提交函数里必须出现 writeHostMode 的调用。
+const uiCode = readFileSync(join(root, 'src', '18-quick-pick-ui.js'), 'utf8');
+assert.ok(/writeHostMode\s*\(/.test(uiCode),
+  '速选提交时必须调用 writeHostMode：明暗是宿主共享的偏好，只写插件本地会出现「插件用 dark token、宿主仍是 light」');
+// 并且这个调用要在 `patch.mode` 的判断里（不能无条件调用 —— 切主题时不该碰明暗）
+assert.ok(/patch\.mode\s*!==\s*undefined[\s\S]{0,200}writeHostMode/.test(uiCode),
+  'writeHostMode 应只在 patch.mode 存在时调用（切主题/字号时不该改动人家的明暗）');
+
+console.log('OK    主题速选：行集合、当前项标记、动作映射、补丁纯净、子序列过滤、大小写、脏数据、明暗同步宿主，断言全过');
