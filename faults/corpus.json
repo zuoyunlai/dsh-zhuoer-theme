@@ -1,0 +1,57 @@
+{
+  "$comment": [
+    "故障语料：每条都是「对源码的真实缺陷」，用来证明对应门仍然会红。",
+    "为什么需要它：门绿只能说明「没发现问题」，不能说明「这个门还看得见问题」。",
+    "改一个文件、删一段断言，门可能从此永远绿，而没有任何东西会告诉你。",
+    "做法（借 dsh-claude-style 的 D92 / faults.yml）：把历史修复中仍可逆转的缺陷写成补丁，",
+    "在临时副本里应用、按需重建、跑指定门，断言它确实变红且报错指向这条缺陷。",
+    "新增语料时：find 必须在目标文件里唯一（脚本会校验），expect 必须是这条缺陷特有的报错片段，",
+    "不能只写 'FAIL'（否则门因为别的原因红了也会被骗过去）。",
+    "删掉语料同样会红（脚本有下限），别用「删语料」来让这条门变绿。",
+    "副本刻意不复制 assets/（3.7 MB 字体与底图）：所以依赖资源的门（verify:texture / verify:assets）不进语料库——",
+    "它们要在完整树上验，写进语料会得到「因为缺文件而红」的假阳性。"
+  ],
+  "minimum": 4,
+  "faults": [
+    {
+      "id": "bundle-config-key",
+      "why": "插件页入口的 keyed slot 注册名打错一个字母 → 用户看不到设置入口，界面不报错",
+      "file": "src/30-quicknav.js",
+      "find": "name: 'plugins.bundle.config',",
+      "replace": "name: 'plugins.bundle.confi',",
+      "build": true,
+      "gate": "scripts/smoke-panel.mjs",
+      "expect": "没有注册 plugins.bundle.config"
+    },
+    {
+      "id": "etag-304",
+      "why": "资源条件请求退化成永远 200 → 缓存协商失效，字体换内容对老用户静默不生效",
+      "file": "index.js",
+      "find": "return hit ? { status: 304, headers: headers } : { status: 200, headers: headers };",
+      "replace": "return { status: 200, headers: headers };",
+      "build": false,
+      "gate": "scripts/test-asset-etag.mjs",
+      "expect": "命中 304"
+    },
+    {
+      "id": "host-fragment-renamed",
+      "why": "契约里把某条宿主类名片段改错 → 代码与契约对不上，宿主改名时这一片样式会静默消失",
+      "file": "contracts/host-contract.json",
+      "find": "\"fragment\": \"_frame\",",
+      "replace": "\"fragment\": \"_frameRenamed\",",
+      "build": false,
+      "gate": "scripts/verify-host-contract.mjs",
+      "expect": "未登记"
+    },
+    {
+      "id": "feature-dangling-ref",
+      "why": "功能反向映射里引用了不存在的契约条目 → 「动这条会坏什么」指向空气，反查失效而门还是绿的",
+      "file": "contracts/host-contract.json",
+      "find": "\"uses\": [\"_frame\", \"_centerCol\", \"_mainPanel\"],",
+      "replace": "\"uses\": [\"_frame\", \"_centerCol\", \"_mainPanel\", \"_nope_\"],",
+      "build": false,
+      "gate": "scripts/verify-host-contract.mjs",
+      "expect": "不存在的条目：_nope_"
+    }
+  ]
+}
