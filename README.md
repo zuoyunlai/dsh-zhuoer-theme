@@ -278,57 +278,17 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 开发
 
-### 开发预览（不切换安装方式）
-
-profile 里的插件有两种安装形态，互斥：`link:`（符号链接到源码目录，改完重启即生效，但**无法从市场更新**）与 registry 版本（能从市场更新，但改源码不生效）。`dev:sync` 走第三条路——**保持 registry 安装，把构建产物推进已安装目录**：
+改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 14 片，`verify:build` 做字节比对）。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
 
 ```sh
-npm run dev:sync              # 构建并**预览**将要写入的文件（默认不写）
-npm run dev:sync -- --apply    # 真写：复制 client.js / index.js / cordis.patch.yml / icon.svg / locale / assets
-npm run dev:sync -- --watch    # 同上，且监听 src/ 与 build.mjs，保存即构建并复制
+npm run build                 # src/*.js → client.js
+npm run dev:sync -- --apply   # 构建并把产物推进已安装 profile（保持 registry 安装形态）
+npm test                      # 全部门禁 + 派生纯函数测试
 ```
 
-目标目录默认 `~/.dsh/profiles/desktop/node_modules/dsh-zhuoer-theme`，可用 `--profile` / `--dir` 覆盖。复制完按一次刷新按钮（dsh-unlag）即换掉客户端代码；`index.js` 与 `cordis.patch.yml` 属于服务端一半，需要插件重载或重启 App 才生效。
+`dev:sync` 默认只预览不写；加 `--watch` 保存即构建并复制，目标目录用 `--profile` / `--dir` 覆盖。客户端换代码按一次刷新按钮即可，`index.js` / `cordis.patch.yml` 属于服务端一半，要重载插件或重启 App。
 
-客户端代码在 `src/` 下分 13 片，由 `build.mjs` 按文件名顺序拼成单文件 `client.js`：
-
-```
-src/00-core.js              运行时开销、版本常量、诊断
-src/05-i18n.js              共享词典（I18N.zh / I18N.en）+ zrT / zrLang / zrSetLang
-src/08-color.js             颜色换算唯一真源（hex 解析 / 亮度 / WCAG 对比度 / HSL）
-src/10-themes.js            THEMES/SHAPES/SHADOWS/字体表 + 偏好读写
-src/11-palette.js           底图存储、取色、调色板与纹理归一
-src/12-theme-derive.js      风格预设、自定义主题、层次地板与对比地板
-src/13-mode-sync.js         明暗方案同步与宿主状态回写
-src/15-host-text.js         宿主字号表（脚本生成，勿手改）
-src/20-tokens.js            applyTokens：token 计算与注入
-src/21-panel.js             设置面板 UI
-src/22-editor.js            自定义主题编辑器
-src/25-chat-card.js         对话内的主题卡片
-src/30-quicknav.js          右侧快捷导航（独立模块）
-```
-
-**改代码请改 `src/`，不要直接改 `client.js`** —— 它是构建产物，`verify:build` 会拿分片重新拼接做字节比对，直接改产物会红。
-
-不引入打包器是刻意的：客户端插件会被宿主合并进 `/plugins/??a,b,c` 的打包请求，`import.meta.url` 指向合并 URL，相对 import 不可靠，所以运行时必须是单文件。
-
-### 主题色的唯一真源
-
-主题色的唯一真源是 `themes.mjs`（含每套主题的 `shadow` 字段）。`client.js` 里的 `const THEMES = {…}` 与 `const SHADOWS = {…}` 都是它生成的副本：
-
-```sh
-npm run sync:themes     # themes.mjs → src/10-themes.js，然后自动 build
-npm run check:themes    # 只检查是否需要同步（不一致时退出码 1）
-npm run build           # src/*.js → client.js
-```
-
-**改主题只改 `themes.mjs`**。曾经踩过：只改内联副本、没改真源，下一次 sync 会把修复原样覆盖回去；现在 `check:themes` 会拦住。
-
-### 加一套内置主题
-
-1. 在 `themes.mjs` 的 `THEMES` 里加一组 `{ label, light, dark, shadow }`（两档都要齐 224 个 token）。
-2. 如需专属形状语言，在 `src/10-themes.js` 的 `SHAPES` 加条目（只放 `--dsw-radius-*` 之类，不要放配色）。
-3. `npm run sync:themes && npm test`。
+加一套内置主题：在 `themes.mjs` 的 `THEMES` 里加一组（深浅两档各齐 224 个 token）→ `npm run sync:themes && npm test`。需要专属形状语言时在 `SHAPES` 加条目，只放 `--dsw-radius-*` 这类，不要放配色。
 
 ## 门禁与验证
 
