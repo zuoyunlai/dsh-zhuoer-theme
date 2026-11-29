@@ -206,5 +206,16 @@ if (acceptDebt) {
 
 const debtCount = Object.keys(debt).length
 if (debtCount) console.log('WARN  已知负债 ' + debtCount + ' 项（纹理在个别暗色主题上把对比度压低；见 contracts/texture-luminance.json 的 knownDebt，恶化会判红）')
+
+// 反向语义（2026-11-29，借 dsh-claude-style 的 D92）：隔离记录只减不增。
+// 某条债不再越界时必须删掉它 —— 否则白名单只增不减，过一阵就没人说得清哪条还有效，
+// 门会一直「绿着」而记录里躺着已经不存在的问题。
+// 不自动删：删白名单要人确认，因为它可能是「纹理真改了」，也可能是「门被改松了」。
+const currentKeys = new Set(breaches.map((b) => b.key))
+const settled = Object.keys(debt).filter((k) => !currentKeys.has(k))
+for (const k of settled) {
+  fail('已知负债已还清：' + k + '（台账记 ' + debt[k].worst + ':1，现已不再越界）——删掉 contracts/texture-luminance.json 里这条 knownDebt')
+}
+
 if (bad) { console.error('[verify:texture] 失败 ' + bad + ' 项'); process.exit(1) }
 console.log('OK    纹理对比度：' + (contract.rows || []).length + ' 行 / ' + Object.keys(contract.textures || {}).length + ' 张纹理，无新增侵蚀')
