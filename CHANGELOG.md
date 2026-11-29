@@ -130,11 +130,24 @@
 现在 12 个键已按原文补回真源（8 门语言共 482 → 493 键），并把 `sync-i18n --check` 接进 `verify:all` ——
 它没进链，正是这次分叉能悄悄存在的原因。
 
-### 还没做的（写在这里，不许消失）
+### S5 窄屏视觉基线真采 + 完整性门
 
-**S5 窄屏视觉基线真采**：`contracts/visual-baseline/settings-narrow.png` 与 `visual/current/` 里那张
-sha256 相同（是旧图的副本，不是重采），而 `verify:visual` 不在 `verify:all` 链里，所以没人发现。
-真采需要真机 + 9 张截图（`docs/live-verify.md` 有配方），本轮未做，留在 backlog。
+原来的 `contracts/visual-baseline/settings-narrow.png` 与 `visual/current/` 里那张 **sha256 完全相同**
+——所谓「重采」其实是把旧图复制了一份；而 `verify:visual` 不在 `verify:all` 里，所以这张假基线
+一直没人发现。假基线比没有基线更糟：它永远绿，还让人以为窄屏验过了。
+
+现在 9 张全部在一次性隔离 profile 上**真采**（CHANGELOG 里记尺寸）：559×693 / 323×666 / 392×771 /
+359×270 / 134×100 与清单逐张对上；`settings-narrow.png` 终于带上自己的 `viewport: 360x780`。
+`dialog-*` 那两张第一次采成了 392×771 —— 它祖先里也挂着 `.zp-ed-panel`（抽屉那份），
+必须按 `.zp-json` 自身的 rect 取（`docs/live-verify.md` 坑 #9 说的就是这个）。
+
+并新增 `verify-visual --integrity`（**确定性**，不需要运行中的宿主，所以能进 CI）：
+9 张齐全、声明尺寸与 PNG 实际尺寸一致、**任意两张不得同 sha256**（副本互相顶替是最常见的假基线来源）、
+视口依赖的那几张必须声明自己的 viewport。已接进 `verify:all`。
+负向验证过：重采之前跑它，立刻报「`settings-narrow.png` 没声明自己的 viewport」。
+
+**像素比对本身仍然不进 CI**：它依赖运行环境（同一份代码在不同机器上就能差几个百分点），
+是「改版前后人工对照」的工具，不是自动门——作者当初把它撤出 `verify:all` 的判断是对的。
 
 ## 0.7.4（未发布）· 借鉴 dsh-liang-skin 的三处工程改进
 

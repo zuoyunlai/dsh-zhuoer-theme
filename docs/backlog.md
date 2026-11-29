@@ -32,18 +32,17 @@
 | S6 `i18n/*.json` 出包 | 已做 | `package.json` 的 files/exports |
 | S7 `TEXT_FLOOR` 补 8 条文字 token | 已做 | `12-theme-derive.js`；`test-derive.mjs` 断言 |
 | S8 镜像来源在页脚可见 | 已做 | `zrPrefSource` / `panel.foot.fromMirror` |
-| **S5 窄屏视觉基线真采** | **未做** | 见下 |
+| S5 窄屏视觉基线真采 + 完整性门 | **已做**（2026-11-29 19:05） | 9 张真采 + `verify-visual --integrity` 进 `verify:all` |
 
-### S5 仍未做（下次开工先看这条）
+### S5 已做（2026-11-29 19:05）
 
-`contracts/visual-baseline/settings-narrow.png` 与 `visual/current/settings-narrow.png` 的 sha256 相同
-——所谓「重采」其实是把旧基线复制了一份（2026-11-27 那次）。而 `verify:visual` 不在 `verify:all` 里，
-所以这张假基线一直没人发现。
+9 张基线在一次性隔离 profile 上真采（尺寸与清单逐张对上），`settings-narrow.png` 带上自己的
+`viewport: 360x780`。新增 `node scripts/verify-visual.mjs --integrity`：确定性检查 9 张齐全、
+声明尺寸与 PNG 一致、无同 sha256 副本、视口依赖项必须自带 viewport —— 已接进 `verify:all`。
+**像素比对仍不进 CI**（依赖运行环境，是人工对照工具）。
 
-真采需要真机 + **9 张**截图（`docs/live-verify.md` 有配方：视口 1264×771 与 360×780、面板/抽屉/弹层/卡片、
-明暗两轮），采集后 `node scripts/verify-visual.mjs --capture visual/current` 提升为基线。
-注意 `--capture` 会整目录提升，只补一张会把另外 8 张的覆盖**静默丢掉**，所以必须一次采齐。
-更要紧的一步是：**再把 `verify:visual` 接进 `verify:all`**（或至少 `--strict` 进 CI），否则采了也没人跑。
+留一条给下次：`verify-visual`（像素比对）与 `verify:faults` 仍在 `verify:all` 之外，
+发版前要手动各跑一次；`--strict` 会让「采集比源码旧」判红。
 
 
 ## 1. `applyTokens` 的 DOM 半边 —— 部分已拆（0.6.8）

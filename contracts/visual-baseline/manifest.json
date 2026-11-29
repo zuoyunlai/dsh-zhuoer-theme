@@ -8,13 +8,13 @@
       "file": "card-dark.png",
       "w": 134,
       "h": 100,
-      "sha256": "83b64b8e2cad5f5b0a62684300feba3bf059c9eddf4855b2b0b209b365db53c7"
+      "sha256": "1ac5e880d7c06432337b20ad8a37bee1f9cf35abe6f7d1a9f50464f7629f419c"
     },
     {
       "file": "card-light.png",
       "w": 134,
       "h": 100,
-      "sha256": "5584cd53198e8d2649eafde609addf063d202a1eeaf08b61591d2f67f5b1ba82"
+      "sha256": "aca0d6f0fc2c7fab0336892610dab45669ba2d439742fb2fbae262c44d3d23c0"
     },
     {
       "file": "dialog-dark.png",
@@ -26,37 +26,38 @@
       "file": "dialog-light.png",
       "w": 359,
       "h": 270,
-      "sha256": "d7396a19f4c5584c90c5b5a1278afb1cb66894b3c808b19883c1fdb00c1949e5"
+      "sha256": "466ba39db7aa220209380e1003bbc86c9b25e760d11b7e79b0309a11cab7320d"
     },
     {
       "file": "editor-dark.png",
       "w": 392,
       "h": 771,
-      "sha256": "43644273883089583f9c2eddb3934384bd458f8d224b7e743a45430f40547b4d"
+      "sha256": "409fa6fbbaeefe33821637104a50ae833e6cde845ed21783e4657710c3e80b52"
     },
     {
       "file": "editor-light.png",
       "w": 392,
       "h": 771,
-      "sha256": "c3107641d50c32942b261cd65e22324533d01788bc9454f9454b4e78cb28a671"
+      "sha256": "fe654bdb6ff96b24770e802ba3ea440a51fc7bc2a593c41e64427c6359abd7eb"
     },
     {
       "file": "settings-dark.png",
       "w": 559,
       "h": 693,
-      "sha256": "5f8b75252677e1c69f8682f4d6d639116251e610b28202ee660b5be94585f5fe"
+      "sha256": "26bdc23ac1548bdf02660e35389bef844ec55ac4e404c70f8ae8efeccbd246df"
     },
     {
       "file": "settings-light.png",
       "w": 559,
       "h": 693,
-      "sha256": "16d2a15833d607c30bd6bbac5dbbb1de2953e3b50a5e3dc94b6f0c5c45d7c1fa"
+      "sha256": "6e8dc65099770bd25087924f32a924a5c3ad9820fc8df2168cb05b1b7587d038"
     },
     {
       "file": "settings-narrow.png",
       "w": 323,
       "h": 666,
-      "sha256": "54a4ec25a36863671d8a888f21f0119436be40997a63ab75cf642277233797dd"
+      "sha256": "cc7dff6a106eb24680d57f160ce9bfc553d392efb4c537dde86c61599a33a19b",
+      "viewport": "360x780"
     }
   ]
 }
