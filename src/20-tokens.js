@@ -498,6 +498,20 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 中   | 1.15                              | 0.69   | 卡片、气泡、横幅、卡片眉头 |
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
   var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
+  // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
+  // （用户实测「底色无变化」）。这里在玻璃面上再叠一层品牌色微染（brand 16%），
+  // 让选中块自己亮起来——继承我们既有的「选中用品牌色」语义，而不是引入新色。
+  var brandRgb = parseHexColor(tokens['--dsw-alias-brand-primary']) || [209, 60, 60];
+  var surfRuleTinted = function (sel, alpha, tintAlpha) {
+    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
+    var brand = 'rgba(' + brandRgb[0] + ',' + brandRgb[1] + ',' + brandRgb[2] + ',' + tintAlpha + ')';
+    return 'html ' + sel + '{background-color:transparent !important;'
+      + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
+      + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
+      + 'background-attachment:fixed,fixed,fixed !important;background-size:cover,cover,cover !important;'
+      + 'background-position:50% 0,50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
+  };
   var surfRule = function (sel, alpha) {
     var a = (typeof alpha === 'number') ? alpha : cardAlpha;
     var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
@@ -543,7 +557,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + surfRule('[class*="_indicator_"]', smallAlpha)
       // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
-      + surfRule('[class*="_tabs_"] [aria-selected="true"]', smallAlpha)
+      + surfRuleTinted('[class*="_tabs_"] [aria-selected="true"]', smallAlpha, 0.16)
       + surfRule('[class*="_tabs_"] button:hover', smallAlpha)
       // 「任务 / 定时」这组的**外层包裹**是 dsh-st 插件自己的 `.dsh-st-shell-tabs-wrap`
       // （内联只有 --dsh-st-tab-count，底色来自它的样式表），和内层 `_tabs_` 是两个不同实现，
