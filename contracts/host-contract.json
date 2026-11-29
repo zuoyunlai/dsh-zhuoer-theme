@@ -12,6 +12,62 @@
     "doesNotApplyTo": "本插件自己的 .zp-* 与 data-zr-*：那是我们自己的命名空间，不受宿主构建变化影响，也不该进这份契约。",
     "howToCheck": "npm run verify:host —— classFragments 与 attributes 走同一份双向对账，新增未登记即红；汇总行会打印结构锚点占比，目标是逐版上升。"
   },
+  "features": {
+    "$comment": "功能 → 它依赖的宿主条目（类名片段或属性）。反查用：要动某条契约时先知道会坏哪个功能。verify:host 校验这里的引用都真实存在——写了不存在的名字等于没登记。",
+    "bg": {
+      "uses": [
+        "_frame",
+        "_centerCol",
+        "_mainPanel"
+      ],
+      "note": "底图挂载点与背景色；缺一个就有一半容器不上底"
+    },
+    "sidebar-line": {
+      "uses": [
+        "sidebarCol"
+      ],
+      "note": "侧栏右缘竖线（灯塔主题尤其明显）"
+    },
+    "font": {
+      "uses": [
+        "_root",
+        "_msg",
+        "_content"
+      ],
+      "note": "字体族继承点；缺则正文回落到宿主默认字体"
+    },
+    "empty-state": {
+      "uses": [
+        "composerHero",
+        "_empty_"
+      ],
+      "note": "data-zr-state 的判空依据；缺则底图条件规则静默空转"
+    },
+    "chrome": {
+      "uses": [
+        "data-windows-titlebar",
+        "data-window-drag-controls"
+      ],
+      "note": "桌面端标题栏渐变与原生窗口按钮底色"
+    }
+  },
+  "timing": [
+    {
+      "claim": "插件 apply 可能早于 centerCol 挂载；主题不假设 DOM 已就绪，靠 MutationObserver 补挂并去抖",
+      "verifiedOn": "2026-11-29",
+      "check": "client.js 的 zrSkinObs + zrSkinT；真机空态页上底图在首帧后挂上"
+    },
+    {
+      "claim": "底图存在 IndexedDB，是异步的；首屏按无底图渲染，读完必须再重算一次 token",
+      "verifiedOn": "2026-11-29",
+      "check": "apply() 前调 preloadBgImages()，读完后 listeners 再 apply 一次；读不到时按无底图处理"
+    },
+    {
+      "claim": "data-zr-state 判空依赖 composerHero 与 _empty_ 同时在场",
+      "verifiedOn": "2026-11-29",
+      "check": "verify:host-fixture 的空态页统计里两者都命中；任一缺失时规则静默空转（不报错）"
+    }
+  ],
   "positives": [
     {
       "id": "package.json.icon",
