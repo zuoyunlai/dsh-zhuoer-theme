@@ -9,6 +9,25 @@
 > 表；③ 本文件的散文（最不可靠，只当索引）。改完代码顺手把对应那条的状态改掉。
 已结项的不删除，改成「已决定不做 + 理由」——被推翻的结论比空表更有用。
 
+## 0b. 0.7.5 真机复现批（2026-11-29 22:2x）
+
+依据 [`docs/feedback-2026-11-29.md`](feedback-2026-11-29.md)（真机 E1–E8 台账 + 分级 + 批次）。
+
+| 编号 | 状态 | 落点 |
+|---|---|---|
+| P0 偏好镜像在符号链接安装下写错目录 | 已做 | `zrProfileName` 三级真源 / `zrResolveDataDir` / `zrMigrateLegacyGlobal` / `test-profile-dir.mjs` |
+| P1 字号并轨（三角色真源归宿主） | 已做 | `src/16-font-scale.js` / `applyTokens` 入口 / `13-mode-sync` 字号指纹 |
+| P1b markdown token 解冻 | 已做 | `zrUnfreezeFontDelta` / `zrUnfreezeFontTokens` / `test-font-unfreeze-all.mjs` |
+| P1c 补齐 `--dsw-font-markdown-code*` 建模 | 已做 | `applyTokens` 的缺失补齐 |
+| S1 token 契约改用宿主定义处精确对账 | 已做 | `scripts/verify-token-contract.mjs`（进 `verify:all`） |
+| S2 主题速选 Cmd/Ctrl+K | 已做 | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
+| 修 dev-sync 符号链接下 ERR_FS_CP_EINVAL | 已做 | `scripts/dev-sync.mjs` 的 `realpathSync` 判断 |
+
+**仍未真机验证的一条**：P0 的镜像目录（改的是 `index.js`，服务端半边，
+必须**重启宿主**才会加载新代码）。验收方式：重启后看 `plugin-status.json` 里的
+`dataDir` / `profile` 字段；再点一次设置，确认写入落在 `profiles/<name>/dsh-zhuoer-theme/`
+而不是全局目录。
+
 ## 0. 0.7.4 评审修订落地索引（2026-11-29）
 
 依据 [`docs/review-2026-11-29.md`](review-2026-11-29.md)（三方独立评审 + 真机验证 §7）。

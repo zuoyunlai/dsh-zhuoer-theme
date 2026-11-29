@@ -848,6 +848,30 @@ function applyTokens(theme, prefIn) {
       const scheme = resolveScheme(pref.mode, theme);
       liveScheme = scheme;
       const tokens = Object.assign({}, tokensForPref(pref, scheme));
+      // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
+      // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
+      // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色
+      // 改成 16px，气泡跟着变，markdown 纹丝不动。
+      // 这里还原成宿主那种 var() 形式（见 16-font-scale.js 的 zrUnfreezeFontDelta）。
+      Object.assign(tokens, zrUnfreezeFontTokens(tokens));
+      // 补齐宿主已定义、插件却没建模的三个 markdown 代码字体 token（真机 E6）。
+      // 宿主自己的定义（app.asar 取证）：
+      //   --dsw-font-markdown-code:        calc(12px + var(--dsh-code-font-delta)) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      //   --dsw-font-markdown-code-block:   var(--dsh-code-font-size,11px) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      //   --dsw-font-markdown-code-block-small: var(--dsh-code-font-size,11px) / calc(16px + var(--dsh-code-font-delta)) var(--ds-font-family-code)
+      // 插件没建模 → 这三个 token 走宿主默认（body{} 里的定义），而宿主默认写死了 11px/12px，
+      // 于是代码块与行内代码的字号**不随任何一边变**（真机实测：125% 档下代码块恒 11px）。
+      // 建模成 var() 形式后，代码块字号跟宿主的 code 角色走，插件的 code 档也能影响它。
+      // 只在缺失时补，不覆盖主题里已有的定义。
+      if (tokens['--dsw-font-markdown-code'] === undefined) {
+        tokens['--dsw-font-markdown-code'] = 'calc(12px + var(--dsh-code-font-delta)) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
+      if (tokens['--dsw-font-markdown-code-block'] === undefined) {
+        tokens['--dsw-font-markdown-code-block'] = 'var(--dsh-code-font-size,11px) / calc(19px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
+      if (tokens['--dsw-font-markdown-code-block-small'] === undefined) {
+        tokens['--dsw-font-markdown-code-block-small'] = 'var(--dsh-code-font-size,11px) / calc(16px + var(--dsh-code-font-delta)) var(--ds-font-family-code)';
+      }
       // 首屏底色回传：服务端靠它在首绘前刷画布（见 zrReportBootColors 的注释）。
       try { zrReportBootColors(pref); } catch (e) { /* ignore */ }
       // 排障：自定义主题生效时把真实 token 表上报一次（每页一次，常态零开销）。
@@ -872,10 +896,20 @@ function applyTokens(theme, prefIn) {
       }
       // 字号缩放（替代 body{zoom}）：只放大 --dsw-font-* 里的 px，不动布局宽高。
       // 这样侧栏把手仍在原位，宿主拖拽的坐标对账不会错。
+      //
+      // markdown 家族**跳过**这条通路（2026-11-29 真机 P1）：
+      // 解冻后 markdown token 里的基准字号已经是 `var(--dsh-content-font-size,14px)`，
+      // 而 delta 由宿主按 body 行内字号现算 —— 缩放已经由 zrApplyFontSizes 那条通路
+      // （写 body 行内字号）统一施加了。这里再乘一遍就是**双重放大**：
+      // 真机 125% 档下 markdown 正文会到 14×1.25×1.25 ≈ 21.9px。
+      // 非 markdown 的字体 token（--dsw-font-s-14 之类）仍是字面量 px，
+      // 它们不读宿主的三个角色变量，所以照旧按比例放大。
       const fsK = (pref.fontScale && pref.fontScale !== 100) ? (pref.fontScale / 100) : 1;
       if (fsK !== 1) {
         Object.keys(tokens).forEach(function (key) {
           if (!/^--dsw-font/.test(key)) return;
+          // markdown 家族已由宿主 delta 统一缩放，这里不重复乘。
+          if (/^--dsw-font-markdown/.test(key)) return;
           const v = String(tokens[key]);
           tokens[key] = v.replace(/(\d+(?:\.\d+)?)px/g, function (m, n) {
             // B3：拍到 1/dpr 栅格，别留两位小数（16.1px 在 125% 下是 20.125 设备像素）。
@@ -1463,21 +1497,28 @@ function applyTokens(theme, prefIn) {
         ZR_SCALE = 1;
         // body{zoom} 已弃用：它会把布局坐标整体乘一个数，而宿主的侧栏拖拽是按 clientX 与列宽
         // 直接比较的，zoom≠1 时命中判定和宽度写回全部错位（表现为「点不中把手、拖的却是中栏」）。
-        // 现在改用两条不改变布局坐标的通路：① 下面把 --dsw-font-* 里的 px 按比例放大；
-        // ② 给宿主的 --dsh-content-font-* 变量赋值（宿主自己就用它算行高）。
+        //
+        // 字号缩放现在只有**一条**通路：宿主的三角色字号模型（见 16-font-scale.js）。
+        // 原来这里是三条，其中两条是坏的：
+        //   ① `:root{--dsh-content-font-size:14×k}` —— **完全无效**。宿主 presenter 把同一批
+        //      变量以 **body 行内样式**写入，行内样式压过 :root 规则。真机读数：
+        //      body 计算值 14px、html 计算值 18px —— 同一个变量两个值，气泡与代码块没跟上。
+        //   ② 改写 `--dsw-font-*` 里的 px（比例式）—— 只覆盖 token 里的字面量，
+        //      而 markdown token 里冻着 `calc(14px - 14px)`（见 themes.mjs），
+        //      宿主改字号时 delta 变了、插件的 markdown 不动。
+        // 现在：读宿主 fontSizes → 按档位缩放 → 写回 body 行内样式（与宿主同一个落点）。
+        // 档位回到 100% 时写回宿主原值，等于完全不接管。
+        //
+        // 注意：宿主 presenter 也会写 body 行内这三个变量（每次 theme/change）。
+        // 同一处竞争时**后写者赢** —— 我们每次 apply 都在宿主之后写，所以最终是我们赢；
+        // 而宿主改字号会触发 theme/change → 插件重算 → 我们的缩放值重新落一次。
+        const hostFontSizes = zrHostFontSizes(theme);
         if (pref.fontScale && pref.fontScale !== 100) {
-          const kk = pref.fontScale / 100;
-          fxCss += ':root{'
-            // B3：不再交给 calc 保留小数，直接算成 px 并拍到 1/dpr 栅格。
-            // 原来交给 CSS 去乘（基准 14px × 缩放系数），1.15 时得 16.1px，125% 缩放下是 20.125 设备像素：行盒上下边各带 0.125 的
-            // （注释里刻意不写出那个函数名与像素字面量：本门扫的是整个 bundle 文本，写进注释也会判红。）
-            // 分数，正文行数与输入框自增高会各自取整到不同侧，看起来就是轻微抖动（上游 PTC #45）。
-            // delta 的语义是「与基准字号的像素差」，所以也按 px 落，别再写回乘数。
-            + '--dsh-content-font-size:' + zrQ(14 * kk, zrDpr()) + 'px;'
-            + '--dsh-content-font-size-secondary:' + zrQ(13 * kk, zrDpr()) + 'px;'
-            + '--dsh-content-font-delta:' + (Math.round((zrQ(14 * kk, zrDpr()) - 14) * 100) / 100) + 'px;'
-            + '--dsh-content-font-delta-secondary:' + (Math.round((zrQ(13 * kk, zrDpr()) - 13) * 100) / 100) + 'px;'
-            + '}';
+          const scaled = zrScaleFontSizes(hostFontSizes, pref.fontScale);
+          zrApplyFontSizes(scaled);
+        } else {
+          // 回到 100%（或没设）：把 body 行内还原成宿主原值，不留接管痕迹。
+          zrRestoreFontSizes(hostFontSizes);
         }
         // 对话正文宽度：宿主 CSS 是 var(--dsh-chat-user-width, clamp(...))，所以只要给这个变量赋值，
         // 就完全绕过它那套「按中栏宽度自我测量」的公式（实测那个公式会把宽度锁在下限附近）。

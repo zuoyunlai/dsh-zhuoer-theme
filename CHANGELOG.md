@@ -2,6 +2,136 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.5（2026-11-29）· 真机复现后的字号并轨与镜像目录修正
+
+依据：[`docs/feedback-2026-11-29.md`](docs/feedback-2026-11-29.md)（本轮真机复现 E1–E8 台账 + 分级 + 批次）。
+上一轮评审（[`docs/review-2026-11-29.md`](review-2026-11-29.md)）的 M1–M9/S1–S9 已落地，**本批不重开已结项**。
+
+### P0 偏好镜像在符号链接安装下写错目录（真机 E7）
+
+**原来错在哪**：`zrProfileName()` 只从 `import.meta.url` 反推，认的是
+`<DSH_HOME>/profiles/<name>/node_modules/<pkg>/` 这一种形状。开发态用 `pnpm link` 时，
+profile 里的插件目录是**指向工作区**的符号链接，`import.meta.url` 解析出来是工作区路径
+（没有 `node_modules` 段）→ 反推返回空串 → 回落**全局**目录。
+真机实测：桌面实例点一次字号档，`pref.json` 写进全局目录，
+`profiles/desktop` 与 `profiles/web` 两份都停在原地没动 ——
+**0.7.4 的 M2b（按 profile 分目录）在开发态等于没做**，两个实例仍共用一份镜像。
+
+**现在怎么改**：`zrProfileName()` 改成三级真源，路径反推降为兜底：
+① 宿主给的 `ctx.profileContext.name`（权威，且**按实例区分**）；
+② 环境变量 `DSH_PROFILE`；③ 安装路径反推。
+数据目录另加一条更可靠的通路：宿主给的 `ctx.profileContext.dir` **直接决定**目录
+（`zrResolveDataDir`），不再自己拼 `profiles/<name>/`。
+旧全局目录里的 `pref.json` / `last-theme.json` / `boot-colors.json` 做**一次性迁移**
+（目标已有就不覆盖）。`plugin-status.json` 现在会写明本次实例落在哪个目录、认出的 profile 是谁。
+
+**怎么证明改对了**：`scripts/test-profile-dir.mjs` 扩到 10 组断言，含
+「符号链接安装 + 宿主 profileContext → 必须认出 profile」「两个 profile 目录必须不同」。
+**负向验证过**：把宿主真源短路掉，门立刻红（`profileContext.name 应优先于路径反推`）。
+
+### P1 字号并轨：两套真源合成一条链（真机 E1–E6）
+
+**原来错在哪**：宿主有**三角色**字号模型 `fontSizes{text, code, terminal}`，
+由 ThemePresenter 以 **body 行内样式**写入（`--dsh-content-font-size` /
+`--dsh-code-font-size` / `--dsh-terminal-font-size`）。插件另有三条通路，其中两条是坏的：
+
+1. `:root{--dsh-content-font-size:14×k}` —— **完全无效**。body 行内样式优先级高于 `:root` 规则。
+   真机读数：同一个变量 body 计算值 14px、html 计算值 18px（两个值并存）。
+2. 改写 `--dsw-font-*` 里的 px —— 只覆盖 token 里的字面量，而 markdown token 里
+   **冻着** `calc(14px - 14px)`（恒等于 0），宿主改字号时插件的 markdown 不跟随。
+3. 用 CSSOM / 静态表把宿主 px 字号重写成强制优先级 —— 这条有效，但只覆盖字面量 px 的规则。
+
+结果：插件 5 档与宿主字号设置**各管各的**。真机实测 125% 档下同屏出现
+markdown 18px / h1 27px / 侧栏 18.75px / **气泡恒 14px** / **代码块恒 11px**。
+
+**现在怎么改**（新分片 `src/16-font-scale.js`）：
+
+- **三角色真源归到宿主**：读 `theme.getTheme().fontSizes`，插件只按档位做**比例缩放**，
+  夹在宿主允许的范围内（text 10–22 / code 10–16 / terminal 10–20），写回 **body 行内样式**
+  （与宿主同一个落点，不抢 `:root`）。
+  档位回到 100% 时写回宿主原值，等于完全不接管。
+- **markdown token 解冻**：运行时把 themes.mjs 里的冻结副本还原成宿主的 `var()` 形式
+  （`calc(14px - 14px)` → `var(--dsh-content-font-delta)`，主字号 `14px` →
+  `var(--dsh-content-font-size,14px)`，表格族的次级字号与次级 delta 整段替换）。
+  为什么不在 themes.mjs 里改：那是主题色真源（由上游整理），改它会脱钩；
+  而且还原规则要跟着宿主演进，放运行时更好对齐。
+- **补齐三个未建模的 token**：`--dsw-font-markdown-code` / `-code-block` / `-code-block-small`
+  宿主都有定义，插件没建模 → 代码块与行内代码字号不随任何一边变。
+- **markdown 家族不再参与 `--dsw-font-*` 的 px 比例缩放**：解冻后它们的基准字号已经来自
+  `var(--dsh-content-font-size)`，再乘一遍是**双重放大**（125% 时会到 14×1.25×1.25 ≈ 21.9px）。
+- **宿主改字号也要触发重算**：`theme/change` 订阅原来只比对明暗偏好，宿主调字号时
+  （偏好没变）事件被当成回灌丢弃。现在加一个字号指纹一起比。
+
+**怎么证明改对了**：三道新门进 `npm test`：
+`test-font-scale.mjs`（宿主真源 / 100% 不接管 / 各档倍率 / 越界夹取 / 解冻与幂等）、
+`test-font-unfreeze-all.mjs`（对 themes.mjs 的 **14 个真实 markdown 字体 token** 逐条核对：
+冻结形式残留 / 括号配对 / 孤立字面量 / 是否挂了宿主变量）、
+`test-quick-pick.mjs`（见下）。
+**负向验证过三条**：去掉主 delta 规则 → 红；去掉主字号规则 → 红；
+把表格族整段匹配换成错误做法 → 红（这条尤其重要：破坏后括号仍然配对、数学等价，
+但没挂上宿主的 delta 变量，所以门补了一条「次级 delta 必须引用
+`var(--dsh-content-font-delta-secondary)`」的判据）。
+
+**真机复验（2026-11-29 22:2x，desktop 实例）**：
+- 插件 125% 档 → `--dsh-content-font-size` 14→**18px**、`--dsh-code-font-size` 11→**14px**、
+  `--dsh-terminal-font-size` 13→**16px**、markdown 正文 14→**18px**、
+  **用户气泡 14→18px**（修复前恒 14px，代码块恒 11px）。
+- 宿主把正文角色改成 18px → markdown 正文 14→**18px 跟随**（修复前纹丝不动）。
+- 还原后三个变量回到宿主原值 14/11/13px，主题与偏好与实验前一致。
+
+### S1 token 契约改用宿主定义处做精确对账（真机 E8）
+
+**原来错在哪**：`token-surface.mjs` 扫 app.asar 全文里的 `--dsw-*` 字面量。
+它分不清「注册的 token」与「只是被 var() 引用过」：全文扫出 **475** 个名字，
+而宿主真正注册的只有 **236** 个（`Theme.listTokens` 运行时读数）。
+差出来的里面包括 `--dsw-alias-` 这种**前缀碎片**（来自 CSS 里的拼接写法）。
+更要命的是**子串匹配**：宿主品牌色别名的真名是
+`--dsw-alias-brand-primary-new-colorprimary-new-color`（带重复后缀的怪名），
+子串匹配分不清它和 `--dsw-alias-brand-primary-new-color` —— 写错一个后缀，门是绿的。
+
+**现在怎么改**：新增 `scripts/verify-token-contract.mjs`（进 `verify:all`）。
+只认「`--dsw-xxx:`」这种**定义处**形态，两边都是**完整名字集合**的差集，不做子串。
+双向判据：① 幽灵（我们建模了、宿主既没定义也没引用）；② 宿主定义了、我们没建模
+且**没有豁免理由**。豁免按家族分类（形状 / 字体 / 静态色板 / 高程 / 渐变 / 焦点 /
+遮罩 / 菜单 / 桌面材质），每条都写理由 —— 新增宿主 token 要在这里登记。
+流式扫描（209 MB 的 asar 一次性读进内存跑两遍正则会超过 4 分钟）。
+
+**怎么证明改对了**：`OK 宿主 token 定义 451 个 · 我们建模 224 个 · 宿主有我们没建模 229（豁免 229，待解释 0）· 幽灵 0`。
+**负向验证过**：把 `static-` 家族的豁免改窄成 `static-blue-` → 原本被豁免的 **70 个**
+static token 立刻冒出来判红；恢复后变绿（证明豁免表不是万能橡皮）。
+另有「token 名拼错」用例：改错一个名字 → 幽灵判红。
+
+### S2 主题速选（Cmd / Ctrl + K）
+
+**为什么做**：面板里 20+ 个设置项挤在六段抽屉里，没有搜索、没有快捷键；
+全仓原本只有一个 keydown（编辑器抽屉内）。「换主题」是最高频动作，
+原来要点 4–5 次（设置 → 分区 → 卡片）。
+
+**现在有什么**：按 Cmd/Ctrl+K 唤起浮层，覆盖 **12 套内置主题 + 自定义主题 +
+明暗三态 + 纯配色 + 五档字号**，支持子序列搜索（对中文友好）、上下键移动、
+Enter 选中、Esc 关闭。全部走既有的 `writePref` 通路（不改偏好结构）。
+
+**实现要点**：挂在宿主的 `shell.overlay`（list 型帧级浮层，右栏导航就挂它）；
+快捷键直接监听 `document` 的 keydown —— 不走宿主 `shortcuts` 服务，
+少一条 `ctx.inject(['shortcuts'])` 的依赖、少一个宿主版本变化时静默失效的点。
+避让：输入框/可编辑区不抢、中文输入法组词不抢、已打开时同键是关闭。
+文案 8 种语言齐（`pick.*` 10 条 × 8）。
+
+**真机复验**：唤起后 22 项 / 5 组（内置主题 / 自定义主题 / 模式 / 显示 / 正文字号）、
+输入「潮」→ 只剩「潮生」、点选后 `theme=tide` + 面板自动关闭 + `data-zr-base=tide` + 底色同步变。
+
+> 真机踩到并修掉的一处：footer 的 `kbd` 是 React 元素，用字符串 `+` 拼会渲染成
+> `[object Object]`（实测看到三个）。改成数组子节点后正常。
+
+### 修 dev-sync 在符号链接安装下报 ERR_FS_CP_EINVAL
+
+**现象**：`node scripts/dev-sync.mjs --profile desktop --apply` 抛
+`ERR_FS_CP_EINVAL: src and dest cannot be the same`，同步中断在第一个目录上。
+**根因**：profile 里的插件目录是**指向工作区**的符号链接，源与目标解析到同一处。
+且 `resolve()` 不解引用符号链接，用它判断会失效 —— 必须用 `realpathSync`。
+**处置**：判出「目标就是工作区本身」后直接返回成功（这时改源码即生效，只需刷新客户端）。
+非符号链接安装走原来的真实拷贝，两种形态都验过 exit 0。
+
 ## 0.7.4（2026-11-29）· 按独立评审报告逐条修订（M1–M9 / S1–S8）
 
 依据：[`docs/review-2026-11-29.md`](docs/review-2026-11-29.md)（产品方案评审团三方独立评审 + 主理人回源码复核 +

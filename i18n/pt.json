@@ -492,5 +492,15 @@
   "panel.auto.current": "Agora: {theme} ({slot}) · próxima mudança às {next}",
   "panel.auto.pin": "Fixar nesta sessão (sem mudanças automáticas até recarregar)",
   "panel.auto.pinned": "Fixado até recarregar a página; a mudança por período retoma depois de recarregar",
-  "panel.foot.fromMirror": "Estas definições vieram da cópia espelho no host (retomadas automaticamente ao mudar de instância; as imagens de fundo não são espelhadas, é preciso voltar a carregá-las)"
+  "panel.foot.fromMirror": "Estas definições vieram da cópia espelho no host (retomadas automaticamente ao mudar de instância; as imagens de fundo não são espelhadas, é preciso voltar a carregá-las)",
+  "pick.title": "Seletor rápido de tema",
+  "pick.placeholder": "Procurar temas, modo, tamanho do texto…",
+  "pick.empty": "Sem correspondências",
+  "pick.hint.move": "mover",
+  "pick.hint.pick": "aplicar",
+  "pick.hint.close": "fechar",
+  "pick.group.theme": "Temas integrados",
+  "pick.group.custom": "Temas personalizados",
+  "pick.group.toggle": "Exibição",
+  "pick.key": "Pressione {key} para abrir"
 }

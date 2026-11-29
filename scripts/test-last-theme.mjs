@@ -117,6 +117,13 @@ ok('at 缺省补当前时间；给了就原样保留', () => {
 // 上一轮踩过「门禁全绿但运行期没加载」的坑，所以写盘与读回要各验一次。
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'zr-last-'))
 process.env.DSH_HOME = home
+// 必须清掉 DSH_PROFILE（2026-11-29 真机 P0 的连带）：
+// 数据目录的推导链是「宿主 profileContext → DSH_PROFILE → 路径反推」。
+// 这台开发机的环境里设着 DSH_PROFILE=desktop，不清的话数据目录会跑到
+// $DSH_HOME/profiles/desktop/ 下，而本测试断言的是 $DSH_HOME/ 下的路径 ——
+// 于是测试红，原因是**环境没隔离**，不是实现有问题。
+// 顺带钉住一条口径：DSH_HOME 换了，profile 也得跟着换（否则两者会指向不同的家）。
+delete process.env.DSH_PROFILE
 const routes = []
 const fakeCtx = {
   get: (n) => (n === 'webServer' ? { register: (def) => { routes.push(def); } } : null),

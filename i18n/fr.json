@@ -492,5 +492,15 @@
   "panel.auto.current": "Actuel : {theme} ({slot}) · prochain changement à {next}",
   "panel.auto.pin": "Épingler pour cette session (plus de changement automatique avant rechargement)",
   "panel.auto.pinned": "Épinglé jusqu'au rechargement de la page ; le changement par tranche reprend ensuite",
-  "panel.foot.fromMirror": "Ces réglages proviennent du miroir côté hôte (repris automatiquement lors d'un changement d'instance ; les images de fond ne sont pas copiées, il faut les renvoyer)"
+  "panel.foot.fromMirror": "Ces réglages proviennent du miroir côté hôte (repris automatiquement lors d'un changement d'instance ; les images de fond ne sont pas copiées, il faut les renvoyer)",
+  "pick.title": "Sélecteur de thème rapide",
+  "pick.placeholder": "Rechercher thèmes, mode, taille du texte…",
+  "pick.empty": "Aucune correspondance",
+  "pick.hint.move": "déplacer",
+  "pick.hint.pick": "appliquer",
+  "pick.hint.close": "fermer",
+  "pick.group.theme": "Thèmes intégrés",
+  "pick.group.custom": "Thèmes personnalisés",
+  "pick.group.toggle": "Affichage",
+  "pick.key": "Appuyez sur {key} pour ouvrir"
 }

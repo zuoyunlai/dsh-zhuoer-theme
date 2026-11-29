@@ -492,5 +492,15 @@
   "panel.auto.current": "Now: {theme} ({slot}) · next switch at {next}",
   "panel.auto.pin": "Pin for this session (no more auto switches until reload)",
   "panel.auto.pinned": "Pinned until this page is reloaded; time-based switching resumes after a reload",
-  "panel.foot.fromMirror": "These settings came from the host-side mirror (picked up automatically when switching instances; the background images themselves are not mirrored — re-upload them)"
+  "panel.foot.fromMirror": "These settings came from the host-side mirror (picked up automatically when switching instances; the background images themselves are not mirrored — re-upload them)",
+  "pick.title": "Quick theme picker",
+  "pick.placeholder": "Search themes, mode, text size…",
+  "pick.empty": "No matches",
+  "pick.hint.move": "move",
+  "pick.hint.pick": "apply",
+  "pick.hint.close": "close",
+  "pick.group.theme": "Built-in themes",
+  "pick.group.custom": "Custom themes",
+  "pick.group.toggle": "Display",
+  "pick.key": "Press {key} to open"
 }

@@ -9,7 +9,7 @@
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.4**，MIT。
+- 当前版本 **0.7.5**，MIT。
 
 ## 一眼看清
 
@@ -94,7 +94,8 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | 插件页设置入口 | 向 `plugins.bundle.config` 槽注册贡献（keyed slot，`key` = 包名 `dsh-zhuoer-theme`）：**插件详情页**出现当前配色摘要，`view='page'` 时渲染与设置页同一个面板（两处读同一份 pref，改一处另一处跟着变） |
 | 市场图标 | `assets/icon-180.png`（180×180，由 `assets/logo/zhuoer.svg` 栅格化），用于插件市场卡片 |
 | 品牌位 | 替换左上角 deepseek HARNESS 徽标；默认关闭。开启后默认用主题自带 logo（红色 Z 方形标），上传图片则覆盖它（压到最长边 512px） |
-| 字号 | 90 / 100 / 110 / 125 / 140 五档，**放大界面文字与对话正文**（三条文字通路：`--dsw-font-*` 换算、`--dsh-content-font-*` 赋值、构建期抽出的宿主类名表）。不注入任何几何缩放——`body{zoom}` 会让宿主侧栏拖拽的坐标对账失效（实测「点不中把手、拖的却是中栏」），该写法已被门禁禁止 |
+| 字号 | 90 / 100 / 110 / 125 / 140 五档。**宿主的三角色字号模型（正文 / 代码 / 终端）是唯一真源**：插件读宿主当前值、按档位比例缩放、夹在宿主允许范围内，再写回 body 行内变量（`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`）—— 所以两个方向都通：改插件档位，气泡与代码块跟着变；在 DSH 设置里改字号，插件的 markdown 也跟着变。档位回到 100% 时写回宿主原值，等于完全不接管。不注入任何几何缩放——`body{zoom}` 会让宿主侧栏拖拽的坐标对账失效（实测「点不中把手、拖的却是中栏」），该写法已被门禁禁止 |
+| 主题速选 | **Cmd / Ctrl + K** 唤起浮层：12 套内置主题 + 自定义主题 + 明暗三态 + 纯配色 + 五档字号，支持搜索（子序列匹配，对中文友好）、上下键移动、Enter 选中、Esc 关闭。挂在宿主的 `shell.overlay`，快捷键直接监听 `document`（不走宿主 shortcuts 服务，少一条依赖）；输入框里、输入法组词中不抢键 |
 | 对话宽度 | 默认 920px（宿主的宽度上限），窗口放不下时按视口自动收窄；填 640–1600 覆盖它。只写宿主的 `--dsh-chat-user-width`，不改任何布局尺寸；宿主自己那套「按中栏宽度自我测量」的公式会把正文锁在 680 下限附近，这个输入框就是绕开它的入口 |
 | 强调色 | 每套主题给一组候选色，也可自由取色；写入后会派生按钮前景色保证可读 |
 | 界面字体 | 可覆盖 UI 字体族；中文字形由随包子集兜底 |
@@ -171,7 +172,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引列出已发布过的版本（当前 13 条：0.7.4 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
+索引列出已发布过的版本（当前 14 条：0.7.5 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题
@@ -331,8 +332,13 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:release` | 发版预检：按内容哈希比对工作区与 HEAD（抓「同长度编辑被 git stat 缓存吞掉」），并校验版本三元组 |
 | `verify:chain` | **发布链核对**：本地 tag → `origin/main` → npm registry（含 `dist-tags.latest`）→ GitHub Release 四段对齐；`PENDING` = CI 已提交、npm 还在队列，不算失败 |
 | `token-surface` | 覆盖了哪些宿主 token、哪些是刻意不跟锚点的 |
+| `verify:token-contract` | **token 契约对账**（在 `verify:all`）：与宿主的 token **定义处**做精确双向差集——幽灵（我们建模了、宿主没定义也没引用）与「宿主定义了、我们没建模且没有豁免理由」。**不做子串匹配**：宿主品牌色别名的真名带重复后缀（`…new-colorprimary-new-color`），子串分不清它和短名，写错一个后缀旧的门是绿的。豁免按家族分类且每条写理由，新增宿主 token 要在这里登记 |
 | `node --check` | 产物语法 |
 | `test-derive` | 从 `#region derive` 抠出派生函数无头跑：151 键 × 4 基色 × 2 态 |
+| `test-font-scale` | 字号并轨的纯函数：宿主三角色真源、100% 不接管、各档倍率、越界夹取、markdown 解冻与幂等 |
+| `test-font-unfreeze-all` | **全量**解冻核对：对 `themes.mjs` 的 14 个真实 markdown 字体 token 逐条判「冻结形式残留 / 括号配对 / 孤立字面量 / 是否挂了宿主变量」——它挡的是「规则对样例成立、对真实数据不成立」 |
+| `test-quick-pick` | 主题速选的纯函数：行集合、当前项标记、动作映射、补丁纯净（不把显示字段写进偏好）、子序列过滤、大小写、脏数据 |
+| `test-profile-dir` | 数据目录推导：宿主真源 / 环境变量 / 路径反推三级优先、**符号链接安装**、非法名拒绝、两 profile 目录隔离 |
 
 主题卡预览、AI 与取色逻辑都在真实界面里验；门禁只保证「可机械判定」的那部分。**改完配色请自己切一圈主题**，见「已知边界」。
 

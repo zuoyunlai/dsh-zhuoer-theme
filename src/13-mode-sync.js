@@ -57,6 +57,17 @@
       } catch (e) { /* ignore */ }
       return '';
     }
+    // 宿主三角色字号的指纹（2026-11-29 真机 P1）。
+    // 为什么需要：宿主改字号（设置页的 FontSizeRow / Cmd+= 快捷键）也会 publish() → theme/change，
+    // 但明暗偏好没变。原来只比偏好，于是这种事件被当成「回灌」丢掉 → 插件不重算。
+    // 指纹让「字号变了」也能被认出来。
+    function hostFontKey() {
+      try {
+        const sizes = zrHostFontSizes(hostThemeApi);
+        return sizes.text + '/' + sizes.code + '/' + sizes.terminal;
+      } catch (e) { return ''; }
+    }
+    let hostFontSeen = '';
     function subscribeHostChange(ctx) {
       if (hostSubscribed) return;
       // 逃生阀：localStorage 里 dsh-zhuoer-theme:mute-sync = '1' 时完全不订阅。
@@ -72,13 +83,20 @@
         if (boot && readPref().mode !== boot) writePref({ mode: boot });
       } catch (e) { /* ignore */ }
       hostPrefSeen = hostPrefRaw();
+      hostFontSeen = hostFontKey();
       try {
         ctx.on('theme/change', function () {
           try {
             const p = hostPrefRaw();
+            const fk = hostFontKey();
             // 同值 = 我们自己 overrideTokens / setTheme 引起的回灌，直接丢弃。
-            if (p === hostPrefSeen) return;
+            // 注意：**字号变化也算「变了」**（2026-11-29 真机 P1）——
+            // 宿主的 adjustFontSizes / setFontSize 也会 publish() → 发 theme/change，
+            // 但明暗偏好没变。原来这里只看偏好，于是宿主改字号时插件不重算，
+            // body 行内被宿主 presenter 覆写后，插件的缩放值就没了。
+            if (p === hostPrefSeen && fk === hostFontSeen) return;
             hostPrefSeen = p;
+            hostFontSeen = fk;
             // 宿主改明暗：① 把三态镜像回本页（否则 mode 停在旧值，resolveScheme 会盖住宿主偏好）
             // ② 必须重算 token —— 之前这里只 emitChange()，面板数字会变、画面不变。
             // 两条都放在同一个异步回调里合并，一次操作只跑一遍。

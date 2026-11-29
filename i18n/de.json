@@ -492,5 +492,15 @@
   "panel.auto.current": "Jetzt: {theme} ({slot}) · nächster Wechsel um {next}",
   "panel.auto.pin": "Für diese Sitzung festhalten (kein automatischer Wechsel bis zum Neuladen)",
   "panel.auto.pinned": "Bis zum Neuladen festgehalten; danach greift der Zeitwechsel wieder",
-  "panel.foot.fromMirror": "Diese Einstellungen stammen aus der Spiegeldatei im Host-Verzeichnis (wird beim Instanzwechsel automatisch übernommen; die Hintergrundbilder selbst sind nicht gespiegelt und müssen neu hochgeladen werden)"
+  "panel.foot.fromMirror": "Diese Einstellungen stammen aus der Spiegeldatei im Host-Verzeichnis (wird beim Instanzwechsel automatisch übernommen; die Hintergrundbilder selbst sind nicht gespiegelt und müssen neu hochgeladen werden)",
+  "pick.title": "Schnellthemenauswahl",
+  "pick.placeholder": "Themes, Modus, Schriftgröße suchen…",
+  "pick.empty": "Keine Treffer",
+  "pick.hint.move": "bewegen",
+  "pick.hint.pick": "anwenden",
+  "pick.hint.close": "schließen",
+  "pick.group.theme": "Eingebaute Themes",
+  "pick.group.custom": "Eigene Themes",
+  "pick.group.toggle": "Anzeige",
+  "pick.key": "{key} drücken zum Öffnen"
 }
