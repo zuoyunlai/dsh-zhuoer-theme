@@ -1,0 +1,24 @@
+fix(0.7.5): test-profile-dir 改用平台无关路径，修 CI 上必红
+
+发版时 CI 在 Gates 步骤红掉，publish 与 Release 都没跑：
+
+  actual:   /home/runner/work/.../C:/Users/tester/.dsh/profiles/desktop/dsh-zhuoer-theme
+  expected: C:/Users/tester/.dsh/profiles/desktop/dsh-zhuoer-theme
+
+根因是测试假数据写死了 Windows 盘符（C:/Users/tester/.dsh）。
+Windows 上它是绝对路径，Linux 上 C:/... 却是相对路径 ——
+zrProfileDirFromContext 里会 path.resolve(dir)，于是 ubuntu 上被拼到 cwd 前。
+实现本身没错（它收到什么绝对路径就用什么），错的是测试假数据。
+
+修法：
+- HOME 改用 path.join(os.tmpdir(), ...)
+- URL 用 pathToFileURL 生成
+- 裸路径用 path.join 构造（Windows 走反斜杠、Linux 走斜杠，两种真实形态都覆盖）
+- 删掉原先「Windows 原生路径也应认得出」的措辞，改为平台中立表述
+
+验证：
+- 本机 Windows：退出码 0
+- WSL Ubuntu (node v26.13.1)：test 与 verify:all 整条链全绿（FINAL_CODE=0）
+
+教训：门禁在开发机全绿不等于 CI 全绿。路径类假数据必须用 path/os 构造，
+不能写死盘符；以后发版前应先用 WSL 预演一遍 Linux 门禁链。
