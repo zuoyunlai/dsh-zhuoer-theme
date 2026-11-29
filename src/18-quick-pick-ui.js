@@ -92,6 +92,15 @@
         if (!patch) return;
         // 全部走既有的 writePref 通路：写盘、推镜像、重算 token 都由它负责。
         try { writePref(patch); } catch (e) { /* ignore */ }
+        // **明暗要同时同步给宿主**（2026-11-29 深色态真机验出来的缺陷）。
+        // 明暗不是插件自己的概念 —— 宿主「通用设置 → 外观」写的是同一份 preference，
+        // 面板里的模式切换就是走 writeHostMode（22-editor.js:1170）。
+        // 速选原来只写了插件偏好，于是出现「插件用 dark 的 token、宿主还认为自己处于 light」：
+        // 画面是深的，但 html 的 data-ds-theme-source 仍是 light、color-scheme 也是 light，
+        // 原生控件（滚动条/表单控件/UA 配色）全按浅色画。真机实测踩到过。
+        if (patch.mode !== undefined) {
+          try { writeHostMode(patch.mode); } catch (e) { /* ignore */ }
+        }
         try { emitChange(); } catch (e) { /* ignore */ }
         try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
       };
