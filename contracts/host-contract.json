@@ -197,6 +197,16 @@
         "fragment": "rqn-rail",
         "usedFor": "TODO 补语义：用在哪",
         "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "fragment": "_indicator_",
+        "usedFor": "TODO 补语义：用在哪",
+        "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "fragment": "_tabs_",
+        "usedFor": "TODO 补语义：用在哪",
+        "breaksIfMissing": "TODO 补语义：失效后果"
       }
     ],
     "attributes": [

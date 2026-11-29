@@ -7690,6 +7690,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 或者用 !important 压过内联——这里两者一起用：变量改成半透明，同时铺与视口对齐的底图。
       + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ') !important;}'
       + surfRule('[class*="rqn-rail"]')
+      // 分段标签（「任务 / 定时」这类）：容器 `_tabs_<hash>_<n>` + 选中滑块 `_indicator_<hash>_<n>`，
+      // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
+      + surfRule('[class*="_tabs_"]')
+      + surfRule('[class*="_indicator_"]')
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]')
