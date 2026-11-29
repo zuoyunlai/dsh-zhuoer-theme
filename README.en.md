@@ -13,11 +13,11 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 
 ## At a glance
 
-![Custom theme editor: anchors on the left, the real UI changing on the right](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/editor.png)
+![Custom theme editor: anchors on the left, the real UI changing on the right](docs/images/editor.png)
 
 _A real capture: the drawer only exposes 8 anchors, the right side is the actual host UI re-rendering — not a mockup._
 
-![12 built-in themes · each with its own colour language](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/theme-grid.png)
+![12 built-in themes · each with its own colour language](docs/images/theme-grid.png)
 
 - **12 built-in themes + 12 style presets**, each with its own light and dark set (dark is authored, not derived from light).
 - **Contrast is measured**: 679 body/hint/semantic pairs clear 4.5:1 on both backgrounds — reproducible via `npm run coverage`.
@@ -27,7 +27,7 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 
 ## Contrast ledger
 
-![Text contrast: worst and median per role](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/contrast-audit.svg)
+![Text contrast: worst and median per role](docs/images/contrast-audit.svg)
 
 Not "probably readable" — every text role has a floor, re-measured by the gate on every theme change:
 
@@ -67,9 +67,9 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 
 | Colour themes · light | Colour themes · dark |
 |---|---|
-| ![light](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/panel-light.png) | ![dark](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/panel-dark.png) |
+| ![light](docs/images/panel-light.png) | ![dark](docs/images/panel-dark.png) |
 
-![Custom theme editor: drawer on the left, live UI preview on the right](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/editor.png)
+![Custom theme editor: drawer on the left, live UI preview on the right](docs/images/editor.png)
 
 ## Features
 

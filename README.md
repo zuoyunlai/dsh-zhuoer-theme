@@ -13,11 +13,11 @@
 
 ## 一眼看清
 
-![自定义主题编辑器：左边调色，右边是真实界面在实时变](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/editor.png)
+![自定义主题编辑器：左边调色，右边是真实界面在实时变](docs/images/editor.png)
 
 _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在跟着变——不是效果图。_
 
-![12 套内置主题 · 各自一套配色语言](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/theme-grid.png)
+![12 套内置主题 · 各自一套配色语言](docs/images/theme-grid.png)
 
 - **12 套内置 + 12 套风格预设**，每套都出明/暗两档（深色不是由浅色反算）。
 - **对比度有台账**：679 组正文/提示/语义色在两档底色上 ≥ 4.5:1，`npm run coverage` 可复核。
@@ -27,7 +27,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 
 ## 对比度台账
 
-![文字对比度：每个角色的最差与中位值](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/contrast-audit.svg)
+![文字对比度：每个角色的最差与中位值](docs/images/contrast-audit.svg)
 
 不是「大概看得清」，是每个文字角色都有地板，并且每次改主题都会被门禁重新量一遍。
 
@@ -66,9 +66,9 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 
 | 配色主题 · 浅色 | 配色主题 · 深色 |
 |---|---|
-| ![浅色](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/panel-light.png) | ![深色](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/panel-dark.png) |
+| ![浅色](docs/images/panel-light.png) | ![深色](docs/images/panel-dark.png) |
 
-![自定义主题编辑器（左抽屉 + 右侧真实界面预览）](https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/docs/images/editor.png)
+![自定义主题编辑器（左抽屉 + 右侧真实界面预览）](docs/images/editor.png)
 
 ## 功能一览
 
