@@ -520,6 +520,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
       // 比「卡片内所有子元素」安全得多。
       + surfRule('[class*="_card"] > :first-child')
+      // 右侧栏快捷导航（dsh-rqn 插件的浮动工具条）：它把底色写成**内联**样式
+      // `background: var(--dsw-alias-bg-base, #1b1c1f)`，所以只能覆盖那个变量本身（在元素作用域内），
+      // 或者用 !important 压过内联——这里两者一起用：变量改成半透明，同时铺与视口对齐的底图。
+      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ') !important;}'
+      + surfRule('[class*="rqn-rail"]')
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]')
