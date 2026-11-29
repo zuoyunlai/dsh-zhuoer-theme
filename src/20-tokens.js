@@ -498,6 +498,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
   // 斑马纹比小控件更透一档：它是「条纹」不是「面」，要能看见底图、又要能与奇数行区分。
   var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
+  // 表头比斑马纹更实一档：它要能和紧邻的偶数行区分开（同档时表头与首行看起来是一块）。
+  var thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
   // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
   // （用户实测「底色无变化」）。这里在玻璃面上再叠一层品牌色微染（brand 16%），
   // 让选中块自己亮起来——继承我们既有的「选中用品牌色」语义，而不是引入新色。
@@ -573,6 +575,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // markdown 表格斑马纹：宿主/我们的基础规则把它刷成 var(--dsw-alias-bg-layer-1)，
       // 玻璃模式下那只是「半透明色叠在蒙层上」，看着仍是实底。这里让偶数行也自铺对齐底图，
       // 并给一个更低的下限 alpha（条纹要能看见，又不能盖住底图）。
+      + ZR_MDC + ' thead th{background-color:transparent !important;'
+        + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
+        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}'
       + ZR_MDC + ' tbody tr:nth-child(even){background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
         + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
