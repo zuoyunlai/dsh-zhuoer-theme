@@ -488,9 +488,14 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
   var surfTint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ')';
-  var surfRule = function (sel) {
+  // 标签容器/滑块/按钮用更实的一档：它们面积小、紧邻摆放，底下照片亮度稍有差异时
+  // 两块之间就会显得「一个亮一个暗」（用户实测上下两组分段标签不一致）。小控件宁可实一点。
+  var tabAlpha = +Math.max(0.5, 1 - (1 - glassAlpha) * 0.45).toFixed(3);
+  var surfRule = function (sel, alpha) {
+    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
-      + 'background-image:linear-gradient(' + surfTint + ',' + surfTint + '),url("' + cssUrl(bgUrl) + '") !important;'
+      + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
       + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}';
   };
@@ -527,12 +532,12 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + surfRule('[class*="rqn-rail"]')
       // 分段标签（「任务 / 定时」这类）：容器 `_tabs_<hash>_<n>` + 选中滑块 `_indicator_<hash>_<n>`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
-      + surfRule('[class*="_tabs_"]')
-      + surfRule('[class*="_indicator_"]')
+      + surfRule('[class*="_tabs_"]', tabAlpha)
+      + surfRule('[class*="_indicator_"]', tabAlpha)
       // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
-      + surfRule('[class*="_tabs_"] [aria-selected="true"]')
-      + surfRule('[class*="_tabs_"] button:hover')
+      + surfRule('[class*="_tabs_"] [aria-selected="true"]', tabAlpha)
+      + surfRule('[class*="_tabs_"] button:hover', tabAlpha)
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]')
