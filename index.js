@@ -15,16 +15,46 @@ const STATUS_DIR = 'dsh-zhuoer-theme';
 // 唯一声明处 —— index.js 按它注册路由，scripts/verify-assets.mjs 按它对账。
 // 改这里之前先看客户端请求的路径：客户端 URL 必须等于 url + 文件名。
 const ASSET_DIRS = [
-  // 底图会「同名换内容」（补一套主题、加深纹理都改同一个文件名），长缓存会让用户
-  // 升级后最长一天看不到变化。5 分钟足够挡重复请求，又不至于把更新藏起来。
+  // maxAge 现在只表示「多久回服务器问一次」，不再表示「多久换一次内容」——
+  // 每条响应都带弱 ETag（尺寸 + mtime），内容一变 ETag 就变（见 assetResponse）。
+  // 这一点必须是这样：路由按文件名逐个注册，而文件名**不带内容指纹**，
+  // 底图、字体、logo 都会同名换内容。
   { url: '/dsh-zhuoer-theme/assets/bg/', disk: 'assets/bg/', ext: '.webp', type: 'image/webp', maxAge: 300 },
   // P2：内置 dash 换成矢量底纹后，同一目录里会有 .svg。分开一条是为了拿到正确的 content-type
   // （路由是按文件逐个注册的，同前缀不同扩展名互不冲突）。
   { url: '/dsh-zhuoer-theme/assets/bg/', disk: 'assets/bg/', ext: '.svg', type: 'image/svg+xml', maxAge: 300 },
-  { url: '/dsh-zhuoer-theme/assets/fonts/', disk: 'assets/fonts/', ext: '.woff2', type: 'font/woff2', maxAge: 31536000 },
-  // 品牌位 logo：svg 是纯文本、只有几 KB，长缓存即可（换图要发新版本，不支持运行时替换）
-  { url: '/dsh-zhuoer-theme/assets/logo/', disk: 'assets/logo/', ext: '.svg', type: 'image/svg+xml', maxAge: 31536000 },
+  // 字体与 logo 原来是 max-age=31536000（一年）。一年强缓存期间浏览器连 If-None-Match
+  // 都不发，换一次同名字体就等于对老用户静默失效、且没有补救手段。改成一天 + must-revalidate。
+  { url: '/dsh-zhuoer-theme/assets/fonts/', disk: 'assets/fonts/', ext: '.woff2', type: 'font/woff2', maxAge: 86400 },
+  // 品牌位 logo：svg 是纯文本、只有几 KB；换图要发新版本，靠 ETag 兜住（不支持运行时替换）。
+  { url: '/dsh-zhuoer-theme/assets/logo/', disk: 'assets/logo/', ext: '.svg', type: 'image/svg+xml', maxAge: 86400 },
 ];
+
+// ---- 资源响应：ETag 与条件请求 ----
+// 抽成纯函数是为了能被 scripts/test-asset-etag.mjs 直接调用（不启服务、不碰磁盘）。
+// 弱 ETag 用「尺寸 + mtime」：与本族 skin 插件同构，mtime 变即失效，不用算内容哈希。
+export function assetEtag(size, mtimeMs) {
+  return 'W/"' + Number(size).toString(16) + '-' + Math.trunc(Number(mtimeMs)).toString(16) + '"';
+}
+
+// 命中 If-None-Match 就 304。getHeader 兼容大小写两种键名（Node 的 req.headers 是小写，
+// 但直接调这个函数的地方可能传原样头对象）。
+export function assetResponse(asset, reqHeaders) {
+  const headers = {
+    'content-type': asset.type,
+    'cache-control': 'public, max-age=' + asset.maxAge + ', must-revalidate',
+    'x-content-type-options': 'nosniff',
+    etag: asset.etag,
+  };
+  const h = reqHeaders || {};
+  const raw = String(h['if-none-match'] || h['If-None-Match'] || '');
+  // If-None-Match 可以是逗号列表；`*` 表示「任何表示都算命中」。
+  const hit = raw.split(',').some(function (one) {
+    const t = one.trim();
+    return t === asset.etag || t === '*';
+  });
+  return hit ? { status: 304, headers: headers } : { status: 200, headers: headers };
+}
 
 // 来源校验：这两个端点只该由插件自己的客户端调用。
 // 浏览器发起的跨站请求带不上自定义头（会先触发预检，宿主不应答），所以自定义头是硬门槛；
@@ -637,8 +667,23 @@ export function apply(ctx, config) {
           const diskUrl = new URL(dir.disk, import.meta.url);
           const serve = (name) => (req, res) => {
             try {
-              const buf = fs.readFileSync(new URL(name, diskUrl));
-              res.writeHead(200, { 'content-type': dir.type, 'cache-control': 'public, max-age=' + dir.maxAge });
+              const file = new URL(name, diskUrl);
+              // 先 stat 再读：ETag 要的是 size + mtime，304 路径不该把文件读进内存。
+              const st = fs.statSync(file);
+              if (!st.isFile()) { res.writeHead(404); res.end(); return; }
+              const out = assetResponse(
+                { type: dir.type, maxAge: dir.maxAge, etag: assetEtag(st.size, st.mtimeMs) },
+                req.headers,
+              );
+              if (out.status === 304) { res.writeHead(304, out.headers); res.end(); return; }
+              // HEAD 只回头。底图与字体都在 MiB 量级，预检/代理探测不该把整份文件读出来。
+              if (String((req && req.method) || 'GET').toUpperCase() === 'HEAD') {
+                res.writeHead(200, Object.assign({}, out.headers, { 'content-length': String(st.size) }));
+                res.end();
+                return;
+              }
+              const buf = fs.readFileSync(file);
+              res.writeHead(200, Object.assign({}, out.headers, { 'content-length': String(buf.length) }));
               res.end(buf);
             } catch (e) { try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ } }
           };
