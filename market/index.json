@@ -51,40 +51,74 @@
       },
       "versions": [
         {
+          "version": "0.7.4",
+          "publishTimestamp": 1795956387,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
+        },
+        {
           "version": "0.7.3",
           "publishTimestamp": 1795952429,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.7.2",
           "publishTimestamp": 1795946424,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.7.1",
           "publishTimestamp": 1795920600,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.7.0",
           "publishTimestamp": 1795876598,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.6.46",
           "publishTimestamp": 1795840103,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.6.45",
           "publishTimestamp": 1795773863,
-          "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-0 <0.3.0" }
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-0 <0.3.0"
+          }
         },
         {
           "version": "0.6.44",
