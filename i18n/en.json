@@ -485,6 +485,7 @@
   "panel.pure.note": "Turns texture, glass and the brand mark off, keeping just the palette; use it to shrink to the minimum when something looks wrong",
   "panel.pure.toggle": "Enable",
   "panel.pure.toggleHint": "Palette only",
+  "panel.pure.offHint": "Colour-only mode is on: these settings are inactive",
   "panel.pure.onHint": "Texture, glass and brand settings come back as soon as you turn this off",
   "panel.reset.exportAll": "Export everything first",
   "panel.io.backupHint": "This is a full backup: every preference and custom theme (anchors plus the background images themselves). Import restores all of it; the file can be large.",

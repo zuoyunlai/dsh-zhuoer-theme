@@ -119,7 +119,14 @@
       'font-weight:600;}',
       '.zp-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
       '.zp-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;}',
-      '.zp-lbl{flex:0 0 auto;width:4.8em;font-size:12px;color:var(--dsw-alias-label-secondary);}',
+      '.zp-lbl{flex:0 0 auto;width:auto;min-width:4.8em;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}',
+      // 定宽 + nowrap 的副作用：装不下「早上（6-12）」时它会**溢出**压到控件上。
+      // 所以改成 min-width：短标签仍占 4.8em（各行控件左边对齐），长标签按内容撑开、
+      // 由 `.zp-row` 的 flex-wrap 把控件挪到下一行，标签自己不会被拆成两行。
+      '.zp-row-off{opacity:.45;filter:grayscale(.75);pointer-events:none;}',
+      '.zp-grp-off .zp-grp-b{opacity:.45;filter:grayscale(.75);pointer-events:none;}',
+      '.zp-grp-off .zp-grp-t{color:var(--dsw-alias-label-tertiary);}',
+      '.zp-grp-off-n{color:var(--dsw-alias-brand-primary);}',
       '.zp-body{flex:1 1 190px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;}',
       '.zp-chk{display:inline-flex;align-items:center;gap:8px;padding:2px;border-radius:6px;',
       'font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;}',
@@ -314,19 +321,22 @@
     }
 
     // 一行「标签 + 控件」：标签定宽、控件可换行，窄容器里不会横向溢出。
+    // `off` = 当前设置被别的模式接管了（如纯配色关掉了底图/品牌位）：置灰且不可点，避免「点了没反应」。
     function Row(props) {
-      return h('div', { className: 'zp-row' },
+      return h('div', { className: 'zp-row' + (props.off ? ' zp-row-off' : '') },
         h('div', { className: 'zp-lbl' }, props.label),
         h('div', { className: 'zp-body' }, props.children)
       );
     }
 
     // 全局偏好内部的安静分组：12px 标题 + 细线，不再让每一块都长得像顶层 Section。
+    // `off` 同上：整组置灰 + 追加一行说明「为什么点了没反应」。
     function PrefGroup(props) {
-      return h('div', { className: 'zp-grp' },
+      return h('div', { className: 'zp-grp' + (props.off ? ' zp-grp-off' : '') },
         h('div', { className: 'zp-grp-hd' },
           h('div', { className: 'zp-grp-t' }, props.title),
-          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null
+          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null,
+          props.off && props.offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, props.offNote) : null
         ),
         h('div', { className: 'zp-grp-b' }, props.children)
       );

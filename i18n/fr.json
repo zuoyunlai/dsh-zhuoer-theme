@@ -485,6 +485,7 @@
   "panel.pure.note": "Désactive texture, verre et marque pour ne garder que la palette ; à utiliser pour revenir au minimum quand quelque chose semble anormal",
   "panel.pure.toggle": "Activer",
   "panel.pure.toggleHint": "Palette seule",
+  "panel.pure.offHint": "Mode couleur seule actif : ces réglages sont inactifs",
   "panel.pure.onHint": "Les réglages de texture, verre et marque reviennent dès que vous désactivez",
   "panel.reset.exportAll": "Tout exporter d'abord",
   "panel.io.backupHint": "C'est une sauvegarde complète : toutes les préférences et thèmes personnalisés (ancres et les images de fond). L'import restaure tout ; le fichier peut être volumineux.",

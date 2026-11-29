@@ -1153,6 +1153,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': '关掉底纹、玻璃与品牌位，只留配色；某处看着不对时用它缩到最小面',
         'panel.pure.toggle': '开关',
         'panel.pure.toggleHint': '只留配色',
+        'panel.pure.offHint': '纯配色模式已开启：这些设置暂不生效',
         'panel.pure.onHint': '底纹、玻璃与品牌位的设置会在关闭后立即恢复',
         'panel.reset.exportAll': '先导出全部',
         'panel.io.backupHint': '这是整库备份：含全部偏好与自定义主题（锚点 + 底图本体）。导入会一并还原；文件可能较大。',
@@ -1648,6 +1649,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Turns texture, glass and the brand mark off, keeping just the palette; use it to shrink to the minimum when something looks wrong',
         'panel.pure.toggle': 'Enable',
         'panel.pure.toggleHint': 'Palette only',
+        'panel.pure.offHint': 'Colour-only mode is on: these settings are inactive',
         'panel.pure.onHint': 'Texture, glass and brand settings come back as soon as you turn this off',
         'panel.reset.exportAll': 'Export everything first',
         'panel.io.backupHint': 'This is a full backup: every preference and custom theme (anchors plus the background images themselves). Import restores all of it; the file can be large.',
@@ -2143,6 +2145,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Schaltet Textur, Glas und Markenzeichen aus und lässt nur die Farbpalette übrig; damit lässt sich bei Problemen auf das Minimum zurückgehen',
         'panel.pure.toggle': 'Aktivieren',
         'panel.pure.toggleHint': 'Nur Farbpalette',
+        'panel.pure.offHint': 'Farbmodus aktiv: Diese Einstellungen sind inaktiv',
         'panel.pure.onHint': 'Textur-, Glas- und Marken-Einstellungen gelten sofort wieder, sobald du das abschaltest',
         'panel.reset.exportAll': 'Zuerst alles exportieren',
         'panel.io.backupHint': 'Das ist eine Komplettsicherung: alle Einstellungen und eigenen Themen (Anker plus die Hintergrundbilder selbst). Der Import stellt alles wieder her; die Datei kann groß sein.',
@@ -2638,6 +2641,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Desactiva textura, cristal y marca y deja solo la paleta; úsalo para reducir al mínimo cuando algo se vea mal',
         'panel.pure.toggle': 'Activar',
         'panel.pure.toggleHint': 'Solo paleta',
+        'panel.pure.offHint': 'Modo solo color activo: estos ajustes están inactivos',
         'panel.pure.onHint': 'Los ajustes de textura, cristal y marca vuelven en cuanto lo desactives',
         'panel.reset.exportAll': 'Exportar todo primero',
         'panel.io.backupHint': 'Es una copia completa: todas las preferencias y temas personalizados (anclas y las imágenes de fondo). Al importar se restaura todo; el archivo puede ser grande.',
@@ -3133,6 +3137,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Désactive texture, verre et marque pour ne garder que la palette ; à utiliser pour revenir au minimum quand quelque chose semble anormal',
         'panel.pure.toggle': 'Activer',
         'panel.pure.toggleHint': 'Palette seule',
+        'panel.pure.offHint': 'Mode couleur seule actif : ces réglages sont inactifs',
         'panel.pure.onHint': 'Les réglages de texture, verre et marque reviennent dès que vous désactivez',
         'panel.reset.exportAll': 'Tout exporter d\'abord',
         'panel.io.backupHint': 'C\'est une sauvegarde complète : toutes les préférences et thèmes personnalisés (ancres et les images de fond). L\'import restaure tout ; le fichier peut être volumineux.',
@@ -3628,6 +3633,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'テクスチャ・ガラス・ブランドマークを切り、配色だけを残します。表示がおかしいとき最小構成に戻すのに使います',
         'panel.pure.toggle': '有効にする',
         'panel.pure.toggleHint': '配色のみ',
+        'panel.pure.offHint': '配色のみモードが有効です：この設定は現在反映されません',
         'panel.pure.onHint': 'テクスチャ・ガラス・ブランドの設定はオフにするとすぐ戻ります',
         'panel.reset.exportAll': 'まず全部を書き出す',
         'panel.io.backupHint': 'これは全体バックアップです：すべての設定とカスタムテーマ（アンカー＋背景画像そのもの）を含みます。読み込むとすべて復元されます。ファイルが大きくなることがあります。',
@@ -4123,6 +4129,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Desliga textura, vidro e marca, deixando só a paleta; use para reduzir ao mínimo quando algo parecer errado',
         'panel.pure.toggle': 'Ativar',
         'panel.pure.toggleHint': 'Só paleta',
+        'panel.pure.offHint': 'Modo somente cor ativo: estes ajustes estão inativos',
         'panel.pure.onHint': 'As definições de textura, vidro e marca voltam assim que desligar',
         'panel.reset.exportAll': 'Exportar tudo primeiro',
         'panel.io.backupHint': 'É uma cópia completa: todas as definições e temas personalizados (âncoras e as imagens de fundo). Importar restaura tudo; o ficheiro pode ser grande.',
@@ -4618,6 +4625,7 @@ window.__ModuleLoader__.load({
         'panel.pure.note': 'Отключает текстуру, стекло и знак бренда, оставляя только палитру; используйте, чтобы вернуться к минимуму, если что-то выглядит не так',
         'panel.pure.toggle': 'Включить',
         'panel.pure.toggleHint': 'Только палитра',
+        'panel.pure.offHint': 'Включён режим «только цвета»: эти настройки неактивны',
         'panel.pure.onHint': 'Настройки текстуры, стекла и бренда вернутся сразу после выключения',
         'panel.reset.exportAll': 'Сначала выгрузить всё',
         'panel.io.backupHint': 'Это полная резервная копия: все настройки и пользовательские темы (якоря и сами фоновые изображения). Импорт восстановит всё; файл может быть большим.',
@@ -9613,7 +9621,14 @@ function applyTokens(theme, prefIn) {
       'font-weight:600;}',
       '.zp-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
       '.zp-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;}',
-      '.zp-lbl{flex:0 0 auto;width:4.8em;font-size:12px;color:var(--dsw-alias-label-secondary);}',
+      '.zp-lbl{flex:0 0 auto;width:auto;min-width:4.8em;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;}',
+      // 定宽 + nowrap 的副作用：装不下「早上（6-12）」时它会**溢出**压到控件上。
+      // 所以改成 min-width：短标签仍占 4.8em（各行控件左边对齐），长标签按内容撑开、
+      // 由 `.zp-row` 的 flex-wrap 把控件挪到下一行，标签自己不会被拆成两行。
+      '.zp-row-off{opacity:.45;filter:grayscale(.75);pointer-events:none;}',
+      '.zp-grp-off .zp-grp-b{opacity:.45;filter:grayscale(.75);pointer-events:none;}',
+      '.zp-grp-off .zp-grp-t{color:var(--dsw-alias-label-tertiary);}',
+      '.zp-grp-off-n{color:var(--dsw-alias-brand-primary);}',
       '.zp-body{flex:1 1 190px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;}',
       '.zp-chk{display:inline-flex;align-items:center;gap:8px;padding:2px;border-radius:6px;',
       'font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;}',
@@ -9808,19 +9823,22 @@ function applyTokens(theme, prefIn) {
     }
 
     // 一行「标签 + 控件」：标签定宽、控件可换行，窄容器里不会横向溢出。
+    // `off` = 当前设置被别的模式接管了（如纯配色关掉了底图/品牌位）：置灰且不可点，避免「点了没反应」。
     function Row(props) {
-      return h('div', { className: 'zp-row' },
+      return h('div', { className: 'zp-row' + (props.off ? ' zp-row-off' : '') },
         h('div', { className: 'zp-lbl' }, props.label),
         h('div', { className: 'zp-body' }, props.children)
       );
     }
 
     // 全局偏好内部的安静分组：12px 标题 + 细线，不再让每一块都长得像顶层 Section。
+    // `off` 同上：整组置灰 + 追加一行说明「为什么点了没反应」。
     function PrefGroup(props) {
-      return h('div', { className: 'zp-grp' },
+      return h('div', { className: 'zp-grp' + (props.off ? ' zp-grp-off' : '') },
         h('div', { className: 'zp-grp-hd' },
           h('div', { className: 'zp-grp-t' }, props.title),
-          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null
+          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null,
+          props.off && props.offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, props.offNote) : null
         ),
         h('div', { className: 'zp-grp-b' }, props.children)
       );
@@ -11439,7 +11457,13 @@ function applyTokens(theme, prefIn) {
               pref.pureColor ? h('span', { className: 'zp-hint' }, t('panel.pure.onHint')) : null
             )
           ),
-          h(PrefGroup, { title: t('panel.bg.title'), note: t('panel.bg.note') },
+          // 纯配色模式开启时，底图整组被接管（zrEffectivePref 强制 bgSource=none、bgImage=''）。
+          // 置灰而不是隐藏：让用户看得见「这些设置还在，只是当前模式不让它们生效」。
+          h(PrefGroup, {
+            title: t('panel.bg.title'), note: t('panel.bg.note'),
+            off: pref.pureColor === true,
+            offNote: pref.pureColor === true ? t('panel.pure.offHint') : '',
+          },
             h(Row, { label: t('panel.bg.sourceRow') },
               h(Pills, { label: t('panel.bg.sourceAria'), opts: sources(), value: pref.bgSource,
                 onChange: function (v) { set({ bgSource: v }); } })
@@ -11486,7 +11510,8 @@ function applyTokens(theme, prefIn) {
                   ? t('panel.bg.opacityCapCapped', { p: Math.round(currentPhotoCap * 100) })
                   : t('panel.bg.opacityCap'))
               ),
-              h(Row, { label: t('panel.bg.glassRow') },
+              // 侧栏透明度在纯配色模式下被强制为 0（不透明的纯色面板），这一行同样置灰。
+              h(Row, { label: t('panel.bg.glassRow'), off: pref.pureColor === true },
                 h('input', {
                   type: 'range', className: 'zp-range', min: 0, max: 100,
                   value: Number(pref.sidebarGlass) || 0, 'aria-label': t('panel.bg.glassAria'),
@@ -11592,7 +11617,11 @@ function applyTokens(theme, prefIn) {
             )
           ),
 
-          h(PrefGroup, { title: t('panel.brand.title'), note: t('panel.brand.note') },
+          h(PrefGroup, {
+            title: t('panel.brand.title'), note: t('panel.brand.note'),
+            off: pref.pureColor === true,
+            offNote: pref.pureColor === true ? t('panel.pure.offHint') : '',
+          },
             h(Row, { label: t('panel.brand.toggle') },
               h('label', { className: 'zp-chk' },
                 h('input', {
