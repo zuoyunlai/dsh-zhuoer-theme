@@ -529,6 +529,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
       + surfRule('[class*="_tabs_"]')
       + surfRule('[class*="_indicator_"]')
+      // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
+      // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
+      + surfRule('[class*="_tabs_"] [aria-selected="true"]')
+      + surfRule('[class*="_tabs_"] button:hover')
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]')
