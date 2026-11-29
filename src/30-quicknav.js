@@ -1177,8 +1177,38 @@
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) { /* ignore */ }
           listeners.add(apply);
+
+          // 按时段自动换主题（2026-11-29）：不常驻精确计时——时段粒度是小时，60s 一次的轻检查就够。
+          // 只在**跨边界**时动手：同一时段内用户手选的主题保持不变，否则每分钟都会被拽回时段主题。
+          // autoSlotSeen 用内存变量不落盘：刷新后重新对齐当前时段，这正是「打开就是该时段的样子」。
+          let autoSlotSeen = -1;
+          const autoThemeTick = function () {
+            try {
+              const p = readPref();
+              if (!p || p.autoTheme !== true) { autoSlotSeen = -1; return; }
+              const hour = new Date().getHours();
+              const slot = zrAutoSlotAt(hour);
+              if (slot === autoSlotSeen) return;
+              autoSlotSeen = slot;
+              const want = zrAutoThemeFor(p, hour);
+              if (!want || want === p.theme) return;
+              writePref({ theme: want });
+              // 走同一条广播：面板状态、快捷导航、token 重算都挂在它上面，不另开一条更新路径。
+              emitChange();
+            } catch (e) { /* ignore */ }
+          };
+          autoThemeTick();
+          const autoThemeTimer = setInterval(autoThemeTick, 60 * 1000);
+          let autoThemeVisible = null;
+          try {
+            autoThemeVisible = function () { if (!document.hidden) autoThemeTick(); };
+            document.addEventListener('visibilitychange', autoThemeVisible);
+          } catch (e) { autoThemeVisible = null; }
+
           return function () {
             listeners.delete(apply);
+            try { clearInterval(autoThemeTimer); } catch (e) { /* ignore */ }
+            try { if (autoThemeVisible) document.removeEventListener('visibilitychange', autoThemeVisible); } catch (e) { /* ignore */ }
             try { if (mq && mq.removeEventListener) mq.removeEventListener('change', onMedia); } catch (e) { /* ignore */ }
             try { disposeLayer(); } catch (e) { /* ignore */ }
             try { disposeResizeHint(); } catch (e) { /* ignore */ }

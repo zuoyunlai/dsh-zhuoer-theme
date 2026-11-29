@@ -724,6 +724,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': '新建会话页',
         'panel.bg.showSession': '会话中',
         'panel.bg.offHint': '当前未启用底图，以上样式会在选中来源后生效。',
+        'panel.auto.title': '自动更换主题',
+        'panel.auto.note': '按时段换，只在时段边界生效；你手动选的主题会保持到下一个边界',
+        'panel.auto.toggle': '开关',
+        'panel.auto.toggleHint': '按时段自动换主题',
+        'panel.auto.morning': '早上（6–12）',
+        'panel.auto.day': '白天（12–18）',
+        'panel.auto.night': '晚上（18–6）',
         'panel.section.title': 'Zhuoer 主题',
         'panel.sel.follow': '跟随主题',
         'panel.sel.current': '{value}（当前）',
@@ -1199,6 +1206,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'New session page',
         'panel.bg.showSession': 'In session',
         'panel.bg.offHint': 'Background is off; these styles apply once you pick a source.',
+        'panel.auto.title': 'Auto theme by time',
+        'panel.auto.note': 'Switches only at slot boundaries; a theme you pick manually stays until the next boundary',
+        'panel.auto.toggle': 'Enable',
+        'panel.auto.toggleHint': 'Rotate by time of day',
+        'panel.auto.morning': 'Morning (6–12)',
+        'panel.auto.day': 'Day (12–18)',
+        'panel.auto.night': 'Evening (18–6)',
         'panel.section.title': 'Zhuoer theme',
         'panel.sel.follow': 'Follow theme',
         'panel.sel.current': '{value} (current)',
@@ -1674,6 +1688,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Neue Sitzungsseite',
         'panel.bg.showSession': 'In der Sitzung',
         'panel.bg.offHint': 'Der Hintergrund ist aus; diese Stile greifen, sobald du eine Quelle wählst',
+        'panel.auto.title': 'Thema nach Tageszeit',
+        'panel.auto.note': 'Wechselt nur an Zeitgrenzen; ein manuell gewähltes Thema bleibt bis zur nächsten Grenze',
+        'panel.auto.toggle': 'Aktivieren',
+        'panel.auto.toggleHint': 'Nach Tageszeit wechseln',
+        'panel.auto.morning': 'Morgen (6–12)',
+        'panel.auto.day': 'Tag (12–18)',
+        'panel.auto.night': 'Abend (18–6)',
         'panel.section.title': 'Zhuoer-Thema',
         'panel.sel.follow': 'Dem Thema folgen',
         'panel.sel.current': '{value} (aktuell)',
@@ -2149,6 +2170,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Página de sesión nueva',
         'panel.bg.showSession': 'En sesión',
         'panel.bg.offHint': 'El fondo está desactivado; estos estilos se aplican cuando elijas un origen',
+        'panel.auto.title': 'Tema según la hora',
+        'panel.auto.note': 'Solo cambia en los límites del horario; el tema elegido a mano se mantiene hasta el siguiente límite',
+        'panel.auto.toggle': 'Activar',
+        'panel.auto.toggleHint': 'Rotar según la hora del día',
+        'panel.auto.morning': 'Mañana (6–12)',
+        'panel.auto.day': 'Día (12–18)',
+        'panel.auto.night': 'Noche (18–6)',
         'panel.section.title': 'Tema Zhuoer',
         'panel.sel.follow': 'Seguir al tema',
         'panel.sel.current': '{value} (actual)',
@@ -2624,6 +2652,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Page de nouvelle session',
         'panel.bg.showSession': 'En session',
         'panel.bg.offHint': 'Le fond est désactivé ; ces styles s\'appliquent dès que vous choisissez une source',
+        'panel.auto.title': 'Thème selon l\'heure',
+        'panel.auto.note': 'Ne change qu\'aux limites horaires ; un thème choisi manuellement reste jusqu\'à la limite suivante',
+        'panel.auto.toggle': 'Activer',
+        'panel.auto.toggleHint': 'Rotation selon l\'heure',
+        'panel.auto.morning': 'Matin (6–12)',
+        'panel.auto.day': 'Jour (12–18)',
+        'panel.auto.night': 'Soir (18–6)',
         'panel.section.title': 'Thème Zhuoer',
         'panel.sel.follow': 'Suivre le thème',
         'panel.sel.current': '{value} (actuel)',
@@ -3099,6 +3134,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': '新しいセッション画面',
         'panel.bg.showSession': 'セッション中',
         'panel.bg.offHint': '背景はオフ。ソースを選ぶとこれらの設定が使われます',
+        'panel.auto.title': '時間帯でテーマを切り替え',
+        'panel.auto.note': '時間帯の境界でのみ切り替わります。手動で選んだテーマは次の境界まで維持されます',
+        'panel.auto.toggle': '有効にする',
+        'panel.auto.toggleHint': '時間帯で自動切り替え',
+        'panel.auto.morning': '朝（6–12）',
+        'panel.auto.day': '昼（12–18）',
+        'panel.auto.night': '夜（18–6）',
         'panel.section.title': 'Zhuoer テーマ',
         'panel.sel.follow': 'テーマに合わせる',
         'panel.sel.current': '{value}（現在）',
@@ -3574,6 +3616,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Página de nova sessão',
         'panel.bg.showSession': 'Em sessão',
         'panel.bg.offHint': 'O fundo está desligado; estes estilos aplicam-se assim que escolher uma origem',
+        'panel.auto.title': 'Tema conforme a hora',
+        'panel.auto.note': 'Só muda nos limites do horário; o tema escolhido manualmente mantém-se até ao limite seguinte',
+        'panel.auto.toggle': 'Ativar',
+        'panel.auto.toggleHint': 'Rodar por hora do dia',
+        'panel.auto.morning': 'Manhã (6–12)',
+        'panel.auto.day': 'Dia (12–18)',
+        'panel.auto.night': 'Noite (18–6)',
         'panel.section.title': 'Tema Zhuoer',
         'panel.sel.follow': 'Seguir o tema',
         'panel.sel.current': '{value} (atual)',
@@ -4049,6 +4098,13 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Страница новой сессии',
         'panel.bg.showSession': 'В сессии',
         'panel.bg.offHint': 'Фон выключен; эти стили заработают, как только выберете источник',
+        'panel.auto.title': 'Тема по времени суток',
+        'panel.auto.note': 'Переключается только на границах периодов; выбранная вручную тема остаётся до следующей границы',
+        'panel.auto.toggle': 'Включить',
+        'panel.auto.toggleHint': 'Ротация по времени суток',
+        'panel.auto.morning': 'Утро (6–12)',
+        'panel.auto.day': 'День (12–18)',
+        'panel.auto.night': 'Вечер (18–6)',
         'panel.section.title': 'Тема Zhuoer',
         'panel.sel.follow': 'Как в теме',
         'panel.sel.current': '{value} (текущая)',
@@ -4864,6 +4920,38 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return next;
     }
 
+    // ---- 按时段自动换主题（2026-11-29）----
+    // 三段固定边界（6 / 12 / 18 点），只认内置主题：
+    // ① 自定义主题可能带底图，切换时 IndexedDB 异步读会先空一帧；
+    // ② 自定义主题可能被用户删掉，轮换到已删 id 会静默回退到默认主题。
+    // 两种都是「看着像坏了、但没有任何地方能报错」的情形，不值得为多几套配色去踩。
+    // 边界不暴露给用户：三个下拉已经够表达意图，多两个时间输入框只是多两处能填错的地方。
+    // #region autoslot
+    const AUTO_SLOT_FALLBACK = ['zhuoer', 'tide', 'manuscript'];
+    const AUTO_SLOT_HOURS = [6, 12, 18];   // 左闭右开：[6,12) 晨 / [12,18) 昼 / 其余 夜
+    function zrAutoSlotAt(hour) {
+      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
+      if (h >= AUTO_SLOT_HOURS[0] && h < AUTO_SLOT_HOURS[1]) return 0;
+      if (h >= AUTO_SLOT_HOURS[1] && h < AUTO_SLOT_HOURS[2]) return 1;
+      return 2;
+    }
+    function zrAutoSlots(raw) {
+      const out = AUTO_SLOT_FALLBACK.slice();
+      if (!Array.isArray(raw)) return out;
+      for (let i = 0; i < out.length; i++) {
+        const id = raw[i];
+        if (typeof id === 'string' && THEME_IDS.indexOf(id) !== -1) out[i] = id;
+      }
+      return out;
+    }
+    function zrAutoThemeFor(pref, hour) {
+      if (!pref || pref.autoTheme !== true) return '';
+      const slots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
+      const id = slots[zrAutoSlotAt(hour)];
+      return typeof id === 'string' ? id : '';
+    }
+    // #endregion autoslot
+
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
     // 而 writePref 又把 readPref() 的结果写回 localStorage —— 于是「一次 JSON 解析失败
     // + 任意一次设置写入」= 全部偏好被默认值覆盖（实测）。
@@ -4875,6 +4963,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
+        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(),
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -4956,6 +5045,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 开启且已有图时，客户端把 svg 内部置透明、在 <svg> 盒子上铺这张图。
           brandLogo: p.brandLogo === true,
           brandImage: typeof p.brandImage === 'string' && p.brandImage.indexOf('data:image/') === 0 ? p.brandImage : '',
+          // 按时段自动换主题：默认关（新增能力默认关，不改变既有观感）。autoSlots 只接受内置 id。
+          autoTheme: p.autoTheme === true,
+          autoSlots: zrAutoSlots(p.autoSlots),
         };
       } catch (e) {
         return defaultPref();
@@ -10394,6 +10486,18 @@ function applyTokens(theme, pref) {
       // 所有写入走同一个口子：先落 localStorage，再刷新本地 state，再通知 apply()
       // 重算 token —— 少一步界面就和存储不同步。
       const set = function (patch) { writePref(patch); setPref(readPref()); emitChange(); };
+      // 按时段自动换主题：三个下拉只列内置主题（理由见 10-themes 的 AUTO_SLOT_FALLBACK 注释）。
+      const autoSlots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
+      const autoThemeOptions = function () {
+        return THEME_IDS.map(function (id) {
+          return [id, themeLabelOf((THEMES[id] && THEMES[id].label) || id)];
+        });
+      };
+      const setAutoSlot = function (index, id) {
+        const next = autoSlots.slice();
+        next[index] = id;
+        set({ autoSlots: next });
+      };
       // 对话宽度输入框：空 = 自适应（存 0），否则夹到宿主的 [640, 1600] 区间。
       // 边打字边裁剪会把「8」立刻变成「640」，所以只在失焦/回车时提交。
       const commitChatWidth = function (raw) {
@@ -10900,6 +11004,42 @@ function applyTokens(theme, pref) {
               )
             ),
             bgOn ? null : h('div', { className: 'zp-hint' }, t('panel.bg.offHint'))
+          ),
+
+          // 按时段自动换主题：三段固定边界（6 / 12 / 18），只换色相不换明暗——
+          // 明暗由宿主偏好决定，轮换去改它会变成「主题偷偷改了你的外观设置」。
+          h(PrefGroup, { title: t('panel.auto.title'), note: t('panel.auto.note') },
+            h(Row, { label: t('panel.auto.toggle') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.autoTheme === true,
+                  onChange: function (ev) { set({ autoTheme: Boolean(ev.target.checked) }); },
+                }),
+                t('panel.auto.toggleHint')
+              )
+            ),
+            h('div', { className: 'zp-grp-b' },
+              // 三个下拉分开写而不是 map：键必须写成字面量，静态门（verify:keys）才看得见
+              // 它们被用到；写成 t(数组[i]) 会让这三个键变成「词典里没用到的键」。
+              h(Row, { label: t('panel.auto.morning') },
+                h(Select, {
+                  label: t('panel.auto.morning'), value: autoSlots[0] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(0, v); },
+                })
+              ),
+              h(Row, { label: t('panel.auto.day') },
+                h(Select, {
+                  label: t('panel.auto.day'), value: autoSlots[1] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(1, v); },
+                })
+              ),
+              h(Row, { label: t('panel.auto.night') },
+                h(Select, {
+                  label: t('panel.auto.night'), value: autoSlots[2] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(2, v); },
+                })
+              )
+            )
           ),
 
           h(PrefGroup, { title: t('panel.brand.title'), note: t('panel.brand.note') },
@@ -13086,8 +13226,38 @@ function applyTokens(theme, pref) {
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) { /* ignore */ }
           listeners.add(apply);
+
+          // 按时段自动换主题（2026-11-29）：不常驻精确计时——时段粒度是小时，60s 一次的轻检查就够。
+          // 只在**跨边界**时动手：同一时段内用户手选的主题保持不变，否则每分钟都会被拽回时段主题。
+          // autoSlotSeen 用内存变量不落盘：刷新后重新对齐当前时段，这正是「打开就是该时段的样子」。
+          let autoSlotSeen = -1;
+          const autoThemeTick = function () {
+            try {
+              const p = readPref();
+              if (!p || p.autoTheme !== true) { autoSlotSeen = -1; return; }
+              const hour = new Date().getHours();
+              const slot = zrAutoSlotAt(hour);
+              if (slot === autoSlotSeen) return;
+              autoSlotSeen = slot;
+              const want = zrAutoThemeFor(p, hour);
+              if (!want || want === p.theme) return;
+              writePref({ theme: want });
+              // 走同一条广播：面板状态、快捷导航、token 重算都挂在它上面，不另开一条更新路径。
+              emitChange();
+            } catch (e) { /* ignore */ }
+          };
+          autoThemeTick();
+          const autoThemeTimer = setInterval(autoThemeTick, 60 * 1000);
+          let autoThemeVisible = null;
+          try {
+            autoThemeVisible = function () { if (!document.hidden) autoThemeTick(); };
+            document.addEventListener('visibilitychange', autoThemeVisible);
+          } catch (e) { autoThemeVisible = null; }
+
           return function () {
             listeners.delete(apply);
+            try { clearInterval(autoThemeTimer); } catch (e) { /* ignore */ }
+            try { if (autoThemeVisible) document.removeEventListener('visibilitychange', autoThemeVisible); } catch (e) { /* ignore */ }
             try { if (mq && mq.removeEventListener) mq.removeEventListener('change', onMedia); } catch (e) { /* ignore */ }
             try { disposeLayer(); } catch (e) { /* ignore */ }
             try { disposeResizeHint(); } catch (e) { /* ignore */ }
