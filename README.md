@@ -86,6 +86,8 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | 编辑配色页 | 左侧 352px 抽屉 + 右侧真实界面实时预览；分六段，头尾吸顶吸底；未保存改动关闭会先确认 |
 | 主题底图 | 可给每个自定义主题绑一张图，存 IndexedDB（单张上限 3 MiB）；深色/浅色可各绑一张，图像以混合模式叠加（只留线条，不替换底色） |
 | 按时段换主题 | 早上（6–12）/ 白天（12–18）/ 晚上（18–6）各绑一套**内置**主题，默认关。只在时段边界切换：你手动选的主题会保持到下一个边界；只换色相不换明暗（明暗跟宿主偏好走） |
+| 纯配色模式 | 一键关掉底纹、玻璃与品牌位，只留 token 配色。主题某处看着不对时用它缩到最小面（能立刻分辨问题在配色层还是装饰层）；关掉后原来的底图 / 玻璃 / 品牌位设置立即恢复 |
+| 偏好镜像 | 配色偏好同时在宿主目录存一份（`$DSH_HOME/dsh-zhuoer-theme/pref.json`）：桌面端与 web 实例能接上、清浏览器数据不丢；按 `savedAt` 谁新用谁，不做合并 |
 | 照片不透明度限幅 | **自定义照片**（不是内置线稿）按 64×64 采样估算「叠上去后文字还能不能读」，把不透明度压到安全上限（**最高 0.7**）：允许最多 **12%** 采样像素略低于 4.5:1，但最差像素**不得低于 3:1**；上限**逐图、逐模式**各算一次（浅色主题要亮图、深色主题要暗图），面板写「满格 = XX% 不透明度（已按对比度限制）」。内置线稿是透明线条、实测不构成缺陷源，不触发限幅 |
 | 插件页图标 | 根目录 `icon.svg` + `package.json` 的 `"icon"`；设置 → 插件 列表里显示深灰底红 Z（与市场卡片同源） |
 | 设置页图标 | 向 `settings.section.icon` 槽注册贡献，设置页左侧「Zhuoer 主题」那一行显示同一枚红 Z（`register()` 上的 `icon` 字段无效，别用错机制） |
@@ -169,7 +171,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引只列 **0.7.3 / 0.7.2 / 0.7.1** 三个可安全使用的版本（刻意跳过 0.6.11 那版面板报错的）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账。
+索引列出已发布过的版本（当前 12 条：0.7.3 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题
@@ -317,9 +319,10 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |
 | `verify:keys` | **词典门**（静态）：源码里 `t('…')` 用到的键必须在 zh/en 都存在，且同名键占位符集合一致；缺键或 `{n}`/`{count}` 不一致即红。审的是「渲染不到」的文案（抽屉、错误、ARIA） |
-| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 271 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
+| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 277 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
 | `verify:visual` | 面板截图像素比对（**仍不在 `verify:all`**）：同状态连续两次截 `.zp-root` 在光态下互差 2.3%，无法复现的像素门等于安全错觉。0.6.43 起改成**真机基线**（`contracts/visual-baseline/`，深/浅 559×2757、窄 323×666），用途是「改版前后对照」与裁 docs 图，不是自动门 |
-| `verify:csssnap` | 把插件**实际注入**的 CSS 文本与 `contracts/css-snapshot/` 逐字节比对；差异会报出首个偏移与上下文。没有 `visual/css-current/` 时 SKIP，`--strict` 才硬判 |
+| `verify:csssnap` | 把插件**实际注入**的 CSS 文本与 `contracts/css-snapshot/` 逐字节比对；差异会报出首个偏移与上下文。没有 `visual/css-current/` 时 SKIP，`--strict` 才硬判。**注意：这是运行时快照，基线里混着采集当时的偏好状态（来源 theme↔none 就差 4 条规则），所以它只当「人工采集的对照」，不做 CI 判据** |
+| `verify:css-text` | **注入 CSS 文本门**（离线、确定性，**在 `verify:all`**）：Node 端最小宿主替身加载 `client.js`、喂固定 fixture、让真实 `applyTokens` 跑一遍，把写进 `dsh-zhuoer-theme-tokens` 的文本与 `contracts/css-text-baseline.json` 逐字节比。两个 fixture：常规（~52 KB）与「纯配色 + 主题自带底图」（~51 KB）。改 CSS 或改 `themes.mjs` 都要 `--update` 重采；`--mutate` 是自毁模式，用来证明门会红 |
 | `verify:readme` | **README 门**：图文链接（含 raw.githubusercontent 映射到本地文件）必须真实存在且非空、中英两版结构对齐（标题/图片/代码块/表格计数一致）、版本串与 `package.json` 一致、不得出现过期措辞（如「界面中英双语」「为什么没有像素基线了」——两次真实脱节都在这条上） |
 | `verify:claims` | **对外口径门**：README / market 索引 / locale / package.json 里的主题数、版本号、底图数、文案条数、裸中文基线必须等于现算真值（加主题后忘记改文档 → 红） |
 | `verify:i18n` | 裸中文字面量**棘轮**：按文件记基线，只许减少；多一条就红（文案要写进 `src/05-i18n.js` 的 `I18N` 再 `t()` 取）。当前合计 46 条 |
@@ -462,7 +465,7 @@ gh release view v<version> -R zuoyunlai/dsh-zhuoer-theme --json isDraft --jq .is
 
 端点信任边界、本机落盘清单与诊断开关见 [SECURITY.md](SECURITY.md)。
 
-- 偏好（主题 id、模式镜像、字号、强调色、底图引用键等）只存本机 `localStorage`；底图存本机 IndexedDB。
+- 偏好（主题 id、模式镜像、字号、强调色、底图引用键等）存在浏览器 `localStorage`，并在**宿主数据目录**留一份镜像 `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/pref.json`（全局安装时为 `$DSH_HOME/dsh-zhuoer-theme/`），这样换实例、清缓存都能接上；**底图本体只在浏览器 IndexedDB 里，不随镜像同步**（换实例后要重新上传底图）。
 - 诊断日志默认**关闭**。需要复现时在控制台执行 `localStorage['dsh-zhuoer-theme:debug'] = '1'` 再刷新，日志会写到插件数据目录；用完删掉这个键即可。
 - 唯一会把你的描述发出去的动作是「AI 生成」，走宿主模型服务，与你在 DSH 里正常对话是同一通道。
 

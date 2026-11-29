@@ -13,10 +13,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assertScannerHits } from './lib/scan.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // 去注释再扫：错误信息里允许出现 window.__zrExtraSheet 这类历史名字。
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+// 正对照（2026-11-29）：这道门期望 0 命中，而 0 命中既可能是「代码干净」也可能是
+// 「strip() 剥过头 / 扫的文件不对 / 关键词被改」。用同一个剥注释 + 同一个关键词扫一段
+// 已知含该特征的文本，命中数必须 > 0，否则扫描器已经瞎了，这道门从此永远绿。
+assertScannerHits(/window\.__zr/g, strip('/* window.__zrLegacy */\nconst s = window.__zrExtraSheet;'), 1, 'verify:globals 扫描')
 const targets = [['client.js', path.join(root, 'client.js')]]
 const srcDir = path.join(root, 'src')
 for (const f of fs.readdirSync(srcDir)) {
@@ -39,4 +44,10 @@ if (hits.length) {
   process.exit(1)
 }
 const total = targets.reduce((n, [, f]) => { try { return n + fs.readFileSync(f, 'utf8').length } catch (e) { return n } }, 0)
+// 输入规模下限：targets 至少 14 个分片、合计 100 万字符量级。掉到下限以下说明读文件失败或
+// 目录结构变了 —— 那种情况下 hits 也是 0，于是一道「什么都没扫」的运行看起来像「全都很干净」。
+if (targets.length < 10 || total < 100000) {
+  console.error('[verify:globals] 失败：扫描面异常（' + targets.length + ' 个文件 / ' + total + ' 字符）——输入为空时 0 命中不代表干净')
+  process.exit(1)
+}
 console.log('OK    全局键：' + targets.length + ' 个文件、' + total + ' 字符里没有 window.__zr')

@@ -108,7 +108,22 @@
       return set;
     }
 
-    // 把 IDB 里的图全部读进内存缓存；完成后触发一次重算，让底图出现
+    // 启动时该把哪些图读进内存（纯函数，好让无头测试钉住）。
+    // 规则：被任何主题引用的一律读；孤儿只在**恰好一张**时读（自愈路径）。
+    // 为什么孤儿要限量：它们没有任何主题引用，读进来就是纯占内存的常驻数据。
+    function zrBgKeysToLoad(pairs, keep) {
+      const out = [];
+      const orphans = [];
+      for (let i = 0; i < (pairs || []).length; i++) {
+        const p = pairs[i];
+        if (!p || !p[1]) continue;
+        if (keep && keep.has(p[0])) out.push(p[0]);
+        else orphans.push(p[0]);
+      }
+      if (orphans.length === 1) out.push(orphans[0]);
+      return out;
+    }
+    // 把 IDB 里的图读进内存缓存；完成后触发一次重算，让底图出现
     function preloadBgImages() {
       return idbAll().then(function (pairs) {
         // 预加载进内存缓存：Map 保持插入序，满了丢最旧的。
@@ -116,8 +131,15 @@
         // 但**被主题引用的键不能被淘汰**：运行期只同步读内存缓存（IDB 没有按 key 读回的通路），
         // 淘汰掉就等于那条主题的底纹静默消失——对话里生成的主题每套带两张（明+暗），
         // 攒到第 7 套就会越过上限，这正是踩过的坑。
+        //
+        // 2026-11-29（评审 M8）：**只读该读的那批**，不再把整个库全读进内存。
+        // 原来 idbAll() 的结果无条件全塞进缓存，孤儿图（删主题只删了 key 留下的、
+        // 或历史上换图没回收的）于是只增不减 —— 每次启动都要把它们全读一遍。
         const keep = zrReferencedBgKeys();
-        pairs.forEach(function (p) { if (p[1]) zrCachePut(imageCache, p[0], p[1], keep); });
+        const want = zrBgKeysToLoad(pairs, keep);
+        const byKey = new Map();
+        pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
+        want.forEach(function (k) { const v = byKey.get(k); if (v) zrCachePut(imageCache, k, v, keep); });
         bgReady = true;
         emitChange();
       }).catch(function (e) {

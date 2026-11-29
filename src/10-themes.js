@@ -248,6 +248,21 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const id = slots[zrAutoSlotAt(hour)];
       return typeof id === 'string' ? id : '';
     }
+    // 下一次时段边界是几点（小时，0-23）。面板用它回答「下次几点切」。
+    // 纯函数：给 hour 就能算，无头可测。
+    function zrAutoNextBoundary(hour) {
+      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
+      for (let i = 0; i < AUTO_SLOT_HOURS.length; i++) {
+        if (AUTO_SLOT_HOURS[i] > h) return AUTO_SLOT_HOURS[i];
+      }
+      return AUTO_SLOT_HOURS[0];   // 跨天：下一个是明早 6 点
+    }
+    // 「本次会话固定」：不落盘，刷新即失效。
+    // 为什么要有它：自动换主题一旦打开，用户就永久失去手选权（边界一到就被替换）；
+    // 想临时钉住一套只能去关开关，关掉之后还得自己再点回来。这是真机上最别扭的一步。
+    let zrAutoPinned = false;
+    function zrAutoSetPinned(v) { zrAutoPinned = v === true; }
+    function zrAutoIsPinned() { return zrAutoPinned; }
     // #endregion autoslot
 
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
@@ -261,7 +276,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
-        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(),
+        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), pureColor: false,
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -346,10 +361,100 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 按时段自动换主题：默认关（新增能力默认关，不改变既有观感）。autoSlots 只接受内置 id。
           autoTheme: p.autoTheme === true,
           autoSlots: zrAutoSlots(p.autoSlots),
+          // 纯配色模式：关掉底纹 / 玻璃 / 品牌位，只留 token 配色（见 30-quicknav 的 apply）。
+          // 偏好本身原样保留——关掉之后用户原来的底图与玻璃设置要能立刻回来。
+          pureColor: p.pureColor === true,
         };
       } catch (e) {
         return defaultPref();
       }
+    }
+    // ---- 偏好镜像：宿主端存一份（2026-11-29，借 dsh-wallpaper-engine「设置存宿主端」）----
+    // 本地 localStorage 只活在一个 origin 里：桌面端与 web 实例各一份，清浏览器数据就全丢。
+    // 宿主端存一份镜像之后，换实例能接上、清缓存能恢复。
+    // 冲突策略只看 savedAt：谁新用谁。不做三方合并 —— 合并会让「已经删掉的主题复活」。
+    // 清掉宿主端那份偏好镜像。
+    // 为什么必须清：「恢复默认设置」只清本地的话，下次启动拉取会把旧偏好拉回来
+    // （真机坐实：主题回来了、底图却永远回不来 —— 底图字节不在镜像里）。
+    function zrClearPrefMirror() {
+      try {
+        if (!window.fetch) return Promise.resolve(false);
+        return window.fetch('/dsh-zhuoer-theme/api/pref', {
+          method: 'DELETE',
+          headers: { 'x-zhuoer-client': '1' },
+          keepalive: true,
+        }).then(function (r) { return r.ok || r.status === 204; })
+          .catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    }
+    // 偏好镜像的写入去抖（2026-11-29，评审 S1）。
+    // 拖动一个滑块 = 连续几十次 set() = 每次一整份 pref 的 POST + 一次磁盘原子写。
+    // 合并成「最后一次生效」：400ms 内的连续写入只落一次盘。
+    let zrMirrorTimer = 0;
+    let zrMirrorPending = null;
+    function zrPushPrefMirror(payload) {
+      try {
+        if (!window.fetch || !payload) return;
+        zrMirrorPending = payload;
+        if (zrMirrorTimer) return;
+        zrMirrorTimer = (window.setTimeout || setTimeout)(function () {
+          zrMirrorTimer = 0;
+          var p = zrMirrorPending;
+          zrMirrorPending = null;
+          if (!p) return;
+          try {
+            var body = Object.assign({}, p, { savedAt: Date.now() });
+            window.fetch('/dsh-zhuoer-theme/api/pref', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
+              body: JSON.stringify(body),
+              keepalive: true,
+            }).catch(function () { /* 旧宿主没这个端点 / 正在重启：本地照常工作 */ });
+          } catch (e) { /* ignore */ }
+        }, 400);
+      } catch (e) { /* ignore */ }
+    }
+    // 启动时拉一次：镜像比本地新就覆盖本地并重算一次。不阻塞首帧（首帧已经用本地画过了）。
+    // 本次加载的偏好是不是「从宿主镜像接上来的」（只影响页脚那行提示）。
+    let zrPrefFromMirror = false;
+    function zrPrefSource() { return zrPrefFromMirror ? 'mirror' : 'local'; }
+    // 拉取时「要不要用镜像覆盖本地」的判定（抽成纯函数，好让无头测试钉住）。
+    // 规则：镜像比本地新才覆盖。**前提是本地也记 savedAt** —— 原来本地从不记，
+    // localSaved 恒为 0，于是「镜像只要存在就赢」，那句保护是死代码（真机 N2）。
+    function zrPrefShouldTakeRemote(remoteSavedAt, localSavedAt) {
+      return Number(remoteSavedAt || 0) > Number(localSavedAt || 0);
+    }
+    function zrPullPrefMirror() {
+      try {
+        if (!window.fetch) return;
+        // 只读观察模式：任何「打开页面看一眼」的自动化（例如 scripts/verify-host-fixture.mjs
+        // 为跑门而新开的标签页）都不该改用户的偏好。新页挂载即拉取，一拉就会把镜像
+        // 整份写进这个 origin 的 localStorage —— 真机踩过：一次夹具跑完，日常实例的
+        // 9 套自定义主题变成了测试态的 1 套。
+        try {
+          if (window.localStorage.getItem('dsh-zhuoer-theme:no-pull') === '1') return;
+        } catch (e) { /* ignore */ }
+        window.fetch('/dsh-zhuoer-theme/api/pref', { headers: { 'x-zhuoer-client': '1' }, cache: 'no-store' })
+          .then(function (r) {
+            // 204 = 宿主那边没有镜像（刚被清掉，或者从没写过）→ 用本地的，不算错。
+            if (r.status === 204) return null;
+            return r.ok ? r.json() : null;
+          })
+          .then(function (remote) {
+            if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+            var localSaved = 0;
+            try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
+            // 本地更新 ⇒ 镜像过期，别覆盖用户刚改的（下一次写入会把本地推上去）。
+            // 前提是**本地也记 savedAt**——现在 writePref 会落（见下），所以这条保护是真的。
+            if (!zrPrefShouldTakeRemote(remote.savedAt, localSaved)) return;
+            try { window.localStorage.setItem(STORE, JSON.stringify(remote)); } catch (e) { return; }
+            // 记下来源：面板页脚据此告诉用户「这份偏好是从宿主镜像接上的」，
+            // 而不是让「换实例后外观突然变了」成为一件没人解释的事（评审 S8）。
+            zrPrefFromMirror = true;
+            try { emitChange(); } catch (e) { /* ignore */ }
+          })
+          .catch(function () { /* 拉不到就用本地 */ });
+      } catch (e) { /* ignore */ }
     }
     function writePref(patch) {
       try {
@@ -357,10 +462,31 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 那几套截掉，拿它回写等于「读一次就删一次」（实测 30 套 → 24 套）。
         let raw = {};
         try { raw = JSON.parse(window.localStorage.getItem(STORE) || '{}'); } catch (e) { raw = {}; }
-        window.localStorage.setItem(STORE, JSON.stringify(zrMergePref(raw, patch, CUSTOM_MAX, SPEC_V)));
+        const payload = zrMergePref(raw, patch, CUSTOM_MAX, SPEC_V);
+        // 本地存档也要记 savedAt：拉取时用它判断「本地更新 ⇒ 镜像过期」。
+        // 原来只有镜像载荷带 savedAt，本地侧永远是 0 → 启动时镜像**无条件**覆盖本地
+        // （真机 N2：那句保护是死代码，重置被撤销、底图永久丢失就是从这来的）。
+        payload.savedAt = Date.now();
+        window.localStorage.setItem(STORE, JSON.stringify(payload));
+        zrPushPrefMirror(payload);
       } catch (e) { /* ignore */ }
       // 同窗口不会触发 storage 事件，用自定义事件让内嵌的快捷导航模块立刻换模式
       try { window.dispatchEvent(new CustomEvent('dsh-zhuoer-theme:pref')); } catch (e) { /* ignore */ }
+    }
+    // 纯配色模式：**算出来的**偏好（不改存档）。
+    // 为什么放在这里、而不是每个调用点自己覆盖：原来只有主路径（30-quicknav）做了覆盖，
+    // 其余四个调用点（宿主模式变化、编辑器预览、导入 JSON、对话生成主题）都直接用原始 pref
+    // —— 开关在那些路径上完全无效（真机坐实：编辑器预览里底纹照样在）。
+    // 单一真源放这里，applyTokens 入口统一调用，五条路径一次都对。
+    function zrEffectivePref(pref) {
+      if (!pref || pref.pureColor !== true) return pref;
+      return Object.assign({}, pref, {
+        bgSource: 'none',
+        bgImage: '',
+        sidebarGlass: 0,
+        brandLogo: false,
+        pureColor: true,
+      });
     }
     function systemScheme() {
       try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'dark'; }

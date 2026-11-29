@@ -724,13 +724,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': '新建会话页',
         'panel.bg.showSession': '会话中',
         'panel.bg.offHint': '当前未启用底图，以上样式会在选中来源后生效。',
-        'panel.auto.title': '自动更换主题',
-        'panel.auto.note': '按时段换，只在时段边界生效；你手动选的主题会保持到下一个边界',
-        'panel.auto.toggle': '开关',
-        'panel.auto.toggleHint': '按时段自动换主题',
-        'panel.auto.morning': '早上（6–12）',
-        'panel.auto.day': '白天（12–18）',
-        'panel.auto.night': '晚上（18–6）',
         'panel.section.title': 'Zhuoer 主题',
         'panel.sel.follow': '跟随主题',
         'panel.sel.current': '{value}（当前）',
@@ -885,7 +878,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': '关闭',
         'panel.reset.armed': '再点一次确认',
         'panel.reset.label': '恢复默认设置',
-        'panel.reset.hint': '将清除主题、模式、底图、字号、强调色与字体的全部自定义',
+        'panel.reset.hint': '将清除 {n} 套自定义主题及其底图（不可恢复），以及模式、字号、强调色与字体的自定义',
+        'panel.reset.hintEmpty': '将清除模式、字号、强调色与字体的自定义（当前没有自定义主题）',
         'theme.zhuoer': '卓尔 · 朱砂',
         'theme.absolutely': '赤陶',
         'theme.beacon': '长明',
@@ -898,7 +892,7 @@ window.__ModuleLoader__.load({
         'theme.rose': '烟蔷薇',
         'theme.tide': '潮生',
         'theme.vintagePaper': '陈笺',
-        'panel.foot.build': '构建 {ver} · 持续保持样式表末位，压制并存插件的覆盖 · 偏好只存本机 localStorage',
+        'panel.foot.build': '构建 {ver} · 持续保持样式表末位，压制并存插件的覆盖 · 偏好存在本机 localStorage，并同步一份到宿主目录',
         'panel.io.jsonAria': '主题 JSON',
         'panel.io.exportTitle': '导出主题 JSON',
         'panel.io.importTitle': '导入主题 JSON',
@@ -914,12 +908,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': '自定义 {n}',
         'panel.custom.copySuffix': ' 副本',
         'panel.custom.limitErr': '自定义主题最多 {n} 套，已达上限；先删掉一套再新建或导入。',
-        'panel.custom.dropped': '有 {n} 套自定义主题超出上限 {max}，已被忽略：{ids}',
+        'panel.custom.dropped': '有 {n} 套自定义主题超出上限 {max}，已排队：{names}。删掉一套可见的，排队里的会按顺序补上来。',
         'panel.custom.droppedClose': '知道了',
         'panel.a11y.live': '已切换到 {label}',
         'panel.theme.deleteConfirm': '再点一次删除',
+        'panel.theme.deleteWarn': '底图会一并清除，且不可恢复',
         'panel.alert.imgMax': '图片不能超过 3 MiB',
-        'panel.alert.imgStore': '这张图太大，浏览器本地存储放不下，请换一张更小的图片。',
+        'panel.alert.imgStore': '浏览器存储（IndexedDB）配额不足，放不下这张图；请换一张更小的，或先删掉旧底图。',
         'anchor.bg': '底色',
         'anchor.text': '文字',
         'anchor.border': '边框',
@@ -1147,6 +1142,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': '侧栏通透度',
         'panel.bg.glassAria': '侧栏通透度',
         'panel.bg.glassHint': '0% = 侧栏实色；100% = 底图允许的最透，下限按侧栏那块图的亮度自动算，保证文字不糊；图宽需 ≥1.5× 窗口，否则整窗铺开会被放大发糊',
+        'panel.auto.title': '自动更换主题',
+        'panel.auto.note': '按时段换：开启后立刻应用当前时段，之后在时段边界切换。边界一到会用该时段的主题替换当前主题（手选的那套可在列表里再点回来）',
+        'panel.auto.toggle': '开关',
+        'panel.auto.toggleHint': '按时段自动换主题',
+        'panel.auto.morning': '早上（6–12）',
+        'panel.auto.day': '白天（12–18）',
+        'panel.auto.night': '晚上（18–6）',
+        'panel.pure.title': '纯配色模式',
+        'panel.pure.note': '关掉底纹、玻璃与品牌位，只留配色；某处看着不对时用它缩到最小面',
+        'panel.pure.toggle': '开关',
+        'panel.pure.toggleHint': '只留配色',
+        'panel.pure.onHint': '底纹、玻璃与品牌位的设置会在关闭后立即恢复',
+        'panel.reset.exportAll': '先导出全部',
+        'panel.io.backupHint': '这是整库备份：含全部偏好与自定义主题（锚点 + 底图本体）。导入会一并还原；文件可能较大。',
+        'panel.auto.current': '当前：{theme}（{slot}）· 下次 {next} 切换',
+        'panel.auto.pin': '本次固定（刷新前不再自动换）',
+        'panel.auto.pinned': '已固定到本次会话结束；刷新后恢复按时段切换',
+        'panel.foot.fromMirror': '本次偏好来自宿主目录里的镜像（换实例时自动接上；底图本体不在镜像里，需要重新上传）',
       },
       en: {
         'rail.ariaLabel': 'Right sidebar quick nav',
@@ -1206,13 +1219,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'New session page',
         'panel.bg.showSession': 'In session',
         'panel.bg.offHint': 'Background is off; these styles apply once you pick a source.',
-        'panel.auto.title': 'Auto theme by time',
-        'panel.auto.note': 'Switches only at slot boundaries; a theme you pick manually stays until the next boundary',
-        'panel.auto.toggle': 'Enable',
-        'panel.auto.toggleHint': 'Rotate by time of day',
-        'panel.auto.morning': 'Morning (6–12)',
-        'panel.auto.day': 'Day (12–18)',
-        'panel.auto.night': 'Evening (18–6)',
         'panel.section.title': 'Zhuoer theme',
         'panel.sel.follow': 'Follow theme',
         'panel.sel.current': '{value} (current)',
@@ -1360,7 +1366,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Off',
         'panel.reset.armed': 'Click again to confirm',
         'panel.reset.label': 'Restore default settings',
-        'panel.reset.hint': 'Clears all theme, mode, background, font size, accent color and font customizations',
+        'panel.reset.hint': 'Clears {n} custom theme(s) and their backgrounds (not recoverable), plus mode, font size, accent colour and font customizations',
+        'panel.reset.hintEmpty': 'Clears mode, font size, accent colour and font customizations (no custom themes right now)',
         'theme.zhuoer': 'Zhuoer · Vermilion',
         'theme.absolutely': 'Terracotta',
         'theme.beacon': 'Everlight',
@@ -1373,7 +1380,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Smoke Rose',
         'theme.tide': 'Spring Tide',
         'theme.vintagePaper': 'Old Letter',
-        'panel.foot.build': 'Build {ver} · keeps our stylesheet last so it wins over other plugins · settings stay in local localStorage',
+        'panel.foot.build': 'Build {ver} · keeps our stylesheet last so it wins over other plugins · settings live in local localStorage and are mirrored to the host directory',
         'panel.io.jsonAria': 'Theme JSON',
         'panel.io.exportTitle': 'Export theme JSON',
         'panel.io.importTitle': 'Import theme JSON',
@@ -1389,12 +1396,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Custom {n}',
         'panel.custom.copySuffix': ' copy',
         'panel.custom.limitErr': 'At most {n} custom themes; delete one before creating or importing another.',
-        'panel.custom.dropped': '{n} custom theme(s) exceed the limit of {max} and were ignored: {ids}',
+        'panel.custom.dropped': 'You have {n} custom themes beyond the limit of {max}; they are queued: {names}. Delete a visible one and the queue fills in, in order.',
         'panel.custom.droppedClose': 'Got it',
         'panel.a11y.live': 'Switched to {label}',
         'panel.theme.deleteConfirm': 'Click again to delete',
+        'panel.theme.deleteWarn': 'Its background will be deleted too, and cannot be recovered',
         'panel.alert.imgMax': 'Image must be under 3 MiB',
-        'panel.alert.imgStore': 'This image is too large for local browser storage; please pick a smaller one.',
+        'panel.alert.imgStore': 'The browser storage quota (IndexedDB) is full and cannot hold this image; pick a smaller one, or delete some old backgrounds first.',
         'anchor.bg': 'Background',
         'anchor.text': 'Text',
         'anchor.border': 'Border',
@@ -1629,6 +1637,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Sidebar glass',
         'panel.bg.glassAria': 'Sidebar glass transparency',
         'panel.bg.glassHint': '0% = solid sidebar; 100% = as clear as the background allows — the floor is solved from the brightness under the sidebar so text stays readable; the image should be at least 1.5× the window width, otherwise covering the window upscales it and it goes soft',
+        'panel.auto.title': 'Auto theme by time',
+        'panel.auto.note': 'Switches by time slot: enabling applies the current slot right away, then switches at each boundary. At a boundary the slot theme replaces whatever is active (your manual pick can be re-selected from the list)',
+        'panel.auto.toggle': 'Enable',
+        'panel.auto.toggleHint': 'Rotate by time of day',
+        'panel.auto.morning': 'Morning (6–12)',
+        'panel.auto.day': 'Day (12–18)',
+        'panel.auto.night': 'Evening (18–6)',
+        'panel.pure.title': 'Colour-only mode',
+        'panel.pure.note': 'Turns texture, glass and the brand mark off, keeping just the palette; use it to shrink to the minimum when something looks wrong',
+        'panel.pure.toggle': 'Enable',
+        'panel.pure.toggleHint': 'Palette only',
+        'panel.pure.onHint': 'Texture, glass and brand settings come back as soon as you turn this off',
+        'panel.reset.exportAll': 'Export everything first',
+        'panel.io.backupHint': 'This is a full backup: every preference and custom theme (anchors plus the background images themselves). Import restores all of it; the file can be large.',
+        'panel.auto.current': 'Now: {theme} ({slot}) · next switch at {next}',
+        'panel.auto.pin': 'Pin for this session (no more auto switches until reload)',
+        'panel.auto.pinned': 'Pinned until this page is reloaded; time-based switching resumes after a reload',
+        'panel.foot.fromMirror': 'These settings came from the host-side mirror (picked up automatically when switching instances; the background images themselves are not mirrored — re-upload them)',
       },
       de: {
         'rail.ariaLabel': 'Schnellnavigation in der rechten Seitenleiste',
@@ -1688,13 +1714,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Neue Sitzungsseite',
         'panel.bg.showSession': 'In der Sitzung',
         'panel.bg.offHint': 'Der Hintergrund ist aus; diese Stile greifen, sobald du eine Quelle wählst',
-        'panel.auto.title': 'Thema nach Tageszeit',
-        'panel.auto.note': 'Wechselt nur an Zeitgrenzen; ein manuell gewähltes Thema bleibt bis zur nächsten Grenze',
-        'panel.auto.toggle': 'Aktivieren',
-        'panel.auto.toggleHint': 'Nach Tageszeit wechseln',
-        'panel.auto.morning': 'Morgen (6–12)',
-        'panel.auto.day': 'Tag (12–18)',
-        'panel.auto.night': 'Abend (18–6)',
         'panel.section.title': 'Zhuoer-Thema',
         'panel.sel.follow': 'Dem Thema folgen',
         'panel.sel.current': '{value} (aktuell)',
@@ -1842,7 +1861,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Aus',
         'panel.reset.armed': 'Noch einmal klicken zum Bestätigen',
         'panel.reset.label': 'Standardeinstellungen wiederherstellen',
-        'panel.reset.hint': 'Löscht alle Anpassungen an Thema, Modus, Hintergrund, Schriftgröße, Akzentfarbe und Schrift',
+        'panel.reset.hint': 'Löscht {n} eigene(s) Thema(s) samt Hintergrund (nicht wiederherstellbar) sowie Anpassungen an Modus, Schriftgröße, Akzentfarbe und Schrift',
+        'panel.reset.hintEmpty': 'Löscht Anpassungen an Modus, Schriftgröße, Akzentfarbe und Schrift (derzeit keine eigenen Themen)',
         'theme.zhuoer': 'Zhuoer · Zinnober',
         'theme.absolutely': 'Terrakotta',
         'theme.beacon': 'Ewiges Licht',
@@ -1855,7 +1875,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Rauchrose',
         'theme.tide': 'Frühlingsflut',
         'theme.vintagePaper': 'Alter Brief',
-        'panel.foot.build': 'Build {ver} · hält unser Stylesheet zuletzt, damit es andere Plugins überstimmt · Einstellungen bleiben im lokalen localStorage',
+        'panel.foot.build': 'Build {ver} · hält unser Stylesheet zuletzt, damit es andere Plugins überstimmt · Einstellungen liegen im lokalen localStorage und werden in das Host-Verzeichnis gespiegelt',
         'panel.io.jsonAria': 'Themen-JSON',
         'panel.io.exportTitle': 'Themen-JSON exportieren',
         'panel.io.importTitle': 'Themen-JSON importieren',
@@ -1871,12 +1891,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Eigenes {n}',
         'panel.custom.copySuffix': ' Kopie',
         'panel.custom.limitErr': 'Höchstens {n} eigene Themes; lösche eines, bevor du ein weiteres anlegst oder importierst',
-        'panel.custom.dropped': '{n} eigene Themes überschreiten das Limit von {max} und wurden ignoriert: {ids}',
+        'panel.custom.dropped': 'Es gibt {n} eigene Themen über dem Limit von {max}; sie stehen in der Warteschlange: {names}. Löschen Sie ein sichtbares, rücken die wartenden der Reihe nach nach.',
         'panel.custom.droppedClose': 'Verstanden',
         'panel.a11y.live': 'Zu {label} gewechselt',
         'panel.theme.deleteConfirm': 'Noch einmal klicken zum Löschen',
+        'panel.theme.deleteWarn': 'Der Hintergrund wird mitgelöscht und kann nicht wiederhergestellt werden',
         'panel.alert.imgMax': 'Das Bild muss kleiner als 3 MiB sein',
-        'panel.alert.imgStore': 'Dieses Bild ist zu groß für den lokalen Browserspeicher; bitte ein kleineres wählen',
+        'panel.alert.imgStore': 'Das Browser-Speicher-Kontingent (IndexedDB) ist voll und fasst dieses Bild nicht; bitte ein kleineres wählen oder zuerst alte Hintergründe löschen.',
         'anchor.bg': 'Hintergrund',
         'anchor.text': 'Text',
         'anchor.border': 'Rahmen',
@@ -2111,6 +2132,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Seitenleisten-Transparenz',
         'panel.bg.glassAria': 'Seitenleisten-Transparenz',
         'panel.bg.glassHint': '0 % = deckende Leiste; 100 % = so durchsichtig wie der Hintergrund erlaubt; die Untergrenze wird aus der Helligkeit unter der Leiste berechnet, damit Text lesbar bleibt; das Bild sollte mindestens 1,5× so breit wie das Fenster sein, sonst wird es hochskaliert und unscharf',
+        'panel.auto.title': 'Thema nach Tageszeit',
+        'panel.auto.note': 'Wechselt nach Zeitfenster: beim Einschalten gilt sofort das aktuelle Fenster, danach wird an jeder Grenze gewechselt. An der Grenze ersetzt das Fenster-Thema das aktive (die eigene Wahl lässt sich in der Liste erneut anklicken)',
+        'panel.auto.toggle': 'Aktivieren',
+        'panel.auto.toggleHint': 'Nach Tageszeit wechseln',
+        'panel.auto.morning': 'Morgen (6–12)',
+        'panel.auto.day': 'Tag (12–18)',
+        'panel.auto.night': 'Abend (18–6)',
+        'panel.pure.title': 'Nur-Farben-Modus',
+        'panel.pure.note': 'Schaltet Textur, Glas und Markenzeichen aus und lässt nur die Farbpalette übrig; damit lässt sich bei Problemen auf das Minimum zurückgehen',
+        'panel.pure.toggle': 'Aktivieren',
+        'panel.pure.toggleHint': 'Nur Farbpalette',
+        'panel.pure.onHint': 'Textur-, Glas- und Marken-Einstellungen gelten sofort wieder, sobald du das abschaltest',
+        'panel.reset.exportAll': 'Zuerst alles exportieren',
+        'panel.io.backupHint': 'Das ist eine Komplettsicherung: alle Einstellungen und eigenen Themen (Anker plus die Hintergrundbilder selbst). Der Import stellt alles wieder her; die Datei kann groß sein.',
+        'panel.auto.current': 'Jetzt: {theme} ({slot}) · nächster Wechsel um {next}',
+        'panel.auto.pin': 'Für diese Sitzung festhalten (kein automatischer Wechsel bis zum Neuladen)',
+        'panel.auto.pinned': 'Bis zum Neuladen festgehalten; danach greift der Zeitwechsel wieder',
+        'panel.foot.fromMirror': 'Diese Einstellungen stammen aus der Spiegeldatei im Host-Verzeichnis (wird beim Instanzwechsel automatisch übernommen; die Hintergrundbilder selbst sind nicht gespiegelt und müssen neu hochgeladen werden)',
       },
       es: {
         'rail.ariaLabel': 'Navegación rápida de la barra lateral derecha',
@@ -2170,13 +2209,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Página de sesión nueva',
         'panel.bg.showSession': 'En sesión',
         'panel.bg.offHint': 'El fondo está desactivado; estos estilos se aplican cuando elijas un origen',
-        'panel.auto.title': 'Tema según la hora',
-        'panel.auto.note': 'Solo cambia en los límites del horario; el tema elegido a mano se mantiene hasta el siguiente límite',
-        'panel.auto.toggle': 'Activar',
-        'panel.auto.toggleHint': 'Rotar según la hora del día',
-        'panel.auto.morning': 'Mañana (6–12)',
-        'panel.auto.day': 'Día (12–18)',
-        'panel.auto.night': 'Noche (18–6)',
         'panel.section.title': 'Tema Zhuoer',
         'panel.sel.follow': 'Seguir al tema',
         'panel.sel.current': '{value} (actual)',
@@ -2324,7 +2356,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Desactivada',
         'panel.reset.armed': 'Pulsa otra vez para confirmar',
         'panel.reset.label': 'Restaurar los ajustes por defecto',
-        'panel.reset.hint': 'Borra todas las personalizaciones de tema, modo, fondo, tamaño de letra, color de acento y tipografía',
+        'panel.reset.hint': 'Borra {n} tema(s) personalizado(s) y sus fondos (no se pueden recuperar), además de las personalizaciones de modo, tamaño de letra, color de acento y tipografía',
+        'panel.reset.hintEmpty': 'Borra las personalizaciones de modo, tamaño de letra, color de acento y tipografía (ahora no hay temas personalizados)',
         'theme.zhuoer': 'Zhuoer · Cinabrio',
         'theme.absolutely': 'Terracota',
         'theme.beacon': 'Luz Eterna',
@@ -2337,7 +2370,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Rosa Ahumada',
         'theme.tide': 'Marea de Primavera',
         'theme.vintagePaper': 'Papel Viejo',
-        'panel.foot.build': 'Compilación {ver} · mantiene nuestra hoja de estilos al final para que gane a otros plugins · los ajustes se guardan en el localStorage local',
+        'panel.foot.build': 'Compilación {ver} · mantiene nuestra hoja de estilos al final para que gane a otros plugins · los ajustes viven en el localStorage local y se reflejan en el directorio del host',
         'panel.io.jsonAria': 'JSON del tema',
         'panel.io.exportTitle': 'Exportar el JSON del tema',
         'panel.io.importTitle': 'Importar el JSON del tema',
@@ -2353,12 +2386,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Personalizado {n}',
         'panel.custom.copySuffix': ' copia',
         'panel.custom.limitErr': 'Como máximo {n} temas personalizados; elimina uno antes de crear o importar otro',
-        'panel.custom.dropped': '{n} temas personalizados superan el límite de {max} y se han ignorado: {ids}',
+        'panel.custom.dropped': 'Tienes {n} temas personalizados por encima del límite de {max}; están en cola: {names}. Borra uno visible y la cola se rellena en orden.',
         'panel.custom.droppedClose': 'Entendido',
         'panel.a11y.live': 'Cambiado a {label}',
         'panel.theme.deleteConfirm': 'Pulsa otra vez para eliminar',
+        'panel.theme.deleteWarn': 'Su fondo también se borrará y no se podrá recuperar',
         'panel.alert.imgMax': 'La imagen debe pesar menos de 3 MiB',
-        'panel.alert.imgStore': 'Esta imagen es demasiado grande para el almacenamiento local del navegador; elige una más pequeña',
+        'panel.alert.imgStore': 'La cuota del almacenamiento del navegador (IndexedDB) está llena y no cabe esta imagen; elige una más pequeña o borra primero algunos fondos antiguos.',
         'anchor.bg': 'Fondo',
         'anchor.text': 'Texto',
         'anchor.border': 'Borde',
@@ -2593,6 +2627,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Transparencia de la barra lateral',
         'panel.bg.glassAria': 'Transparencia de la barra lateral',
         'panel.bg.glassHint': '0% = barra sólida; 100% = lo más transparente que permita el fondo; el límite se calcula con el brillo bajo la barra para que el texto siga legible; la imagen debe medir al menos 1,5× el ancho de la ventana, o al cubrirla se ampliará y se verá borrosa',
+        'panel.auto.title': 'Tema según la hora',
+        'panel.auto.note': 'Cambia por franja horaria: al activarlo se aplica la franja actual de inmediato y luego cambia en cada límite. En el límite, el tema de la franja sustituye al activo (tu elección manual se puede volver a seleccionar en la lista)',
+        'panel.auto.toggle': 'Activar',
+        'panel.auto.toggleHint': 'Rotar según la hora del día',
+        'panel.auto.morning': 'Mañana (6–12)',
+        'panel.auto.day': 'Día (12–18)',
+        'panel.auto.night': 'Noche (18–6)',
+        'panel.pure.title': 'Modo solo color',
+        'panel.pure.note': 'Desactiva textura, cristal y marca y deja solo la paleta; úsalo para reducir al mínimo cuando algo se vea mal',
+        'panel.pure.toggle': 'Activar',
+        'panel.pure.toggleHint': 'Solo paleta',
+        'panel.pure.onHint': 'Los ajustes de textura, cristal y marca vuelven en cuanto lo desactives',
+        'panel.reset.exportAll': 'Exportar todo primero',
+        'panel.io.backupHint': 'Es una copia completa: todas las preferencias y temas personalizados (anclas y las imágenes de fondo). Al importar se restaura todo; el archivo puede ser grande.',
+        'panel.auto.current': 'Ahora: {theme} ({slot}) · próximo cambio a las {next}',
+        'panel.auto.pin': 'Fijar en esta sesión (sin cambios automáticos hasta recargar)',
+        'panel.auto.pinned': 'Fijado hasta recargar la página; el cambio por franja se reanuda al recargar',
+        'panel.foot.fromMirror': 'Estos ajustes vienen de la copia espejo del host (se recogen automáticamente al cambiar de instancia; las imágenes de fondo no se reflejan, hay que volver a subirlas)',
       },
       fr: {
         'rail.ariaLabel': 'Navigation rapide de la barre latérale droite',
@@ -2652,13 +2704,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Page de nouvelle session',
         'panel.bg.showSession': 'En session',
         'panel.bg.offHint': 'Le fond est désactivé ; ces styles s\'appliquent dès que vous choisissez une source',
-        'panel.auto.title': 'Thème selon l\'heure',
-        'panel.auto.note': 'Ne change qu\'aux limites horaires ; un thème choisi manuellement reste jusqu\'à la limite suivante',
-        'panel.auto.toggle': 'Activer',
-        'panel.auto.toggleHint': 'Rotation selon l\'heure',
-        'panel.auto.morning': 'Matin (6–12)',
-        'panel.auto.day': 'Jour (12–18)',
-        'panel.auto.night': 'Soir (18–6)',
         'panel.section.title': 'Thème Zhuoer',
         'panel.sel.follow': 'Suivre le thème',
         'panel.sel.current': '{value} (actuel)',
@@ -2806,7 +2851,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Désactivée',
         'panel.reset.armed': 'Cliquez encore pour confirmer',
         'panel.reset.label': 'Rétablir les réglages par défaut',
-        'panel.reset.hint': 'Efface toutes les personnalisation de thème, de mode, de fond, de taille de texte, de couleur d\'accent et de police',
+        'panel.reset.hint': 'Efface {n} thème(s) personnalisé(s) et leur(s) fond(s) (irrécupérables), ainsi que les personnalisations de mode, taille de texte, couleur d\'accent et police',
+        'panel.reset.hintEmpty': 'Efface les personnalisations de mode, taille de texte, couleur d\'accent et police (aucun thème personnalisé actuellement)',
         'theme.zhuoer': 'Zhuoer · Vermillon',
         'theme.absolutely': 'Terre cuite',
         'theme.beacon': 'Veilleuse',
@@ -2819,7 +2865,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Rose Fumée',
         'theme.tide': 'Marée de Printemps',
         'theme.vintagePaper': 'Vieux Papier',
-        'panel.foot.build': 'Compilation {ver} · garde notre feuille de styles en dernier pour qu\'elle l\'emporte sur les autres plugins · les réglages restent dans le localStorage local',
+        'panel.foot.build': 'Compilation {ver} · garde notre feuille de styles en dernier pour qu\'elle l\'emporte sur les autres plugins · les réglages restent dans le localStorage local et sont copiés dans le dossier de l\'hôte',
         'panel.io.jsonAria': 'JSON du thème',
         'panel.io.exportTitle': 'Exporter le JSON du thème',
         'panel.io.importTitle': 'Importer le JSON du thème',
@@ -2835,12 +2881,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Personnalisé {n}',
         'panel.custom.copySuffix': ' copie',
         'panel.custom.limitErr': 'Au plus {n} thèmes personnalisés ; supprimez-en un avant d\'en créer ou d\'en importer un autre',
-        'panel.custom.dropped': '{n} thèmes personnalisés dépassent la limite de {max} et ont été ignorés : {ids}',
+        'panel.custom.dropped': 'Vous avez {n} thèmes personnalisés au-delà de la limite de {max} ; ils sont en file d\'attente : {names}. Supprimez-en un visible et la file se complète dans l\'ordre.',
         'panel.custom.droppedClose': 'Compris',
         'panel.a11y.live': 'Basculé vers {label}',
         'panel.theme.deleteConfirm': 'Cliquez encore pour supprimer',
+        'panel.theme.deleteWarn': 'Son fond sera supprimé lui aussi, sans possibilité de le récupérer',
         'panel.alert.imgMax': 'L\'image doit peser moins de 3 MiB',
-        'panel.alert.imgStore': 'Cette image est trop volumineuse pour le stockage local du navigateur ; choisissez-en une plus petite',
+        'panel.alert.imgStore': 'Le quota de stockage du navigateur (IndexedDB) est plein et ne peut pas contenir cette image ; choisissez-en une plus petite ou supprimez d\'abord d\'anciens fonds.',
         'anchor.bg': 'Fond',
         'anchor.text': 'Texte',
         'anchor.border': 'Bordure',
@@ -3075,6 +3122,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Transparence de la barre latérale',
         'panel.bg.glassAria': 'Transparence de la barre latérale',
         'panel.bg.glassHint': '0 % = barre opaque ; 100 % = le plus transparent que le fond autorise ; la limite est calculée d’après la luminosité sous la barre pour garder le texte lisible ; l’image doit faire au moins 1,5× la largeur de la fenêtre, sinon elle sera agrandie et floue',
+        'panel.auto.title': 'Thème selon l\'heure',
+        'panel.auto.note': 'Change selon la tranche horaire : à l\'activation, la tranche actuelle s\'applique immédiatement, puis le changement a lieu à chaque limite. À la limite, le thème de la tranche remplace celui en cours (votre choix manuel reste sélectionnable dans la liste)',
+        'panel.auto.toggle': 'Activer',
+        'panel.auto.toggleHint': 'Rotation selon l\'heure',
+        'panel.auto.morning': 'Matin (6–12)',
+        'panel.auto.day': 'Jour (12–18)',
+        'panel.auto.night': 'Soir (18–6)',
+        'panel.pure.title': 'Mode couleur seule',
+        'panel.pure.note': 'Désactive texture, verre et marque pour ne garder que la palette ; à utiliser pour revenir au minimum quand quelque chose semble anormal',
+        'panel.pure.toggle': 'Activer',
+        'panel.pure.toggleHint': 'Palette seule',
+        'panel.pure.onHint': 'Les réglages de texture, verre et marque reviennent dès que vous désactivez',
+        'panel.reset.exportAll': 'Tout exporter d\'abord',
+        'panel.io.backupHint': 'C\'est une sauvegarde complète : toutes les préférences et thèmes personnalisés (ancres et les images de fond). L\'import restaure tout ; le fichier peut être volumineux.',
+        'panel.auto.current': 'Actuel : {theme} ({slot}) · prochain changement à {next}',
+        'panel.auto.pin': 'Épingler pour cette session (plus de changement automatique avant rechargement)',
+        'panel.auto.pinned': 'Épinglé jusqu\'au rechargement de la page ; le changement par tranche reprend ensuite',
+        'panel.foot.fromMirror': 'Ces réglages proviennent du miroir côté hôte (repris automatiquement lors d\'un changement d\'instance ; les images de fond ne sont pas copiées, il faut les renvoyer)',
       },
       ja: {
         'rail.ariaLabel': '右サイドバーのクイックナビ',
@@ -3134,13 +3199,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': '新しいセッション画面',
         'panel.bg.showSession': 'セッション中',
         'panel.bg.offHint': '背景はオフ。ソースを選ぶとこれらの設定が使われます',
-        'panel.auto.title': '時間帯でテーマを切り替え',
-        'panel.auto.note': '時間帯の境界でのみ切り替わります。手動で選んだテーマは次の境界まで維持されます',
-        'panel.auto.toggle': '有効にする',
-        'panel.auto.toggleHint': '時間帯で自動切り替え',
-        'panel.auto.morning': '朝（6–12）',
-        'panel.auto.day': '昼（12–18）',
-        'panel.auto.night': '夜（18–6）',
         'panel.section.title': 'Zhuoer テーマ',
         'panel.sel.follow': 'テーマに合わせる',
         'panel.sel.current': '{value}（現在）',
@@ -3288,7 +3346,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'オフ',
         'panel.reset.armed': 'もう一度クリックで確定',
         'panel.reset.label': '既定の設定に戻す',
-        'panel.reset.hint': 'テーマ・モード・背景・文字サイズ・アクセント色・フォントの設定をすべて消去します',
+        'panel.reset.hint': '自定义テーマ {n} 件とその背景（復元不可）、およびモード・文字サイズ・アクセントカラー・フォントの設定をすべて消去します',
+        'panel.reset.hintEmpty': 'モード・文字サイズ・アクセントカラー・フォントの設定を消去します（現在のところカスタムテーマはありません）',
         'theme.zhuoer': '朱砂',
         'theme.absolutely': 'テラコッタ',
         'theme.beacon': '常夜灯',
@@ -3301,7 +3360,7 @@ window.__ModuleLoader__.load({
         'theme.rose': '煙薔薇',
         'theme.tide': '潮騒',
         'theme.vintagePaper': '古い便箋',
-        'panel.foot.build': 'ビルド {ver} · スタイルシートを最後に適用して他プラグインより優先 · 設定はローカルの localStorage に保存されます',
+        'panel.foot.build': 'ビルド {ver} · スタイルシートを最後に適用して他プラグインより優先 · 設定はローカルの localStorage に保存され、ホストディレクトリにも複製されます',
         'panel.io.jsonAria': 'テーマ JSON',
         'panel.io.exportTitle': 'テーマ JSON を書き出す',
         'panel.io.importTitle': 'テーマ JSON を読み込む',
@@ -3317,12 +3376,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'カスタム {n}',
         'panel.custom.copySuffix': 'コピー',
         'panel.custom.limitErr': 'カスタムテーマは最大 {n} 件です。作成・読み込みの前に 1 件削除してください',
-        'panel.custom.dropped': 'カスタムテーマ {n} 件が上限 {max} を超えたため無視されました：{ids}',
+        'panel.custom.dropped': '上限 {max} を超えるカスタムテーマが {n} 件あり、順番待ちです：{names}。表示中のものを 1 つ削除すると、待ち行列から順に繰り上がります。',
         'panel.custom.droppedClose': '了解',
         'panel.a11y.live': '{label} に切り替えました',
         'panel.theme.deleteConfirm': 'もう一度クリックで削除',
+        'panel.theme.deleteWarn': '背景も一緒に削除され、元に戻せません',
         'panel.alert.imgMax': '画像は 3 MiB 未満にしてください',
-        'panel.alert.imgStore': 'この画像はブラウザのローカル保存領域には大きすぎます。もう少し小さいものを選んでください',
+        'panel.alert.imgStore': 'ブラウザの保存容量（IndexedDB）が足りず、この画像を保存できません。より小さい画像を選ぶか、古い背景を先に削除してください。',
         'anchor.bg': '背景',
         'anchor.text': '文字',
         'anchor.border': '枠',
@@ -3557,6 +3617,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'サイドバーの透明度',
         'panel.bg.glassAria': 'サイドバーの透明度',
         'panel.bg.glassHint': '0% = 不透明。100% = 背景が許す最大の透明度（サイドバー部分の明るさから下限を自動計算し、文字が読める範囲に収めます）。画像の幅はウィンドウ幅の 1.5 倍以上が必要（それ未満だと拡大されてぼやけます）',
+        'panel.auto.title': '時間帯でテーマを切り替え',
+        'panel.auto.note': '時間帯ごとに切り替えます：オンにすると現在の時間帯がすぐに適用され、以降は境界で切り替わります。境界では時間帯のテーマが現在のテーマを置き換えます（手動で選んだものは一覧から選び直せます）',
+        'panel.auto.toggle': '有効にする',
+        'panel.auto.toggleHint': '時間帯で自動切り替え',
+        'panel.auto.morning': '朝（6–12）',
+        'panel.auto.day': '昼（12–18）',
+        'panel.auto.night': '夜（18–6）',
+        'panel.pure.title': '配色のみモード',
+        'panel.pure.note': 'テクスチャ・ガラス・ブランドマークを切り、配色だけを残します。表示がおかしいとき最小構成に戻すのに使います',
+        'panel.pure.toggle': '有効にする',
+        'panel.pure.toggleHint': '配色のみ',
+        'panel.pure.onHint': 'テクスチャ・ガラス・ブランドの設定はオフにするとすぐ戻ります',
+        'panel.reset.exportAll': 'まず全部を書き出す',
+        'panel.io.backupHint': 'これは全体バックアップです：すべての設定とカスタムテーマ（アンカー＋背景画像そのもの）を含みます。読み込むとすべて復元されます。ファイルが大きくなることがあります。',
+        'panel.auto.current': '現在：{theme}（{slot}）· 次回 {next} に切り替え',
+        'panel.auto.pin': 'このセッションでは固定（再読み込みまで自動切替しない）',
+        'panel.auto.pinned': 'このページを再読み込みするまで固定。再読み込み後は時間帯切り替えに戻ります',
+        'panel.foot.fromMirror': 'この設定はホスト側のミラーから復元されました（インスタンスを切り替えると自動で引き継ぎます。背景画像そのものはミラーされないため再アップロードが必要です）',
       },
       pt: {
         'rail.ariaLabel': 'Navegação rápida da barra lateral direita',
@@ -3616,13 +3694,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Página de nova sessão',
         'panel.bg.showSession': 'Em sessão',
         'panel.bg.offHint': 'O fundo está desligado; estes estilos aplicam-se assim que escolher uma origem',
-        'panel.auto.title': 'Tema conforme a hora',
-        'panel.auto.note': 'Só muda nos limites do horário; o tema escolhido manualmente mantém-se até ao limite seguinte',
-        'panel.auto.toggle': 'Ativar',
-        'panel.auto.toggleHint': 'Rodar por hora do dia',
-        'panel.auto.morning': 'Manhã (6–12)',
-        'panel.auto.day': 'Dia (12–18)',
-        'panel.auto.night': 'Noite (18–6)',
         'panel.section.title': 'Tema Zhuoer',
         'panel.sel.follow': 'Seguir o tema',
         'panel.sel.current': '{value} (atual)',
@@ -3770,7 +3841,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Desligada',
         'panel.reset.armed': 'Clique outra vez para confirmar',
         'panel.reset.label': 'Repor as predefinições',
-        'panel.reset.hint': 'Limpa todas as personalizações de tema, modo, fundo, tamanho de letra, cor de destaque e tipo de letra',
+        'panel.reset.hint': 'Elimina {n} tema(s) personalizado(s) e o(s) respetivo(s) fundo(s) (não recuperáveis), além das personalizações de modo, tamanho de letra, cor de destaque e tipografia',
+        'panel.reset.hintEmpty': 'Limpa as personalizações de modo, tamanho de letra, cor de destaque e tipografia (não há temas personalizados de momento)',
         'theme.zhuoer': 'Zhuoer · Cinábrio',
         'theme.absolutely': 'Terracota',
         'theme.beacon': 'Luz Eterna',
@@ -3783,7 +3855,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Rosa Fumê',
         'theme.tide': 'Maré de Primavera',
         'theme.vintagePaper': 'Papel Antigo',
-        'panel.foot.build': 'Compilação {ver} · mantém a nossa folha de estilos no fim para ganhar aos outros plugins · as definições ficam no localStorage local',
+        'panel.foot.build': 'Compilação {ver} · mantém a nossa folha de estilos no fim para ganhar aos outros plugins · as definições ficam no localStorage local e são espelhadas na pasta do host',
         'panel.io.jsonAria': 'JSON do tema',
         'panel.io.exportTitle': 'Exportar o JSON do tema',
         'panel.io.importTitle': 'Importar o JSON do tema',
@@ -3799,12 +3871,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Personalizado {n}',
         'panel.custom.copySuffix': ' cópia',
         'panel.custom.limitErr': 'No máximo {n} temas personalizados; elimine um antes de criar ou importar outro',
-        'panel.custom.dropped': '{n} temas personalizados ultrapassam o limite de {max} e foram ignorados: {ids}',
+        'panel.custom.dropped': 'Tem {n} temas personalizados acima do limite de {max}; estão em fila: {names}. Elimine um visível e a fila avança por ordem.',
         'panel.custom.droppedClose': 'Entendido',
         'panel.a11y.live': 'Mudou para {label}',
         'panel.theme.deleteConfirm': 'Clique outra vez para eliminar',
+        'panel.theme.deleteWarn': 'O respetivo fundo também será eliminado e não poderá ser recuperado',
         'panel.alert.imgMax': 'A imagem tem de ter menos de 3 MiB',
-        'panel.alert.imgStore': 'Esta imagem é demasiado grande para o armazenamento local do navegador; escolha uma menor',
+        'panel.alert.imgStore': 'A quota do armazenamento do navegador (IndexedDB) está cheia e não comporta esta imagem; escolha uma menor ou elimine primeiro alguns fundos antigos.',
         'anchor.bg': 'Fundo',
         'anchor.text': 'Texto',
         'anchor.border': 'Moldura',
@@ -4039,6 +4112,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Transparência da barra lateral',
         'panel.bg.glassAria': 'Transparência da barra lateral',
         'panel.bg.glassHint': '0% = barra sólida; 100% = o mais transparente que o fundo permitir; o limite é calculado pela luminosidade sob a barra para manter o texto legível; a imagem deve ter pelo menos 1,5× a largura da janela, senão será ampliada e ficará desfocada',
+        'panel.auto.title': 'Tema conforme a hora',
+        'panel.auto.note': 'Muda por período do dia: ao ativar, o período atual aplica-se de imediato e depois muda em cada limite. No limite, o tema do período substitui o ativo (a sua escolha manual pode ser novamente selecionada na lista)',
+        'panel.auto.toggle': 'Ativar',
+        'panel.auto.toggleHint': 'Rodar por hora do dia',
+        'panel.auto.morning': 'Manhã (6–12)',
+        'panel.auto.day': 'Dia (12–18)',
+        'panel.auto.night': 'Noite (18–6)',
+        'panel.pure.title': 'Modo só cor',
+        'panel.pure.note': 'Desliga textura, vidro e marca, deixando só a paleta; use para reduzir ao mínimo quando algo parecer errado',
+        'panel.pure.toggle': 'Ativar',
+        'panel.pure.toggleHint': 'Só paleta',
+        'panel.pure.onHint': 'As definições de textura, vidro e marca voltam assim que desligar',
+        'panel.reset.exportAll': 'Exportar tudo primeiro',
+        'panel.io.backupHint': 'É uma cópia completa: todas as definições e temas personalizados (âncoras e as imagens de fundo). Importar restaura tudo; o ficheiro pode ser grande.',
+        'panel.auto.current': 'Agora: {theme} ({slot}) · próxima mudança às {next}',
+        'panel.auto.pin': 'Fixar nesta sessão (sem mudanças automáticas até recarregar)',
+        'panel.auto.pinned': 'Fixado até recarregar a página; a mudança por período retoma depois de recarregar',
+        'panel.foot.fromMirror': 'Estas definições vieram da cópia espelho no host (retomadas automaticamente ao mudar de instância; as imagens de fundo não são espelhadas, é preciso voltar a carregá-las)',
       },
       ru: {
         'rail.ariaLabel': 'Быстрая навигация по правой боковой панели',
@@ -4098,13 +4189,6 @@ window.__ModuleLoader__.load({
         'panel.bg.showEmpty': 'Страница новой сессии',
         'panel.bg.showSession': 'В сессии',
         'panel.bg.offHint': 'Фон выключен; эти стили заработают, как только выберете источник',
-        'panel.auto.title': 'Тема по времени суток',
-        'panel.auto.note': 'Переключается только на границах периодов; выбранная вручную тема остаётся до следующей границы',
-        'panel.auto.toggle': 'Включить',
-        'panel.auto.toggleHint': 'Ротация по времени суток',
-        'panel.auto.morning': 'Утро (6–12)',
-        'panel.auto.day': 'День (12–18)',
-        'panel.auto.night': 'Вечер (18–6)',
         'panel.section.title': 'Тема Zhuoer',
         'panel.sel.follow': 'Как в теме',
         'panel.sel.current': '{value} (текущая)',
@@ -4252,7 +4336,8 @@ window.__ModuleLoader__.load({
         'panel.qn.optOff': 'Выключено',
         'panel.reset.armed': 'Нажмите ещё раз для подтверждения',
         'panel.reset.label': 'Вернуть настройки по умолчанию',
-        'panel.reset.hint': 'Сбрасывает все настройки темы, режима, фона, размера шрифта, акцентного цвета и шрифта',
+        'panel.reset.hint': 'Удаляет {n} пользовательскую тему (или темы) с её фонами (восстановить нельзя), а также настройки режима, размера шрифта, акцентного цвета и шрифта',
+        'panel.reset.hintEmpty': 'Сбрасывает настройки режима, размера шрифта, акцентного цвета и шрифта (пользовательских тем сейчас нет)',
         'theme.zhuoer': 'Zhuoer · Киноварь',
         'theme.absolutely': 'Терракота',
         'theme.beacon': 'Вечный свет',
@@ -4265,7 +4350,7 @@ window.__ModuleLoader__.load({
         'theme.rose': 'Дымная роза',
         'theme.tide': 'Весенний прилив',
         'theme.vintagePaper': 'Старое письмо',
-        'panel.foot.build': 'Сборка {ver} · наш таблица стилей идёт последней и побеждает другие плагины · настройки лежат в локальном localStorage',
+        'panel.foot.build': 'Сборка {ver} · наша таблица стилей идёт последней и побеждает другие плагины · настройки лежат в локальном localStorage и копируются в каталог хоста',
         'panel.io.jsonAria': 'JSON темы',
         'panel.io.exportTitle': 'Экспорт JSON темы',
         'panel.io.importTitle': 'Импорт JSON темы',
@@ -4281,12 +4366,13 @@ window.__ModuleLoader__.load({
         'panel.custom.newLabel': 'Своя {n}',
         'panel.custom.copySuffix': ' копия',
         'panel.custom.limitErr': 'Не больше {n} своих тем; удалите одну, прежде чем создавать или импортировать следующую',
-        'panel.custom.dropped': 'Своих тем сверх предела {max} — {n}, они проигнорированы: {ids}',
+        'panel.custom.dropped': 'Пользовательских тем больше лимита {max} на {n}; они в очереди: {names}. Удалите одну из видимых — очередь поднимется по порядку.',
         'panel.custom.droppedClose': 'Понятно',
         'panel.a11y.live': 'Переключено на {label}',
         'panel.theme.deleteConfirm': 'Нажмите ещё раз для удаления',
+        'panel.theme.deleteWarn': 'Её фон тоже будет удалён, восстановить его нельзя',
         'panel.alert.imgMax': 'Изображение должно быть меньше 3 МиБ',
-        'panel.alert.imgStore': 'Это изображение слишком велико для локального хранилища браузера; выберите поменьше',
+        'panel.alert.imgStore': 'Квота хранилища браузера (IndexedDB) исчерпана, это изображение не поместится; выберите меньше или сначала удалите старые фоны.',
         'anchor.bg': 'Фон',
         'anchor.text': 'Текст',
         'anchor.border': 'Рамка',
@@ -4521,6 +4607,24 @@ window.__ModuleLoader__.load({
         'panel.bg.glassRow': 'Прозрачность боковой панели',
         'panel.bg.glassAria': 'Прозрачность боковой панели',
         'panel.bg.glassHint': '0 % = панель непрозрачна; 100 % = максимальная прозрачность, которую допускает фон; нижняя граница считается по яркости под панелью, чтобы текст оставался читаемым; ширина изображения должна быть не меньше 1,5× ширины окна, иначе оно растянется и станет размытым',
+        'panel.auto.title': 'Тема по времени суток',
+        'panel.auto.note': 'Переключает по времени суток: при включении сразу применяется текущий слот, далее переключение на каждой границе. На границе тема слота заменяет активную (свой выбор можно снова выбрать в списке)',
+        'panel.auto.toggle': 'Включить',
+        'panel.auto.toggleHint': 'Ротация по времени суток',
+        'panel.auto.morning': 'Утро (6–12)',
+        'panel.auto.day': 'День (12–18)',
+        'panel.auto.night': 'Вечер (18–6)',
+        'panel.pure.title': 'Режим только цвет',
+        'panel.pure.note': 'Отключает текстуру, стекло и знак бренда, оставляя только палитру; используйте, чтобы вернуться к минимуму, если что-то выглядит не так',
+        'panel.pure.toggle': 'Включить',
+        'panel.pure.toggleHint': 'Только палитра',
+        'panel.pure.onHint': 'Настройки текстуры, стекла и бренда вернутся сразу после выключения',
+        'panel.reset.exportAll': 'Сначала выгрузить всё',
+        'panel.io.backupHint': 'Это полная резервная копия: все настройки и пользовательские темы (якоря и сами фоновые изображения). Импорт восстановит всё; файл может быть большим.',
+        'panel.auto.current': 'Сейчас: {theme} ({slot}) · следующее переключение в {next}',
+        'panel.auto.pin': 'Закрепить на эту сессию (без автопереключения до перезагрузки)',
+        'panel.auto.pinned': 'Закреплено до перезагрузки страницы; после перезагрузки снова включится переключение по времени',
+        'panel.foot.fromMirror': 'Эти настройки взяты из зеркала на стороне хоста (подхватывается при смене экземпляра; сами фоновые изображения не зеркалируются — их нужно загрузить заново)',
       },
     }
     // <<< i18n:end <<<
@@ -4950,6 +5054,21 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const id = slots[zrAutoSlotAt(hour)];
       return typeof id === 'string' ? id : '';
     }
+    // 下一次时段边界是几点（小时，0-23）。面板用它回答「下次几点切」。
+    // 纯函数：给 hour 就能算，无头可测。
+    function zrAutoNextBoundary(hour) {
+      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
+      for (let i = 0; i < AUTO_SLOT_HOURS.length; i++) {
+        if (AUTO_SLOT_HOURS[i] > h) return AUTO_SLOT_HOURS[i];
+      }
+      return AUTO_SLOT_HOURS[0];   // 跨天：下一个是明早 6 点
+    }
+    // 「本次会话固定」：不落盘，刷新即失效。
+    // 为什么要有它：自动换主题一旦打开，用户就永久失去手选权（边界一到就被替换）；
+    // 想临时钉住一套只能去关开关，关掉之后还得自己再点回来。这是真机上最别扭的一步。
+    let zrAutoPinned = false;
+    function zrAutoSetPinned(v) { zrAutoPinned = v === true; }
+    function zrAutoIsPinned() { return zrAutoPinned; }
     // #endregion autoslot
 
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
@@ -4963,7 +5082,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
-        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(),
+        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), pureColor: false,
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -5048,10 +5167,100 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 按时段自动换主题：默认关（新增能力默认关，不改变既有观感）。autoSlots 只接受内置 id。
           autoTheme: p.autoTheme === true,
           autoSlots: zrAutoSlots(p.autoSlots),
+          // 纯配色模式：关掉底纹 / 玻璃 / 品牌位，只留 token 配色（见 30-quicknav 的 apply）。
+          // 偏好本身原样保留——关掉之后用户原来的底图与玻璃设置要能立刻回来。
+          pureColor: p.pureColor === true,
         };
       } catch (e) {
         return defaultPref();
       }
+    }
+    // ---- 偏好镜像：宿主端存一份（2026-11-29，借 dsh-wallpaper-engine「设置存宿主端」）----
+    // 本地 localStorage 只活在一个 origin 里：桌面端与 web 实例各一份，清浏览器数据就全丢。
+    // 宿主端存一份镜像之后，换实例能接上、清缓存能恢复。
+    // 冲突策略只看 savedAt：谁新用谁。不做三方合并 —— 合并会让「已经删掉的主题复活」。
+    // 清掉宿主端那份偏好镜像。
+    // 为什么必须清：「恢复默认设置」只清本地的话，下次启动拉取会把旧偏好拉回来
+    // （真机坐实：主题回来了、底图却永远回不来 —— 底图字节不在镜像里）。
+    function zrClearPrefMirror() {
+      try {
+        if (!window.fetch) return Promise.resolve(false);
+        return window.fetch('/dsh-zhuoer-theme/api/pref', {
+          method: 'DELETE',
+          headers: { 'x-zhuoer-client': '1' },
+          keepalive: true,
+        }).then(function (r) { return r.ok || r.status === 204; })
+          .catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    }
+    // 偏好镜像的写入去抖（2026-11-29，评审 S1）。
+    // 拖动一个滑块 = 连续几十次 set() = 每次一整份 pref 的 POST + 一次磁盘原子写。
+    // 合并成「最后一次生效」：400ms 内的连续写入只落一次盘。
+    let zrMirrorTimer = 0;
+    let zrMirrorPending = null;
+    function zrPushPrefMirror(payload) {
+      try {
+        if (!window.fetch || !payload) return;
+        zrMirrorPending = payload;
+        if (zrMirrorTimer) return;
+        zrMirrorTimer = (window.setTimeout || setTimeout)(function () {
+          zrMirrorTimer = 0;
+          var p = zrMirrorPending;
+          zrMirrorPending = null;
+          if (!p) return;
+          try {
+            var body = Object.assign({}, p, { savedAt: Date.now() });
+            window.fetch('/dsh-zhuoer-theme/api/pref', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
+              body: JSON.stringify(body),
+              keepalive: true,
+            }).catch(function () { /* 旧宿主没这个端点 / 正在重启：本地照常工作 */ });
+          } catch (e) { /* ignore */ }
+        }, 400);
+      } catch (e) { /* ignore */ }
+    }
+    // 启动时拉一次：镜像比本地新就覆盖本地并重算一次。不阻塞首帧（首帧已经用本地画过了）。
+    // 本次加载的偏好是不是「从宿主镜像接上来的」（只影响页脚那行提示）。
+    let zrPrefFromMirror = false;
+    function zrPrefSource() { return zrPrefFromMirror ? 'mirror' : 'local'; }
+    // 拉取时「要不要用镜像覆盖本地」的判定（抽成纯函数，好让无头测试钉住）。
+    // 规则：镜像比本地新才覆盖。**前提是本地也记 savedAt** —— 原来本地从不记，
+    // localSaved 恒为 0，于是「镜像只要存在就赢」，那句保护是死代码（真机 N2）。
+    function zrPrefShouldTakeRemote(remoteSavedAt, localSavedAt) {
+      return Number(remoteSavedAt || 0) > Number(localSavedAt || 0);
+    }
+    function zrPullPrefMirror() {
+      try {
+        if (!window.fetch) return;
+        // 只读观察模式：任何「打开页面看一眼」的自动化（例如 scripts/verify-host-fixture.mjs
+        // 为跑门而新开的标签页）都不该改用户的偏好。新页挂载即拉取，一拉就会把镜像
+        // 整份写进这个 origin 的 localStorage —— 真机踩过：一次夹具跑完，日常实例的
+        // 9 套自定义主题变成了测试态的 1 套。
+        try {
+          if (window.localStorage.getItem('dsh-zhuoer-theme:no-pull') === '1') return;
+        } catch (e) { /* ignore */ }
+        window.fetch('/dsh-zhuoer-theme/api/pref', { headers: { 'x-zhuoer-client': '1' }, cache: 'no-store' })
+          .then(function (r) {
+            // 204 = 宿主那边没有镜像（刚被清掉，或者从没写过）→ 用本地的，不算错。
+            if (r.status === 204) return null;
+            return r.ok ? r.json() : null;
+          })
+          .then(function (remote) {
+            if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+            var localSaved = 0;
+            try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
+            // 本地更新 ⇒ 镜像过期，别覆盖用户刚改的（下一次写入会把本地推上去）。
+            // 前提是**本地也记 savedAt**——现在 writePref 会落（见下），所以这条保护是真的。
+            if (!zrPrefShouldTakeRemote(remote.savedAt, localSaved)) return;
+            try { window.localStorage.setItem(STORE, JSON.stringify(remote)); } catch (e) { return; }
+            // 记下来源：面板页脚据此告诉用户「这份偏好是从宿主镜像接上的」，
+            // 而不是让「换实例后外观突然变了」成为一件没人解释的事（评审 S8）。
+            zrPrefFromMirror = true;
+            try { emitChange(); } catch (e) { /* ignore */ }
+          })
+          .catch(function () { /* 拉不到就用本地 */ });
+      } catch (e) { /* ignore */ }
     }
     function writePref(patch) {
       try {
@@ -5059,10 +5268,31 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 那几套截掉，拿它回写等于「读一次就删一次」（实测 30 套 → 24 套）。
         let raw = {};
         try { raw = JSON.parse(window.localStorage.getItem(STORE) || '{}'); } catch (e) { raw = {}; }
-        window.localStorage.setItem(STORE, JSON.stringify(zrMergePref(raw, patch, CUSTOM_MAX, SPEC_V)));
+        const payload = zrMergePref(raw, patch, CUSTOM_MAX, SPEC_V);
+        // 本地存档也要记 savedAt：拉取时用它判断「本地更新 ⇒ 镜像过期」。
+        // 原来只有镜像载荷带 savedAt，本地侧永远是 0 → 启动时镜像**无条件**覆盖本地
+        // （真机 N2：那句保护是死代码，重置被撤销、底图永久丢失就是从这来的）。
+        payload.savedAt = Date.now();
+        window.localStorage.setItem(STORE, JSON.stringify(payload));
+        zrPushPrefMirror(payload);
       } catch (e) { /* ignore */ }
       // 同窗口不会触发 storage 事件，用自定义事件让内嵌的快捷导航模块立刻换模式
       try { window.dispatchEvent(new CustomEvent('dsh-zhuoer-theme:pref')); } catch (e) { /* ignore */ }
+    }
+    // 纯配色模式：**算出来的**偏好（不改存档）。
+    // 为什么放在这里、而不是每个调用点自己覆盖：原来只有主路径（30-quicknav）做了覆盖，
+    // 其余四个调用点（宿主模式变化、编辑器预览、导入 JSON、对话生成主题）都直接用原始 pref
+    // —— 开关在那些路径上完全无效（真机坐实：编辑器预览里底纹照样在）。
+    // 单一真源放这里，applyTokens 入口统一调用，五条路径一次都对。
+    function zrEffectivePref(pref) {
+      if (!pref || pref.pureColor !== true) return pref;
+      return Object.assign({}, pref, {
+        bgSource: 'none',
+        bgImage: '',
+        sidebarGlass: 0,
+        brandLogo: false,
+        pureColor: true,
+      });
     }
     function systemScheme() {
       try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'dark'; }
@@ -5187,7 +5417,22 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return set;
     }
 
-    // 把 IDB 里的图全部读进内存缓存；完成后触发一次重算，让底图出现
+    // 启动时该把哪些图读进内存（纯函数，好让无头测试钉住）。
+    // 规则：被任何主题引用的一律读；孤儿只在**恰好一张**时读（自愈路径）。
+    // 为什么孤儿要限量：它们没有任何主题引用，读进来就是纯占内存的常驻数据。
+    function zrBgKeysToLoad(pairs, keep) {
+      const out = [];
+      const orphans = [];
+      for (let i = 0; i < (pairs || []).length; i++) {
+        const p = pairs[i];
+        if (!p || !p[1]) continue;
+        if (keep && keep.has(p[0])) out.push(p[0]);
+        else orphans.push(p[0]);
+      }
+      if (orphans.length === 1) out.push(orphans[0]);
+      return out;
+    }
+    // 把 IDB 里的图读进内存缓存；完成后触发一次重算，让底图出现
     function preloadBgImages() {
       return idbAll().then(function (pairs) {
         // 预加载进内存缓存：Map 保持插入序，满了丢最旧的。
@@ -5195,8 +5440,15 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 但**被主题引用的键不能被淘汰**：运行期只同步读内存缓存（IDB 没有按 key 读回的通路），
         // 淘汰掉就等于那条主题的底纹静默消失——对话里生成的主题每套带两张（明+暗），
         // 攒到第 7 套就会越过上限，这正是踩过的坑。
+        //
+        // 2026-11-29（评审 M8）：**只读该读的那批**，不再把整个库全读进内存。
+        // 原来 idbAll() 的结果无条件全塞进缓存，孤儿图（删主题只删了 key 留下的、
+        // 或历史上换图没回收的）于是只增不减 —— 每次启动都要把它们全读一遍。
         const keep = zrReferencedBgKeys();
-        pairs.forEach(function (p) { if (p[1]) zrCachePut(imageCache, p[0], p[1], keep); });
+        const want = zrBgKeysToLoad(pairs, keep);
+        const byKey = new Map();
+        pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
+        want.forEach(function (k) { const v = byKey.get(k); if (v) zrCachePut(imageCache, k, v, keep); });
         bgReady = true;
         emitChange();
       }).catch(function (e) {
@@ -5911,21 +6163,48 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (!obj || typeof obj !== 'object') return null;
       const allowed = {};
       ANCHOR_GROUPS.forEach(function (g) { allowed[g.anchor] = true; });
-      const light = {};
-      const src = obj.light && typeof obj.light === 'object' ? obj.light : {};
-      Object.keys(src).forEach(function (k) {
-        if (!allowed[k]) return;
-        const v = src[k];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) light[k] = v.trim().toLowerCase();
-      });
+      // 少量覆盖：锚点之外的 alias/specific 键（与宿主侧的 parseThemeSpec 同口径，最多 4 个）。
+      const EXTRA_RE = /^--dsw-(alias|specific)-[a-z0-9-]+$/;
+      const MAX_EXTRA = 4;
+      const pick = function (srcLike) {
+        const out = {};
+        const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
+        Object.keys(src).forEach(function (k) {
+          if (!allowed[k]) return;
+          const v = src[k];
+          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
+        });
+        return out;
+      };
+      const pickExtras = function (srcLike, anchors) {
+        const out = {};
+        const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
+        Object.keys(src).forEach(function (k) {
+          if (Object.keys(out).length >= MAX_EXTRA) return;
+          if (allowed[k] || anchors[k]) return;
+          if (!EXTRA_RE.test(k)) return;
+          const v = src[k];
+          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
+        });
+        return out;
+      };
+      const light = pick(obj.light);
       if (Object.keys(light).length < 4) return null;
+      Object.assign(light, pickExtras(obj.light, light));
+      // 深色是**显式**的一套锚点：不足 4 个当作没给，由编辑器退回 autoDark 反推。
+      // 原来这里只读 obj.light，模型按新提示词给出的 dark 被整块丢掉，
+      // 于是「对话里生成的主题」和「面板里生成的」出来是两套东西（评审 M4）。
+      const dark = pick(obj.dark);
+      const darkOk = Object.keys(dark).length >= 4;
+      if (darkOk) Object.assign(dark, pickExtras(obj.dark, dark));
       const font = obj.font && typeof obj.font === 'object' ? obj.font : {};
       return {
         label: typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim().slice(0, 24) : 'AI 主题',
         light: light,
+        dark: darkOk ? dark : {},
         font: { body: typeof font.body === 'string' ? font.body : '', chat: typeof font.chat === 'string' ? font.chat : '' },
         radiusScale: typeof obj.radiusScale === 'number' ? Math.max(0, Math.min(3, obj.radiusScale)) : 1,
-        dropped: Object.keys(src).filter(function (k) { return !light[k]; }),
+        dropped: Object.keys(obj.light || {}).filter(function (k) { return !light[k]; }),
       };
     }
 
@@ -6303,6 +6582,22 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       ['--dsw-alias-json-tree-property', 4.5],
       ['--dsw-alias-json-tree-punctuation', 4.5],
       ['--dsw-alias-json-tree-icon', 4.5],
+      // 0.7.4 补（评审 S7）：这一批同样是「画在 bg-base 上的文字」，但以前没进地板表。
+      // 为什么值得补：0.7.0 曾想用 OKLCH 派生统一解决「提亮锚点后文字跌破 AA」，
+      // 实测修好 12 条却倒退 7 条（ΔE 最大 30.8）——真正的病灶是**地板表不全**，
+      // 补表只动这几条文字 token，不牵动整条派生链。
+      ['--dsw-alias-label-error', 4.5],
+      ['--dsw-alias-state-warn-label', 4.5],
+      ['--dsw-alias-link', 4.5],
+      ['--dsw-alias-brand-text', 4.5],
+      ['--dsw-alias-markdown-placeholder', 3],
+      ['--dsw-alias-json-tree-string', 4.5],
+      ['--dsw-alias-json-tree-number', 4.5],
+      ['--dsw-alias-json-tree-keyword', 4.5],
+      // 刻意**不**进来的（也是文字，但底色不是 bg-base，套同一张地板会算错）：
+      //   label-on-color / label-primary-foreground（彩底上的字，跟的是填充色）
+      //   label-primary-inverted（反色面上的字）
+      //   tooltip-label（跟的是 tooltip-bg）
     ];
     function relLumOf(hex) {
       const rgb = parseHexColor(hex);
@@ -7635,6 +7930,45 @@ function zrSolveGlassFloor(pixels, iw, ih, textHex, baseHex) {
   return 0.95;
 }
 
+// 底图几何诊断（2026-11-29，借 dsh-wallpaper-engine 的 onScreenBrief）：
+// 素材的**固有宽度**回答不了「这张图铺上去被放大了几倍」——`verify:texture` 只保证
+// 素材宽 ≥ 1600（静态门槛），而真实放大倍数取决于窗口宽度与 cover 铺法：3200 宽的图
+// 在 4K 窗口下同样会被放大，观感就是「模糊色斑」，而界面不会报任何错。
+// 所以把「固有尺寸 / 实际盒 / 放大倍数」写进 <html data-zr-bg-fit>，Console 直接读。
+// 按 URL 尾部指纹去重：data URL 每次 decode 都有开销，同图连续 apply 不该反复解码。
+function zrProbeBgFit(url) {
+  try {
+    if (!url) { document.documentElement.removeAttribute('data-zr-bg-fit'); return; }
+    const mark = String(url).slice(-64);
+    const prev = document.documentElement.getAttribute('data-zr-bg-fit');
+    if (prev) {
+      try { if (JSON.parse(prev).mark === mark) return; } catch (e) { /* 旧值坏了就重测 */ }
+    }
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const col = document.querySelector('[class*="_centerCol"]');
+        const boxW = col ? Math.round(col.getBoundingClientRect().width) : 0;
+        const winW = Math.round(window.innerWidth || 0);
+        const natW = img.naturalWidth || img.width || 0;
+        const boxScale = (natW && boxW) ? +(boxW / natW).toFixed(2) : null;
+        const winScale = (natW && winW) ? +(winW / natW).toFixed(2) : null;
+        document.documentElement.setAttribute('data-zr-bg-fit', JSON.stringify({
+          mark: mark, natW: natW, natH: img.naturalHeight || 0,
+          boxW: boxW, winW: winW, boxScale: boxScale, winScale: winScale,
+          warn: (boxScale !== null && boxScale > 1) ? 'source narrower than container: cover upscales (may look soft)' : '',
+        }));
+      } catch (e) { /* ignore */ }
+    };
+    img.onerror = function () {
+      try {
+        document.documentElement.setAttribute('data-zr-bg-fit', JSON.stringify({ mark: mark, error: 'load-failed' }));
+      } catch (e) { /* ignore */ }
+    };
+    img.src = url;
+  } catch (e) { /* ignore */ }
+}
+
 function zrGlassFloorFor(url, textHex, baseHex, kind) {
   if (kind === 'texture') return GLASS_FLOOR_FALLBACK;   // 线稿极淡，交给对比度门禁兜底
   const key = zrHashKey(url) + '|glass';
@@ -8015,7 +8349,12 @@ function zrTableFineCss(prefix, mode) {
   }
   return css;
 }
-function applyTokens(theme, pref) {
+function applyTokens(theme, prefIn) {
+      // 纯配色模式在**入口**统一收敛：原来只有主路径（30-quicknav）做这个覆盖，
+      // 其余四条调用点（宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）
+      // 都直接用原始 pref → 开关在那些路径上完全无效。
+      // 单一真源是 10-themes.js 的 zrEffectivePref()。
+      const pref = zrEffectivePref(prefIn);
       // 首帧观测：overrideTokens 之前先读一次宿主原色（只有这一时刻读得到「闪之前是什么」）。
       try { zrBootProbeMark('before'); } catch (e) { /* ignore */ }
       theme = theme || themeRef;
@@ -8238,7 +8577,14 @@ function applyTokens(theme, pref) {
       // ⚠️ 顺序有意义：**面板里明确选了「自定义图片」时，它优先于主题自带的底图**。
       // 以前是主题自带 bg 无条件优先，于是「给自定义主题选了一张面板图片却什么都不发生」（用户报的 bug）。
       // 反过来不成立：面板留在 none/theme 时仍按主题自带的来，避免把已有自定义主题的图弄丢。
-      if (pref.bgSource === 'image' && pref.bgImage) {
+      //
+      // ⚠️ 纯配色模式：**整条链都跳过**，包括主题自带底图那条。
+      // 为什么必须整条跳：主题自带底图走的是 specBg 分支，它排在 bgSource 判断**之前**，
+      // 只把 bgSource 压成 'none' 关不掉它 —— 而对话生成的主题每套都带底图，
+      // 于是这个「排障开关」在旗舰产物上 100% 失效（真机坐实：勾上后注入 CSS 一字未变）。
+      if (pref.pureColor === true) {
+        bgUrl = '';
+      } else if (pref.bgSource === 'image' && pref.bgImage) {
         bgUrl = pref.bgImage;
         bgKind = 'photo';
       } else if (specBg && specBg.source) {
@@ -8415,7 +8761,10 @@ function applyTokens(theme, pref) {
             bgLen: (bgUrl || '').length,
             capInfo: ZR_CAP_INFO,
           }));
-        } catch (e) { /* ignore */ }        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        } catch (e) { /* ignore */ }
+        // 底图几何诊断（见 zrProbeBgFit）：异步补写 <html data-zr-bg-fit>，不阻塞首帧。
+        try { zrProbeBgFit(bgUrl); } catch (e) { /* ignore */ }
+        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');
@@ -9848,7 +10197,16 @@ function applyTokens(theme, pref) {
         // 避免把已经手输的名字覆盖掉。
         const suggested = cleanAiLabel(aiResult.label, aiPrompt);
         if (suggested && (!n.label || /^自定义\s*\d*$/.test(String(n.label).trim()))) n.label = suggested;
-        n.autoDark = true;
+        // 模型给了显式深色锚点就用它，否则退回「由浅色反推」。
+        // 原来这里无条件 `autoDark = true`，于是服务端/提示词辛苦给出的深色被就地丢弃，
+        // 生成出来的深色永远是反推的（评审 M4：两条路径产出不同）。
+        const hasDark = aiResult.dark && typeof aiResult.dark === 'object' && Object.keys(aiResult.dark).length >= 4;
+        if (hasDark) {
+          n.dark = Object.assign({}, n.dark || {}, aiResult.dark);
+          n.autoDark = false;
+        } else {
+          n.autoDark = true;
+        }
         // AI 给的是浅色锚点；autoDark 下必须切到浅色预览，否则深色模式下看不到变化。
         commitWith(n, 'light');
         if (props.onSwitchToLight) props.onSwitchToLight();
@@ -9890,8 +10248,12 @@ function applyTokens(theme, pref) {
             if (!data || !data.ok) {
               throw new Error((data && (data.message || data.error)) || t('panel.ai.failed'));
             }
-            const parsed = extractAiTheme(data.text);
-            if (!parsed) throw new Error(t('panel.ai.badJson'));
+            // 服务端现在直接给「解析 + 体检后」的 spec（两条路径同一个解析器）。
+            // 老宿主/老响应只有 text，仍走客户端解析兜底。
+            const parsed = (data.spec && typeof data.spec === 'object' && data.spec.light)
+              ? data.spec
+              : extractAiTheme(data.text);
+            if (!parsed || !parsed.light) throw new Error(t('panel.ai.badJson'));
             setAiResult(parsed);
           })
           .catch(function (e) { setAiErr((e && e.message) || t('panel.ai.failed')); })
@@ -10387,7 +10749,7 @@ function applyTokens(theme, pref) {
           }),
           h('div', { className: 'zp-hint' },
             st.mode === 'export'
-              ? t('panel.io.exportHint')
+              ? (st.backup ? t('panel.io.backupHint') : t('panel.io.exportHint'))
               : t('panel.io.importHint')
           ),
           h('div', { className: 'zp-ed-ft' },
@@ -10613,6 +10975,13 @@ function applyTokens(theme, pref) {
         setJsonIO({ mode: 'export', text: JSON.stringify(spec, null, 2) });
       };
       const doImport = function () {
+        let parsed = null;
+        try { parsed = JSON.parse(jsonIO.text); } catch (e) { parsed = null; }
+        // 整库备份（导出全部的产物）：偏好 + 底图本体一起还原。
+        if (parsed && parsed.kind === 'zhuoer-backup' && parsed.pref && typeof parsed.pref === 'object' && !Array.isArray(parsed.pref)) {
+          doImportAll(parsed);
+          return;
+        }
         let spec = null;
         try { spec = sanitizeCustomSpec(JSON.parse(jsonIO.text)); } catch (e) { spec = null; }
         if (!spec) {
@@ -10627,16 +10996,67 @@ function applyTokens(theme, pref) {
         set({ customThemes: customs.concat([spec]), theme: spec.id });
         setJsonIO(null);
       };
-      const deleteCustom = function () {
-        if (!currentCustom) return;
+      // ---- 整库导出 / 导入（M1）----
+      // 为什么需要：README 一直写着「自定义主题与全部偏好可导出 JSON、导入还原」，
+      // 而实际只有「导出当前这一套、且把底图剥掉」。于是「恢复默认设置」这个
+      // 不可逆操作之前，用户没有任何兜底手段 —— 而它删掉的正是底图本体。
+      // 这里的导出**含底图本体**（从 IndexedDB 读 data URL），导入时写回去。
+      const exportAll = function () {
+        try {
+          const raw = JSON.parse(window.localStorage.getItem(STORE) || '{}');
+          const keys = {};
+          (Array.isArray(raw.customThemes) ? raw.customThemes : []).forEach(function (c) {
+            const b = c && c.bg;
+            if (!b) return;
+            if (b.key) keys[b.key] = 1;
+            if (b.keyLight) keys[b.keyLight] = 1;
+          });
+          const pack = function (images) {
+            return { ezv: 1, kind: 'zhuoer-backup', at: new Date().toISOString(), pref: raw, images: images };
+          };
+          idbAll().then(function (pairs) {
+            const images = {};
+            pairs.forEach(function (p) { if (p[1] && keys[p[0]]) images[p[0]] = p[1]; });
+            setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack(images), null, 2) });
+          }).catch(function () {
+            // 读不到 IDB 也要能导出偏好：明确把 images 留空，导入时按「缺图」处理。
+            setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack({}), null, 2) });
+          });
+        } catch (e) { /* ignore */ }
+      };
+      const doImportAll = function (pack) {
+        const imgs = pack.images && typeof pack.images === 'object' ? pack.images : {};
+        const keys = Object.keys(imgs).filter(function (k) {
+          return /^img_[a-z0-9]{4,32}$/.test(k) && typeof imgs[k] === 'string' && imgs[k].indexOf('data:image/') === 0;
+        });
+        Promise.all(keys.map(function (k) {
+          return idbPut(k, imgs[k]).then(function () { imageCache.set(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
+        })).then(function () {
+          const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
+          try {
+            window.localStorage.setItem(STORE, JSON.stringify(next));
+            zrPushPrefMirror(next);
+          } catch (e) { /* ignore */ }
+          setPref(readPref());
+          emitChange();
+          setJsonIO(null);
+        });
+      };
+      const deleteCustom = function () {        if (!currentCustom) return;
         if (!deleteArmed) { setDeleteArmed(true); return; }
         setDeleteArmed(false);
-        // 主题自带的底图一并从 IndexedDB 清掉，否则删一个主题留一张图，越堆越多
-        const bgKey = currentCustom.bg && currentCustom.bg.key;
-        if (bgKey) {
-          try {
-            idbDelete(bgKey).then(function () { imageCache.delete(bgKey); }).catch(function () { /* ignore */ });
-          } catch (e) { /* ignore */ }
+        // 主题自带的底图一并从 IndexedDB 清掉，否则删一个主题留一张图，越堆越多。
+        // ⚠️ 两张都要删：对话生成的主题每套**带两张**（明/暗，key + keyLight），
+        // 只删 key 等于每删一套永久留下 1 张孤儿图（实测：IDB 只增不减）。
+        const bg = (currentCustom && currentCustom.bg) || null;
+        if (bg) {
+          ['key', 'keyLight'].forEach(function (slot) {
+            const k = bg[slot];
+            if (!k) return;
+            try {
+              idbDelete(k).then(function () { imageCache.delete(k); }).catch(function () { /* ignore */ });
+            } catch (e) { /* ignore */ }
+          });
         }
         set({
           customThemes: customs.filter(function (c) { return c.id !== currentCustom.id; }),
@@ -10764,6 +11184,9 @@ function applyTokens(theme, pref) {
       // 也避免以后新增字段时重置漏写一个。
       const resetAll = function () {
         try { window.localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
+        // 宿主端那份偏好镜像也要清：只清本地的话，下次启动拉取会把旧偏好拉回来，
+        // 于是「重置」被撤销 —— 而且回来的主题底图永远补不上（底图字节不在镜像里）。
+        try { zrClearPrefMirror(); } catch (e) { /* ignore */ }
         // localStorage 之外还有 IDB：主题底图本体在那里，不清就是无主数据。
         try { idbClearAll().then(function () { imageCache.clear(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
         setPref(readPref());
@@ -10817,7 +11240,16 @@ function applyTokens(theme, pref) {
         h('div', { className: 'zp-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, liveMsg),
         (!droppedDismissed && pref.droppedCustomIds && pref.droppedCustomIds.length)
           ? h('div', { className: 'zp-note', role: 'status' },
-              t('panel.custom.dropped', { n: pref.droppedCustomIds.length, max: CUSTOM_MAX, ids: pref.droppedCustomIds.join(', ') }),
+              t('panel.custom.dropped', {
+                n: pref.droppedCustomIds.length,
+                max: CUSTOM_MAX,
+                // 给**主题名**而不是内部 id：id 形如 c1a2b3，用户无从对应是哪一套（评审 S4）。
+                // 排队里的那几套在 customThemes 里还留着（zrMergePref 按 id 保留），所以查得到名字。
+                names: pref.droppedCustomIds.map(function (id) {
+                  const hit = (pref.customThemes || []).filter(function (c) { return c && c.id === id; })[0];
+                  return hit ? themeLabelOf(hit.label || id) : id;
+                }).join('、'),
+              }),
               h('button', { type: 'button', className: 'zp-btn', onClick: function () { setDroppedDismissed(true); } }, t('panel.custom.droppedClose'))
             )
           : null,
@@ -10915,7 +11347,11 @@ function applyTokens(theme, pref) {
                     type: 'button', className: 'zp-btn' + (deleteArmed ? ' is-armed' : ''), 'data-tone': 'danger',
                     onClick: deleteCustom,
                   }, deleteArmed ? t('panel.theme.deleteConfirm') : t('panel.theme.delete'))
-                )
+                ),
+                // 武装态才提示「底图一并清除、不可恢复」：平时不占地方，点了才说要失去什么。
+                deleteArmed
+                  ? h('div', { className: 'zp-hint is-warn' }, t('panel.theme.deleteWarn'))
+                  : null
               )
             : h('div', { className: 'zp-cus' },
                 h('div', { className: 'zp-hint' }, t('panel.custom.empty')),
@@ -10927,6 +11363,19 @@ function applyTokens(theme, pref) {
 
         // 4. 全局偏好：一条连续的台账，组内聚、组间用 1px 细线呼吸。
         h(Section, { title: t('panel.prefs.title'), note: t('panel.prefs.note') },
+          // 纯配色模式放在最前：它是「出问题时缩回最小面」的开关，应该一眼可见。
+          h(PrefGroup, { title: t('panel.pure.title'), note: t('panel.pure.note') },
+            h(Row, { label: t('panel.pure.toggle') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.pureColor === true,
+                  onChange: function (ev) { set({ pureColor: Boolean(ev.target.checked) }); },
+                }),
+                t('panel.pure.toggleHint')
+              ),
+              pref.pureColor ? h('span', { className: 'zp-hint' }, t('panel.pure.onHint')) : null
+            )
+          ),
           h(PrefGroup, { title: t('panel.bg.title'), note: t('panel.bg.note') },
             h(Row, { label: t('panel.bg.sourceRow') },
               h(Pills, { label: t('panel.bg.sourceAria'), opts: sources(), value: pref.bgSource,
@@ -11038,7 +11487,33 @@ function applyTokens(theme, pref) {
                   label: t('panel.auto.night'), value: autoSlots[2] || '', noEmpty: true,
                   options: autoThemeOptions(), onChange: function (v) { setAutoSlot(2, v); },
                 })
-              )
+              ),
+              // 状态行：面板必须回答三个问题——现在生效的是哪套、下次几点切、能不能临时固定。
+              // 原来三样都没有，用户只能靠猜（真机：勾上开关 25 秒后主题自己变了，毫无提示）。
+              pref.autoTheme === true
+                ? h('div', { className: 'zp-hint' }, (function () {
+                  const hour = new Date().getHours();
+                  const slotIdx = zrAutoSlotAt(hour);
+                  const slotName = slotIdx === 0 ? t('panel.auto.morning')
+                    : slotIdx === 1 ? t('panel.auto.day') : t('panel.auto.night');
+                  const next = zrAutoNextBoundary(hour);
+                  const cur = themeLabelOf((THEMES[pref.theme] && THEMES[pref.theme].label) || pref.theme);
+                  return t('panel.auto.current', {
+                    theme: cur,
+                    slot: slotName,
+                    next: (next < 10 ? '0' + next : String(next)) + ':00',
+                  });
+                })())
+                : null,
+              pref.autoTheme === true
+                ? h('label', { className: 'zp-chk' },
+                  h('input', {
+                    type: 'checkbox', checked: zrAutoIsPinned(),
+                    onChange: function (ev) { zrAutoSetPinned(Boolean(ev.target.checked)); emitChange(); },
+                  }),
+                  zrAutoIsPinned() ? t('panel.auto.pinned') : t('panel.auto.pin')
+                )
+                : null
             )
           ),
 
@@ -11240,6 +11715,8 @@ function applyTokens(theme, pref) {
         ),
 
         h('div', { className: 'zp-foot' },
+          // 「先导出全部」放在重置左边：重置是整库不可逆动作，导出是它唯一的兜底。
+          h('button', { type: 'button', className: 'zp-btn', onClick: exportAll }, t('panel.reset.exportAll')),
           h('button', {
             type: 'button', className: 'zp-btn',
             'data-tone': resetArmed ? 'danger' : 'normal',
@@ -11247,9 +11724,17 @@ function applyTokens(theme, pref) {
           }, resetArmed ? t('panel.reset.armed') : t('panel.reset.label')),
           h('div', { className: 'zp-hint', 'aria-live': 'polite' },
             resetArmed
-              ? t('panel.reset.hint')
+              // 告知必须点名「几套自定义主题」和「底图不可恢复」——
+              // 这是整个插件里唯一不可逆的操作（删主题只删一套，重置删全部 + 全部底图）。
+              ? ((pref.customThemes || []).length > 0
+                ? t('panel.reset.hint', { n: (pref.customThemes || []).length })
+                : t('panel.reset.hintEmpty'))
               : t('panel.foot.build', { ver: PVERSION })
-          )
+          ),
+          // 「这份偏好从哪来」：换实例后外观突然变成另一端的样子，必须有一句话解释。
+          zrPrefSource() === 'mirror'
+            ? h('div', { className: 'zp-hint' }, t('panel.foot.fromMirror'))
+            : null
         )
       );
     }
@@ -13206,11 +13691,19 @@ function applyTokens(theme, pref) {
         const apply = function () {
           const pref = readPref();
           const prev = disposeLayer;
+          // 纯配色模式的覆盖**不在这里做**：单一真源是 10-themes.js 的 zrEffectivePref()，
+          // 由 applyTokens 入口统一调用 —— 原来只在这条路径上覆盖，其余四条调用点
+          // （宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）完全没生效。
+          // 覆盖的是「算出来的」偏好，不改存档：关掉纯配色后，用户原来的底图、玻璃与
+          // 品牌位设置要能立刻回来，而不是被我们抹成 none/0/false。
           disposeLayer = applyTokens(theme, pref);
           try { prev(); } catch (e) { /* ignore */ }
         };
         ctx.effect(function () {
           apply();
+          // 偏好镜像：首帧已经用本地画过了，这里异步问一次宿主端 —— 镜像更新就覆盖本地并重算。
+          // 不阻塞首帧，也不改用户刚改的（mtime 比较在 zrPullPrefMirror 里）。
+          try { zrPullPrefMirror(); } catch (e) { /* ignore */ }
           // 底图在 IndexedDB 里，异步读完再触发一次重算。
           // 首屏先按"无底图"渲染，避免为了等图片把界面白屏卡住。
           try { preloadBgImages(); } catch (e) { /* ignore */ }
@@ -13235,6 +13728,9 @@ function applyTokens(theme, pref) {
             try {
               const p = readPref();
               if (!p || p.autoTheme !== true) { autoSlotSeen = -1; return; }
+              // 本次会话被「临时固定」：边界照旧滑过，但不动手。
+              // 把 autoSlotSeen 跟着推进，取消固定后才不会立刻被补切一次。
+              if (zrAutoIsPinned()) { autoSlotSeen = zrAutoSlotAt(new Date().getHours()); return; }
               const hour = new Date().getHours();
               const slot = zrAutoSlotAt(hour);
               if (slot === autoSlotSeen) return;
@@ -13246,6 +13742,10 @@ function applyTokens(theme, pref) {
               emitChange();
             } catch (e) { /* ignore */ }
           };
+          // 开关一拨就要立刻对齐当前时段——原来 tick 只挂在 60s 定时器与 visibilitychange 上，
+          // 勾上开关后最长要等 60 秒界面才动，读起来像「开关坏了」（真机实测 25 秒才切）。
+          // tick 自带重入保护：autoSlotSeen 在 writePref 之前就推进了，emitChange 回来会早退。
+          listeners.add(autoThemeTick);
           autoThemeTick();
           const autoThemeTimer = setInterval(autoThemeTick, 60 * 1000);
           let autoThemeVisible = null;

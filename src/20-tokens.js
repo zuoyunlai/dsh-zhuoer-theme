@@ -378,6 +378,45 @@ function zrSolveGlassFloor(pixels, iw, ih, textHex, baseHex) {
   return 0.95;
 }
 
+// 底图几何诊断（2026-11-29，借 dsh-wallpaper-engine 的 onScreenBrief）：
+// 素材的**固有宽度**回答不了「这张图铺上去被放大了几倍」——`verify:texture` 只保证
+// 素材宽 ≥ 1600（静态门槛），而真实放大倍数取决于窗口宽度与 cover 铺法：3200 宽的图
+// 在 4K 窗口下同样会被放大，观感就是「模糊色斑」，而界面不会报任何错。
+// 所以把「固有尺寸 / 实际盒 / 放大倍数」写进 <html data-zr-bg-fit>，Console 直接读。
+// 按 URL 尾部指纹去重：data URL 每次 decode 都有开销，同图连续 apply 不该反复解码。
+function zrProbeBgFit(url) {
+  try {
+    if (!url) { document.documentElement.removeAttribute('data-zr-bg-fit'); return; }
+    const mark = String(url).slice(-64);
+    const prev = document.documentElement.getAttribute('data-zr-bg-fit');
+    if (prev) {
+      try { if (JSON.parse(prev).mark === mark) return; } catch (e) { /* 旧值坏了就重测 */ }
+    }
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const col = document.querySelector('[class*="_centerCol"]');
+        const boxW = col ? Math.round(col.getBoundingClientRect().width) : 0;
+        const winW = Math.round(window.innerWidth || 0);
+        const natW = img.naturalWidth || img.width || 0;
+        const boxScale = (natW && boxW) ? +(boxW / natW).toFixed(2) : null;
+        const winScale = (natW && winW) ? +(winW / natW).toFixed(2) : null;
+        document.documentElement.setAttribute('data-zr-bg-fit', JSON.stringify({
+          mark: mark, natW: natW, natH: img.naturalHeight || 0,
+          boxW: boxW, winW: winW, boxScale: boxScale, winScale: winScale,
+          warn: (boxScale !== null && boxScale > 1) ? 'source narrower than container: cover upscales (may look soft)' : '',
+        }));
+      } catch (e) { /* ignore */ }
+    };
+    img.onerror = function () {
+      try {
+        document.documentElement.setAttribute('data-zr-bg-fit', JSON.stringify({ mark: mark, error: 'load-failed' }));
+      } catch (e) { /* ignore */ }
+    };
+    img.src = url;
+  } catch (e) { /* ignore */ }
+}
+
 function zrGlassFloorFor(url, textHex, baseHex, kind) {
   if (kind === 'texture') return GLASS_FLOOR_FALLBACK;   // 线稿极淡，交给对比度门禁兜底
   const key = zrHashKey(url) + '|glass';
@@ -758,7 +797,12 @@ function zrTableFineCss(prefix, mode) {
   }
   return css;
 }
-function applyTokens(theme, pref) {
+function applyTokens(theme, prefIn) {
+      // 纯配色模式在**入口**统一收敛：原来只有主路径（30-quicknav）做这个覆盖，
+      // 其余四条调用点（宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）
+      // 都直接用原始 pref → 开关在那些路径上完全无效。
+      // 单一真源是 10-themes.js 的 zrEffectivePref()。
+      const pref = zrEffectivePref(prefIn);
       // 首帧观测：overrideTokens 之前先读一次宿主原色（只有这一时刻读得到「闪之前是什么」）。
       try { zrBootProbeMark('before'); } catch (e) { /* ignore */ }
       theme = theme || themeRef;
@@ -981,7 +1025,14 @@ function applyTokens(theme, pref) {
       // ⚠️ 顺序有意义：**面板里明确选了「自定义图片」时，它优先于主题自带的底图**。
       // 以前是主题自带 bg 无条件优先，于是「给自定义主题选了一张面板图片却什么都不发生」（用户报的 bug）。
       // 反过来不成立：面板留在 none/theme 时仍按主题自带的来，避免把已有自定义主题的图弄丢。
-      if (pref.bgSource === 'image' && pref.bgImage) {
+      //
+      // ⚠️ 纯配色模式：**整条链都跳过**，包括主题自带底图那条。
+      // 为什么必须整条跳：主题自带底图走的是 specBg 分支，它排在 bgSource 判断**之前**，
+      // 只把 bgSource 压成 'none' 关不掉它 —— 而对话生成的主题每套都带底图，
+      // 于是这个「排障开关」在旗舰产物上 100% 失效（真机坐实：勾上后注入 CSS 一字未变）。
+      if (pref.pureColor === true) {
+        bgUrl = '';
+      } else if (pref.bgSource === 'image' && pref.bgImage) {
         bgUrl = pref.bgImage;
         bgKind = 'photo';
       } else if (specBg && specBg.source) {
@@ -1158,7 +1209,10 @@ function applyTokens(theme, pref) {
             bgLen: (bgUrl || '').length,
             capInfo: ZR_CAP_INFO,
           }));
-        } catch (e) { /* ignore */ }        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        } catch (e) { /* ignore */ }
+        // 底图几何诊断（见 zrProbeBgFit）：异步补写 <html data-zr-bg-fit>，不阻塞首帧。
+        try { zrProbeBgFit(bgUrl); } catch (e) { /* ignore */ }
+        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');

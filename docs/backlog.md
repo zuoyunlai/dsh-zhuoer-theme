@@ -9,6 +9,43 @@
 > 表；③ 本文件的散文（最不可靠，只当索引）。改完代码顺手把对应那条的状态改掉。
 已结项的不删除，改成「已决定不做 + 理由」——被推翻的结论比空表更有用。
 
+## 0. 0.7.4 评审修订落地索引（2026-11-29）
+
+依据 [`docs/review-2026-11-29.md`](review-2026-11-29.md)（三方独立评审 + 真机验证 §7）。
+逐条改动与理由见 CHANGELOG 的「按独立评审报告逐条修订（M1–M9 / S1–S8）」一节。这里只留索引与**仍未做**的：
+
+| 编号 | 状态 | 落点 |
+|---|---|---|
+| M1 重置告知 + 导出全部（含底图本体） | 已做 | `resetAll` / `exportAll` / `doImportAll` |
+| M2 重置连镜像一起清 + 本地落 `savedAt` | 已做 | `zrClearPrefMirror` / `writePref` / `zrPrefShouldTakeRemote` |
+| M2b 镜像按 profile 分目录 | 已做 | `zrProfileName` / `zrDataDir` |
+| M2c 夹具门不许改用户偏好 | 已做 | `verify-host-fixture.mjs` 的 document-start 守卫 |
+| M3 纯配色关掉主题自带底图 | 已做 | `zrEffectivePref` + `applyTokens` 入口 + 底图链整体跳过 |
+| M4 两条 AI 生成路径合并 | 已做 | `/api/gen-theme` 走 `generateThemeSpec`；`extractAiTheme` 支持 dark |
+| M5 注入 CSS 文本门（离线） | 已做 | `scripts/verify-css-text.mjs`（进 `verify:all`） |
+| M6 对外口径对齐（7 端点 / 市场索引 / README / 页脚） | 已做 | `package.json` / `market/index.json` / README / i18n |
+| M7 自动换主题：开启即生效 + 状态行 + 临时固定 | 已做 | `30-quicknav.js` 的 tick 进 listeners；`zrAutoNextBoundary` |
+| M8 底图回收 + 启动读入上界 | 已做 | `deleteCustom` 两个槽位都删；`zrBgKeysToLoad` |
+| M9 宿主依赖语义补齐 + 占位判红 | 已做 | `contracts/host-contract.json` 16 条；`verify-host-contract.mjs` |
+| S1 镜像写入去抖 | 已做 | `zrPushPrefMirror` 400ms |
+| S4 上限提示给主题名 + 说清排队 | 已做 | `panel.custom.dropped` |
+| S6 `i18n/*.json` 出包 | 已做 | `package.json` 的 files/exports |
+| S7 `TEXT_FLOOR` 补 8 条文字 token | 已做 | `12-theme-derive.js`；`test-derive.mjs` 断言 |
+| S8 镜像来源在页脚可见 | 已做 | `zrPrefSource` / `panel.foot.fromMirror` |
+| **S5 窄屏视觉基线真采** | **未做** | 见下 |
+
+### S5 仍未做（下次开工先看这条）
+
+`contracts/visual-baseline/settings-narrow.png` 与 `visual/current/settings-narrow.png` 的 sha256 相同
+——所谓「重采」其实是把旧基线复制了一份（2026-11-27 那次）。而 `verify:visual` 不在 `verify:all` 里，
+所以这张假基线一直没人发现。
+
+真采需要真机 + **9 张**截图（`docs/live-verify.md` 有配方：视口 1264×771 与 360×780、面板/抽屉/弹层/卡片、
+明暗两轮），采集后 `node scripts/verify-visual.mjs --capture visual/current` 提升为基线。
+注意 `--capture` 会整目录提升，只补一张会把另外 8 张的覆盖**静默丢掉**，所以必须一次采齐。
+更要紧的一步是：**再把 `verify:visual` 接进 `verify:all`**（或至少 `--strict` 进 CI），否则采了也没人跑。
+
+
 ## 1. `applyTokens` 的 DOM 半边 —— 部分已拆（0.6.8）
 
 **0.6.8 已做**：抽出三个纯 CSS 构造器（`extraCssFor` / `brandCssFor` / `bgCssFor`），
@@ -22,7 +59,7 @@
 
 **原始描述**：
 
-**现状**：589 行（0.5.8 之前 632）。已抽出三个纯函数：`applySurfaceFills`（表面填充五条）、
+**现状**：`applyTokens`（`src/20-tokens.js:800-1866`）实测约 **1067 行**，整个文件 1867 行——原来这里写的「589 行 / 剩 450 行」已经不成立（2026-11-29 复核，差 2 倍）。按旧数字排期会严重低估。。已抽出三个纯函数：`applySurfaceFills`（表面填充五条）、
 `applyElevations`（阴影三档）、`importantDecls`（!important 声明串）。剩下的是 450 行连成
 一片的 CSS 文本构建 + shadow root 注入 + `MutationObserver` 生命周期。
 
@@ -324,6 +361,42 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 （对应 dsh-claude-style 的 D3 + D101）。现在不做，理由：`verify:host` 已强制「新增片段必须登记」，
 散落风险被门兜住；而引入一层间接会让 `verify:csssnap` 的逐字节快照更难读（快照里会全是插值后的选择器）。
 等下次真正要动选择器面时再评估。
+
+## 10. 借 dsh-wallpaper-engine 的四条 —— 已落地（2026-11-29）
+
+评估全文见 [report-wallpaper-engine-borrowing-2026-11-29.md](report-wallpaper-engine-borrowing-2026-11-29.md)。
+
+### 10a 扫描型门补正对照（W1）
+
+`scripts/lib/scan.mjs` + `scripts/test-scan.mjs`。**这条补的是故障语料库（第 9a 条）的盲区**：
+
+| | 回答的问题 | 失效表现 |
+|---|---|---|
+| `faults/` | 断言还有没有牙？ | 门对已知缺陷不红了 |
+| `scan` 正对照 | 断言咬的是不是那个东西？ | 门**对任何东西都绿**，因为它读空了 |
+
+故障语料变异的是被测源码；读取锚点自己漂了的话，语料变异后它仍然读空、仍然绿。两条合起来才闭环。
+迁了 `verify:important` / `verify:globals` / `verify:dpi`，负向验证过（把 `strip()` 改成返回空串，
+正对照立刻报红）。
+
+### 10b 纯配色模式（W3）
+
+一个开关关掉底纹 / 玻璃 / 品牌位，只留配色。借「玻璃可独立停用」的理念、不拆包。
+在 `apply` 调用点覆盖，不动偏好本身——关掉后原设置立即回来。
+
+### 10c 底图几何诊断（W4）
+
+`<html data-zr-bg-fit>` 记 `natW / boxW / boxScale / winScale`。补的是「静态门槛（宽 ≥1600）
+回答不了运行时真实放大倍数」这个洞。
+
+### 10d 偏好镜像（W2）
+
+`GET/POST /api/pref` + 客户端双写。冲突策略 `savedAt` 谁新用谁、**不做合并**（合并会让删掉的
+主题复活）。端到端四条路径验过。
+
+**没做的**：W2 的多端并发写没有真正的协调机制——两个实例同时改，后写的赢，前者的改动会在下次
+拉取时被覆盖。这是刻意的：真做协调要引入版本向量，对「一个人多开一个 web 实例」这个场景不值。
+
 
 
 

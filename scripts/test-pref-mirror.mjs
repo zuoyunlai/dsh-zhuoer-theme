@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+/**
+ * 偏好镜像语义的无头测试（2026-11-29，评审 M2 / 真机 N2）。
+ *
+ * 为什么要有这道门：镜像这块曾经有两个「看着有、其实没有」的东西——
+ *   1) 本地存档**从不写 savedAt**，于是 `zrPullPrefMirror` 里那句
+ *      「本地更新 ⇒ 镜像过期」永远不成立（localSaved 恒为 0）→ 启动时镜像无条件覆盖本地；
+ *   2) 「恢复默认设置」只清本地、不清镜像 → 下次启动把旧偏好拉回来，
+ *      而主题底图字节不在镜像里 → 主题回来了、底图永远回不来（真机坐实）。
+ * 两个都不是崩溃，只是「点完之后世界没变」，静态门与渲染冒烟都看不见。
+ *
+ * 做法：从 client.js 抠出真实实现（与 test-persist.mjs 同一手法），配假 window 跑。
+ */
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import assert from 'node:assert/strict'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const src = readFileSync(join(root, 'client.js'), 'utf8')
+
+const grabFn = (name) => {
+  const i = src.indexOf('function ' + name + '(')
+  if (i < 0) throw new Error('找不到 function ' + name)
+  const open = src.indexOf('{', i)
+  let depth = 0, j = open, inS = false, esc = false
+  for (; j < src.length; j++) {
+    const c = src[j]
+    if (inS) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue }
+    if (c === '"') { inS = true; continue }
+    if (c === '{') depth++
+    else if (c === '}') { depth--; if (depth === 0) { j++; break } }
+  }
+  return src.slice(i, j)
+}
+const grabConst = (name) => {
+  const m = new RegExp('const ' + name + " = ('[^']*'|-?[0-9.]+)\\s*;").exec(src)
+  if (!m) throw new Error('找不到 const ' + name)
+  return m[1]
+}
+
+// 抽出真实实现 + 它依赖的常量，塞进一个函数作用域里
+const bundle = new Function('window', [
+  'const STORE = ' + grabConst('STORE') + ';',
+  'const CUSTOM_MAX = ' + grabConst('CUSTOM_MAX') + ';',
+  'const SPEC_V = ' + grabConst('SPEC_V') + ';',
+  // 镜像推送去抖用的两个模块级变量（grabFn 只取函数体，声明要自己补）
+  'let zrMirrorTimer = 0;',
+  'let zrMirrorPending = null;',
+  'let zrPrefFromMirror = false;',
+  grabFn('zrMergePref'),
+  grabFn('zrPrefShouldTakeRemote'),
+  grabFn('zrPushPrefMirror'),
+  grabFn('zrClearPrefMirror'),
+  grabFn('writePref'),
+  'return { writePref, zrClearPrefMirror, zrPrefShouldTakeRemote, STORE, CUSTOM_MAX };',
+].join('\n'))
+
+function makeWindow(seed) {
+  const store = new Map(Object.entries(seed || {}))
+  const calls = []
+  const win = {
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+    dispatchEvent: () => true,
+    // 去抖用的是 setTimeout：假 window 必须给它真的定时器，否则推送永远不发生
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (t) => clearTimeout(t),
+    fetch: (url, opts) => {
+      calls.push({ url: String(url), method: (opts && opts.method) || 'GET', body: opts && opts.body })
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(null), text: () => Promise.resolve('') })
+    },
+  }
+  if (typeof globalThis.CustomEvent === 'undefined') {
+    globalThis.CustomEvent = class { constructor(t) { this.type = t } }
+  }
+  return { win, store, calls }
+}
+
+const cases = []
+const ctx = (seed) => {
+  const w = makeWindow(seed)
+  return { api: bundle(w.win), store: w.store, calls: w.calls }
+}
+
+// ---- 1) 覆盖判定（纯函数）：镜像比本地新才用镜像 ----
+{
+  const { api } = ctx()
+  cases.push(['本地更新 → 不用镜像', api.zrPrefShouldTakeRemote(100, 200), false])
+  cases.push(['镜像更新 → 用镜像', api.zrPrefShouldTakeRemote(200, 100), true])
+  cases.push(['时间相同 → 不覆盖（稳定不抖）', api.zrPrefShouldTakeRemote(200, 200), false])
+  cases.push(['本地没有 savedAt（0）+ 有镜像 → 用镜像（首装接上的场景）', api.zrPrefShouldTakeRemote(200, 0), true])
+  cases.push(['镜像没有 savedAt → 不用', api.zrPrefShouldTakeRemote(0, 100), false])
+  cases.push(['脏值不炸', api.zrPrefShouldTakeRemote('x', null), false])
+}
+
+// ---- 2) writePref 必须把 savedAt 落进本地存档 ----
+{
+  const { api, store } = ctx()
+  assert.equal(store.get('dsh-zhuoer-theme:v1'), undefined, '前提：初始没有存档')
+  api.writePref({ theme: 'tide' })
+  const raw = JSON.parse(store.get('dsh-zhuoer-theme:v1') || '{}')
+  cases.push(['writePref 落 savedAt 到本地存档', typeof raw.savedAt === 'number' && raw.savedAt > 0, true])
+  cases.push(['writePref 同时写下 patch', raw.theme, 'tide'])
+}
+
+// ---- 3) 每次写入都刷新 savedAt（否则重启时会被旧镜像压回）----
+{
+  const { api, store } = ctx()
+  api.writePref({ theme: 'tide' })
+  const t1 = JSON.parse(store.get('dsh-zhuoer-theme:v1')).savedAt
+  const wait = Date.now() + 3
+  while (Date.now() < wait) { /* 等 2ms 让 Date.now 前进 */ }
+  api.writePref({ theme: 'rose' })
+  const t2 = JSON.parse(store.get('dsh-zhuoer-theme:v1')).savedAt
+  cases.push(['第二次写入的 savedAt 更新', t2 >= t1, true])
+  cases.push(['后写的值生效', JSON.parse(store.get('dsh-zhuoer-theme:v1')).theme, 'rose'])
+}
+
+// ---- 4) 推送镜像时载荷也带 savedAt，且地址/方法正确（去抖后要等一拍）----
+{
+  const { api, calls } = ctx()
+  api.writePref({ theme: 'tide' })
+  api.writePref({ theme: 'tide', fontScale: 110 })
+  api.writePref({ theme: 'tide', fontScale: 120 })
+  // 去抖 400ms：连续三次写入只应合并成一次 POST
+  await new Promise((r) => setTimeout(r, 700))
+  const posts = calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST')
+  cases.push(['连续写入只推一次（去抖）', posts.length, 1])
+  const push = posts[0]
+  cases.push(['推送用 POST', push && push.method, 'POST'])
+  const body = push ? JSON.parse(push.body) : {}
+  cases.push(['推送载荷带 savedAt', typeof body.savedAt === 'number' && body.savedAt > 0, true])
+  cases.push(['推送的是最后一次的值', body.fontScale, 120])
+}
+
+// ---- 5) 重置要清镜像：发 DELETE，打到同一个端点 ----
+{
+  const { api, calls } = ctx()
+  api.zrClearPrefMirror()
+  const del = calls.find((c) => c.method === 'DELETE')
+  cases.push(['重置清镜像用 DELETE', !!del, true])
+  cases.push(['DELETE 打在 /api/pref', del && /\/api\/pref$/.test(del.url), true])
+  cases.push(['DELETE 带同源标识头由调用方保证（此处只验方法/路径）', del && del.method, 'DELETE'])
+}
+
+let pass = 0
+for (const [name, got, want] of cases) {
+  assert.equal(got, want, name)
+  pass++
+}
+console.log('OK    偏好镜像：覆盖判定 6 例 + 落盘/推送/重置 ' + (pass - 6) + ' 例，共 ' + pass + ' 例通过')

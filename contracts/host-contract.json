@@ -218,68 +218,68 @@
       },
       {
         "fragment": "sidebarSurface",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "桌面壳侧栏容器（dshDesktopSidebarSurface 一类，不含 sidebarCol）：侧栏底色、玻璃与「去掉滚动渐隐」都挂在它上面（20-tokens.js:526/735-737）",
+        "breaksIfMissing": "桌面端侧栏保持宿主原色：与主栏不同色，玻璃与底纹只在 web 侧栏生效"
       },
       {
         "fragment": "scrollFade",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "侧栏列表底部 24px 的滚动渐隐遮罩：这里把它去掉，否则半透明侧栏上会留一道实色横带（20-tokens.js:706-709）",
+        "breaksIfMissing": "侧栏底部多一道实色渐隐横带，压住最后一行会话"
       },
       {
         "fragment": "_bubble",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "用户消息气泡的表面：把宿主硬编码的底色换成本主题的可透面色（20-tokens.js:607）",
+        "breaksIfMissing": "气泡保持宿主原色，与底图/玻璃拼接处出现一块异色"
       },
       {
         "fragment": "bannerWrap",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "代码块卡片眉头的外层包裹：透出主题底色（20-tokens.js:608）",
+        "breaksIfMissing": "卡片眉头整块不透明，盖住底纹"
       },
       {
         "fragment": "_header_",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "卡片内层眉头（「已编辑 N 个文件」这类卡片）：外层透了之后内层还会再刷一层底色（20-tokens.js:612-614）",
+        "breaksIfMissing": "同类卡片的眉头仍是实色，与外层透出的底色割裂"
       },
       {
         "fragment": "_newSession",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "「新会话」按钮：宿主实测固定 rgb(36,27,24) 不读令牌，这里换成主题面 + 小透明度（20-tokens.js:653-655）",
+        "breaksIfMissing": "浅色主题下按钮是一块深色，与周围格格不入"
       },
       {
         "fragment": "selected",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "会话行的选中修饰类（与 sessionRow 组合）：hover 与选中态改用主题的小透明度面（20-tokens.js:657）",
+        "breaksIfMissing": "选中的会话行仍是宿主的高亮色，与主题不符"
       },
       {
         "fragment": "sessionRow",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "侧栏会话行容器：hover / 选中态的底色（20-tokens.js:657）",
+        "breaksIfMissing": "悬停与选中反馈保持宿主配色，在深色/彩色主题上显得突兀"
       },
       {
         "fragment": "rqn-rail",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "右侧快捷导航轨道（插件自己注入）与宿主右栏容器的同名类：轨道与右栏表面改用主题色（20-tokens.js:622-623）",
+        "breaksIfMissing": "右栏出现一条原色/黑条，与主题脱节"
       },
       {
         "fragment": "_indicator_",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "分段标签的选中滑块：改成主题的小透明度面（20-tokens.js:624-627）",
+        "breaksIfMissing": "滑块保持宿主白/深色块，压不住也融不进主题"
       },
       {
         "fragment": "_tabs_",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "分段标签容器：容器透明 + 选中项着色（20-tokens.js:624-630）",
+        "breaksIfMissing": "整条分段标签是一条实色带，底纹透不过来"
       },
       {
         "fragment": "shell-segmented",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "dsh-st 插件分段标签的外层（真机 dump 定案）：与外层包裹一起透明化（20-tokens.js:636-641）",
+        "breaksIfMissing": "该组标签与外层不同色，出现两段色差"
       },
       {
         "fragment": "shell-tabs-wrap",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "「任务 / 定时」这组的外层包裹：包裹层与内层 _tabs_ 一起透明化（20-tokens.js:632-641）",
+        "breaksIfMissing": "包裹层留一条实色边，与内层透明面割裂"
       },
       {
         "fragment": "_pane_",
@@ -355,18 +355,18 @@
       },
       {
         "attribute": "data-composer-seat",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "输入框停靠区：会话态给它一条由底向上的渐变，避免底纹直接透到输入框下；空态取消该渐变（20-tokens.js:605/714-722）",
+        "breaksIfMissing": "输入框底部要么被底纹穿透、要么渐变位置错在空态上"
       },
       {
         "attribute": "data-code-block-banner",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "代码块卡片眉头的语义锚点：替代不稳定的 hash 类名来换面（20-tokens.js:609-611）",
+        "breaksIfMissing": "只能退回按 hash 类名定位，宿主改 hash 时静默失效"
       },
       {
         "attribute": "data-rightbar-col",
-        "usedFor": "TODO 补语义：用在哪",
-        "breaksIfMissing": "TODO 补语义：失效后果"
+        "usedFor": "右栏容器：右栏 _pane_ 与空态 _emptyTabHost_ 的半透明底（20-tokens.js:667-677）",
+        "breaksIfMissing": "右栏出现不透明浅色块，玻璃在那里不起作用（0.7.3 修过一次）"
       },
       {
         "attribute": "data-zr-glass",
@@ -401,7 +401,9 @@
       "data-zr-sharp",
       "data-zr-narrow",
       "data-pri",
-      "data-zhuoer-card"
+      "data-zhuoer-card",
+      "data-zr-bg-fit"
     ]
-  }
+  },
+  "$todoPlaceholders": 0
 }

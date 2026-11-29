@@ -52,9 +52,9 @@ const paletteRegion = ''
 
 const make = new Function('THEMES', 'THEME_IDS',
   helpers + '\n' + region + '\n' + paletteRegion +
-  '\nreturn { ANCHOR_GROUPS, buildCustomTokens, parseHexColor, toHexColor, flipLightness, medianCut, paletteToAnchors, STYLE_PRESETS, hexHsl };')
+  '\nreturn { ANCHOR_GROUPS, buildCustomTokens, parseHexColor, toHexColor, flipLightness, medianCut, paletteToAnchors, STYLE_PRESETS, hexHsl, zrContrast };')
 const api = make(THEMES, THEME_IDS)
-const { ANCHOR_GROUPS, buildCustomTokens, parseHexColor, flipLightness, medianCut, paletteToAnchors, STYLE_PRESETS, hexHsl } = api
+const { ANCHOR_GROUPS, buildCustomTokens, parseHexColor, flipLightness, medianCut, paletteToAnchors, STYLE_PRESETS, hexHsl, zrContrast } = api
 
 const base = THEMES.beacon.dark
 const results = []
@@ -377,6 +377,46 @@ ok('success 组存在且 5 个成员在主题表里都有值',
   !!successGroup && successGroup.members.length === 5
     && successGroup.members.every(function (m) { return typeof THEMES.beacon.light[m[0]] === 'string' }),
   successGroup ? successGroup.members.map(function (m) { return m[0] }).join(',') : 'missing')
+
+// 25) 文字地板表（评审 S7）：把正文锚点压到「刚好达线」，其余文字 token 也必须被顶回地板。
+//     为什么单测这条：0.7.0 想用 OKLCH 统一解决「提亮/压暗锚点后文字跌破 AA」，
+//     实测修好 12 条却倒退 7 条 —— 真正该修的是**地板表不全**。
+//     这里喂一个故意把正文压暗的自定义主题，逐条核对地板表里的比值。
+const FLOOR_CASES = [
+  ['--dsw-alias-label-primary', 7],
+  ['--dsw-alias-label-secondary', 6],
+  ['--dsw-alias-label-tertiary', 4.5],
+  ['--dsw-alias-label-error', 4.5],
+  ['--dsw-alias-state-warn-label', 4.5],
+  ['--dsw-alias-link', 4.5],
+  ['--dsw-alias-brand-text', 4.5],
+  ['--dsw-alias-json-tree-string', 4.5],
+  ['--dsw-alias-json-tree-number', 4.5],
+  ['--dsw-alias-json-tree-keyword', 4.5],
+]
+const floorSpec = {
+  base: 'beacon',
+  light: {
+    '--dsw-alias-bg-base': '#f7f7f4',
+    '--dsw-alias-label-primary': '#7d7d78',
+    '--dsw-alias-state-error-primary': '#e0a0a0',
+    '--dsw-alias-state-warn-primary': '#e0c090',
+    '--dsw-alias-brand-primary': '#9ec5e0',
+    '--dsw-alias-trajectory-accent': '#a8b8e0',
+    '--dsw-alias-state-success-primary': '#a8cfa8',
+  },
+}
+const floorTokens = buildCustomTokens(floorSpec, 'light')
+const floorMiss = []
+for (const [key, floor] of FLOOR_CASES) {
+  const fg = floorTokens[key]
+  const bg = floorTokens['--dsw-alias-bg-base']
+  if (typeof fg !== 'string' || typeof bg !== 'string') { floorMiss.push(key + ' 缺值'); continue }
+  const r = zrContrast(fg, bg)
+  if (!(r >= floor - 0.02)) floorMiss.push(key + '=' + r.toFixed(2) + '<' + floor)
+}
+ok('文字地板：把正文锚点压暗后，地板表里的文字仍不低于各自门槛', floorMiss.length === 0,
+  floorMiss.length ? floorMiss.slice(0, 6).join(', ') : FLOOR_CASES.length + ' 个文字 token 全部达标')
 
 for (const r of results) console.log((r.pass ? 'PASS  ' : 'FAIL  ') + r.name + '  —  ' + r.detail)
 console.log(results.every((r) => r.pass) ? '\nALL PASS' : '\n有失败项')

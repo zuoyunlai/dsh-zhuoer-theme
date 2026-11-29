@@ -269,7 +269,9 @@ export async function generateThemeSpec(ctx, prompt, opts) {
       const code = fin && fin.kind === 'error' && fin.failure ? fin.failure.code : 'bad-json';
       throw zrGenParseFailure(code, body, fin);
     }
-    return { spec, finish: fin, retried: retried };
+    // text 一并返回：调用方（/api/gen-theme）要把它带给客户端做排查展示，
+    // 同时保证「两条路径用的是同一份原文、同一个解析器」。
+    return { spec, text: body, finish: fin, retried: retried };
   } finally {
     clearTimeout(timer);
   }

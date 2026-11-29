@@ -2,6 +2,140 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.4（未发布）· 按独立评审报告逐条修订（M1–M9 / S1–S8）
+
+依据：[`docs/review-2026-11-29.md`](docs/review-2026-11-29.md)（产品方案评审团三方独立评审 + 主理人回源码复核 +
+真机验证 §7）。下面按报告编号列，每条都写清「原来错在哪 / 现在怎么改 / 怎么证明改对了」。
+
+### 真机验证抓到的两个新根因（改写了两条修法）
+
+**N1 偏好镜像写在全局目录，所有 profile 共用。** `index.js` 的 `dir()` 用的是 `$DSH_HOME/dsh-zhuoer-theme/`，
+而宿主把 profile 放在 `$DSH_HOME/profiles/<name>/` 下——于是**一次性测试 profile 与日常实例共用一份镜像**。
+实测踩到：跑一次宿主夹具，日常实例的 9 套自定义主题被换成了测试态的 1 套。
+现在 `zrProfileName()` 从插件自己的安装路径（`<profile>/node_modules/dsh-zhuoer-theme/`）反推 profile 名，
+`zrDataDir()` 按 profile 分目录；装在全局的仍写全局目录（旧行为不变）。
+`scripts/test-profile-dir.mjs` 钉住推导、非法名拒绝与「两 profile 目录必须不同」。
+
+**N2 本地存档从不下 `savedAt`，那句「本地更新 ⇒ 镜像过期」的保护是死代码。** `zrPushPrefMirror` 把 savedAt
+加在镜像载荷上，而本地存档从不写——`localSaved` 恒为 0，启动时镜像**无条件**覆盖本地。
+这才是「重置被撤销、主题回来了但底图永远回不来」的真正根因。现在 `writePref` 也会落 `savedAt`；
+判定抽成 `zrPrefShouldTakeRemote()`；`scripts/test-pref-mirror.mjs` 17 例钉住（含「本地更新不用镜像」）。
+
+### M1 恢复默认设置：告知 + 兜底
+
+确认态文案从「将清除主题、模式、底图…的全部自定义」改成**点名套数**：「将清除 {n} 套自定义主题及其底图
+（不可恢复）…」；没有自定义主题时用另一句。同时在按钮左边加「先导出全部」。
+
+**导出全部是真的兜底**：`exportAll()` 把整份偏好 + **底图本体**（从 IndexedDB 读 data URL）打包成
+`{kind:'zhuoer-backup'}`，导入时写回 IDB。原来 `exportCustom` 只导当前一套、且显式把 `bg` 剥成
+`{source:'none'}`——README 却写着「自定义主题与全部偏好可导出」，属于承诺与实现不符。
+
+### M2 重置要连镜像一起清
+
+`resetAll` 增加 `DELETE /api/gen-theme/api/pref`（端点新增 DELETE 分支）：只清本地的话，下次启动
+拉取会把旧偏好拉回来，而底图字节不在镜像里 → 主题回来、底图永远回不来。
+
+### M2b 镜像按 profile 分目录 / M2c 门不许改用户偏好
+
+`scripts/verify-host-fixture.mjs` 原来直接 `Target.createTarget({url})`：新页挂载就会拉取镜像，
+把该 origin 的整份 localStorage 换掉。现在先开 `about:blank`、用
+`Page.addScriptToEvaluateOnNewDocument` 在 document-start 写 `dsh-zhuoer-theme:no-pull=1`，再导航；
+跑完删掉该键。插件侧 `zrPullPrefMirror` 认这个键（只读观察模式）。
+
+### M3 纯配色模式真正关掉主题自带底图
+
+原来 `pureColor` 只把 `bgSource` 压成 `'none'`，而主题自带底图走的是 `specBg` 分支、排在 `bgSource` 判断
+**之前**——于是这个「排障开关」在旗舰产物（对话生成的主题每套都带底图）上 100% 失效
+（真机坐实：勾上后注入 CSS 一字未变）。
+
+现在：覆盖逻辑抽成 `zrEffectivePref()`（单一真源），由 `applyTokens` **入口**统一调用——原来只有主路径
+做了覆盖，其余四条调用点（宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）完全没生效；
+底图解析链在纯配色下整条跳过。
+
+`scripts/verify-css-text.mjs` 新增 `purecolor-ownbg` fixture；`test-css-text-gate.mjs` 直接断言
+「纯配色 + 自带底图时 CSS 里不该再有主题底图的 URL」。**负向验证过**：把修复注释掉重建，这条断言立刻红。
+
+### M4 两条 AI 生成路径合并
+
+`/api/gen-theme` 原来内联了一份**分叉的 system prompt**（「不要输出深色，深色由系统自动反推」），
+与 `theme-gen.js` 那份（「必须同时覆盖浅色与深色」）互相矛盾；而且不走锚点白名单、不走对比度体检、
+没有自动重试。客户端 `extractAiTheme` 又**只读 `obj.light`**——模型给的 dark 被整块丢掉。
+
+现在服务端直接走 `generateThemeSpec`（同一个解析器 + 同一个体检 + 同一个重试），响应里带上解析后的
+`spec`；`extractAiTheme` 补上 dark（含 4 锚点门槛与 extras），编辑器有 dark 就用、没有才 `autoDark`。
+`scripts/test-gen-parity.mjs` 5 组断言钉住「同一份模型输出，两个解析器抽出的 light/dark/font 完全一致」。
+
+### M5 注入 CSS 文本补一道**离线**真门
+
+原来唯一能比对 CSS 文本的 `verify-css-snapshot` 因为缺 `visual/css-current/` 永远 SKIP ——
+**97 个提交里一次没真跑过**，基线停在 2026-11-27，实测已漂移 14 条新增 / 7 条消失。
+而它还是**运行时快照**：把采集当时的偏好状态一起焊进基线（来源 theme↔none 就差 4 条规则），
+所以天生会假红，不能直接当 CI 判据。
+
+新增 `scripts/verify-css-text.mjs`：在 Node 里用最小宿主替身加载 client.js、喂**固定 fixture**、
+让真实 `applyTokens` 跑一遍，把写进 `dsh-zhuoer-theme-tokens` 的文本抓出来逐字节比基线。
+不需要浏览器、不受宿主版本与运行时状态影响；两个 fixture（常规 + 纯配色自带底图）共 ~103 KB。
+`--mutate` 自毁模式证明门会红；`test-css-text-gate.mjs` 把「自毁必红 + 正常必绿」都钉住。
+
+### M6 发布件与对外口径对齐
+
+- `package.json` 的 `dsh.disclosure.endpoints` 原来只列 2 个，实际注册 **7 个**（report / nonce / texture /
+  last-theme / pref / boot-colors / gen-theme）；`retention` 也补齐了镜像路径与「底图字节只在 IndexedDB、
+  不随镜像同步」。
+- `market/index.json` 删掉插件条目里的 `version` 字段：宿主 schema（`dsh-plugin-market-index` 的
+  `plugin()`）只认 name/title/description/icon/author/homepage/repository/metadata/versions，这个字段会被
+  **静默丢弃**（实测它停在 0.6.46，而宿主实际装的是 versions[] 里最新的 0.7.3）。`verify:market` 现在
+  会拦住它再被写回来。
+- README 的「索引只列三个版本」改成与文件一致的表述；隐私段改成「localStorage + 宿主目录镜像」。
+- 面板页脚「偏好只存本机 localStorage」同步改掉（8 种语言）。
+
+### M7 自动换主题：开启即生效 + 面板说清状态
+
+`tick` 只挂在 60s 定时器与 visibilitychange 上，勾上开关后**最长等 60 秒**界面才动
+（真机实测 25 秒），读起来像开关坏了。现在 `listeners` 里也挂 tick（自带重入保护：
+`autoSlotSeen` 在 `writePref` 之前推进）。
+
+面板补三件事：当前生效的是哪套、下次几点切（`zrAutoNextBoundary()` 纯函数）、以及
+**「本次固定」**（不落盘，刷新即失效）——原来开了自动就等于永久交出选择权，想临时钉住一套只能去关开关。
+文案也改了：原文只说「保持到下一个边界」，没说到边界后会被替换且不自动恢复。
+
+### M8 底图回收 + 启动读入量设上界
+
+删主题只删 `bg.key`、不删 `bg.keyLight`，而对话生成的主题每套**两张** → 每删一套永久留一张孤儿图。
+现在两个槽位都删。启动时也不再 `idbAll()` 全量入内存：只读「被任何主题引用的」+ 恰好一张孤儿
+（那是「引用被切没了」的自愈路径）。选择逻辑抽成 `zrBgKeysToLoad()`，`test-bg-gc.mjs` 8 例钉住。
+
+### M9 补齐宿主依赖的失效语义
+
+`contracts/host-contract.json` 里 16 条（13 个类名片段 + 3 个属性）的 `usedFor` / `breaksIfMissing`
+一直写着「TODO 补语义」——`--update` 会**自动写**这个占位，而对账只判「登记了没有」。
+现在 16 条全部按源码真实用法补完（每条注明行号），并加了一条门：占位还在就判红。
+**负向验证过**：塞回一个占位，门立刻报 `SEMANTICS [class*="sidebarSurface"] usedFor 仍是占位`。
+
+### S1 / S4 / S6 / S7 / S8
+
+- **S1** 镜像写入去抖 400ms：拖动滑块不再连续几十次整份 POST + 落盘。
+- **S4** 上限提示给出**主题名**而不是内部 id，并说清是「排队」而非「忽略」。
+- **S6** `i18n/*.json` 移出 `files`/`exports`：运行时只读内联块，全仓没有运行时代码读它（白带 218 KB）。
+- **S7** `TEXT_FLOOR` 补 8 条文字 token（label-error / state-warn-label / link / brand-text /
+  markdown-placeholder / json-tree-string|number|keyword）。0.7.0 试过用 OKLCH 统一解决「提亮锚点后
+  文字跌破 AA」，实测修好 12 条却倒退 7 条——真正的病灶是地板表不全。
+  `test-derive.mjs` 新增断言：喂一个故意压暗的锚点，这 10 个文字 token 仍不低于各自门槛。
+- **S8** 面板页脚会说明「本次偏好来自宿主目录里的镜像」（换实例后外观突然变了，得有句话解释）。
+
+### 附带修复：i18n 真源与生成块分叉
+
+`npm run check:i18n` 从 `9857687`（按时段换主题）起一直是红的：`panel.auto.*`（7 个键）和 0.7.4 在途的
+`panel.pure.*`（5 个键）只写进了 `src/05-i18n.js` 的生成块，没同步 `i18n/*.json` 真源。
+现在 12 个键已按原文补回真源（8 门语言共 482 → 493 键），并把 `sync-i18n --check` 接进 `verify:all` ——
+它没进链，正是这次分叉能悄悄存在的原因。
+
+### 还没做的（写在这里，不许消失）
+
+**S5 窄屏视觉基线真采**：`contracts/visual-baseline/settings-narrow.png` 与 `visual/current/` 里那张
+sha256 相同（是旧图的副本，不是重采），而 `verify:visual` 不在 `verify:all` 链里，所以没人发现。
+真采需要真机 + 9 张截图（`docs/live-verify.md` 有配方），本轮未做，留在 backlog。
+
 ## 0.7.4（未发布）· 借鉴 dsh-liang-skin 的三处工程改进
 
 参照物：`@leon___/dsh-client-liang-intensity-skin` 0.1.21。评估全文见
@@ -99,6 +233,52 @@
 关闭时第一行就返回，不读时钟。`autoSlots` 在读取侧逐项归一（脏值回退到默认，不整组丢弃）。
 `scripts/test-autoslot.mjs` 钉住 21 项：边界（5/6/11/12/17/18/23/0 点）、退化输入
 （undefined/NaN/24）、归一（混自定义 id / 短数组）、开关关闭时绝不返回主题。
+
+### 扫描型门补上正对照：门的「咬得准」与「咬得动」是两件事
+
+借 dsh-wallpaper-engine 的 `readability-floors.mjs`。它的缘起很值得照抄：把样式表搬进子包之后，
+四个守卫仍从主产物里 `match` 常量的**声明**，取到 `undefined` → `NaN` → 判据对着一份不是
+真正注入的样式报绿。它自己的说法是「本仓最不想要的失败形态（静默失真）」。
+
+我们的扫描型门有同一个盲区：**「断言某物不存在 / 不超过 N」的空结果是合法的绿**，于是它分不清
+「真的没有」和「根本没扫到」。新增 `scripts/lib/scan.mjs`：
+
+- `scanHits(text, re, label, min)`：输入为空 ⇒ **throw**（这不是 0 命中，是没东西可扫）；
+  给了下限就按下限断言；
+- `assertScannerHits(re, sample, expected, label)`：用同一个正则扫一段**已知含该特征**的
+  合成文本，命中数必须等于预期——这是「期望 0 命中」的扫描唯一能证明自己还看得见的方式。
+
+迁了三道门：`verify:important`（计数下限 10，掉到 0-1 时不再算「减少」而是抛）、
+`verify:globals`（扫描面下限：≥10 个文件、≥10 万字符，剥注释过头会被正对照抓住）、
+`verify:dpi`（小数描边扫描加正对照）。helper 自带 selftest，`scripts/test-scan.mjs` 钉住
+它自己的失败形态（8 项）。负向验证过：把 `strip()` 改成返回空串，`verify:globals` 报
+「正对照失败 —— 合成样本里应命中 1 次，实际 0」，退出 1。
+
+### 纯配色模式：出问题时缩回最小面
+
+一个开关关掉底纹 / 玻璃 / 品牌位，只留 token 配色。借 dsh-wallpaper-engine 把玻璃拆成
+可独立停用子包的做法——**抄理念不抄结构**：我们是单体（零构建、单文件 ESM 是本仓前提），
+拆包要搭一整套发布链；而「分层的可退出」用一个开关就能拿到八成收益。
+
+在 `apply` 的调用点覆盖而不是改偏好本身：关掉纯配色后，用户原来的底图、玻璃与品牌位设置
+立即回来，不会被我们抹成 none/0/false。
+
+### 底图几何诊断：`<html data-zr-bg-fit>`
+
+素材的**固有宽度**回答不了「铺上去被放大了几倍」——`verify:texture` 只保证素材宽 ≥ 1600
+（静态门槛），而真实放大倍数取决于窗口宽度与 cover 铺法，3200 宽的图在 4K 窗口下同样会放大成
+模糊色斑，而界面不报错。现在把 `natW / natH / boxW / winW / boxScale / winScale` 写进
+`data-zr-bg-fit`，Console 直接读；同 URL 按尾部指纹去重，不重复解码。
+
+### 偏好镜像：宿主端存一份
+
+借「设置存宿主端」：pref 原来只活在一个 origin 的 localStorage 里——桌面端与 web 实例各一份、
+清浏览器数据就全丢。新增 `GET/POST /dsh-zhuoer-theme/api/pref`（来源校验 + 512 KiB 上限 +
+只收普通对象），客户端每次写入推一份、启动时拉一次。
+
+**冲突策略是 `savedAt` 谁新用谁，不做合并**——合并会让已经删掉的主题复活。
+失败全部静默降级：旧宿主没有这个端点、宿主正在重启，本地都照常工作。
+端到端验过四条路径：无镜像 204 / 写入 200 / 读回 200 / 数组 400 / 无自定义头 403。
 
 ### 右栏空态那一整块浅色（`_emptyTabHost_` 不透明，玻璃没作用到它）
 

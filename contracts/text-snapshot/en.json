@@ -47,6 +47,10 @@
     "New theme",
     "Global preferences",
     "These settings apply across themes.",
+    "Colour-only mode",
+    "Turns texture, glass and the brand mark off, keeping just the palette; use it to shrink to the minimum when something looks wrong",
+    "Enable",
+    "Palette only",
     "Background image",
     "Only the main column; sidebar and composer keep the theme solid color",
     "Source",
@@ -67,7 +71,7 @@
     "In session",
     "Background is off; these styles apply once you pick a source.",
     "Auto theme by time",
-    "Switches only at slot boundaries; a theme you pick manually stays until the next boundary",
+    "Switches by time slot: enabling applies the current slot right away, then switches at each boundary. At a boundary the slot theme replaces whatever is active (your manual pick can be re-selected from the list)",
     "Enable",
     "Rotate by time of day",
     "Morning (6–12)",
@@ -191,8 +195,9 @@
     "Three · expand on hover",
     "Show all",
     "Off",
+    "Export everything first",
     "Restore default settings",
-    "Build <ver> · keeps our stylesheet last so it wins over other plugins · settings stay in local localStorage"
+    "Build <ver> · keeps our stylesheet last so it wins over other plugins · settings live in local localStorage and are mirrored to the host directory"
   ],
   "attrs": [
     "title=Color theme",
@@ -230,6 +235,7 @@
     "aria-label=Custom colors",
     "title=Global preferences",
     "aria-label=Global preferences",
+    "title=Colour-only mode",
     "title=Background image",
     "aria-label=Background source",
     "aria-label=Background style",

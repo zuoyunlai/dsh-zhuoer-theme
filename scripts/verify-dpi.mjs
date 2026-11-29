@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { assertScannerHits } from './lib/scan.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const src = readFileSync(join(root, 'client.js'), 'utf8')
@@ -67,7 +68,12 @@ for (const bad of ['calc(14px *', 'calc(13px *']) {
   if (src.indexOf(bad) !== -1) fails.push('又出现小数字号源：' + bad)
 }
 
-const frac = [...src.matchAll(/(border-radius|border-width|outline-width)\s*:\s*0?\.\d+px/g)]
+// 正对照（2026-11-29）：下面这条扫描的期望结果是 0 命中，而 0 既可能是「源码干净」
+// 也可能是「正则被改坏 / 扫错了文件」。先用同一个正则扫一段已知含该特征的合成文本，
+// 证不出一条命中就在这里失败——否则这道门从此永远是绿的。
+const FRAC_RE = /(border-radius|border-width|outline-width)\s*:\s*0?\.\d+px/g
+assertScannerHits(FRAC_RE, 'a{border-radius:.5px}b{border-width:0.25px}', 2, 'verify:dpi 小数描边扫描')
+const frac = [...src.matchAll(FRAC_RE)]
 if (frac.length) {
   for (const m of frac.slice(0, 5)) fails.push('小于 1px 的描边/圆角：' + m[0])
 }

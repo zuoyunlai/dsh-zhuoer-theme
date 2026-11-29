@@ -1157,11 +1157,19 @@
         const apply = function () {
           const pref = readPref();
           const prev = disposeLayer;
+          // 纯配色模式的覆盖**不在这里做**：单一真源是 10-themes.js 的 zrEffectivePref()，
+          // 由 applyTokens 入口统一调用 —— 原来只在这条路径上覆盖，其余四条调用点
+          // （宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）完全没生效。
+          // 覆盖的是「算出来的」偏好，不改存档：关掉纯配色后，用户原来的底图、玻璃与
+          // 品牌位设置要能立刻回来，而不是被我们抹成 none/0/false。
           disposeLayer = applyTokens(theme, pref);
           try { prev(); } catch (e) { /* ignore */ }
         };
         ctx.effect(function () {
           apply();
+          // 偏好镜像：首帧已经用本地画过了，这里异步问一次宿主端 —— 镜像更新就覆盖本地并重算。
+          // 不阻塞首帧，也不改用户刚改的（mtime 比较在 zrPullPrefMirror 里）。
+          try { zrPullPrefMirror(); } catch (e) { /* ignore */ }
           // 底图在 IndexedDB 里，异步读完再触发一次重算。
           // 首屏先按"无底图"渲染，避免为了等图片把界面白屏卡住。
           try { preloadBgImages(); } catch (e) { /* ignore */ }
@@ -1186,6 +1194,9 @@
             try {
               const p = readPref();
               if (!p || p.autoTheme !== true) { autoSlotSeen = -1; return; }
+              // 本次会话被「临时固定」：边界照旧滑过，但不动手。
+              // 把 autoSlotSeen 跟着推进，取消固定后才不会立刻被补切一次。
+              if (zrAutoIsPinned()) { autoSlotSeen = zrAutoSlotAt(new Date().getHours()); return; }
               const hour = new Date().getHours();
               const slot = zrAutoSlotAt(hour);
               if (slot === autoSlotSeen) return;
@@ -1197,6 +1208,10 @@
               emitChange();
             } catch (e) { /* ignore */ }
           };
+          // 开关一拨就要立刻对齐当前时段——原来 tick 只挂在 60s 定时器与 visibilitychange 上，
+          // 勾上开关后最长要等 60 秒界面才动，读起来像「开关坏了」（真机实测 25 秒才切）。
+          // tick 自带重入保护：autoSlotSeen 在 writePref 之前就推进了，emitChange 回来会早退。
+          listeners.add(autoThemeTick);
           autoThemeTick();
           const autoThemeTimer = setInterval(autoThemeTick, 60 * 1000);
           let autoThemeVisible = null;

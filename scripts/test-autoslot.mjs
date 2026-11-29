@@ -31,8 +31,8 @@ sandbox.globalThis = sandbox;
 const ctx = vm.createContext(sandbox);
 vm.runInContext(body, ctx, { filename: '10-themes.js#autoslot' });
 
-const { zrAutoSlotAt, zrAutoSlots, zrAutoThemeFor } = sandbox;
-for (const name of ['zrAutoSlotAt', 'zrAutoSlots', 'zrAutoThemeFor']) {
+const { zrAutoSlotAt, zrAutoSlots, zrAutoThemeFor, zrAutoNextBoundary, zrAutoSetPinned, zrAutoIsPinned } = sandbox;
+for (const name of ['zrAutoSlotAt', 'zrAutoSlots', 'zrAutoThemeFor', 'zrAutoNextBoundary', 'zrAutoSetPinned', 'zrAutoIsPinned']) {
   if (typeof sandbox[name] !== 'function') {
     console.error('FAIL  抠出来的片段里没有 ' + name + '（region 标记的范围变了？）');
     process.exit(1);
@@ -72,6 +72,25 @@ eq('null → 空串', zrAutoThemeFor(null, 10), '');
 eq('10 点 → 槽 0', zrAutoThemeFor({ autoTheme: true, autoSlots: ['rose', 'knot', 'crt'] }, 10), 'rose');
 eq('13 点 → 槽 1', zrAutoThemeFor({ autoTheme: true, autoSlots: ['rose', 'knot', 'crt'] }, 13), 'knot');
 eq('21 点 → 槽 2', zrAutoThemeFor({ autoTheme: true, autoSlots: ['rose', 'knot', 'crt'] }, 21), 'crt');
+
+// 6. 下一个时段边界（2026-11-29，评审 M7：面板要回答「下次几点切」）
+eq('5 点 → 下次 6 点', zrAutoNextBoundary(5), 6);
+eq('6 点 → 下次 12 点', zrAutoNextBoundary(6), 12);
+eq('11 点 → 下次 12 点', zrAutoNextBoundary(11), 12);
+eq('12 点 → 下次 18 点', zrAutoNextBoundary(12), 18);
+eq('17 点 → 下次 18 点', zrAutoNextBoundary(17), 18);
+eq('18 点 → 跨天到 6 点', zrAutoNextBoundary(18), 6);
+eq('23 点 → 跨天到 6 点', zrAutoNextBoundary(23), 6);
+eq('退化输入 → 6 点（不抛）', zrAutoNextBoundary(undefined), 6);
+
+// 7. 「本次会话固定」：默认不固定；置位后可读；可取消
+eq('默认不固定', zrAutoIsPinned(), false);
+zrAutoSetPinned(true);
+eq('置位后可读', zrAutoIsPinned(), true);
+zrAutoSetPinned(false);
+eq('可取消', zrAutoIsPinned(), false);
+zrAutoSetPinned('truthy 但非 true');
+eq('只认严格的 true', zrAutoIsPinned(), false);
 
 let bad = 0;
 for (const c of cases) {

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { generateThemeSpec } from './theme-gen.js';
 import { registerThemeTool } from './theme-tool.js';
 
@@ -108,8 +109,40 @@ function dshHome() {
   return path.join(home, '.dsh');
 }
 
+// 当前 profile 名（拿不到就空串）。
+// 为什么自己推而不是问宿主：宿主把 profile 放在 $DSH_HOME/profiles/<name> 下，
+// 而 profile 目录**不是**独立的 DSH_HOME（没有 per-profile 的 HOME 环境变量），
+// 宿主也没有把 profile 名暴露成服务（profileContext 里没有这一项）。
+// 插件自己被装在 <profile>/node_modules/dsh-zhuoer-theme/ 里——从自己的安装路径
+// 反推最稳，也不给宿主加新接口。
+export function zrProfileName(moduleUrl) {
+  try {
+    const raw = String(moduleUrl || import.meta.url);
+    // 两种输入都收：import.meta.url 是 file:// URL，测试与调用方可能直接给原生路径。
+    const p = path.resolve(raw.startsWith('file:') ? fileURLToPath(raw) : raw);
+    const parts = p.split(path.sep);
+    const i = parts.lastIndexOf('node_modules');
+    if (i < 1) return '';
+    // <DSH_HOME>/profiles/<name>/node_modules/<pkg>/... → <name>
+    const profile = parts[i - 1];
+    if (parts[i - 2] !== 'profiles') return '';
+    return /^[A-Za-z0-9._-]{1,64}$/.test(profile) ? profile : '';
+  } catch (e) { return ''; }
+}
+
+// 插件的数据目录：**按 profile 分目录**。
+// 为什么改：原来落在全局 $DSH_HOME/dsh-zhuoer-theme/，于是所有 profile 共用一份——
+// 一次性测试 profile 的偏好会流回日常实例（实测：日常实例 9 套自定义主题被换成 1 套）。
+// 现在：装在 profile 里的插件写 <DSH_HOME>/profiles/<name>/dsh-zhuoer-theme/，
+// 装在全局的仍然写 $DSH_HOME/dsh-zhuoer-theme/（保持旧行为）。
+export function zrDataDir(home, profile) {
+  const base = home && String(home).trim() ? String(home).trim() : path.join(process.env.USERPROFILE || process.env.HOME || '.', '.dsh');
+  if (profile && String(profile).trim()) return path.join(base, 'profiles', String(profile).trim(), STATUS_DIR);
+  return path.join(base, STATUS_DIR);
+}
+
 function dir() {
-  return path.join(dshHome(), STATUS_DIR);
+  return zrDataDir(dshHome(), zrProfileName());
 }
 
 // 底纹图片目录：与工具落盘、端点回传共用同一个位置。
@@ -453,7 +486,72 @@ export function apply(ctx, config) {
         });
       } catch (e) { /* ignore */ }
 
-      // ---- 首屏底色回传（客户端 apply 后告诉服务端「现在生效的是哪套底色」）----
+      // ---- 偏好镜像：把浏览器端的配色偏好存到宿主目录 ----
+      // 为什么要它（2026-11-29，借 dsh-wallpaper-engine「设置存宿主端」）：
+      // pref 原来只活在一个 origin 的 localStorage 里 —— 桌面端与 web 实例各一份，
+      // 清浏览器数据就全丢。宿主端存一份之后，换实例能接上、清缓存能恢复。
+      // 边界：这里只做**镜像**，不替客户端裁决用哪份；冲突策略是客户端按 savedAt 取的
+      // 「谁新用谁」，服务端不合并（合并会让已经删掉的主题复活）。
+      try {
+        const PREF_MAX_BYTES = 512 * 1024;
+        register({
+          kind: 'exact',
+          path: '/dsh-zhuoer-theme/api/pref',
+          handler: (req, res) => {
+            if (!isOwnClient(req)) return rejectForeign(res);
+            const file = path.join(dir(), 'pref.json');
+            try {
+              if (String(req.method || 'GET').toUpperCase() === 'GET') {
+                let buf = null;
+                try { buf = fs.readFileSync(file); } catch (e) { buf = null; }
+                // 没有镜像时回 204：这是「还没有」，不是错误，客户端继续用本地。
+                if (!buf) { res.writeHead(204); res.end(); return; }
+                res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+                res.end(buf);
+                return;
+              }
+              if (String(req.method || 'GET').toUpperCase() === 'DELETE') {
+                // 「恢复默认设置」要连镜像一起清掉：只清本地那份的话，下次启动
+                // 拉取会把旧偏好拉回来 —— 主题回来了、底图却永远回不来（真机 N2/F2）。
+                // 没有镜像时回 204（本来就没有，不是错误）。
+                let existed = true;
+                try { fs.unlinkSync(file); } catch (e) { existed = false; }
+                res.writeHead(existed ? 200 : 204, { 'content-type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ ok: existed }));
+                return;
+              }
+              if (String(req.method || 'GET').toUpperCase() !== 'POST') {
+                res.writeHead(405, { allow: 'GET, POST, DELETE' });
+                res.end();
+                return;
+              }
+              const collector = zrBodyCollector(PREF_MAX_BYTES, 4000);
+              req.on('data', (c) => { collector.push(c); });
+              req.on('end', () => {
+                const got = collector.result();
+                let parsed = null;
+                try { parsed = JSON.parse(got.body); } catch (e) { parsed = null; }
+                // 只收普通对象：数组/null 是客户端写坏了，不该覆盖磁盘上那份好的。
+                if (got.truncated || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                  res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+                  res.end('{"error":"bad-body"}');
+                  return;
+                }
+                try {
+                  const wrote = writeJsonAtomic('pref.json', parsed);
+                  res.writeHead(wrote ? 200 : 500, { 'content-type': 'application/json; charset=utf-8' });
+                  res.end(JSON.stringify({ ok: wrote }));
+                } catch (e) {
+                  res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+                  res.end('{"error":"write-failed"}');
+                }
+              });
+            } catch (e) {
+              try { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end('{"error":"internal"}'); } catch (e2) { /* ignore */ }
+            }
+          },
+        });
+      } catch (e) { /* 端点注册失败不影响皮肤 */ }
       // 服务端在首绘前要刷画布，但偏好存在浏览器的 localStorage，服务端读不到，
       // 只能等客户端回传。第一次安装还没有回传记录时用内置 zhuoer 的底色兜底。
       try {
@@ -562,7 +660,6 @@ export function apply(ctx, config) {
             let finish = null;
             const chunksSeen = [];
             const route = {};
-            // 任何未捕获异常都必须回一个 JSON，否则客户端只会看到空响应
             try {
             if (rawBody.length > 200000) { send(413, { error: 'body-too-large' }); return; }
             const body = rawBody;
@@ -574,79 +671,45 @@ export function apply(ctx, config) {
             try { llm = typeof ctx.get === 'function' ? ctx.get('llm') : null; } catch (e) { llm = null; }
             if (!llm || typeof llm.stream !== 'function') { send(503, { error: 'llm-unavailable' }); return; }
 
-            const system = [
-              '你是 DSH 主题生成器。把用户描述转成一套浅色主题锚点。',
-              '只输出 JSON，不要解释、不要 markdown 代码块、不要多余文字。',
-              '格式：{"label":"主题名","light":{...7个key...},"font":{"body":"","chat":""},"radiusScale":1}',
-              'label 是给用户看的主题名：4–10 个汉字，概括风格气质（例：落日晚砂、青苔石阶、旧书暖灯），',
-              '不要引号、编号、标点，也不要带「主题」二字；它会直接预填到名称框。',
-              'light 的 8 个 key 必须逐字使用：--dsw-alias-bg-base、--dsw-alias-label-primary、--dsw-alias-border-l1、--dsw-alias-brand-primary、--dsw-alias-trajectory-accent、--dsw-alias-state-error-primary、--dsw-alias-state-warn-primary、--dsw-alias-state-success-primary',
-              '规则：每个色值必须是 #rrggbb；label-primary 与 bg-base 对比度 ≥ 4.5；',
-              'brand-primary 与 trajectory-accent 要来自同一色相族或成互补关系；',
-              '复古/终端风格：radiusScale 设 0、font.chat 设 "__mono__"；扁平/极简：radiusScale 设 0；',
-              '不要输出深色，深色由系统自动反推。',
-            ].join('\n');
-
-            const ac = typeof AbortController === 'function' ? new AbortController() : null;
-            const timer = setTimeout(() => { try { if (ac) ac.abort(); } catch (e) { /* ignore */ } }, 60000);
-            if (typeof payload.provider === 'string' && payload.provider.trim()) route.provider = payload.provider.trim();
-            if (typeof payload.model === 'string' && payload.model.trim()) route.model = payload.model.trim();
-            // content 必须是块数组，不能是字符串——传字符串会在适配器里炸 content.some is not a function。
-            const messages = [{
-              role: 'user',
-              content: [{ type: 'text', text: prompt }],
-            }];
-            const consume = async (rt) => {
-              let out = '';
-              let fin = null;
-              const stream = llm.stream(Object.assign({}, rt, {
-                system,
-                messages,
-                maxTokens: 1500,
-                temperature: 0.7,
-                signal: ac ? ac.signal : undefined,
-              }));
-              for await (const chunk of stream) {
-                if (chunksSeen.length < 6 && chunk && chunk.type) chunksSeen.push(chunk.type);
-                if (chunk && chunk.type === 'finish') fin = chunk.reason || chunk;
-                if (chunk && chunk.type === 'text-delta' && typeof chunk.text === 'string') out += chunk.text;
-              }
-              return { out, fin };
-            };
+            // 生成路径**只有一条**：走 theme-gen.js 的 generateThemeSpec。
+            // 原来这里是内联复制的另一份 prompt（「不要输出深色，深色由系统自动反推」），
+            // 与 theme-gen.js 那份（「必须同时覆盖浅色与深色」）互相矛盾，而且不走
+            // 锚点白名单、不走 zrAnchorGate 体检、没有自动重试 —— 面板能生成的主题，
+            // 对话里生成不出来（评审 M4 / 架构 R1）。
+            let built = null;
             try {
-              let ran = await consume(route);
-              text = ran.out;
-              finish = ran.fin;
-              // 留空路由会得到 NO_ADAPTER（宿主不实现"跟随当前路由"）。此时回落一次官方路由。
-              if (!text && finish && finish.kind === 'error' &&
-                  finish.failure && finish.failure.code === 'NO_ADAPTER' &&
-                  !route.provider && !route.model) {
-                // 用 deepseek-account（账号登录）而不是 deepseek-official（需要 DEEPSEEK_API_KEY）。
-                // 用户大多是账号登录，走 official 会直接 MISSING_CREDENTIAL。
-                ran = await consume({ provider: 'deepseek-account', model: 'deepseek-flash' });
-                text = ran.out;
-                finish = ran.fin;
-              }
+              built = await generateThemeSpec(ctx, prompt, { provider: payload.provider, model: payload.model });
+              text = built.text || '';
+              finish = built.finish || null;
             } catch (e) {
-              clearTimeout(timer);
-              send(502, { error: 'llm-failed', message: String((e && e.message) || e).slice(0, 300), chunksSeen });
+              const code = String((e && e.code) || 'gen-failed');
+              send(502, { error: code, message: String((e && e.message) || e).slice(0, 300) });
               return;
             }
-            clearTimeout(timer);
+            send(200, {
+              ok: true,
+              // 直接给解析+体检后的 spec：客户端不用再自己解析一遍（两条路径同一个解析器）。
+              spec: built.spec,
+              retried: built.retried === true,
+              // 原文也带上：老客户端/排查时仍可读，且失败时能看出模型说了什么。
+              text: text,
+              chars: text.length,
+              finish: (function () {
+                try {
+                  return finish ? {
+                    kind: finish.kind,
+                    code: finish.failure && finish.failure.code,
+                    message: finish.message || (finish.failure && finish.failure.message),
+                  } : null;
+                } catch (e) { return 'unserializable'; }
+              })(),
+              chunksSeen,
+              route,
+            });
             } catch (outer) {
+              // 任何未捕获异常都必须回一个 JSON，否则客户端只会看到空响应。
               send(500, { error: 'internal', message: String((outer && outer.message) || outer).slice(0, 300) });
-              return;
             }
-            // 把 finish 原因带回去：留空路由时常见 NO_ADAPTER，客户端据此决定是否提示用户指定模型
-            let finishBrief = null;
-            try {
-              finishBrief = finish ? {
-                kind: finish.kind,
-                code: finish.failure && finish.failure.code,
-                message: finish.message || (finish.failure && finish.failure.message),
-              } : null;
-            } catch (e) { finishBrief = 'unserializable'; }
-            send(200, { ok: true, text, chars: text.length, finish: finishBrief, chunksSeen, route });
             })().catch(function (fatal) {
               try {
                 res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
