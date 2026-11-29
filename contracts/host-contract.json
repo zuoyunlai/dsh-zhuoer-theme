@@ -207,6 +207,16 @@
         "fragment": "_tabs_",
         "usedFor": "TODO 补语义：用在哪",
         "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "fragment": "shell-segmented",
+        "usedFor": "TODO 补语义：用在哪",
+        "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "fragment": "shell-tabs-wrap",
+        "usedFor": "TODO 补语义：用在哪",
+        "breaksIfMissing": "TODO 补语义：失效后果"
       }
     ],
     "attributes": [
