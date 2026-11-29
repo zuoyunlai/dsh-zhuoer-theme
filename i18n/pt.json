@@ -485,6 +485,7 @@
   "panel.pure.note": "Desliga textura, vidro e marca, deixando só a paleta; use para reduzir ao mínimo quando algo parecer errado",
   "panel.pure.toggle": "Ativar",
   "panel.pure.toggleHint": "Só paleta",
+  "panel.pure.offHint": "Modo somente cor ativo: estes ajustes estão inativos",
   "panel.pure.onHint": "As definições de textura, vidro e marca voltam assim que desligar",
   "panel.reset.exportAll": "Exportar tudo primeiro",
   "panel.io.backupHint": "É uma cópia completa: todas as definições e temas personalizados (âncoras e as imagens de fundo). Importar restaura tudo; o ficheiro pode ser grande.",

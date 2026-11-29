@@ -1456,7 +1456,13 @@
               pref.pureColor ? h('span', { className: 'zp-hint' }, t('panel.pure.onHint')) : null
             )
           ),
-          h(PrefGroup, { title: t('panel.bg.title'), note: t('panel.bg.note') },
+          // 纯配色模式开启时，底图整组被接管（zrEffectivePref 强制 bgSource=none、bgImage=''）。
+          // 置灰而不是隐藏：让用户看得见「这些设置还在，只是当前模式不让它们生效」。
+          h(PrefGroup, {
+            title: t('panel.bg.title'), note: t('panel.bg.note'),
+            off: pref.pureColor === true,
+            offNote: pref.pureColor === true ? t('panel.pure.offHint') : '',
+          },
             h(Row, { label: t('panel.bg.sourceRow') },
               h(Pills, { label: t('panel.bg.sourceAria'), opts: sources(), value: pref.bgSource,
                 onChange: function (v) { set({ bgSource: v }); } })
@@ -1503,7 +1509,8 @@
                   ? t('panel.bg.opacityCapCapped', { p: Math.round(currentPhotoCap * 100) })
                   : t('panel.bg.opacityCap'))
               ),
-              h(Row, { label: t('panel.bg.glassRow') },
+              // 侧栏透明度在纯配色模式下被强制为 0（不透明的纯色面板），这一行同样置灰。
+              h(Row, { label: t('panel.bg.glassRow'), off: pref.pureColor === true },
                 h('input', {
                   type: 'range', className: 'zp-range', min: 0, max: 100,
                   value: Number(pref.sidebarGlass) || 0, 'aria-label': t('panel.bg.glassAria'),
@@ -1609,7 +1616,11 @@
             )
           ),
 
-          h(PrefGroup, { title: t('panel.brand.title'), note: t('panel.brand.note') },
+          h(PrefGroup, {
+            title: t('panel.brand.title'), note: t('panel.brand.note'),
+            off: pref.pureColor === true,
+            offNote: pref.pureColor === true ? t('panel.pure.offHint') : '',
+          },
             h(Row, { label: t('panel.brand.toggle') },
               h('label', { className: 'zp-chk' },
                 h('input', {

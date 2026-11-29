@@ -26,15 +26,16 @@ const DESCRIPTION = [
   'Generate a DSH custom theme (color anchors, fonts, corner radius) from a style description.',
   'Use this when the user asks for a theme, palette, color scheme, or color style for DSH',
   '(for example "give me a cyberpunk palette", "make a retro terminal theme").',
-  'STEP 1 - ASK FIRST: before calling this tool, ask the user one direct question - do they want a subtle background texture?',
-  'Do not decide it for them and do not skip the question.',
-  'STEP 2 - FOLLOW THE ANSWER: if yes, generate TWO textures with whatever image capability you have',
+  'STEP 1 - ASK FIRST (both questions, in the same message): before calling this tool ask the user',
+  '(a) do they want a subtle background texture, and (b) if yes, which MATERIAL - a pure line-art SVG',
+  '(stays sharp at any resolution, a few KB, exact stroke colours) or a raster bitmap (paper grain,',
+  'grain texture, hand-drawn brush feel)? Do not decide either one for them and do not skip either question;',
+  'calling this tool with texture="want" and no textureMode is rejected on purpose.',
+  'STEP 2 - FOLLOW THE ANSWERS: if yes, generate TWO textures with whatever image capability you have',
   '(one dark, one light - a single dark image looks muddy under a light palette), save both locally,',
-  'then pass their paths as texturePath / texturePathLight with texture="want".',
-  'If the user says no, pass texture="no" and attach nothing.',
+  'then pass their paths as texturePath / texturePathLight with texture="want" and the material as textureMode.',
+  'If the user says no, pass texture="no", textureMode omitted, and attach nothing.',
   'House texture look: barely-there line work on a near-flat base - not a photograph, not busy.',
-  'Also ask which MATERIAL: a pure line-art SVG (stays sharp at any resolution, a few KB, exact stroke colours)',
-  'or a raster bitmap (paper grain, grain texture, hand-drawn brush feel). Pass the answer as textureMode.',
   'Raster must be at least 1600 px wide (3200x2000 is the calibrated size) - narrow ones are rejected because cover-scaling turns their grain into blurry blotches.',
   'SVG must be pure line art: needs a viewBox and must not contain script, foreignObject, event handlers, external references, embedded images or filters (64 KiB max).',
   'The result is NOT applied automatically: it is shown as a preview card in the chat,',
@@ -526,6 +527,14 @@ export function registerThemeTool(ctx, report, opts) {
         const texLight = decision === 'want' ? takeTexture(args && args.texturePathLight, 'texturePathLight') : null;
         // P1：用户选了哪一种，就得给哪一种。问了等于没问是最难查的一类"看起来都正常"。
         const mode = String((args && args.textureMode) || '').trim().toLowerCase();
+        // P1b（2026-11-29）：**没问材质就直接要底纹**必须在这里拦下来。
+        // 真机反馈：弹窗只问了「要不要底纹」，没问「矢量线稿还是位图」，用户因此不知道 SVG 还能用。
+        // 提示词里写了两次也没用 —— 模型跳过第二问时没有任何后果，所以这里让它有后果：
+        // 缺 textureMode（或显式传 "ask"）就报错，把「先问材质」变成硬约束。
+        if (decision === 'want' && (!mode || mode === 'ask')) {
+          throw new Error('要生成底纹就必须先问用户选哪种材质：纯线稿 SVG（任意分辨率都清晰、几 KB、描边颜色精确）还是位图质感（纸纹/颗粒/手绘笔触）。'
+            + '问完用 textureMode="vector"（或 "raster"）重试；用户说不要底纹就传 texture="no"。');
+        }
         if (mode === 'vector' || mode === 'raster') {
           for (const t of [texDark, texLight]) {
             if (!t) continue;

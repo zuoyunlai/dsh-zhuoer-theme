@@ -485,6 +485,7 @@
   "panel.pure.note": "关掉底纹、玻璃与品牌位，只留配色；某处看着不对时用它缩到最小面",
   "panel.pure.toggle": "开关",
   "panel.pure.toggleHint": "只留配色",
+  "panel.pure.offHint": "纯配色模式已开启：这些设置暂不生效",
   "panel.pure.onHint": "底纹、玻璃与品牌位的设置会在关闭后立即恢复",
   "panel.reset.exportAll": "先导出全部",
   "panel.io.backupHint": "这是整库备份：含全部偏好与自定义主题（锚点 + 底图本体）。导入会一并还原；文件可能较大。",

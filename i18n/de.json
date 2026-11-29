@@ -485,6 +485,7 @@
   "panel.pure.note": "Schaltet Textur, Glas und Markenzeichen aus und lässt nur die Farbpalette übrig; damit lässt sich bei Problemen auf das Minimum zurückgehen",
   "panel.pure.toggle": "Aktivieren",
   "panel.pure.toggleHint": "Nur Farbpalette",
+  "panel.pure.offHint": "Farbmodus aktiv: Diese Einstellungen sind inaktiv",
   "panel.pure.onHint": "Textur-, Glas- und Marken-Einstellungen gelten sofort wieder, sobald du das abschaltest",
   "panel.reset.exportAll": "Zuerst alles exportieren",
   "panel.io.backupHint": "Das ist eine Komplettsicherung: alle Einstellungen und eigenen Themen (Anker plus die Hintergrundbilder selbst). Der Import stellt alles wieder her; die Datei kann groß sein.",

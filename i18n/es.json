@@ -485,6 +485,7 @@
   "panel.pure.note": "Desactiva textura, cristal y marca y deja solo la paleta; úsalo para reducir al mínimo cuando algo se vea mal",
   "panel.pure.toggle": "Activar",
   "panel.pure.toggleHint": "Solo paleta",
+  "panel.pure.offHint": "Modo solo color activo: estos ajustes están inactivos",
   "panel.pure.onHint": "Los ajustes de textura, cristal y marca vuelven en cuanto lo desactives",
   "panel.reset.exportAll": "Exportar todo primero",
   "panel.io.backupHint": "Es una copia completa: todas las preferencias y temas personalizados (anclas y las imágenes de fondo). Al importar se restaura todo; el archivo puede ser grande.",
