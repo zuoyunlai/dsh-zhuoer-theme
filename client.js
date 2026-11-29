@@ -7653,9 +7653,16 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
   var surfTint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ')';
-  // 标签容器/滑块/按钮用更实的一档：它们面积小、紧邻摆放，底下照片亮度稍有差异时
-  // 两块之间就会显得「一个亮一个暗」（用户实测上下两组分段标签不一致）。小控件宁可实一点。
-  var tabAlpha = +Math.max(0.5, 1 - (1 - glassAlpha) * 0.45).toFixed(3);
+  // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
+  // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
+  // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
+  //
+  //   | 档位 | 系数 k（α = 1 − (1 − α_侧栏)×k） | 62% 时 | 适用 |
+  //   |------|-----------------------------------|--------|------|
+  //   | 大   | 1.00                              | 0.73   | 侧栏本体 |
+  //   | 中   | 1.15                              | 0.69   | 卡片、气泡、横幅、卡片眉头 |
+  //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
+  var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
   var surfRule = function (sel, alpha) {
     var a = (typeof alpha === 'number') ? alpha : cardAlpha;
     var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
@@ -7693,21 +7700,21 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 右侧栏快捷导航（dsh-rqn 插件的浮动工具条）：它把底色写成**内联**样式
       // `background: var(--dsw-alias-bg-base, #1b1c1f)`，所以只能覆盖那个变量本身（在元素作用域内），
       // 或者用 !important 压过内联——这里两者一起用：变量改成半透明，同时铺与视口对齐的底图。
-      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ') !important;}'
-      + surfRule('[class*="rqn-rail"]')
+      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + smallAlpha + ') !important;}'
+      + surfRule('[class*="rqn-rail"]', smallAlpha)
       // 分段标签（「任务 / 定时」这类）：容器 `_tabs_<hash>_<n>` + 选中滑块 `_indicator_<hash>_<n>`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
-      + surfRule('[class*="_tabs_"]', tabAlpha)
-      + surfRule('[class*="_indicator_"]', tabAlpha)
+      + surfRule('[class*="_tabs_"]', smallAlpha)
+      + surfRule('[class*="_indicator_"]', smallAlpha)
       // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
-      + surfRule('[class*="_tabs_"] [aria-selected="true"]', tabAlpha)
-      + surfRule('[class*="_tabs_"] button:hover', tabAlpha)
+      + surfRule('[class*="_tabs_"] [aria-selected="true"]', smallAlpha)
+      + surfRule('[class*="_tabs_"] button:hover', smallAlpha)
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
-      + surfRule('[class*="_newSession"]')
+      + surfRule('[class*="_newSession"]', smallAlpha)
       // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
-      + surfRule('[class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"]')
+      + surfRule('[class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"]', smallAlpha)
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
