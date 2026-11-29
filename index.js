@@ -901,13 +901,22 @@ export function apply(ctx, config) {
       }
 
       // 这一份会**覆盖** apply() 里那份：容易忘记同步字段。lastTheme 是读取方的唯一入口，必须两边都有。
+      // 2026-11-29 真机踩到：dataDir / profile / migratedFrom 三个诊断字段只在 apply() 那份写了，
+      // 到这里被覆盖成空 —— 而这三个字段恰恰是「镜像写到哪个目录」的唯一自报通道，
+      // 排查 P0 时最先要看的就是它们。所以两边都必须带。
       writeJson('plugin-status.json', {
         version: VERSION, phase: 'endpoint-mounted', at: new Date().toISOString(),
+        dataDir: dataDir,
+        profile: zrProfileName(import.meta.url, ctx),
+        migratedFrom: migratedFrom,
         lastTheme: path.join(dir(), 'last-theme.json'),
       });
     } catch (e) {
       writeJson('plugin-status.json', {
         version: VERSION, phase: 'endpoint-failed', error: String((e && e.message) || e), at: new Date().toISOString(),
+        dataDir: dataDir,
+        profile: zrProfileName(import.meta.url, ctx),
+        migratedFrom: migratedFrom,
       });
     }
   };

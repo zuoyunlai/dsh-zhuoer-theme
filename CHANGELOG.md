@@ -29,6 +29,17 @@ profile 里的插件目录是**指向工作区**的符号链接，`import.meta.u
 「符号链接安装 + 宿主 profileContext → 必须认出 profile」「两个 profile 目录必须不同」。
 **负向验证过**：把宿主真源短路掉，门立刻红（`profileContext.name 应优先于路径反推`）。
 
+**真机验收（2026-11-29 22:55，重启后）**：
+修复前（0.7.4，22:50 那次写入）pref 落 `~/.dsh/dsh-zhuoer-theme/`（全局）；
+修复后（0.7.5，22:55 那次写入）落 `~/.dsh/profiles/web/dsh-zhuoer-theme/`。
+两个 profile 在重启后各写了自己的 `plugin-status.json`（desktop 22:52:06Z / web 22:53:56Z，均 0.7.5）。
+
+> 验收时又抓到一处疏漏：`plugin-status.json` 由 `apply()` 与 `mount()` 各写一次，
+> 而 `dataDir` / `profile` / `migratedFrom` 只写在 `apply()` 那份，被 `mount()` 覆盖成空 ——
+> 偏偏这三个字段是「镜像写到哪个目录」的唯一自报通道。已修（两处都带），
+> `test-last-theme.mjs` 加断言钉住（带 profileContext 的假 ctx 真实驱动 apply，核对落盘），
+> 并把 `mount()` 那次的字段去掉做过负向验证（立刻红）。
+
 ### P1 字号并轨：两套真源合成一条链（真机 E1–E6）
 
 **原来错在哪**：宿主有**三角色**字号模型 `fontSizes{text, code, terminal}`，

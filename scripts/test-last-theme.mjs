@@ -126,7 +126,12 @@ process.env.DSH_HOME = home
 delete process.env.DSH_PROFILE
 const routes = []
 const fakeCtx = {
-  get: (n) => (n === 'webServer' ? { register: (def) => { routes.push(def); } } : null),
+  get: (n) => {
+    if (n === 'webServer') return { register: (def) => { routes.push(def); } }
+    // 宿主真源：profileContext（name + dir）。2026-11-29 真机 P0 之后它是第一优先。
+    if (n === 'profileContext') return { name: 'testprof', dir: path.join(home, 'profiles', 'testprof') }
+    return null
+  },
   // apply() 走的是 ctx.inject(['webServer'], cb) 这条路；effect 有的宿主才有。
   inject: (deps, cb) => cb({ get: fakeCtx.get }),
   effect: (fn) => fn(),
@@ -182,7 +187,7 @@ ok('POST 落盘 → GET 读回同一份（含 8 组锚点与采样标记）', ()
   }
   const posted = drive('POST', payload)
   assert.equal(posted.status, 200, '写盘应成功，实得 ' + posted.status + ' ' + posted.body)
-  const file = path.join(home, 'dsh-zhuoer-theme', 'last-theme.json')
+  const file = path.join(home, 'profiles', 'testprof', 'dsh-zhuoer-theme', 'last-theme.json')
   assert.ok(fs.existsSync(file), '应该落盘到 ' + file)
   assert.ok(!fs.existsSync(file + '.tmp'), '临时文件应被 rename 掉')
   const got = drive('GET')
@@ -196,7 +201,7 @@ ok('POST 落盘 → GET 读回同一份（含 8 组锚点与采样标记）', ()
 })
 
 ok('坏 body → 400 且不覆盖已落盘的那份', () => {
-  const before = fs.readFileSync(path.join(home, 'dsh-zhuoer-theme', 'last-theme.json'), 'utf8')
+  const before = fs.readFileSync(path.join(home, 'profiles', 'testprof', 'dsh-zhuoer-theme', 'last-theme.json'), 'utf8')
   const bad = fakeRes()
   const req = {
     method: 'POST',
@@ -208,7 +213,7 @@ ok('坏 body → 400 且不覆盖已落盘的那份', () => {
   finish()
   assert.equal(bad.status, 400)
   assert.equal(bad.body, '{"error":"bad-body"}')
-  const after = fs.readFileSync(path.join(home, 'dsh-zhuoer-theme', 'last-theme.json'), 'utf8')
+  const after = fs.readFileSync(path.join(home, 'profiles', 'testprof', 'dsh-zhuoer-theme', 'last-theme.json'), 'utf8')
   assert.equal(after, before, '坏请求不得覆盖上一份结论')
 })
 
@@ -217,5 +222,26 @@ ok('形状不合规 → 400 并指明原因', () => {
   assert.equal(res.status, 400)
   assert.equal(res.body, '{"error":"no-light"}')
 })
+
+// plugin-status.json 必须自报「数据目录落在哪、认出的 profile 是谁」。
+// 为什么专门钉这条（2026-11-29 真机 P0 验收时踩到）：
+//   这三个字段是排查「镜像写到哪个目录」的唯一自报通道，而 apply() 与 mount()
+//   会**各写一次** plugin-status.json —— 后写的那次把前一次的字段覆盖成空，
+//   于是文件里看着「version 对、路径对」，但 dataDir/profile 全空，排查时无从下手。
+//   所以：两处写入都必须带这些字段，这里按真实 apply() 的落盘结果核对。
+ok('plugin-status 自报 dataDir / profile（两处写入都要带）', () => {
+  const statusFile = path.join(home, 'profiles', 'testprof', 'dsh-zhuoer-theme', 'plugin-status.json')
+  assert.ok(fs.existsSync(statusFile), 'plugin-status.json 应该落在 profile 数据目录里：' + statusFile)
+  const st = JSON.parse(fs.readFileSync(statusFile, 'utf8'))
+  assert.equal(st.version, JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8')).version,
+    'plugin-status 的版本要与 package.json 一致，实得 ' + st.version)
+  assert.ok(st.dataDir, 'plugin-status 必须自报 dataDir（否则排查时看不出镜像写到哪个目录）')
+  assert.ok(String(st.dataDir).includes('testprof'),
+    'dataDir 应落在 testprof profile 下，实得 ' + st.dataDir)
+  assert.equal(st.profile, 'testprof', 'profile 应是宿主 profileContext 给的 testprof，实得 ' + st.profile)
+  assert.equal(st.phase, 'endpoint-mounted', '最终相位是 endpoint-mounted（mount 那次写入覆盖了 apply 那次）')
+  assert.ok(st.lastTheme, 'lastTheme 是读取方的唯一入口，必须存在')
+})
+
 console.log('')
 console.log('OK    生效色板：' + n + ' 例通过')
