@@ -21,13 +21,31 @@
  * 实测：桌面实例点一次字号档，pref.json 写进的是全局目录，profiles/desktop 与
  * profiles/web 两份都停在原地没动 —— 0.7.4 的 M2b 在开发态等于没做。
  * 所以本门现在必须钉住「符号链接安装也能推出 profile」。
+ *
+ * **2026-11-29 发版时补的平台无关修复**：本文件原来写死 `'C:/Users/tester/.dsh'`
+ * 作为假 HOME。Windows 上它是绝对路径，Linux 上 `'C:/...'` 却是**相对路径** ——
+ * `zrProfileDirFromContext` 里会 `path.resolve(dir)`，于是 CI（ubuntu）上
+ * `/home/runner/work/.../C:/Users/tester/...` 被拼到 cwd 上，断言红。
+ * 本门验的是「推导规则」，与盘符无关，所以改用 `os.tmpdir()` 构造平台无关路径。
+ * 教训：门禁在开发机全绿不等于在 CI 全绿，路径类的假数据必须用 path/os 构造。
  */
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { zrProfileName, zrDataDir, zrProfileFromContext, zrProfileFromEnv, zrResolveDataDir } from '../index.js';
 
-const HOME = 'C:/Users/tester/.dsh';
+// 平台无关的假 HOME（见文件头「平台无关修复」）。
+const HOME = path.join(os.tmpdir(), 'zr-profile-dir-test', '.dsh');
 const STATUS_DIR = 'dsh-zhuoer-theme';
+const PKG = 'dsh-zhuoer-theme';
+
+// 拼一个 HOME 下的路径；转成 file:// URL 时用 pathToFileURL（平台自适应）。
+const at = (...segs) => path.join(HOME, ...segs);
+const url = (p) => pathToFileURL(p).href;
+
+/** 一个「装在某 profile 里的插件入口」的 file URL */
+const entryIn = (profile) => url(at('profiles', profile, 'node_modules', PKG, 'index.js'));
 
 // 假的宿主 context：只有 profileContext 一个服务。
 // ctx.get('profileContext') 是宿主 context 上取服务的正规写法。
@@ -37,14 +55,14 @@ const fakeCtx = (name, dir) => ({
 
 // ① 宿主给的 profileContext.name —— 权威，且优先于一切
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/.dsh/profiles/web/node_modules/dsh-zhuoer-theme/index.js', fakeCtx('web')),
+  zrProfileName(entryIn('web'), fakeCtx('web')),
   'web',
   'profileContext.name 应优先于路径反推'
 );
 
 // ② 环境变量 DSH_PROFILE
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/.dsh/profiles/web/node_modules/dsh-zhuoer-theme/index.js', null, { DSH_PROFILE: 'web' }),
+  zrProfileName(entryIn('web'), null, { DSH_PROFILE: 'web' }),
   'web',
   'DSH_PROFILE 应被认作 profile 名'
 );
@@ -69,29 +87,32 @@ assert.equal(
 // （这台开发机就设着 DSH_PROFILE=desktop，会把 'web' 顶掉 —— 门禁自己被环境污染）。
 // 这条断言验的正是「只有路径这一条线索」时的行为。
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/.dsh/profiles/web/node_modules/dsh-zhuoer-theme/index.js', null, {}),
+  zrProfileName(entryIn('web'), null, {}),
   'web',
   'profile 目录下的插件应认出 profile=web'
 );
+// 裸路径（非 file:// URL）也要认 —— 调用方可能直接给原生路径。
+// 用 path.join 构造，这样在 Windows 上是反斜杠、Linux 上是斜杠，
+// 两边都走 zrProfileName 的 path.sep 分支（那才是真实输入形态）。
 assert.equal(
-  zrProfileName('C:/Users/tester/.dsh/profiles/desktop/node_modules/dsh-zhuoer-theme/client.js', null, {}),
+  zrProfileName(at('profiles', 'desktop', 'node_modules', PKG, 'client.js'), null, {}),
   'desktop',
-  'Windows 原生路径也应认得出'
+  '原生路径（平台分隔符）也应认得出'
 );
 
 // ④ 不在 profiles/ 下 → 空串（退回全局目录，不能瞎猜）
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/global/node_modules/dsh-zhuoer-theme/index.js', null, {}),
+  zrProfileName(url(at('global', 'node_modules', PKG, 'index.js')), null, {}),
   '',
   '全局安装不应被认成某个 profile'
 );
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/.dsh/profiles/web/other/thing.js', null, {}),
+  zrProfileName(url(at('profiles', 'web', 'other', 'thing.js')), null, {}),
   '',
   'node_modules 之外不认 profile'
 );
 assert.equal(
-  zrProfileName('file:///C:/Users/tester/.dsh/profiles/web/node_modules/dsh-zhuoer-theme/index.js'.replace('/profiles/web/', '/profiles/we!rd/'), null, {}),
+  zrProfileName(url(at('profiles', 'we!rd', 'node_modules', PKG, 'index.js')), null, {}),
   '',
   'profile 名含非法字符时拒绝（防路径穿越）'
 );
@@ -99,7 +120,7 @@ assert.equal(
 // ⑤ **真机 P0 的核心断言**：符号链接安装（开发态）也必须推出 profile。
 // 真实路径形如工作区目录，里面没有 node_modules 段 —— 路径反推必然失败，
 // 所以 profile 名只能来自宿主上下文或环境变量。
-const SYMLINK_REAL = 'file:///E:/Documents/deepseek-harness/default-workspace/dsh-zhuoer-theme/index.js';
+const SYMLINK_REAL = url(path.join(os.tmpdir(), 'zr-workspace', 'dsh-zhuoer-theme', 'index.js'));
 assert.equal(
   zrProfileName(SYMLINK_REAL, null, {}),
   '',
@@ -118,14 +139,14 @@ assert.equal(
 
 // ⑥ 宿主给的 profileContext.dir 最权威：直接用它拼数据目录
 assert.equal(
-  zrResolveDataDir(fakeCtx('desktop', 'C:/Users/tester/.dsh/profiles/desktop'), HOME, SYMLINK_REAL),
-  path.join('C:/Users/tester/.dsh/profiles/desktop', STATUS_DIR),
+  zrResolveDataDir(fakeCtx('desktop', at('profiles', 'desktop')), HOME, SYMLINK_REAL),
+  path.join(at('profiles', 'desktop'), STATUS_DIR),
   'profileContext.dir 应直接决定数据目录'
 );
 
 // ⑦ 认不出 profileContext.dir 时，退回 profile 名推导
 assert.equal(
-  zrResolveDataDir(fakeCtx('web', ''), HOME, 'file:///C:/x/node_modules/dsh-zhuoer-theme/index.js'),
+  zrResolveDataDir(fakeCtx('web', ''), HOME, SYMLINK_REAL),
   path.join(HOME, 'profiles', 'web', STATUS_DIR),
   '只有 profile 名时也要分目录'
 );
