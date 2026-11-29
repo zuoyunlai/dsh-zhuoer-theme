@@ -7545,6 +7545,9 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
   return GLASS_FLOOR_FALLBACK;
 }
 
+// markdown 容器的选择器前缀（bgCssFor 与 markdown 样式两处共用，改一处即可）。
+var ZR_MDC = 'html body [class*="_markdown_"]';
+
 function bgCssFor(o) {  var bgUrl = o.bgUrl;
   if (!bgUrl) return '';
   var bgOpacity = o.bgOpacity;
@@ -7663,6 +7666,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 中   | 1.15                              | 0.69   | 卡片、气泡、横幅、卡片眉头 |
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
   var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
+  // 斑马纹比小控件更透一档：它是「条纹」不是「面」，要能看见底图、又要能与奇数行区分。
+  var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
   // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
   // （用户实测「底色无变化」）。这里在玻璃面上再叠一层品牌色微染（brand 16%），
   // 让选中块自己亮起来——继承我们既有的「选中用品牌色」语义，而不是引入新色。
@@ -7734,6 +7739,13 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // `html [class*="_tabs_"]`（0,1,1），我们的声明整条没生效。加上包裹层前缀凑到 (0,2,1) 才压得住。
       // 另外：它自带的 0.863 叠在侧栏 0.73 上复合 ≈0.965，看起来就是实底，这也是「没透」的算术原因。
       + surfRule('[class*="shell-tabs-wrap"] [class*="_tabs_"]', smallAlpha)
+      // markdown 表格斑马纹：宿主/我们的基础规则把它刷成 var(--dsw-alias-bg-layer-1)，
+      // 玻璃模式下那只是「半透明色叠在蒙层上」，看着仍是实底。这里让偶数行也自铺对齐底图，
+      // 并给一个更低的下限 alpha（条纹要能看见，又不能盖住底图）。
+      + ZR_MDC + ' tbody tr:nth-child(even){background-color:transparent !important;'
+        + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
+        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}'
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]', smallAlpha)
@@ -8595,7 +8607,7 @@ function applyTokens(theme, pref) {
         // 这四处正是「看起来糙」的主要来源，而它们都可以只用**主题 token** 覆盖——
         // 颜色全部取自主题（border-l1/l2、bg-layer-1、brand-primary），
         // 所以明暗两档天然正确，不需要像上一版那样按明暗挑静态色档位。
-        var MDC = 'html body [class*="_markdown_"]';
+        var MDC = ZR_MDC;
         var mdFine = '';
         if (pref.mdHeadSize === 'compact' || pref.mdHeadSize === 'clear') {
           // 标题字号策略。特异性 html body [class*="_markdown_"] hN = (0,1,3)，
