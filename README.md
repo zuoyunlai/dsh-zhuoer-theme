@@ -88,6 +88,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | 照片不透明度限幅 | **自定义照片**（不是内置线稿）按 64×64 采样估算「叠上去后文字还能不能读」，把不透明度压到安全上限（**最高 0.7**）：允许最多 **12%** 采样像素略低于 4.5:1，但最差像素**不得低于 3:1**；上限**逐图、逐模式**各算一次（浅色主题要亮图、深色主题要暗图），面板写「满格 = XX% 不透明度（已按对比度限制）」。内置线稿是透明线条、实测不构成缺陷源，不触发限幅 |
 | 插件页图标 | 根目录 `icon.svg` + `package.json` 的 `"icon"`；设置 → 插件 列表里显示深灰底红 Z（与市场卡片同源） |
 | 设置页图标 | 向 `settings.section.icon` 槽注册贡献，设置页左侧「Zhuoer 主题」那一行显示同一枚红 Z（`register()` 上的 `icon` 字段无效，别用错机制） |
+| 插件页设置入口 | 向 `plugins.bundle.config` 槽注册贡献（keyed slot，`key` = 包名 `dsh-zhuoer-theme`）：**插件详情页**出现当前配色摘要，`view='page'` 时渲染与设置页同一个面板（两处读同一份 pref，改一处另一处跟着变） |
 | 市场图标 | `assets/icon-180.png`（180×180，由 `assets/logo/zhuoer.svg` 栅格化），用于插件市场卡片 |
 | 品牌位 | 替换左上角 deepseek HARNESS 徽标；默认关闭。开启后默认用主题自带 logo（红色 Z 方形标），上传图片则覆盖它（压到最长边 512px） |
 | 字号 | 90 / 100 / 110 / 125 / 140 五档，**放大界面文字与对话正文**（三条文字通路：`--dsw-font-*` 换算、`--dsh-content-font-*` 赋值、构建期抽出的宿主类名表）。不注入任何几何缩放——`body{zoom}` 会让宿主侧栏拖拽的坐标对账失效（实测「点不中把手、拖的却是中栏」），该写法已被门禁禁止 |
@@ -311,6 +312,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:themes` | 内联副本与真源逐 token 相等、两档 token 集合齐全、对比度达标 |
 | `verify:host` | 宿主选择器与契约对账，另查两类「静默失效」：契约登记的 id 片段是否还在代码里、`package.json` 的插件图标三件套（`icon` / `files` / `exports`）是否齐全 |
 | `verify:drift` | **宿主漂移门**：把契约里 23 个类名片段 + 1 个 id 片段对**本机 `app.asar`** 做子串匹配（DSH 用 `class*=`，必须子串）。基线外缺失即红——DSH 给类名改名时，那一片样式会**静默消失**（不报错、界面只是少一块），`verify:host` 两边名字都在、查不出这个。没有本机宿主时 SKIP（CI 正常），`--asar <path>` 指定其他安装 |
+| `verify:host-fixture` | **宿主夹具门**（手动，**不在 `verify:all`**）：用 CDP 在真机 DOM 上断言主题强依赖的 6 条关键类名片段还在，并统计其余片段与属性的命中数。先断言 `data-zr-base` 已挂载——在没有装本插件的 profile 上跑会**假绿**（宿主类名自始至终都在）。要找的不一致是「`asar` 里还有、渲染出来没有」。零 npm 依赖（Node 内置 WebSocket）；没有 `--url` 时 SKIP 退出 0，用法见 `docs/backlog.md` 第 8 条 |
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |
 | `verify:keys` | **词典门**（静态）：源码里 `t('…')` 用到的键必须在 zh/en 都存在，且同名键占位符集合一致；缺键或 `{n}`/`{count}` 不一致即红。审的是「渲染不到」的文案（抽屉、错误、ARIA） |
@@ -452,7 +454,7 @@ gh release view v<version> -R zuoyunlai/dsh-zhuoer-theme --json isDraft --jq .is
 - **像素读数依赖截图状态**：`analyze-pixels` 的输入是某一次真机渲染，换 DSH 版本、换主题、
   换缩放都会变；它报的是「那一刻实测」，不能被当成恒定契约。
 - **主题名已本地化**（2026-11-28 起，取代决策 A1）：12 套内置主题的名字按色调氛围重新起过，并在 8 种语言里各给译名；风格预设名仍不译。改名的原则是「名字描述色温与光线」，不是描述隐喻。
-- **DSH 升级可能打破契约**：类名子串与属性名不是公开 API。`verify:host` 只对账「代码用了什么 ↔ 契约登记了什么」；`verify:drift` 补上了「这个名字在**本机宿主里还存不存在**」（对本机 `app.asar` 做子串匹配）。仍然判不了的是**语义**——名字还在、但那块 DOM 已经不做原来那件事，这条只能真机验。
+- **DSH 升级可能打破契约**：类名子串与属性名不是公开 API。`verify:host` 只对账「代码用了什么 ↔ 契约登记了什么」；`verify:drift` 补上了「这个名字在**本机宿主里还存不存在**」（对本机 `app.asar` 做子串匹配）。这两条都判不了**语义**——名字还在、但那块 DOM 已经不做原来那件事。`verify:host-fixture` 补上了其中一部分：它用 CDP 载入真实页面，断言强依赖出现在**渲染后的 DOM** 里，而不只是躺在 bundle 里。
 - **设置页分区图标走槽、不走字段**：在 `settings.section` 注册对象上写 `icon` 字段无效（0.6.2 实测被丢弃，显示内置齿轮）；正确做法是往 `settings.section.icon` 槽注册，且注册 `id` 必须等于分区 `id`，宿主按 `{ size, active }` 调用它（0.6.6 起自带红 Z）。三件事——`package.json` 的 `icon`、槽贡献、注册字段——互不通用，证据都在 `contracts/host-contract.json` 的 `positives` / `negatives` 里。
 
 ## 隐私

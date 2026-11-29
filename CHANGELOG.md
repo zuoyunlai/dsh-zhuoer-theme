@@ -2,6 +2,62 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.4（未发布）· 借鉴 dsh-liang-skin 的三处工程改进
+
+参照物：`@leon___/dsh-client-liang-intensity-skin` 0.1.21。评估全文见
+[`docs/report-liang-borrowing-2026-11-29.md`](docs/report-liang-borrowing-2026-11-29.md)——那里同时写了
+**哪些不抄**（滑块绑推理等级、人物序列图、粒子、自更新），别只看这三条。
+
+### 插件详情页有了设置入口（`plugins.bundle.config`）
+
+之前只往 `settings.section` 注册，所以设置页左侧能找到「Zhuoer 主题」，但从
+「设置 → 插件 → 卓尔主题」点进**插件详情页时没有设置入口**——而 `settings.section.icon` 早就注册了，
+图标有、入口没有，属于半边实现。
+
+现按宿主 live slot 契约补第二个入口：keyed slot、`key` = bundle 包名 `dsh-zhuoer-theme`；
+`view='summary'` 渲染一行「卓尔主题 · 当前配色」，`view='page'` 复用设置页**同一个**面板。
+两处读同一份 pref，写路径都走 `emitChange`，所以不存在两份互相看不见的状态。
+
+`smoke-panel` 增加断言（注册存在 / key 正确 / 两态都能渲染 / page 里确实出现 SkinSettings）。
+负向验证过：把注册名写错一个字母，门立刻报「没有注册 plugins.bundle.config」。
+
+### 资源响应补 ETag / 304 / HEAD
+
+字体与 logo 原本是 `max-age=31536000`（一年）强缓存，而资源文件名**不带内容指纹**：哪天换一次
+同名字体，老用户一年内拿到的仍是旧文件，且浏览器连 `If-None-Match` 都不会发——没有任何补救手段。
+
+现在每条资源响应带弱 ETag（尺寸 + mtime），命中就 304；`max-age` 只当「多久问一次」，
+字体/logo 降到 86400 并加 `must-revalidate`；HEAD 只回头不读文件（底图与字体都在 MiB 量级）。
+
+`assetEtag` / `assetResponse` 抽成导出纯函数，新增 `scripts/test-asset-etag.mjs`（13 项断言）。
+负向验证过：把 304 改成永远 200，4 条断言变红——这种门不做负向验证等于没有。
+
+**没有做的**：Range / 206。本仓最大资源 3 MiB 级，收益不抵复杂度。
+
+### 宿主选择器规则入契约，`verify:host` 打印结构锚点占比
+
+规则写进 `contracts/host-contract.json` 的 `selectorPolicy`：新选择器能写 `[data-*]` / `role` /
+`aria-*` / `:has()` 就不写 `[class*=]`，类名必须并联结构兜底。放契约不放散文（backlog 开头自己就写着
+「散文最不可靠」）。`verify:host` 汇总行新增「结构锚点占比 N%」，只打印不进 exit code。当前 **31%**（16/52）。
+
+### 宿主夹具门：在真机 DOM 上验「锚点还在」（`verify:host-fixture`）
+
+`verify:host` 对账的是「代码用了什么 ↔ 契约登记了什么」，`verify:drift` 对账「这个名字在 asar 里还有没有」。
+两条都回答不了「渲染出来的 DOM 里到底有没有」——类名可能挂在别的组件上，也可能被条件渲染挡住。
+而这两条查不出的那种失效**不报错**，界面上只是少一块。
+
+新增 `scripts/verify-host-fixture.mjs`：CDP + Node 内置 `WebSocket`（**零 npm 依赖**，不引 playwright）。
+新开一个 target 载入 `dsh web --port 3099` 打印的带 token URL，等主题注入后统计 36 条类名片段与
+16 条属性的命中，并断言 6 条关键锚点（`_frame` / `_centerCol` / `_mainPanel` / `_root` /
+`sidebarCol` / `composerHero`）全部命中。
+
+**先断言 `data-zr-base`**：在没有装本插件的 profile 上，宿主类名自始至终都在，不先卡这一条就会假绿。
+这条前置检查是整个门的前提。
+
+不进 `verify:all`（它要一台装着宿主的机器）；没有 `--url` 时 SKIP、退出 0。负向验证过：
+`--selfcheck` 往判红集塞一条必然不存在的片段，退出码 1。真机基线（空态页）：12/36 片段、
+7/16 属性命中，关键 6 条全中——这个数字随页面状态变，只作参照，别当进度指标。
+
 ## 0.7.3（2026-11-29 发布）· 空对话态的底部渐变
 
 ### 照片限幅：从「绝对最差像素」改成「p95 + 硬地板」
