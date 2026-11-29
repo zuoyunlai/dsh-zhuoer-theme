@@ -7623,8 +7623,6 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    `html ` 前缀与后面的 ` [class*="_root"]` 都只作用到最后一段，等于没生效。
   var sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
   var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
-  // floor=1 是「这张图太小、整窗铺必糊」的信号（见 zrGlassFloorFor）：退回原实现，滑块不生效。
-  if (floor >= 0.99) return mainRules(mainSel);
   var glassAlpha = +(1 - (glass / 100) * (1 - floor)).toFixed(2);
   var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
@@ -7635,27 +7633,25 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 那一万多像素高的容器一 cover 就是「无限放大 + 色块 + 和侧栏错位」。
   // 按 skins ADR-0009 的结构化锚定：直接子元素里有 sidebarCol 的才是 AppFrame。
   var appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
-  // 内容面的半透明：滑块不只作用于侧栏，也按「越靠前越实」的 k 值带着 T1/T2 两层走
-  // （卡片与卡片内分段）。α_i = 1 − (1 − α_侧栏) × k_i：
-  //   k=0.55 → 62% 时 T1=0.85；k=0.35 → T2=0.91。浮层/菜单/代码块/输入框一律不动。
+  // 内容面的半透明：滑块不只作用于侧栏，内容面也按面积分档跟着透（档位表见下方）。
+  // 浮层 / 菜单 / 代码块 / 输入框一律不动。
   // 滑块 0 时根本不走这条分支（早返回原实现），所以「不透明 = 原先效果」是代码级保证。
   var layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
   var layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
   var layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
   var layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
-  // 卡片再透一档：宿主的气泡/卡片并不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
-  // 卡片取 k=1.15（比侧栏更透，好让底纹从卡片里透出来），气泡保持实底——长文阅读优先。
+  // 卡片/气泡：宿主这两个面不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
   var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
-  // 侧栏的悬停/选中态确实读这两个令牌（实测选中行 = --dsw-alias-interactive-bg-hover #271f1c，
+  // 小面积控件的 α（面积越小越实）。hover/active 令牌、标签、按钮、会话行、右栏工具条都用这一档。
+  var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);  // 侧栏的悬停/选中态确实读这两个令牌（实测选中行 = --dsw-alias-interactive-bg-hover #271f1c，
   // 悬停态同源），所以直接把它们也换成带 α 的 rgba；「新会话」按钮不读令牌，单独按元素处理。
   var hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
   var activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
   var hoverCss = (hoverRgb && activeRgb)
-    ? '--dsw-alias-interactive-bg-hover:rgba(' + hoverRgb[0] + ',' + hoverRgb[1] + ',' + hoverRgb[2] + ',' + cardAlpha + ') !important;'
-      + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + cardAlpha + ') !important;'
+    ? '--dsw-alias-interactive-bg-hover:rgba(' + hoverRgb[0] + ',' + hoverRgb[1] + ',' + hoverRgb[2] + ',' + smallAlpha + ') !important;'
+      + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + smallAlpha + ') !important;'
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
-  var surfTint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + cardAlpha + ')';
   // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
   // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
   // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
@@ -7665,7 +7661,6 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 大   | 1.00                              | 0.73   | 侧栏本体 |
   //   | 中   | 1.15                              | 0.69   | 卡片、气泡、横幅、卡片眉头 |
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
-  var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
   // 斑马纹比小控件更透一档：它是「条纹」不是「面」，要能看见底图、又要能与奇数行区分。
   var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
   // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
@@ -7704,6 +7699,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 所以让每个面自己铺一张**与视口对齐的固定图**，再压一层半透明底色：
       //   linear-gradient(底色@α) 叠在 url(图) 上，attachment:fixed 保证与整窗图同一取景，接缝不错位。
       + surfRule('[class*="_card"]:not([data-composer-seat] *)')
+
       + surfRule('[class*="_bubble"]')
       + surfRule('[class*="bannerWrap"]')
       // 卡片眉头：真机 DOM 是 `_bannerWrap_<hash>_<n> > div._header_<hash>_<n>[data-code-block-banner="true"]`，
@@ -7750,7 +7746,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]', smallAlpha)
       // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
-      + surfRule('[class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"]', smallAlpha)
+      + surfRule(':is([class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"])', smallAlpha)
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
