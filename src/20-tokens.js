@@ -918,7 +918,13 @@ function applyTokens(theme, pref) {
       const themeBgFor = function () {
         return (scheme === 'light' ? (BG_SOFT[effTheme] || BG[effTheme]) : BG[effTheme]) || '';
       };
-      if (specBg && specBg.source) {
+      // ⚠️ 顺序有意义：**面板里明确选了「自定义图片」时，它优先于主题自带的底图**。
+      // 以前是主题自带 bg 无条件优先，于是「给自定义主题选了一张面板图片却什么都不发生」（用户报的 bug）。
+      // 反过来不成立：面板留在 none/theme 时仍按主题自带的来，避免把已有自定义主题的图弄丢。
+      if (pref.bgSource === 'image' && pref.bgImage) {
+        bgUrl = pref.bgImage;
+        bgKind = 'photo';
+      } else if (specBg && specBg.source) {
         if (typeof specBg.opacity === 'number') bgOpacity = specBg.opacity;
         if (specBg.style) bgStyle = specBg.style;
         if (specBg.source === 'theme') bgUrl = themeBgFor();
@@ -976,10 +982,8 @@ function applyTokens(theme, pref) {
         // 于是内置线稿被自己的照片限幅压到 0.25 —— 滑块拉到 100% 也只有 25%，
         // 而且 alpha 越高这个上限越紧（实测 0.29 → 0.25），看起来就像「滑块失效」。
         bgKind = 'texture';
-      } else if (pref.bgSource === 'image' && pref.bgImage) {
-        bgUrl = pref.bgImage;
-        bgKind = 'photo';
       }
+
       if (bgUrl) {
         // 主栏内层（_root）用 bg-base 填空，若它不透明就会把容器上的底图完全盖住。
         // 所以 bg-base 必须保持半透明；左栏用 bg-layer 系列，仍是实色，对比不受影响。
