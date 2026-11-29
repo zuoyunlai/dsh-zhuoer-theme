@@ -1110,7 +1110,24 @@ function applyTokens(theme, pref) {
         const photoCap = zrPhotoCapFor(bgUrl, tokens['--dsw-alias-label-primary'], tokens['--dsw-alias-bg-base'], bgKind);
         currentPhotoCap = photoCap;
         const glassFloor = zrGlassFloorFor(bgUrl, tokens['--dsw-alias-label-primary'], tokens['--dsw-alias-bg-base'], bgKind);
-        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        // 诊断口径：把这一步的**真实输入与结果**写进 <html data-zr-glass="…">，Console 里 getAttribute 就能看到。
+        // 加它是因为一次「面板显示 54% 但按体面 token 复算应为 60%」的排查里，两者其实读的不是同一组颜色
+        // （宿主管会用 [style*="--dsw-"] 规则重刷 body 上的 token），没有这组真值只能靠猜。
+        try {
+          document.documentElement.setAttribute('data-zr-glass', JSON.stringify({
+            photoCap: photoCap,
+            imgOpacity: +(bgOpacity * Math.min(PHOTO_CAP_MAX, photoCap)).toFixed(3),
+            textHex: tokens['--dsw-alias-label-primary'],
+            baseHex: tokens['--dsw-alias-bg-base'],
+            kind: bgKind,
+            bgSource: pref.bgSource,
+            glass: pref.sidebarGlass,
+            glassFloor: glassFloor,
+            scheme: scheme,
+            theme: pref.theme,
+            bgLen: (bgUrl || '').length,
+          }));
+        } catch (e) { /* ignore */ }        const bgCss = bgCssFor({ photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');

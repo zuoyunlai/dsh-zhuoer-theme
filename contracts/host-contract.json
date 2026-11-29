@@ -299,6 +299,11 @@
         "attribute": "data-rightbar-col",
         "usedFor": "TODO 补语义：用在哪",
         "breaksIfMissing": "TODO 补语义：失效后果"
+      },
+      {
+        "attribute": "data-zr-glass",
+        "usedFor": "自建诊断标记：把照片限幅求解的输入与结果（cap / textHex / baseHex / kind / glassFloor）写到 <html> 属性上，Console 可直接读",
+        "breaksIfMissing": "只是排查口径丢失，界面无影响"
       }
     ]
   },
