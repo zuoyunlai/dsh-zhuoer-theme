@@ -381,6 +381,42 @@ try {
   process.exit(1)
 }
 
+// 插件详情页入口（plugins.bundle.config）：宿主以 view='summary' / 'page' 两种形态
+// 调同一个注册函数。少注册、key 写错、或其中一态渲染炸了，用户看到的是「插件页
+// 没有设置入口」而不是报错，这条只有门能守住。
+try {
+  const bundle = captured.find((c) => c && c.spec && c.spec.name === 'plugins.bundle.config')
+  if (!bundle) throw new Error('没有注册 plugins.bundle.config（插件详情页会没有设置入口）')
+  if (bundle.spec.key !== 'dsh-zhuoer-theme') {
+    throw new Error('注册 key 不是 bundle 包名：' + JSON.stringify(bundle.spec.key))
+  }
+  const flatten = (n, out) => {
+    if (n === null || n === undefined || n === false || n === true) return out
+    if (Array.isArray(n)) { for (const c of n) flatten(c, out); return out }
+    if (typeof n === 'string' || typeof n === 'number') { out.push(String(n)); return out }
+    if (!n || !n.$$el) return out
+    if (n.children) for (const c of n.children) flatten(c, out)
+    return out
+  }
+  hookReset()
+  const summaryText = flatten(bundle.render({ view: 'summary' }), []).join('').trim()
+  if (!summaryText) throw new Error('view=summary 渲染出空文本（摘要那一格会一片空白）')
+  if (!/卓尔|Zhuoer|主题/i.test(summaryText)) {
+    throw new Error('view=summary 的文本不像主题摘要：' + JSON.stringify(summaryText.slice(0, 80)))
+  }
+  hookReset()
+  const pageNode = bundle.render({ view: 'page' })
+  const before = names.length
+  walk(pageNode, 0)
+  if (names.length === before) throw new Error('view=page 里没有任何组件被渲染（应包含 SkinSettings）')
+  if (!names.slice(before).some((n) => /SkinSettings/.test(n))) {
+    throw new Error('view=page 没有渲染出 SkinSettings（只渲染了：' + names.slice(before).join(', ') + '）')
+  }
+} catch (e) {
+  console.error('FAIL  插件详情页入口：' + (e && e.message))
+  process.exit(1)
+}
+
 if (!names.some((n) => /SkinSettings/.test(n))) {
   console.error('FAIL  SkinSettings 没有被真正渲染（只渲染了：' + names.join(', ') + '）——冒烟门形同虚设')
   process.exit(1)

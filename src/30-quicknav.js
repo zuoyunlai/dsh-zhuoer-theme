@@ -1226,8 +1226,46 @@
               });
             });
           });
+
+          // 主题显示名：内置主题在 THEMES 里存的是 '@theme.<key>'（由词典渲染），
+          // 自定义主题存的是用户起的名字。插件页摘要与设置页共用这一个口径 ——
+          // 两处各写一份（themeLabelOf 在面板里）迟早会漂。
+          function zrThemeNameOf(id) {
+            try {
+              if (!id) return '';
+              var pref = readPref();
+              var list = (pref && pref.customThemes) || [];
+              for (var i = 0; i < list.length; i++) {
+                if (list[i] && list[i].id === id) return list[i].label || id;
+              }
+              var def = THEMES[id];
+              var raw = String((def && def.label) || id);
+              return raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
+            } catch (e) { return ''; }
+          }
+
+          // 插件详情页的配置入口。
+          // 契约（以宿主 live slot 为准）：keyed slot，注册时必填 key = bundle 的包名，
+          // 宿主渲染在「插件页描述与 rows 之间」，且只在该页 view='page' 时才渲染表单；
+          // view='summary' 是那一格的一行摘要。两态由同一个注册函数分派。
+          // summary 只放一行字：把整个面板塞进去会和设置页那份抢同一块区域。
+          ctx.slots.inject('plugins.bundle.config', function () {
+            return ctx.slots.register({
+              name: 'plugins.bundle.config',
+              key: 'dsh-zhuoer-theme',
+            }, function (props) {
+              var view = (props && props.view) || 'page';
+              if (view === 'summary') {
+                var name = zrThemeNameOf((readPref() || {}).theme);
+                return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
+              }
+              // page：复用设置页的同一个面板。两处读同一份 pref，写路径都会 emitChange，
+              // 所以一边改了另一边会跟着重渲染，不存在两份独立状态。
+              return h(PanelBoundary, null, h(SkinSettings, props));
+            });
+          });
         } catch (e) {
-          try { console.warn('[zhuoer-theme] 设置页注册失败', (e && e.message) || e); } catch (e2) { /* ignore */ }
+          try { console.warn('[zhuoer-theme] 设置页 / 插件页入口注册失败', (e && e.message) || e); } catch (e2) { /* ignore */ }
         }
       },
     };
