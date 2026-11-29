@@ -218,6 +218,38 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return next;
     }
 
+    // ---- 按时段自动换主题（2026-11-29）----
+    // 三段固定边界（6 / 12 / 18 点），只认内置主题：
+    // ① 自定义主题可能带底图，切换时 IndexedDB 异步读会先空一帧；
+    // ② 自定义主题可能被用户删掉，轮换到已删 id 会静默回退到默认主题。
+    // 两种都是「看着像坏了、但没有任何地方能报错」的情形，不值得为多几套配色去踩。
+    // 边界不暴露给用户：三个下拉已经够表达意图，多两个时间输入框只是多两处能填错的地方。
+    // #region autoslot
+    const AUTO_SLOT_FALLBACK = ['zhuoer', 'tide', 'manuscript'];
+    const AUTO_SLOT_HOURS = [6, 12, 18];   // 左闭右开：[6,12) 晨 / [12,18) 昼 / 其余 夜
+    function zrAutoSlotAt(hour) {
+      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
+      if (h >= AUTO_SLOT_HOURS[0] && h < AUTO_SLOT_HOURS[1]) return 0;
+      if (h >= AUTO_SLOT_HOURS[1] && h < AUTO_SLOT_HOURS[2]) return 1;
+      return 2;
+    }
+    function zrAutoSlots(raw) {
+      const out = AUTO_SLOT_FALLBACK.slice();
+      if (!Array.isArray(raw)) return out;
+      for (let i = 0; i < out.length; i++) {
+        const id = raw[i];
+        if (typeof id === 'string' && THEME_IDS.indexOf(id) !== -1) out[i] = id;
+      }
+      return out;
+    }
+    function zrAutoThemeFor(pref, hour) {
+      if (!pref || pref.autoTheme !== true) return '';
+      const slots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
+      const id = slots[zrAutoSlotAt(hour)];
+      return typeof id === 'string' ? id : '';
+    }
+    // #endregion autoslot
+
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
     // 而 writePref 又把 readPref() 的结果写回 localStorage —— 于是「一次 JSON 解析失败
     // + 任意一次设置写入」= 全部偏好被默认值覆盖（实测）。
@@ -229,6 +261,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
+        autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(),
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -310,6 +343,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 开启且已有图时，客户端把 svg 内部置透明、在 <svg> 盒子上铺这张图。
           brandLogo: p.brandLogo === true,
           brandImage: typeof p.brandImage === 'string' && p.brandImage.indexOf('data:image/') === 0 ? p.brandImage : '',
+          // 按时段自动换主题：默认关（新增能力默认关，不改变既有观感）。autoSlots 只接受内置 id。
+          autoTheme: p.autoTheme === true,
+          autoSlots: zrAutoSlots(p.autoSlots),
         };
       } catch (e) {
         return defaultPref();

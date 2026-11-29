@@ -915,6 +915,18 @@
       // 所有写入走同一个口子：先落 localStorage，再刷新本地 state，再通知 apply()
       // 重算 token —— 少一步界面就和存储不同步。
       const set = function (patch) { writePref(patch); setPref(readPref()); emitChange(); };
+      // 按时段自动换主题：三个下拉只列内置主题（理由见 10-themes 的 AUTO_SLOT_FALLBACK 注释）。
+      const autoSlots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
+      const autoThemeOptions = function () {
+        return THEME_IDS.map(function (id) {
+          return [id, themeLabelOf((THEMES[id] && THEMES[id].label) || id)];
+        });
+      };
+      const setAutoSlot = function (index, id) {
+        const next = autoSlots.slice();
+        next[index] = id;
+        set({ autoSlots: next });
+      };
       // 对话宽度输入框：空 = 自适应（存 0），否则夹到宿主的 [640, 1600] 区间。
       // 边打字边裁剪会把「8」立刻变成「640」，所以只在失焦/回车时提交。
       const commitChatWidth = function (raw) {
@@ -1421,6 +1433,42 @@
               )
             ),
             bgOn ? null : h('div', { className: 'zp-hint' }, t('panel.bg.offHint'))
+          ),
+
+          // 按时段自动换主题：三段固定边界（6 / 12 / 18），只换色相不换明暗——
+          // 明暗由宿主偏好决定，轮换去改它会变成「主题偷偷改了你的外观设置」。
+          h(PrefGroup, { title: t('panel.auto.title'), note: t('panel.auto.note') },
+            h(Row, { label: t('panel.auto.toggle') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.autoTheme === true,
+                  onChange: function (ev) { set({ autoTheme: Boolean(ev.target.checked) }); },
+                }),
+                t('panel.auto.toggleHint')
+              )
+            ),
+            h('div', { className: 'zp-grp-b' },
+              // 三个下拉分开写而不是 map：键必须写成字面量，静态门（verify:keys）才看得见
+              // 它们被用到；写成 t(数组[i]) 会让这三个键变成「词典里没用到的键」。
+              h(Row, { label: t('panel.auto.morning') },
+                h(Select, {
+                  label: t('panel.auto.morning'), value: autoSlots[0] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(0, v); },
+                })
+              ),
+              h(Row, { label: t('panel.auto.day') },
+                h(Select, {
+                  label: t('panel.auto.day'), value: autoSlots[1] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(1, v); },
+                })
+              ),
+              h(Row, { label: t('panel.auto.night') },
+                h(Select, {
+                  label: t('panel.auto.night'), value: autoSlots[2] || '', noEmpty: true,
+                  options: autoThemeOptions(), onChange: function (v) { setAutoSlot(2, v); },
+                })
+              )
+            )
           ),
 
           h(PrefGroup, { title: t('panel.brand.title'), note: t('panel.brand.note') },

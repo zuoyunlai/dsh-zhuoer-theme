@@ -80,6 +80,11 @@ const win = {
   addEventListener() {}, removeEventListener() {},
   setTimeout: (fn) => { try { if (typeof fn === 'function') fn() } catch (e) { /* ignore */ } return 1 },
   clearTimeout() {},
+  // setInterval 不能学 setTimeout 那样「立刻执行」：apply 里挂了 60s 的时段轮询，
+  // 立即执行一次只是多跑一遍，但如果调用方在回调里再挂 interval 就会无限递归。
+  // 这里只登记、不触发；需要验定时器行为的用显式调用（见 scripts/test-autoslot.mjs）。
+  setInterval: () => 1,
+  clearInterval() {},
   requestAnimationFrame: () => 1,
   cancelAnimationFrame() {},
   MutationObserver: class { observe() {} disconnect() {} },
