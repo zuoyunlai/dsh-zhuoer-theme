@@ -550,6 +550,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 所以只改 `_tabs_` 时上面那组仍然是实底——用户实拍里上下两组不一致就是这个。
       + surfRule('[class*="shell-tabs-wrap"]', smallAlpha)
       + surfRule('[class*="shell-segmented"]', smallAlpha)
+      // 真机 dump 定案：包裹层已被我们改成透明+底图，但内层 `_tabs_...dsh-st-shell-segmented-tabs`
+      // 仍报 rgba(26,21,36,0.863)、且没有 background-image —— 说明插件的规则特异性高于我们的
+      // `html [class*="_tabs_"]`（0,1,1），我们的声明整条没生效。加上包裹层前缀凑到 (0,2,1) 才压得住。
+      // 另外：它自带的 0.863 叠在侧栏 0.73 上复合 ≈0.965，看起来就是实底，这也是「没透」的算术原因。
+      + surfRule('[class*="shell-tabs-wrap"] [class*="_tabs_"]', smallAlpha)
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]', smallAlpha)
