@@ -278,57 +278,17 @@ To add a string: put it in both dictionaries, call `t('panel.xxx')`, then run `n
 
 ## Development
 
-### Previewing local changes without switching install mode
-
-A profile plugin has two mutually exclusive install shapes: `link:` (a symlink to your source tree - instant on restart, but **it cannot be updated from the market**) and the registry version (market updates work, source edits do not). `dev:sync` takes a third path - **keep the registry install and push the build output into the installed copy**:
+Edit `src/` only: `client.js` is a build artifact (`npm run build` concatenates 14 shards, and `verify:build` byte-compares the result). The single source of truth for theme colours is `themes.mjs`; `THEMES` / `SHADOWS` in `src/10-themes.js` are generated from it — **change `themes.mjs`, not the copy**, and `npm run check:themes` will catch a copy that drifted.
 
 ```sh
-npm run dev:sync              # build and **preview** the files it would write (writes nothing)
-npm run dev:sync -- --apply    # actually copy client.js / index.js / cordis.patch.yml / icon.svg / locale / assets
-npm run dev:sync -- --watch    # same, plus watch src/ and build.mjs: save and it rebuilds and copies
+npm run build                 # src/*.js -> client.js
+npm run dev:sync -- --apply   # build, then push artifacts into the installed profile (keeps the registry install)
+npm test                      # all gates + headless tests for the derived pure functions
 ```
 
-Default target is `~/.dsh/profiles/desktop/node_modules/dsh-zhuoer-theme`; override with `--profile` or `--dir`. Press the refresh button (dsh-unlag) to swap the client bundle. `index.js` and `cordis.patch.yml` are the server half and need a plugin reload or an app restart.
+`dev:sync` previews only unless you pass `--apply`; add `--watch` to rebuild and copy on save, and use `--profile` / `--dir` to retarget. A client-side change takes effect with one refresh, while `index.js` / `cordis.patch.yml` are the host half and need a plugin reload or an app restart.
 
-Client code lives in `src/` as thirteen shards, concatenated in filename order into a single `client.js` by `build.mjs`:
-
-```
-src/00-core.js              runtime cost, version constant, diagnostics
-src/05-i18n.js              shared dictionary (I18N.zh / I18N.en) + zrT / zrLang / zrSetLang
-src/08-color.js             single source of colour maths (hex parse / luminance / WCAG contrast / HSL)
-src/10-themes.js            THEMES/SHAPES/SHADOWS/font table + preference I/O
-src/11-palette.js           background storage, colour extraction, palette and texture normalisation
-src/12-theme-derive.js      style presets, custom themes, layer and contrast floors
-src/13-mode-sync.js         light/dark scheme sync and host state write-back
-src/15-host-text.js         host font-size table (generated, do not edit)
-src/20-tokens.js            applyTokens: token computation and injection
-src/21-panel.js             settings panel UI
-src/22-editor.js            custom theme editor
-src/25-chat-card.js         in-chat theme card
-src/30-quicknav.js          right-sidebar quick nav (standalone module)
-```
-
-**Edit `src/`, never `client.js`** — the latter is a build artefact; `verify:build` re-concatenates the shards and compares bytes, so hand edits turn it red.
-
-No bundler on purpose: the host merges client plugins into one `/plugins/??a,b,c` request, so `import.meta.url` points at the merged URL and relative imports are unreliable. The runtime must be a single file.
-
-### Single source of truth for theme colours
-
-`themes.mjs` (including each theme's `shadow` field) is the single source of truth; the `const THEMES = {…}` and `const SHADOWS = {…}` inside `client.js` are generated copies:
-
-```sh
-npm run sync:themes     # themes.mjs → src/10-themes.js, then build
-npm run check:themes    # check only (exit 1 if out of sync)
-npm run build           # src/*.js → client.js
-```
-
-**Change themes only in `themes.mjs`.** Past incident: fixing only the inlined copy got overwritten by the next sync; `check:themes` now blocks that.
-
-### Adding a built-in theme
-
-1. Add `{ label, light, dark, shadow }` to `THEMES` in `themes.mjs` (both schemes with all 222 tokens).
-2. For a dedicated shape language, add an entry to `SHAPES` in `src/10-themes.js` (radii only, no colours).
-3. `npm run sync:themes && npm test`.
+Adding a built-in theme: add an entry to `THEMES` in `themes.mjs` (224 tokens for each of light and dark) → `npm run sync:themes && npm test`. If it needs its own shape language, add an entry to `SHAPES` — only `--dsw-radius-*`-style tokens, never colours.
 
 ## Gates and verification
 
