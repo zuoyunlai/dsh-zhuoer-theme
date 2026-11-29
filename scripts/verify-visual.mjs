@@ -166,6 +166,60 @@ function capture() {
   console.log('WROTE 基线 ' + entries.length + ' 张，manifest: ' + manifestPath)
 }
 
+// 「基线本身是不是真的」——确定性检查，不需要运行中的宿主，所以能进 CI。
+// 打的是这次真实出现的病灶（2026-11-29 评审 S5）：
+//   settings-narrow.png 与 visual/current 里那张 **sha256 完全相同** ——
+//   所谓「重采」其实是把旧图复制了一份。这种假基线比没有基线更糟：
+//   它永远绿，而且让人以为窄屏验过了。
+// 三条判据（都能只靠 contracts/visual-baseline/ 判）：
+//   ① 9 张一张不少（少一张 = 覆盖静默缩水）；
+//   ② 声明尺寸与实际 PNG 尺寸一致（改声明糊弄不过去）；
+//   ③ 任意两张不得同 sha256（副本互相顶替是最常见的假基线来源）；
+//   ④ 视口依赖的那几张（窄屏/抽屉）必须声明自己的 viewport，不能偷用默认视口。
+const EXPECTED_SHOTS = [
+  'card-dark.png', 'card-light.png',
+  'dialog-dark.png', 'dialog-light.png',
+  'editor-dark.png', 'editor-light.png',
+  'settings-dark.png', 'settings-light.png',
+  'settings-narrow.png',
+]
+const NEEDS_OWN_VIEWPORT = ['settings-narrow.png']
+
+function integrity() {
+  if (!existsSync(manifestPath)) {
+    console.error('FAIL  缺基线清单 ' + manifestPath)
+    return 1
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const problems = []
+  const files = (manifest.images || []).map((e) => e.file)
+  for (const want of EXPECTED_SHOTS) {
+    if (!files.includes(want)) problems.push('缺基线图：' + want)
+  }
+  const seen = new Map()
+  for (const e of manifest.images || []) {
+    const p = join(baselineDir, e.file)
+    if (!existsSync(p)) { problems.push('清单里有、磁盘上没有：' + e.file); continue }
+    const buf = readFileSync(p)
+    const img = decodePng(buf)
+    if (img.w !== e.w || img.h !== e.h) problems.push(e.file + ' 声明 ' + e.w + '×' + e.h + '，实际 ' + img.w + '×' + img.h)
+    const h = sha(buf)
+    if (seen.has(h)) problems.push(e.file + ' 与 ' + seen.get(h) + ' 的 sha256 相同（是副本，不是采集）')
+    else seen.set(h, e.file)
+  }
+  for (const name of NEEDS_OWN_VIEWPORT) {
+    const e = (manifest.images || []).find((x) => x.file === name)
+    if (e && !e.viewport) problems.push(name + ' 没声明自己的 viewport（默认 ' + manifest.viewport + ' 不是它的采集视口）')
+  }
+  for (const p of problems) console.error('FAIL  ' + p)
+  if (problems.length) {
+    console.error('\nFAIL  视觉基线不可信：' + problems.length + ' 项（重采见 docs/live-verify.md）')
+    return 1
+  }
+  console.log('OK    视觉基线完整性：' + EXPECTED_SHOTS.length + ' 张齐全、声明尺寸一致、无副本、窄屏自带视口')
+  return 0
+}
+
 function verify() {
   if (!existsSync(manifestPath)) {
     console.log('SKIP  没有基线清单（先 --capture 一次）')
@@ -231,6 +285,7 @@ function verify() {
 
 try {
   if (captureDir) capture()
+  else if (process.argv.includes('--integrity')) process.exitCode = integrity()
   else process.exitCode = verify()
 } catch (e) {
   console.error('FAIL  ' + (e && e.message ? e.message : e))
