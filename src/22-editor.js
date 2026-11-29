@@ -1542,7 +1542,19 @@
               h('label', { className: 'zp-chk' },
                 h('input', {
                   type: 'checkbox', checked: pref.autoTheme === true,
-                  onChange: function (ev) { set({ autoTheme: Boolean(ev.target.checked) }); },
+                  onChange: function (ev) {
+                    const on = Boolean(ev.target.checked);
+                    if (on) {
+                      // 记下开自动之前手选的那套：关掉时按它恢复（评审 S9）。
+                      set({ autoTheme: true, autoThemePrev: pref.theme });
+                      return;
+                    }
+                    // 关自动：回到手选那套。只有它仍然存在时才回，否则保持现状
+                    // （主题可能在这期间被删掉了）。
+                    const back = pref.autoThemePrev;
+                    const ok = zrAutoRestoreOk(back, THEME_IDS, customs.map(function (c) { return c.id; }));
+                    set(ok ? { autoTheme: false, theme: back } : { autoTheme: false });
+                  },
                 }),
                 t('panel.auto.toggleHint')
               )
