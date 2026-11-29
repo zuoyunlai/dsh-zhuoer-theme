@@ -229,6 +229,11 @@
         "fragment": "_pane_",
         "usedFor": "右栏面板容器（dsh-st/dockkit 的 _pane_<hash>_<n>）；玻璃模式下把它的浅色纸面降到 85% 不透明度",
         "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）"
+      },
+      {
+        "fragment": "_emptyTabHost_",
+        "usedFor": "右栏未开标签时的占位宿主（宿主 dockkit）。它用 background:var(--dsw-alias-bg-base) 铺整块不透明纸面；玻璃模式下我们把它降到与侧栏同一个 alpha，让底图透出来",
+        "breaksIfMissing": "右栏空态回到一整块不透明浅色纸（左侧栏是深色、它却发白），用户实测过；不会报错，只是看着像没被主题接管"
       }
     ],
     "attributes": [

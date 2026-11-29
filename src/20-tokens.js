@@ -619,8 +619,23 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 右侧栏：真机 dump 显示只有一个实色层在刷底色——`_pane_<hash>_<n>` 的 rgb(240,241,234)（宿主自己的浅色纸面，
       // 不是我们的 token）。按用户选择的「只去掉死白」：同色降到 85% 不透明度，底图隐约透出，文字仍清楚。
       // 只作用于右栏内的 pane，且不动编辑器/终端本身（它们有自己的底色，85% 下观感几乎不受影响）。
-      // 已知风险：这个浅色是写死的，宿主改纸面色或换到真正深色的右栏时会偏——那时走「按主题逐条枚举」的方案 C。
-      + 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(240,241,234,0.85) !important;}'
+      //
+      // 2026-11-29 修（用户实拍「深色下右栏是白色微透底」）：这个浅色是写死的，深色主题下就成了深底上的白块。
+      // 改成按当前明暗取纸面色：浅色仍用宿主那张纸 rgb(240,241,234)，深色改用本主题的 layer-1。
+      // 只换底不换字会出现「黑底黑字」，所以深色分支同时把 pane 的正文与边框指回主题 token
+      // （层级：子元素若有自己的颜色规则会覆盖它，但继承链从这里开始跟着主题走）。
+      + (o.scheme === 'light'
+        ? 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(240,241,234,0.85) !important;}'
+        : 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(' + layer1Rgb.join(',') + ',0.85) !important;'
+          + 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
+      // 右栏未开标签时的占位宿主（宿主 dockkit 的 `_emptyTabHost_123xe_xxx`）用
+      // `background: var(--dsw-alias-bg-base)` 铺了一整块**不透明**纸面 —— 玻璃模式下它就是右栏那一整块浅色
+      // （用户实拍「右侧栏是白的」，而且左栏明明是深色）。
+      // 为什么左栏深而它白：底图铺在 `_frame` 上，左栏是 `rgba(base, glassAlpha)` 半透明、透出深色底图；
+      // 这个占位块不透明，直接盖住底图，露出的是 bg-base 的实色。
+      // 修法：把它也降到与侧栏同一个 alpha，三栏观感一致。
+      // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
+      + 'html [data-rightbar-col] [class*="_emptyTabHost_"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
