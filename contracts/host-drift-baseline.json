@@ -19,6 +19,20 @@
       "reason": "rqn-rail 属于 dsh-rqn 插件运行时注入的类名，不在宿主 app.asar 内，缺失属预期",
       "since": "2026-11-29",
       "breaksIfMissing": "TODO 补语义：失效后果"
+    },
+    {
+      "fragment": "shell-segmented",
+      "kind": "class",
+      "reason": "shell-tabs-wrap / shell-segmented 属 dsh-st 插件运行时类名，宿主 asar 内不匹配",
+      "since": "2026-11-29",
+      "breaksIfMissing": "TODO 补语义：失效后果"
+    },
+    {
+      "fragment": "shell-tabs-wrap",
+      "kind": "class",
+      "reason": "shell-tabs-wrap / shell-segmented 属 dsh-st 插件运行时类名，宿主 asar 内不匹配",
+      "since": "2026-11-29",
+      "breaksIfMissing": "TODO 补语义：失效后果"
     }
   ]
 }

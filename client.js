@@ -7710,6 +7710,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
       + surfRule('[class*="_tabs_"] [aria-selected="true"]', smallAlpha)
       + surfRule('[class*="_tabs_"] button:hover', smallAlpha)
+      // 「任务 / 定时」这组的**外层包裹**是 dsh-st 插件自己的 `.dsh-st-shell-tabs-wrap`
+      // （内联只有 --dsh-st-tab-count，底色来自它的样式表），和内层 `_tabs_` 是两个不同实现，
+      // 所以只改 `_tabs_` 时上面那组仍然是实底——用户实拍里上下两组不一致就是这个。
+      + surfRule('[class*="shell-tabs-wrap"]', smallAlpha)
+      + surfRule('[class*="shell-segmented"]', smallAlpha)
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]', smallAlpha)
