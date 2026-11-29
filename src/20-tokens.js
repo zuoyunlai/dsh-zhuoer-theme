@@ -588,6 +588,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + surfRule('[class*="_newSession"]', smallAlpha)
       // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
       + surfRule(':is([class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"])', smallAlpha)
+      // 右侧栏：真机 dump 显示只有一个实色层在刷底色——`_pane_<hash>_<n>` 的 rgb(240,241,234)（宿主自己的浅色纸面，
+      // 不是我们的 token）。按用户选择的「只去掉死白」：同色降到 85% 不透明度，底图隐约透出，文字仍清楚。
+      // 只作用于右栏内的 pane，且不动编辑器/终端本身（它们有自己的底色，85% 下观感几乎不受影响）。
+      // 已知风险：这个浅色是写死的，宿主改纸面色或换到真正深色的右栏时会偏——那时走「按主题逐条枚举」的方案 C。
+      + 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(240,241,234,0.85) !important;}'
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
