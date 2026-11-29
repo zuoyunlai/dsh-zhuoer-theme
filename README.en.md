@@ -339,6 +339,7 @@ npm run coverage      # token coverage and the "deliberately not derived" allowl
 | `test-font-unfreeze-all` | **Full-scope** unfreeze check over all 14 real markdown font tokens in `themes.mjs` (frozen leftovers / paren balance / stray literal / host-variable reference) — it catches "the rule works on the sample but not on the real data" |
 | `test-quick-pick` | Quick picker, pure functions: row set, current-item marking, action mapping, patch purity (display fields never reach preferences), subsequence filter, case folding, junk input |
 | `test-profile-dir` | Data-directory resolution: host source / env var / install-path fallback in that order, **symlinked installs**, illegal names rejected, two profiles cannot share a directory |
+| `check-nowrap-overflow` | **Long-translation overflow registry gate** (in `verify:all`): only checks the one combination that really breaks layout — `white-space:nowrap` with no `overflow` handling; `nowrap` + `ellipsis` merely truncates and counts as safe. German/Spanish/French run 4–5× the Chinese length (measured: 193px vs 50px), and any newly added unregistered rule fails the gate |
 
 Theme card previews, AI and palette behaviour are verified in the real UI; gates only cover what is mechanically decidable. **Switch through every theme after changing colours** — see "Known limits".
 

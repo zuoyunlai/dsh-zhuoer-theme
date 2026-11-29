@@ -33,15 +33,47 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 
 ## 本机落盘
 
+> 路径口径（0.7.5 起）：数据目录**按 profile 分开**，不再共用一个全局目录。
+> 下面写作 `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/`。
+> 插件优先用宿主给的 `ctx.profileContext.dir`，其次是环境变量 `DSH_PROFILE`，
+> 最后才按安装路径反推 —— 这样同一个 `dsh web` 里跑两个 profile 时两份偏好互不覆盖。
+> 实际落在哪个目录，`plugin-status.json` 里的 `dataDir` 字段会自己写明。
+
 | 路径 | 内容 | 生命周期 |
 |---|---|---|
-| `$DSH_HOME/dsh-zhuoer-theme/plugin-status.json` | 版本、挂载阶段、错误信息 | 每次 apply 覆写 |
-| `$DSH_HOME/dsh-zhuoer-theme/client-report.log`（+ `.1`） | 客户端自检记录 | **默认关闭**（需 `localStorage['dsh-zhuoer-theme:debug'] = '1'`）；上限 2 MiB，超出轮转一次 |
-| `$DSH_HOME/dsh-zhuoer-theme/gen-request.json` | 只有在 `DSH_ZHUOER_DEBUG=1` 时写；**只写元数据，绝不写 prompt 原文** | 手写元数据 |
+| `…/plugin-status.json` | 版本、挂载阶段、错误信息、本次实例的数据目录与 profile 名 | 每次启动 / 挂载各写一次 |
+| `…/pref.json` | 偏好镜像（主题 id、明暗、字号等，与浏览器 localStorage 同一份） | 每次改设置 |
+| `…/last-theme.json` | 上一次 AI 生成 / 手动保存的主题规格快照 | 每次保存 |
+| `…/boot-colors.json` | 首屏配色，避免启动闪白 | 主题变化时 |
+| `…/client-report.log`（+ `.1`） | 客户端自检记录 | **默认关闭**（需 `localStorage['dsh-zhuoer-theme:debug'] = '1'`）；上限 2 MiB，超出轮转一次 |
+| `…/gen-request.json` | 只有在 `DSH_ZHUOER_DEBUG=1` 时写；**只写元数据，绝不写 prompt 原文** | 手写元数据 |
 | 浏览器 `localStorage` 键 `dsh-zhuoer-theme:v1` | 主题偏好（主题 id、明暗、字号、圆角、对话宽度、快捷导航三态、底图引用键等） | 纯本机；「恢复默认设置」会整键删除 |
+| 浏览器 `localStorage` 键 `dsh-zhuoer-theme:brandImage` | 品牌位图片的 data URL | 纯本机；用户清空后即删 |
 | 浏览器 IndexedDB | 底图本体（用户自己选的图片，≤ 3 MiB/张） | 纯本机；删除主题时连带清理 |
 
 **任何情况下都不会上传**你的偏好、底图或主题 JSON。唯一的出站动作是 AI 生成，且必须由你主动触发。
+
+### 升级 / 迁移时的旧文件
+
+0.6.x–0.7.4 把数据写在全局 `$DSH_HOME/dsh-zhuoer-theme/`。0.7.5 首次启动会做**一次性迁移**：
+把 `pref.json` / `last-theme.json` / `boot-colors.json` 拷到 profile 目录，
+**目标已存在就不覆盖**（避免拿旧的盖掉新的）。旧文件不会被删除，可自行清理。
+
+## 用户可控输入如何进入样式（注入面）
+
+这是本插件唯一的「用户输入 → 渲染」通路，所以逐条写明防护，而不是只声明「安全」。
+
+| 输入 | 流向 | 防护 |
+|---|---|---|
+| 自定义主题的 token 值 | 拼进 `overrideTokens` 的 token 对象 | **双重白名单**：键必须匹配 `^--dsw-(alias\|specific)-[a-z0-9-]+$`，值必须是 `^#[0-9a-fA-F]{6}$`。不是六个十六进制颜色的值**直接丢弃**，所以值里不可能出现 `;`、`}`、`url(` 等 |
+| 字体族名（下拉选择 / AI 生成） | 换进 `--dsw-font-*` 的族名段 | 字符串本身不设白名单，但**写入路径是 CSSOM 的 `style.setProperty()`**：它把整个字符串当作「某一个属性的值」赋进去，不解析声明结构。因此 `x"; } body{display:none} .y{a:"` 这类构造只会变成一个无效的 font-family，不会产生新规则。**插件从不把这些值拼进 `<style>` 文本** |
+| 用户上传的底图 / 品牌位图片 | 归一化后存 IndexedDB / localStorage | 文件选择器只接受 `image/png,image/jpeg,image/webp` —— **不接受 SVG**（避免矢量里的脚本与外部引用）。上传后一律经 canvas 重编码（底图压到 ≤3 MiB、品牌位重采样到最长边 512px），这同时剥掉原始元数据 |
+| 内置 SVG 纹理（`assets/bg/*.svg`） | 直接作为背景图 | 随包分发的静态资源，**不是用户输入**；作为 `background-image` 引用时 SVG 内的脚本不执行 |
+| AI 生成的主题 JSON | 经 `sanitizeCustomSpec` 后才落盘 | 与手动输入走**同一个**校验函数（聊天卡片那条路径也必须复用，不得绕过）；非法 id、越界半径、超长标签全部截断或丢弃 |
+
+**边界说明**：以上防线保护的是「不能让用户输入变成可执行代码」。它**不**保护「同一页面里的其它脚本」——
+浏览器里同源脚本之间无法互相隔离，任何跑在同一页面的插件都能读页面状态、直接调本机端点。
+这是 Web 平台的固有限制（见下方「诚实的能力边界」）。
 
 ## 诊断开关（默认全关）
 
@@ -58,4 +90,16 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 
 ## 报告问题
 
-发现问题时，请把 `$DSH_HOME/dsh-zhuoer-theme/plugin-status.json` 的内容附上——它只含版本与错误阶段，不含任何用户数据。
+发现问题时，请把 `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/plugin-status.json` 的内容附上
+—— 它只含版本、挂载阶段、错误信息与数据目录路径，不含任何用户数据。
+
+## 已知边界（不做的事）
+
+这些不是遗漏，是明确的取舍，写在这里以免被当成缺陷重复报告：
+
+- **不做 CSP 头**：本插件是宿主页面里的一个客户端 bundle，没有自己的文档上下文，加不了 CSP；
+  防护靠上面那张「注入面」表。
+- **不校验底图内容是否「合适」**：只校验类型与尺寸，内容由用户自己负责。
+- **不防「用户自己把恶意 CSS 写进自定义主题」**：六位十六进制颜色的白名单已经堵死了这条路，
+  所以不需要额外的「内容审核」。
+- **不代理任何外部服务**：AI 生成走宿主已配置的模型通道，插件不内置 key、不自带 API 客户端。
