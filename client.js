@@ -7467,7 +7467,10 @@ function zrSolvePhotoCap(pixels, textHex, baseHex) {
 
 function zrPhotoCapFor(url, textHex, baseHex, kind) {
   if (!url || kind === 'texture') return PHOTO_CAP_MAX;
-  const key = zrHashKey(url);
+  // ⚠️ 缓存键必须带上求解输入：同一个 URL 在浅色/深色、不同主题下的安全上限**是不同的**
+  // （浅色主题里暗图压字，深色主题里亮图压字）。早先只按 URL 做键，于是第一个算出的值会被
+  // 两个模式共用——用户看到的就是「明暗两态永远同一个数」。
+  const key = zrHashKey(url) + '|' + textHex + '|' + baseHex;
   if (photoCapCache.has(key)) return photoCapCache.get(key);
   zrCachePut(photoCapCache, key, PHOTO_CAP_MAX);   // 采样未完成前先按原值，避免「先压到 0 再跳回来」
   try {
