@@ -208,7 +208,41 @@ ctx.on('webserver/index-inject', function (table) {
 ```
 **两家在同一个事件、同一个 `prepend` 位置、给同一个 `body` 写背景色/字号属性。** 官方 body script 用 `document.body.style.setProperty`，插件 [`src/16-font-scale.js:135`](../src/16-font-scale.js#L135) 也用 `document.body.style.setProperty` 写同一组变量——**谁后写谁赢，没有协调机制**。这正是 11-29 真机记录里「E2/E4 双向互不感知」的架构根因：不是某条通路坏了，是两家在用同一把钥匙开同一把锁。
 
-**为什么不能简单改**：官方 `ThemeDefinition` 只支持**别名 token 覆盖** + 图标替换，而插件要覆盖 224 个 token（含非 alias 的 specific 层）+ 底纹 + 字体 + 字号档，官方注册面装不下。所以这是「官方接口能力不足导致的并行」，不是插件犯错。
+**为什么不能简单改**：~~官方 `ThemeDefinition` 只支持**别名 token 覆盖** + 图标替换，而插件要覆盖 224 个 token（含非 alias 的 specific 层）+ 底纹 + 字体 + 字号档，官方注册面装不下。~~
+
+**2026-11-30 补证：这句话原来含糊，现在查清了 —— 而且方向要修正。**
+
+「装不下」的真实原因是**方案维度**，不是数量也不是 alias 限制：
+
+| 通道 | 类型 | 数量上限 | 名字白名单 | 能否带明暗两套 |
+|---|---|---|---|---|
+| `ThemeDefinition.tokens`（`ctx.theme.register`） | `Record<string, string>` | **无** | **无** | ❌ **不能**：`ThemeDefinition.colorScheme` 是 `'light' \| 'dark'` 单值，一个注册 id 只代表一种方案 |
+| `ctx.theme.overrideTokens` | `Record<string, {light, dark}>` | **无** | **无** | ✅ 一次调用带两套 |
+
+证据（官方源码 `dsh-client-ui-theme/src/client/index.ts`）：
+- `export type ThemeTokens = Record<string, string>`（第 56 行）
+- `export type ThemeTokenOverrides = Record<string, ThemeTokenModes>`
+- `validateOverrides()` 只校验**值形状**（必须 `{light: string, dark: string}`），
+  **逐个条目检查名字的代码根本不存在** —— 所以「非 alias 的 specific 层装不下」这个说法是错的
+- `ThemeDefinition.colorScheme: 'light' | 'dark'`（单值）—— 真正的限制在这里
+
+**所以：我们走 `overrideTokens` 而不是 `register`，不是回避官方接口，是技术上只能这样。**
+`register` 一个 id 只能表达一种方案；要表达「224 个 token × 明暗两套」，
+只有 `overrideTokens` 的 `{light,dark}` 双槽能做到。
+
+**真机实测（2026-11-30）**：插件自检口 `window.__dshOpenclawSkin` 报
+`{theme:'zhuoer', scheme:'dark', tokens:233, overrideApplied:true, version:'0.7.6'}`
+—— **一次调用装了 233 个，没截断、没报错**。
+233 = 主题自带 224 + 运行时派生 9（`--dsw-shadow-lv3`、`--dsw-font-markdown-code`
+/`-code-block`/`-code-block-small`、以及 5 个 `--zr-*` 私有变量），算术精确吻合。
+
+**唯一的值约束**：每项必须 `{light, dark}` 两槽，方案无关的 token 也要重复写一遍；
+传裸字符串会被**整批**拒绝并抛教学式 `TypeError`（插件 [20-tokens.js:1195](../src/20-tokens.js#L1195)
+的注释记的正是这条）。
+
+**剩下的真正差距不在 token 通道，而在通道之外**：选择器规则、`!important` 层、
+底图分层、字体文件与字号档 —— 这些本来就不是 CSS 变量，任何 token API 都装不了。
+这也解释了为什么我们还保留一层 `!important` 的 CSS 变量表作为兜底。
 
 **能做的**：至少把「首屏注入」与官方顺序做成**显式约定**（读官方 Graph 的 batch 顺序，或改成 CSS `calc()` 叠加而不是覆盖），而不是靠 `prepend` 抢先后。**列为需真机项。**
 
