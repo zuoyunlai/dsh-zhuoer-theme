@@ -538,7 +538,29 @@
                   )
                 );
               })
-            )
+            ),
+            // 关系档位（0.7.9）：8 个色值表达不了的两件事 —— 面离底色多远、幕布压多深。
+            // 1× = 与克隆主题的关系完全一致；老存档没有这两项，读进来就是 1×，逐字节不变。
+            (function () {
+              return [['surfaceSep', 'sep'], ['veilStrength', 'veil']].map(function (r) {
+                const field = r[0];
+                const v = typeof draft[field] === 'number' ? draft[field] : 1;
+                return h(Row, { key: field, label: t('panel.ed.' + r[1] + 'Row') },
+                  h('input', {
+                    type: 'range', className: 'zp-range', min: 40, max: 200, step: 10,
+                    value: Math.round(v * 100),
+                    style: { '--zp-pct': Math.round((v - 0.4) / 1.6 * 100) + '%' },
+                    'aria-label': t('panel.ed.' + r[1] + 'Aria'),
+                    onChange: function (ev) {
+                      const n = JSON.parse(JSON.stringify(draft));
+                      n[field] = (Number(ev.target.value) || 100) / 100;
+                      commit(n);
+                    },
+                  }),
+                  h('span', { className: 'zp-val' }, '×' + v.toFixed(1))
+                );
+              });
+            })()
           ),
 
           // 3. 底图：只影响本主题。

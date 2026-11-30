@@ -21,7 +21,7 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 
 - **12 built-in themes + 12 style presets**, each with its own light and dark set (dark is authored, not derived from light).
 - **Contrast is measured**: 679 body/hint/semantic pairs clear 4.5:1 on both backgrounds — reproducible via `npm run coverage`.
-- **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens; sample colours from a picture locally, or generate a theme from a chat message.
+- **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens, plus two **relationship multipliers** (layer separation / scrim strength) for what colour values cannot express; sample colours from a picture locally, or generate a theme from a chat message.
 - **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, and an optional 44px minimum hit target.
 - **Markdown refinement**: heading size (follow theme / compact / clear levels), code blocks (none / thin border / card), tables (default / bordered / zebra), quotes (default / strong).
 
@@ -77,7 +77,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 |---|---|
 | Built-in themes | 12, each with light and dark token sets (224 tokens each) |
 | Style presets | 12 (Glassmorphism, Neo-brutalism, Swiss International, Editorial, Luxury minimal, Organic, Morandi, Paper, Cyber terminal, Aurora, Developer terminal, Deep space) — one click fills anchors + radius + fonts |
-| Custom themes | Clone a built-in theme and tune only 8 anchor colours; everything else is derived by relative offset. Only anchors are stored, not the full token set |
+| Custom themes | Clone a built-in theme and tune only 8 anchor colours; everything else is derived by relative offset. Adds two relationship multipliers (layer separation / scrim strength, 0.7.9). Only anchors are stored, not the full token set |
 | AI generation | Turns a style description into anchors using the host's current model; the returned theme name pre-fills the Name field |
 | Chat-box generation | Say "give me a cyberpunk palette" in the composer, get a preview card, apply on confirm (the Settings entry stays) |
 | Paired light/dark | 8 light and 8 dark anchors are authored **independently** — dark is not derived from light |
@@ -253,6 +253,15 @@ New themes **clone the currently selected built-in theme** and tune 8 anchors:
 | Success | `--dsw-alias-state-success-primary` | success-secondary, success-tertiary |
 
 Derivation uses **relative offset**: other tokens in a group shift by their RGB delta from the anchor, so changing the background does not destroy the existing hierarchy.
+
+Beyond the 8 colour values, the bottom of the anchors section has two **relationship multipliers** (0.7.9) — not colours, but the two things colour values cannot express:
+
+| Multiplier | Controls | Range / meaning of 1× |
+|---|---|---|
+| Layer separation | Distance between each surface and the page background (the dark-mode 4/8/12/16% ladder scales with it) | 0.4×–2×; 1× = identical to the cloned theme |
+| Scrim strength | How deep the modal scrim reads (for rgba scrims it scales alpha) | 0.4×–2×; 1× = identical to the cloned theme |
+
+Both default to 1×, so **older saved themes stay byte-for-byte unchanged**; light themes previously had no layer-separation control at all (the depth ladder only applied to dark).
 
 The editor is a **left** 352px drawer; the right half is fully transparent and click-through — **the real UI is the preview**. Six sections (Appearance / Color anchors / Style presets / AI & color picking / Background image / Shape & fonts), sticky header and footer, and a confirmation before closing with unsaved edits.
 

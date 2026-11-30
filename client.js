@@ -746,6 +746,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': '浅色',
         'panel.ed.anchors': '配色锚点',
         'panel.ed.anchorsNote': '改这里，右侧真实界面实时跟着变；只有「保存」才落盘',
+        'panel.ed.sepRow': '层次分离',
+        'panel.ed.sepAria': '层次分离倍率（各层表面与底色的距离）',
+        'panel.ed.veilRow': '遮罩浓度',
+        'panel.ed.veilAria': '弹窗幕布的浓度倍率',
         'panel.ed.advanced': '高级 · 逐个 token',
         'panel.ed.advancedNote': '锚点背后的 156 个 token；文字类低于 3:1 会自动回退',
         'panel.ed.advShow': '展开全部 token',
@@ -1255,6 +1259,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Light',
         'panel.ed.anchors': 'Color anchors',
         'panel.ed.anchorsNote': 'Edits preview on the live UI on the right; nothing is persisted until Save',
+        'panel.ed.sepRow': 'Layer separation',
+        'panel.ed.sepAria': 'Layer separation multiplier (distance between surfaces and the page background)',
+        'panel.ed.veilRow': 'Scrim strength',
+        'panel.ed.veilAria': 'Modal scrim strength multiplier',
         'panel.ed.advanced': 'Advanced · per token',
         'panel.ed.advancedNote': 'All 156 tokens behind the anchors; text below 3:1 reverts automatically',
         'panel.ed.advShow': 'Show all tokens',
@@ -1764,6 +1772,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Hell',
         'panel.ed.anchors': 'Farbanker',
         'panel.ed.anchorsNote': 'Änderungen sind sofort in der echten Oberfläche rechts sichtbar; gespeichert wird erst mit „Speichern“',
+        'panel.ed.sepRow': 'Ebenen-Abstand',
+        'panel.ed.sepAria': 'Multiplikator für den Abstand der Flächen zum Seitenhintergrund',
+        'panel.ed.veilRow': 'Maskenstärke',
+        'panel.ed.veilAria': 'Multiplikator für die Stärke der Dialogmaske',
         'panel.ed.advanced': 'Erweitert · Token für Token',
         'panel.ed.advancedNote': 'Alle 156 Tokens hinter den Ankern; Text unter 3:1 fällt automatisch zurück',
         'panel.ed.advShow': 'Alle Tokens anzeigen',
@@ -2273,6 +2285,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Claro',
         'panel.ed.anchors': 'Anclajes de color',
         'panel.ed.anchorsNote': 'Los cambios se previsualizan en la interfaz real de la derecha; no se guarda nada hasta pulsar Guardar',
+        'panel.ed.sepRow': 'Separación de capas',
+        'panel.ed.sepAria': 'Multiplicador de separación entre las superficies y el fondo de página',
+        'panel.ed.veilRow': 'Intensidad del velo',
+        'panel.ed.veilAria': 'Multiplicador de intensidad del velo de los diálogos',
         'panel.ed.advanced': 'Avanzado · token a token',
         'panel.ed.advancedNote': 'Los 156 tokens que hay detrás de los anclajes; el texto por debajo de 3:1 se revierte solo',
         'panel.ed.advShow': 'Mostrar todos los tokens',
@@ -2782,6 +2798,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Clair',
         'panel.ed.anchors': 'Ancres de couleur',
         'panel.ed.anchorsNote': 'Les modifications s\'aperçoivent sur l\'interface réelle à droite ; rien n\'est enregistré avant « Enregistrer »',
+        'panel.ed.sepRow': 'Séparation des surfaces',
+        'panel.ed.sepAria': 'Multiplicateur d\'écart entre les surfaces et le fond de page',
+        'panel.ed.veilRow': 'Intensité du voile',
+        'panel.ed.veilAria': 'Multiplicateur d\'intensité du voile des boîtes de dialogue',
         'panel.ed.advanced': 'Avancé · jeton par jeton',
         'panel.ed.advancedNote': 'Les 156 jetons derrière les ancres ; le texte sous 3:1 revient automatiquement à sa valeur',
         'panel.ed.advShow': 'Afficher tous les jetons',
@@ -3291,6 +3311,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'ライト',
         'panel.ed.anchors': 'アンカー色',
         'panel.ed.anchorsNote': '変更は右側の実画面でプレビュー。保存するまで反映されません',
+        'panel.ed.sepRow': '面の分離',
+        'panel.ed.sepAria': '各面と背景の距離の倍率',
+        'panel.ed.veilRow': 'マスクの濃さ',
+        'panel.ed.veilAria': 'ダイアログのマスクの濃さの倍率',
         'panel.ed.advanced': '詳細 · token 単位',
         'panel.ed.advancedNote': 'アンカー背後の 156 token。文字が 3:1 を下回ると自動で元に戻ります',
         'panel.ed.advShow': 'すべての token を表示',
@@ -3800,6 +3824,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Claro',
         'panel.ed.anchors': 'Âncoras de cor',
         'panel.ed.anchorsNote': 'As alterações mostram-se na interface real à direita; nada é gravado até carregar em Guardar',
+        'panel.ed.sepRow': 'Separação de camadas',
+        'panel.ed.sepAria': 'Multiplicador de separação entre as superfícies e o fundo da página',
+        'panel.ed.veilRow': 'Intensidade do véu',
+        'panel.ed.veilAria': 'Multiplicador de intensidade do véu dos diálogos',
         'panel.ed.advanced': 'Avançado · token a token',
         'panel.ed.advancedNote': 'Todos os 156 tokens por trás das âncoras; texto abaixo de 3:1 volta automaticamente ao valor anterior',
         'panel.ed.advShow': 'Mostrar todos os tokens',
@@ -4309,6 +4337,10 @@ window.__ModuleLoader__.load({
         'panel.ed.light': 'Светлая',
         'panel.ed.anchors': 'Цветовые якоря',
         'panel.ed.anchorsNote': 'Изменения видны на настоящем интерфейсе справа; до «Сохранить» ничего не записывается',
+        'panel.ed.sepRow': 'Разделение слоёв',
+        'panel.ed.sepAria': 'Множитель расстояния между поверхностями и фоном страницы',
+        'panel.ed.veilRow': 'Плотность маски',
+        'panel.ed.veilAria': 'Множитель плотности маски диалогов',
         'panel.ed.advanced': 'Дополнительно · по токенам',
         'panel.ed.advancedNote': 'Все 156 токенов за якорями; текст ниже 3:1 откатывается автоматически',
         'panel.ed.advShow': 'Показать все токены',
@@ -6605,12 +6637,16 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return 0.06 + ((l - 0.15) / 0.07) * 0.94;
     }
 
-    function shiftMember(memberHex, baseAnchorHex, newAnchorHex) {
+    // spread：表面分离度（只有底色组会传非 1）。它只放大/压缩「成员与底色的明度差」，
+    // 不动色相与层次顺序 —— 浅色主题此前完全没有这个维度（enforceDepth 只对深色生效），
+    // 把底色提亮一点，卡片与页面就糊成一片，用户除了换底色没有别的旋钮。
+    function shiftMember(memberHex, baseAnchorHex, newAnchorHex, spread) {
       const m = hexHsl(memberHex);
       const ba = hexHsl(baseAnchorHex);
       const na = hexHsl(newAnchorHex);
       if (!m || !ba || !na) return memberHex;
-      const dL = m[2] - ba[2];
+      const k = (typeof spread === 'number' && spread > 0) ? spread : 1;
+      const dL = (m[2] - ba[2]) * k;
       const l = Math.max(0.02, Math.min(0.98, na[2] + dL));
       // 饱和度保底取两者较大值，避免原本有色的成员被拉成灰
       const s = Math.min(1, Math.max(na[1] * 0.9, m[1]), zrDarkSatCap(l));
@@ -6629,37 +6665,106 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return hslHex(m[0], m[1], l);
     }
 
-    // 遮罩：功能上必须还是「暗幕」，但色相要跟底色走。
-    // 否则暖色面板会压在一层冷黑幕上——实测「莫兰迪暖灰」深色：面板 #2b2522、幕外 #0b0d11，
-    // 两者对比 1.29，视觉上像弹窗悬在另一个界面里。
-    function veilMember(memberHex, baseAnchorHex, newAnchorHex) {
-      const m = hexHsl(memberHex);
+    // 遮罩：功能上必须还是「一层幕」，但色相要跟底色走。
+    // 旧实现把明度硬夹到 6%–12%，对深色主题大致等价，对**浅色主题是错的**：
+    // dash/light 的幕布是 #c1bebb（L≈0.74，比底色 #f4f1ec 暗一档的浅灰），
+    // 夹到 0.12 后派生出来是 #0f1f2e 的近黑幕 —— 浅色界面上弹窗一开，整屏突然发黑，
+    // 与「只改底色、其余跟着走」的用户直觉相反（2026-11-30 用 buildCustomTokens 实测坐实）。
+    // 现在改成「相对底色」：方向沿用 base 主题自己的（幕布比底色暗还是亮），
+    // 幅度 = base 里那组差值 × 浓度，且保底 0.04 —— 太贴底色就等于没有幕布。
+    //
+    // rgba(...)：宿主里有主题用「底色的半透明版」当幕布（陈纸 light 是 rgba(245,241,230,.6)，
+    // 正好等于它的 bg-base）。hexHsl 只认 #rrggbb，旧实现直接原样返回 —— 覆盖率记成 COVERED，
+    // 实际一个像素都不跟。这里单独解析：alpha 是设计好的浓度（浓度滑块乘上去），
+    // RGB 跟新底色走。
+    function parseRgbaColor(v) {
+      const m = String(v || '').match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([0-9.]+)\s*)?\)$/i);
+      if (!m) return null;
+      const ch = [m[1], m[2], m[3]].map(function (x) { return parseInt(x, 10); });
+      if (ch.some(function (x) { return isNaN(x) || x < 0 || x > 255; })) return null;
+      const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+      if (isNaN(a) || a < 0 || a > 1) return null;
+      return [ch[0], ch[1], ch[2], a];
+    }
+    function veilMember(memberValue, baseAnchorHex, newAnchorHex, strength) {
+      const k = (typeof strength === 'number' && strength > 0) ? strength : 1;
+      const rgba = parseRgbaColor(memberValue);
+      if (rgba) {
+        const nw = parseHexColor(newAnchorHex);
+        if (!nw) return memberValue;
+        const a = Math.max(0.02, Math.min(1, rgba[3] * k));
+        return 'rgba(' + nw[0] + ',' + nw[1] + ',' + nw[2] + ',' + (Math.round(a * 1000) / 1000) + ')';
+      }
+      const m = hexHsl(memberValue);
+      const ba = hexHsl(baseAnchorHex);
       const na = hexHsl(newAnchorHex);
-      if (!m || !na) return memberHex;
-      // 明度仍然锁在极暗（遮罩要能压住内容），只把色相/低饱和借过来。
-      // 第一版把明度锁在 2%–10%、饱和度砍到 0.35，结果 #0b0d11 → #0f0e0d：
-      // 数值上「跟了」，屏幕上仍是近黑 —— 对一个本就低饱和的暖灰主题等于没动。
-      // 现在保证两件事：① 比底色暗一档但不贴黑（0.06–0.12）；② 饱和度兜底加一档，
-      // 让幕布读起来是「同一色系的暗面」，而不是中性黑。
-      const l = Math.max(0.06, Math.min(0.12, m[2]));
-      const s = Math.min(0.5, Math.max(na[1] * 3, na[1] + 0.15));
+      if (!m || !ba || !na) return memberValue;
+      // 方向来自 base 主题：深色幕布比底色暗，浅色幕布也比底色暗（浅灰压亮底）。
+      let dir = (m[2] - ba[2]) < 0 ? -1 : 1;
+      if (dir > 0 && na[2] > 0.93) dir = -1;              // 没有更亮的余量时翻到暗侧
+      // 幅度 = base 里那组差 × 浓度。保底 0.04 再乘浓度 —— 内置主题的幕布大多只比底色
+      // 暗 2%（dash/dark：#1a1210 → #150e0d），不保底的话浓度滑块在小差值上完全没反应。
+      const baseGap = Math.max(Math.abs(m[2] - ba[2]), 0.04);
+      const gap = baseGap * k;
+      const l = Math.max(0.02, Math.min(0.97, na[2] + dir * gap));
+      // 暗幕要兜底加饱和：近黑的 HSL 饱和度会失真，不加会被读成中性黑。
+      // 浅幕反过来——沿用 base 自己的低饱和，只把底色的饱和度变化搬一点，否则浅灰幕会发彩。
+      const s = l < 0.5
+        ? Math.min(0.5, Math.max(na[1] * 3, na[1] + 0.15))
+        : Math.max(0, Math.min(0.45, m[1] + (na[1] - ba[1]) * k));
       return hslHex(na[0], s, l);
+    }
+    // 只缩放「成员与底色的明度差」，色相/饱和度原样保留。
+    // 为什么单独一条：用户只动了档位、没动任何颜色时，shiftMember 会把成员的饱和度
+    // 拉到底色锚点的 0.9 倍（那是「换色相」场景需要的归一），结果灰色卡片被染上底色的彩。
+    function sepMember(memberHex, anchorHex, k) {
+      const m = hexHsl(memberHex);
+      const a = hexHsl(anchorHex);
+      if (!m || !a || k === 1) return memberHex;
+      const l = Math.max(0.02, Math.min(0.98, a[2] + (m[2] - a[2]) * k));
+      return hslHex(m[0], m[1], l);
+    }
+    // 只调关系档位（底色一个键都没写）时的兜底：调用方只对「给了锚点的组」调 applyGroup，
+    // 所以没写底色时整组会被跳过 —— 档位就吞掉了（第一版实测：只拉遮罩浓度毫无反应）。
+    // 这里显式把底色组按「锚点=原值」走一遍 applyGroup 的档位分支。
+    // 注意只在底色**没被改**时调用，否则 shiftMember 里已经乘过 spread，会重复缩放。
+    function applyKnobPass(out, opts) {
+      if (!opts || (opts.spread === 1 && opts.veil === 1)) return out;
+      const g = ANCHOR_GROUPS.filter(function (x) { return x.key === 'bg'; })[0];
+      if (!g) return out;
+      const cur = out[g.anchor];
+      if (!cur) return out;
+      applyGroup(out, g, cur, cur, opts);
+      return out;
     }
     // 一组锚点落到目标表上：锚点直写，成员按各自 mode 派生。
     // 锚点没变（用户没调这一组，或反推值恰好等于原值）时整组跳过 —— 保证
     // 「不调就与 base 逐字节相同」这条身份性质对新增成员也成立，
     // 也避免 hexHsl/hslHex 往返取整把 base 的值改掉 1 个色阶。
-    function applyGroup(out, g, oldHex, nwHex) {
+    // 例外：用户只调了关系档位（opts.spread / opts.veil ≠ 1）时不能跳 —— 底色没变、
+    // 但「面离底色多远」变了，这正是档位存在的意义。此时只缩放松紧，不换色相。
+    // opts.spread 只对底色组的 shift 成员生效（表面分离度）；opts.veil 作用于 veil 成员。
+    function applyGroup(out, g, oldHex, nwHex, opts) {
       out[g.anchor] = nwHex;
-      if (!oldHex || String(oldHex).toLowerCase() === String(nwHex).toLowerCase()) return;
+      const sameAnchor = !oldHex || String(oldHex).toLowerCase() === String(nwHex).toLowerCase();
+      const isBg = g.key === 'bg';
+      const spread = isBg ? ((opts && opts.spread) || 1) : 1;
+      const veilK = isBg ? ((opts && opts.veil) || 1) : 1;
+      if (sameAnchor && spread === 1 && veilK === 1) return;
       g.members.forEach(function (pair) {
         const key = pair[0];
         const cur = out[key];
         if (!cur) return;
+        if (sameAnchor) {
+          // 只动档位：shift 改成「只缩放明度差」，veil 沿用同一套（底色未变时它就是基准）。
+          if (pair[1] === 'shift' && spread !== 1) { out[key] = sepMember(cur, nwHex, spread); return; }
+          if (pair[1] === 'veil') { out[key] = veilMember(cur, oldHex, nwHex, veilK); return; }
+          return;   // same / tint 没有「距离」可言，档位不动它们
+        }
         if (pair[1] === 'same') { out[key] = nwHex; return; }
         if (pair[1] === 'tint') { out[key] = tintMember(cur, oldHex, nwHex); return; }
-        if (pair[1] === 'veil') { out[key] = veilMember(cur, oldHex, nwHex); return; }
-        out[key] = shiftMember(cur, oldHex, nwHex);
+        if (pair[1] === 'veil') { out[key] = veilMember(cur, oldHex, nwHex, veilK); return; }
+        out[key] = shiftMember(cur, oldHex, nwHex, spread);
       });
     }
 
@@ -6724,14 +6829,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       ['--dsw-specific-menu', 0.08], ['--dsw-menu-surface-fill', 0.08],
       ['--dsw-alias-markdown-code-block', 0.08],
     ];
-    function enforceDepth(out, scheme, on) {
+    function enforceDepth(out, scheme, on, spread) {
       if (!on || scheme !== 'dark') return out;
       const bg = hexHsl(out['--dsw-alias-bg-base']);
       if (!bg) return out;
+      // 阶梯跟着分离度一起缩放：否则用户把分离度调平、地板又把它抬回去，
+      // 旋钮就成了摆设（这正是「能调但看不出变化」最让人困惑的形态）。
+      const k = (typeof spread === 'number' && spread > 0) ? spread : 1;
       DEPTH_LADDER.forEach(function (pair) {
         const cur = hexHsl(out[pair[0]]);
         if (!cur) return;
-        const target = Math.min(0.62, bg[2] + pair[1]);
+        const target = Math.min(0.62, bg[2] + pair[1] * k);
         if (cur[2] >= target) return;
         out[pair[0]] = hslHex(cur[0], cur[1], target);
       });
@@ -6937,8 +7045,19 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       });
       return out;
     }
+    // 关系档位的数值收口：只收有限数字并夹到区间，缺省/非法一律回 default。
+    // default 必须是「与改动前逐字节相同」的那个值，否则老存档会凭空变样。
+    function zrNum(v, lo, hi, def) {
+      return typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def;
+    }
     // 只存锚点，其余从 base 主题克隆后派生
     function buildCustomTokens(spec, scheme) {
+      // 两个关系档位（0.7.9）：1 = 现状。它们不改任何色相，只改「面离底色多远」与
+      // 「幕布压多深」——这两件事是 8 个色值天然表达不了的，所以做成独立参数而不是第 9 个锚点。
+      const opts = {
+        spread: zrNum(spec && spec.surfaceSep, 0.4, 2, 1),
+        veil: zrNum(spec && spec.veilStrength, 0.4, 2, 1),
+      };
       // 只调浅色时，深色由浅色整表反推：底色/文字/边框三组反明度，
       // 品牌与语义色保持浅色那套（反了会红变青、品牌色认不出来）。
       if (scheme === 'dark' && spec && spec.autoDark) {
@@ -6958,7 +7077,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           const old = parseHexColor(oldHex);
           const nw = parseHexColor(nwHex);
           if (!old || !nw) { out[g.anchor] = nwHex; return; }
-          applyGroup(out, g, oldHex, nwHex);
+          applyGroup(out, g, oldHex, nwHex, opts);
         });
         // 反推之后，用户在深色里手调过的锚点优先（只覆盖那一组，其余继续反推）。
         // 这样面板显示的就是「反推值」，改了就变成「你的值」，撤销又回到反推。
@@ -6969,15 +7088,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           const nw = parseHexColor(nwHex);
           if (!nw) return;
           const oldHex2 = out[g.anchor];
-          applyGroup(out, g, oldHex2, nwHex);
+          applyGroup(out, g, oldHex2, nwHex, opts);
         });
         // 与浅色分支同样：只在底色/文字锚点被动过时才铺地板，避免改掉没调锚点的主题。
         const touchBg = String(out['--dsw-alias-bg-base']).toLowerCase() !== String(origDark['--dsw-alias-bg-base']).toLowerCase();
+        if (!touchBg) applyKnobPass(out, opts);
         const touchText = String(out['--dsw-alias-label-primary']).toLowerCase() !== String(origDark['--dsw-alias-label-primary']).toLowerCase();
         // 顺序：派生 → 深度 → 覆盖 → 地板。地板最后跑，才看得见覆盖后的面。
         // 跳过集合只收「真正写入生效」的覆盖键：被 B 档回退掉的键不算用户意图，
         // 必须交回地板管——否则会留下一个 2.7:1 的次级文字（第一次就踩了）。
-        const darkOut = applyOverrides(enforceDepth(ensureReadableOn(out), 'dark', touchBg), darkOver);
+        // 只调层次分离（没动底色）时也要重铺阶梯：目标值随倍率缩放，而地板是「最少差多少」。
+        const darkOut = applyOverrides(enforceDepth(ensureReadableOn(out), 'dark', touchBg || opts.spread !== 1, opts.spread), darkOver);
         const darkSkip = {};
         zrOverrideReport.applied.forEach(function (k) { darkSkip[k] = true; });
         return enforceTextFloor(darkOut, touchText, darkSkip);
@@ -6993,11 +7114,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         const nw = parseHexColor(nwHex);
         if (!nw) return;
         const oldHex3 = base[g.anchor];
-        applyGroup(base, g, oldHex3, nwHex);
+        applyGroup(base, g, oldHex3, nwHex, opts);
       });
       const touchBg2 = String(base['--dsw-alias-bg-base']).toLowerCase() !== String(orig['--dsw-alias-bg-base']).toLowerCase();
+      // 只调档位时底色一个字都没写：那条 forEach 会整组跳过，这里补一遍。
+      if (!touchBg2) applyKnobPass(base, opts);
       const touchText2 = String(base['--dsw-alias-label-primary']).toLowerCase() !== String(orig['--dsw-alias-label-primary']).toLowerCase();
-      const lightOut = applyOverrides(enforceDepth(ensureReadableOn(base), scheme, touchBg2), anchors);
+      const lightOut = applyOverrides(enforceDepth(ensureReadableOn(base), scheme, touchBg2 || opts.spread !== 1, opts.spread), anchors);
       const lightSkip = {};
       zrOverrideReport.applied.forEach(function (k) { lightSkip[k] = true; });
       return enforceTextFloor(lightOut, touchText2, lightSkip);
@@ -7035,6 +7158,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 圆角缩放：1 = 跟随 base，0 = 全直角，2 = 双倍
         radiusScale: typeof v.radiusScale === 'number' && v.radiusScale >= 0 && v.radiusScale <= 3
           ? Math.round(v.radiusScale * 100) / 100 : 1,
+        // 关系档位（0.7.9）：层次分离 / 遮罩浓度。1 = 与 base 的关系完全一致；
+        // 缺省或越界一律回落到 1 —— 这样 0.7.8 及更早的存档读进来逐字节不变。
+        surfaceSep: typeof v.surfaceSep === 'number' && v.surfaceSep >= 0.4 && v.surfaceSep <= 2
+          ? Math.round(v.surfaceSep * 100) / 100 : 1,
+        veilStrength: typeof v.veilStrength === 'number' && v.veilStrength >= 0.4 && v.veilStrength <= 2
+          ? Math.round(v.veilStrength * 100) / 100 : 1,
         // 只调浅色、深色自动反推
         autoDark: v.autoDark === true,
         // 主题自带底图：source 为空 = 跟随全局；image 时只存 IDB 引用键，不存 dataURL
@@ -11760,7 +11889,29 @@ function applyTokens(theme, prefIn) {
                   )
                 );
               })
-            )
+            ),
+            // 关系档位（0.7.9）：8 个色值表达不了的两件事 —— 面离底色多远、幕布压多深。
+            // 1× = 与克隆主题的关系完全一致；老存档没有这两项，读进来就是 1×，逐字节不变。
+            (function () {
+              return [['surfaceSep', 'sep'], ['veilStrength', 'veil']].map(function (r) {
+                const field = r[0];
+                const v = typeof draft[field] === 'number' ? draft[field] : 1;
+                return h(Row, { key: field, label: t('panel.ed.' + r[1] + 'Row') },
+                  h('input', {
+                    type: 'range', className: 'zp-range', min: 40, max: 200, step: 10,
+                    value: Math.round(v * 100),
+                    style: { '--zp-pct': Math.round((v - 0.4) / 1.6 * 100) + '%' },
+                    'aria-label': t('panel.ed.' + r[1] + 'Aria'),
+                    onChange: function (ev) {
+                      const n = JSON.parse(JSON.stringify(draft));
+                      n[field] = (Number(ev.target.value) || 100) / 100;
+                      commit(n);
+                    },
+                  }),
+                  h('span', { className: 'zp-val' }, '×' + v.toFixed(1))
+                );
+              });
+            })()
           ),
 
           // 3. 底图：只影响本主题。
