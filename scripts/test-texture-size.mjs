@@ -129,14 +129,15 @@ const EDGE_MAX = Number(/const ZR_TEX_NORM_EDGE_MAX = (\d+)/.exec(clientSrc)[1])
 assert.equal(EDGE, 3200, '基准上限仍是 3200（与校准素材同尺寸）')
 assert.ok(EDGE_MAX >= 3840, '封顶至少要能容纳 4K 设备宽（3840）')
 const edgeFn = grabFn('zrTexNormEdge')
-const runEdge = (innerWidth, dpr) => new Function('window', 'ZR_TEX_NORM_EDGE', 'ZR_TEX_NORM_EDGE_MAX',
-  edgeFn + '\nreturn zrTexNormEdge();')({ innerWidth, devicePixelRatio: dpr }, EDGE, EDGE_MAX)
-assert.equal(runEdge(1440, 1), 3200, '1080p：窗口设备宽不足 3200，不该抬')
-assert.equal(runEdge(1920, 1), 3200, '1080p 全屏仍不抬')
-assert.equal(runEdge(2560, 1.5), 3840, '4K 屏 150% 缩放最大化：抬到 3840（3200 会被拉 1.2×）')
-assert.equal(runEdge(1920, 2), 3840, '2 倍屏 1920 CSS：同样 3840')
-assert.equal(runEdge(5120, 1), EDGE_MAX, '5K 窗口封顶在 4096，不无限抬')
-assert.equal(runEdge(0, 0), 3200, '拿不到 window（脚本/SSR）：退回下限')
+// 传入的 window 里同时给 screen 与 innerWidth：实现优先用屏幕宽（窗口可缩，屏幕不能）
+const runEdge = (screenW, dpr, innerWidth) => new Function('window', 'ZR_TEX_NORM_EDGE', 'ZR_TEX_NORM_EDGE_MAX',
+  edgeFn + '\nreturn zrTexNormEdge();')({ screen: { width: screenW }, innerWidth, devicePixelRatio: dpr }, EDGE, EDGE_MAX)
+assert.equal(runEdge(1440, 1, 1440), 3200, '1080p：屏幕设备宽不足 3200，不该抬')
+assert.equal(runEdge(1920, 1, 1920), 3200, '1080p 全屏仍不抬')
+assert.equal(runEdge(2560, 1.5, 1970), 3840, '4K 屏 150%：按**屏幕**算 3840（窗口 1970 时也要抬，否则小窗口绑图会把 4K 压回 3200）')
+assert.equal(runEdge(1920, 2, 1280), 3840, '2 倍屏 1920 逻辑宽：同样 3840')
+assert.equal(runEdge(5120, 1, 2560), EDGE_MAX, '5K 屏封顶在 4096，不无限抬')
+assert.equal(runEdge(0, 0, 0), 3200, '拿不到 screen（脚本/SSR）：退回下限')
 pass += 7
 
 console.log('OK    底纹分辨率下限：' + pass + ' 例通过（下限 ' + ZR_TEX_MIN_WIDTH + 'px 宽，归一化上限 ' + EDGE + '–' + EDGE_MAX + '）')
