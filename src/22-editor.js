@@ -626,6 +626,25 @@
                   )
                 )
               : null,
+            // 素材类型（0.7.9）：位图线稿与照片在渲染上走两条完全不同的路 ——
+            // 照片会给侧栏加 5px 磨砂、并按照片限幅压暗；线稿不加磨砂、只留比底色亮的线。
+            // 判据没法可靠分开（见 scripts/test-bg-kind.mjs 的取舍：位图一律当照片，
+            // 因为「照片被 lighten 吃掉」比「线稿被糊一层」更严重），所以交给用户点名。
+            // 真机案例：AI 出的青花瓷 webp 经编辑器上传 → kind='photo' → 侧栏糊成团。
+            (bg.source === 'image')
+              ? h(Row, { label: t('panel.ed.bgKindRow') },
+                  h(Pills, {
+                    label: t('panel.ed.bgKindAria'),
+                    opts: [['texture', t('panel.ed.bgKindTexture')], ['photo', t('panel.ed.bgKindPhoto')]],
+                    value: bg.kind === 'texture' ? 'texture' : 'photo',
+                    onChange: function (v) {
+                      // 两个槽各存自己的类型：浅色槽有图时一起改，否则清空。
+                      setBg({ kind: v, kindLight: draft.bg && draft.bg.keyLight ? v : '' });
+                    },
+                  }),
+                  h('span', { className: 'zp-hint' }, t('panel.ed.bgKindNote'))
+                )
+              : null,
             (bg.source && bg.source !== 'none')
               ? h(Row, { label: t('panel.ed.opacityRow') },
                   h('input', {

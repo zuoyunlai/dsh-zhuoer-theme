@@ -836,6 +836,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': '移除',
         'panel.ed.bgPreviewAlt': '主题底图预览',
         'panel.ed.bgStoredHint': '存 IndexedDB，单张 ≤ 3 MiB',
+        'panel.ed.bgKindRow': '素材类型',
+        'panel.ed.bgKindAria': '底图素材类型',
+        'panel.ed.bgKindTexture': '线稿',
+        'panel.ed.bgKindPhoto': '照片',
+        'panel.ed.bgKindNote': '线稿不加侧栏磨砂、只留比底色亮的线；照片整张显示并加磨砂',
         'panel.ed.opacityRow': '可见度',
         'panel.ed.bgOpacityAria': '主题底图可见度',
         'panel.ed.shapeSection': '形状与字体',
@@ -1342,6 +1347,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Remove',
         'panel.ed.bgPreviewAlt': 'Theme background preview',
         'panel.ed.bgStoredHint': 'Stored in IndexedDB, ≤ 3 MiB per image',
+        'panel.ed.bgKindRow': 'Material',
+        'panel.ed.bgKindAria': 'Background material type',
+        'panel.ed.bgKindTexture': 'Line art',
+        'panel.ed.bgKindPhoto': 'Photo',
+        'panel.ed.bgKindNote': 'Line art skips the sidebar blur and keeps only strokes brighter than the base; a photo is shown whole and gets the blur',
         'panel.ed.opacityRow': 'Visibility',
         'panel.ed.bgOpacityAria': 'Theme background visibility',
         'panel.ed.shapeSection': 'Shape & fonts',
@@ -1855,6 +1865,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Entfernen',
         'panel.ed.bgPreviewAlt': 'Vorschau des Themenhintergrunds',
         'panel.ed.bgStoredHint': 'Im IndexedDB gespeichert, ≤ 3 MiB je Bild',
+        'panel.ed.bgKindRow': 'Materialart',
+        'panel.ed.bgKindAria': 'Art des Hintergrundbilds',
+        'panel.ed.bgKindTexture': 'Lineatur',
+        'panel.ed.bgKindPhoto': 'Foto',
+        'panel.ed.bgKindNote': 'Lineatur ohne Seitenleisten-Weichzeichner, nur hellere Linien; Foto wird ganzflächig gezeigt und weichgezeichnet',
         'panel.ed.opacityRow': 'Sichtbarkeit',
         'panel.ed.bgOpacityAria': 'Sichtbarkeit des Themenhintergrunds',
         'panel.ed.shapeSection': 'Formen und Schriften',
@@ -2368,6 +2383,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Quitar',
         'panel.ed.bgPreviewAlt': 'Vista previa del fondo del tema',
         'panel.ed.bgStoredHint': 'Guardada en IndexedDB, ≤ 3 MiB por imagen',
+        'panel.ed.bgKindRow': 'Tipo de material',
+        'panel.ed.bgKindAria': 'Tipo de la imagen de fondo',
+        'panel.ed.bgKindTexture': 'Dibujo lineal',
+        'panel.ed.bgKindPhoto': 'Foto',
+        'panel.ed.bgKindNote': 'El dibujo lineal no lleva desenfoque en la barra lateral y solo deja los trazos más claros; la foto se muestra entera y se desenfoca',
         'panel.ed.opacityRow': 'Visibilidad',
         'panel.ed.bgOpacityAria': 'Visibilidad del fondo del tema',
         'panel.ed.shapeSection': 'Forma y tipografías',
@@ -2881,6 +2901,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Retirer',
         'panel.ed.bgPreviewAlt': 'Aperçu du fond du thème',
         'panel.ed.bgStoredHint': 'Stockée dans l\'IndexedDB, ≤ 3 MiB par image',
+        'panel.ed.bgKindRow': 'Type de matériau',
+        'panel.ed.bgKindAria': 'Type de l\'image de fond',
+        'panel.ed.bgKindTexture': 'Dessin au trait',
+        'panel.ed.bgKindPhoto': 'Photo',
+        'panel.ed.bgKindNote': 'Le dessin au trait n\'applique pas de flou à la barre latérale et ne garde que les traits plus clairs ; la photo s\'affiche en entier avec le flou',
         'panel.ed.opacityRow': 'Visibilité',
         'panel.ed.bgOpacityAria': 'Visibilité du fond du thème',
         'panel.ed.shapeSection': 'Formes et polices',
@@ -3394,6 +3419,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': '削除',
         'panel.ed.bgPreviewAlt': 'テーマの背景プレビュー',
         'panel.ed.bgStoredHint': 'IndexedDB に保存。1 枚あたり 3 MiB 以下',
+        'panel.ed.bgKindRow': '素材タイプ',
+        'panel.ed.bgKindAria': '背景画像の種類',
+        'panel.ed.bgKindTexture': '線画',
+        'panel.ed.bgKindPhoto': '写真',
+        'panel.ed.bgKindNote': '線画はサイドバーのぼかしを付けず、背景より明るい線だけを残します。写真は全体を表示してぼかします',
         'panel.ed.opacityRow': '濃度',
         'panel.ed.bgOpacityAria': 'テーマの背景の濃度',
         'panel.ed.shapeSection': '形状とフォント',
@@ -3907,6 +3937,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Remover',
         'panel.ed.bgPreviewAlt': 'Pré-visualização do fundo do tema',
         'panel.ed.bgStoredHint': 'Guardada no IndexedDB, ≤ 3 MiB por imagem',
+        'panel.ed.bgKindRow': 'Tipo de material',
+        'panel.ed.bgKindAria': 'Tipo da imagem de fundo',
+        'panel.ed.bgKindTexture': 'Traço',
+        'panel.ed.bgKindPhoto': 'Foto',
+        'panel.ed.bgKindNote': 'O traço não aplica desfoque na barra lateral e mantém só os traços mais claros; a foto aparece inteira e recebe o desfoque',
         'panel.ed.opacityRow': 'Visibilidade',
         'panel.ed.bgOpacityAria': 'Visibilidade do fundo do tema',
         'panel.ed.shapeSection': 'Formas e tipos de letra',
@@ -4420,6 +4455,11 @@ window.__ModuleLoader__.load({
         'panel.ed.removeImage': 'Удалить',
         'panel.ed.bgPreviewAlt': 'Предпросмотр фона темы',
         'panel.ed.bgStoredHint': 'Хранится в IndexedDB, ≤ 3 МиБ на изображение',
+        'panel.ed.bgKindRow': 'Тип материала',
+        'panel.ed.bgKindAria': 'Тип фонового изображения',
+        'panel.ed.bgKindTexture': 'Линия',
+        'panel.ed.bgKindPhoto': 'Фото',
+        'panel.ed.bgKindNote': 'Линия не размывает боковую панель и оставляет только штрихи светлее фона; фото показывается целиком и размывается',
         'panel.ed.opacityRow': 'Видимость',
         'panel.ed.bgOpacityAria': 'Видимость фона темы',
         'panel.ed.shapeSection': 'Формы и шрифты',
@@ -11995,6 +12035,25 @@ function applyTokens(theme, prefIn) {
                         }, t('panel.ed.removeImage'))
                       : null
                   )
+                )
+              : null,
+            // 素材类型（0.7.9）：位图线稿与照片在渲染上走两条完全不同的路 ——
+            // 照片会给侧栏加 5px 磨砂、并按照片限幅压暗；线稿不加磨砂、只留比底色亮的线。
+            // 判据没法可靠分开（见 scripts/test-bg-kind.mjs 的取舍：位图一律当照片，
+            // 因为「照片被 lighten 吃掉」比「线稿被糊一层」更严重），所以交给用户点名。
+            // 真机案例：AI 出的青花瓷 webp 经编辑器上传 → kind='photo' → 侧栏糊成团。
+            (bg.source === 'image')
+              ? h(Row, { label: t('panel.ed.bgKindRow') },
+                  h(Pills, {
+                    label: t('panel.ed.bgKindAria'),
+                    opts: [['texture', t('panel.ed.bgKindTexture')], ['photo', t('panel.ed.bgKindPhoto')]],
+                    value: bg.kind === 'texture' ? 'texture' : 'photo',
+                    onChange: function (v) {
+                      // 两个槽各存自己的类型：浅色槽有图时一起改，否则清空。
+                      setBg({ kind: v, kindLight: draft.bg && draft.bg.keyLight ? v : '' });
+                    },
+                  }),
+                  h('span', { className: 'zp-hint' }, t('panel.ed.bgKindNote'))
                 )
               : null,
             (bg.source && bg.source !== 'none')
