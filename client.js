@@ -8934,8 +8934,44 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 // 2026-11-30 真机（Web 形态）第一次看到效果，用户判「太重了」→ 降到 5px。
 // 这是主观档位，不是可推导的量：再调只改这一个数，然后重采 CSS 文本基线。
 const GLASS_BLUR_PX = 5;
+// 玻璃地板 = 玻璃拉满时侧栏仍保留的不透明度。
+//
+// GLASS_FLOOR_FALLBACK（0.45）是**照片**那一档：照片有大面积低频区（天空、皮肤），压在字上
+// 会实打实掉对比度，所以必须留一层底色托着。求解器解不出来时（采样失败等）也回退到它。
+//
+// 纹理（线稿）不适用这一档 —— 2026-11-30 实测：内置线稿的 alpha 极值只有 45/255，
+// 墨像素占整幅 2.13%，**最坏墨差只有 22.8 级**（ΔL，0-255 亮度口径）。照片那种
+// 「大面积压字」的风险线稿压根没有，拿 0.45 去挡它等于把线稿按到看不见：
+//   玻璃 70% 时侧栏保留量 = 0.70 × (1−0.45) = 0.385，而主栏恒为 vis×0.7 = 0.595
+//   → 侧栏只有主栏的 65%，墨差从 22.8 级掉到 8.8 级（用户标定：19 级即判不明显）。
+// 所以纹理走 GLASS_FLOOR_TEXTURE：按「侧栏保留量 ≥ 主栏的 80%」反推，
+// 0.70 × (1−f) ≥ 0.8 × 0.595 → f ≤ 0.32。取 0.30（留一点余量，且底色仍托着字）。
 const GLASS_FLOOR_FALLBACK = 0.45;
+const GLASS_FLOOR_TEXTURE = 0.30;
 const glassFloorCache = new Map();
+
+// ── 玻璃的「保留量」与「底色不透明度」（抽成纯函数，好让门能直接量）──
+//
+// 背景事实：底图画在 _frame 上，各个面再用自己的底色**盖**在它上面。
+// 所以「这个面还剩多少底图」= 1 − 盖在上面的底色 alpha。
+//   侧栏：盖 rgba(base, glassAlpha)，glassAlpha = 1 − g×(1−floor)  → 保留量 = g×(1−floor)
+//   主栏：盖 rgba(base, 1−imgOpacity)，imgOpacity = vis×capMax     → 保留量 = vis×capMax
+// 两式同源，抽出来是为了让 scripts/test-glass-floor.mjs 能直接断言「侧栏 ≥ 主栏的 80%」，
+// 而不是去猜 CSS 文本里那几个数字。
+function zrGlassBaseAlpha(glass, floor) {
+  var g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
+  var f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
+  return +(1 - g * (1 - f)).toFixed(2);
+}
+function zrGlassKeepRatio(glass, floor) {
+  return +(1 - zrGlassBaseAlpha(glass, floor)).toFixed(4);
+}
+// 主栏的保留量：vis 是 0..1 的可见度比例（bgOpacity/100），capMax 是照片限幅上限。
+// 与 bgCssFor 里的 imgOpacity = vis × capMax 同一口径。
+function zrMainKeepRatio(vis, capMax) {
+  return +(Math.max(0, Math.min(1, typeof vis === 'number' ? vis : 0))
+    * Math.max(0, Math.min(1, typeof capMax === 'number' ? capMax : 0))).toFixed(4);
+}
 
 function zrSolveGlassFloor(pixels, iw, ih, textHex, baseHex) {
   const textLum = zrHexLum(textHex);
@@ -9013,7 +9049,9 @@ function zrProbeBgFit(url) {
 }
 
 function zrGlassFloorFor(url, textHex, baseHex, kind) {
-  if (kind === 'texture') return GLASS_FLOOR_FALLBACK;   // 线稿极淡，交给对比度门禁兜底
+  // 纹理走自己的地板档：0.45 是照片那档（留给底色托字），线稿用它是把墨按没了。
+  // 依据见 GLASS_FLOOR_TEXTURE 的注释（实测最坏墨差 22.8 级）。
+  if (kind === 'texture') return GLASS_FLOOR_TEXTURE;
   const key = zrHashKey(url) + '|glass';
   if (glassFloorCache.has(key)) return glassFloorCache.get(key);
   zrCachePut(glassFloorCache, key, GLASS_FLOOR_FALLBACK);
@@ -9201,7 +9239,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    `html ` 前缀与后面的 ` [class*="_root"]` 都只作用到最后一段，等于没生效。
   var sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
   var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
-  var glassAlpha = +(1 - (glass / 100) * (1 - floor)).toFixed(2);
+  var glassAlpha = zrGlassBaseAlpha(glass, floor);
   var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
@@ -9770,7 +9808,11 @@ function applyTokens(theme, prefIn) {
       } else if (specBg && specBg.source) {
         if (typeof specBg.opacity === 'number') bgOpacity = specBg.opacity;
         if (specBg.style) bgStyle = specBg.style;
-        if (specBg.source === 'theme') bgUrl = themeBgFor();
+        // 自定义主题选「用主题底纹」时也必须打 texture 标记：
+        // 主题自带底图**就是**线稿（全局那条路径一直标着，见下面 pref.bgSource === 'theme' 分支）。
+        // 这里原来漏标，害得同一张线稿在自定义主题里被当成照片走限幅求解器 → 玻璃地板取到
+        // 照片那档 0.45 → 侧栏把线稿洗到看不见。normalizeSpec 已保证 source==='theme' ⇒ kind==='texture'。
+        if (specBg.source === 'theme') { bgUrl = themeBgFor(); bgKind = 'texture'; }
         else if (specBg.source === 'image' && (specBg.key || specBg.keyLight)) {
           // 两类底图分开对待：
           //  - texture（主题自带底图 / AI 生成的线稿）：只透出线，缺哪张就反相用另一张；
