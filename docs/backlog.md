@@ -9,6 +9,38 @@
 > 表；③ 本文件的散文（最不可靠，只当索引）。改完代码顺手把对应那条的状态改掉。
 已结项的不删除，改成「已决定不做 + 理由」——被推翻的结论比空表更有用。
 
+## 0c. 0.7.6 官方契约对齐批（2026-11-30）
+
+依据 [`docs/official-alignment-2026-11-30.md`](official-alignment-2026-11-30.md)（逐项对照 + 真机验证）。
+这一批**不是**代码审计，是「自顶向下读官方原文，反观实现形态」。
+
+| 编号 | 状态 | 落点 |
+|---|---|---|
+| R1 快捷键迁官方 `ctx.shortcuts` | 已做（真机验收） | `src/17a-shortcut.js`（新）/ `19-quick-pick-mount.js`；命令 id `zhuoer-theme.quickPick` |
+| R2 资源 URL 改文档相对 | 已做（真机验收） | `src/10-themes.js` 的 `ZR_ASSET_BASE`；`20-tokens.js` |
+| R3 `official-requirements.md` 改用 asar 原文 | 已做 | 该文档 §0b + §1.1 第 8/9 条 + §1.2 补 3 条 |
+| R4 bg/logo 迁官方 package-assets 通道 | 已做（真机验收） | `scripts/build-assets.mjs` / `sync-assets.mjs` / `src/09-assets.js`（生成物）/ `lib/assets/` |
+| R5 设置入口从导航模块解耦 | 已做 | `src/26-settings-entries.js`（新）；`30-quicknav.js` 只留导航 |
+| R6 pref 镜像向 Host settings 收敛 | **观察，不改码** | 见下 |
+
+**R6 为什么不改（先记账，别到时候重新论证）**：
+
+官方的偏好持久化在 `ui-theme` 命名空间，经 Host settings API 写入
+（`dsh-client-ui-theme/README.zh.md`：「每次通过的变更经 Host settings API 写入」，
+持久化边界由 `ui-settings` 的「Host 支撑的偏好」拥有）。本插件自建
+`pref.json` 镜像 + `/api/pref` 端点，代价是**自己推导 profile 目录**
+——0.7.5 的 P0（符号链接安装下写进全局目录、desktop 与 web 串味）就是这笔成本的账单。
+
+但**现在不能改**，理由是能力不对等，不是懒：
+1. 插件要存的东西（自定义主题数组、底纹图字节、字号档、时段主题、玻璃/品牌位）
+   远超 `ui-theme` 那 7 个字段的 schema；
+2. `ui-theme` 是**宿主自己**的命名空间，第三方插件往里塞自定义键会被它的
+   Config schema 校验拒掉（未知字段不进入设置 schema）；
+3. 底纹字节在 IndexedDB 里，本来就不能进设置文档。
+
+**重新评估的条件**（满足任一再看）：宿主开放第三方插件注册自己的设置命名空间；
+或 `ui-settings` 暴露「任意 JSON 偏好块」的通用面。
+
 ## 0b. 0.7.5 真机复现批（2026-11-29 22:2x）
 
 依据 [`docs/feedback-2026-11-29.md`](feedback-2026-11-29.md)（真机 E1–E8 台账 + 分级 + 批次）。
@@ -20,7 +52,7 @@
 | P1b markdown token 解冻 | 已做 | `zrUnfreezeFontDelta` / `zrUnfreezeFontTokens` / `test-font-unfreeze-all.mjs` |
 | P1c 补齐 `--dsw-font-markdown-code*` 建模 | 已做 | `applyTokens` 的缺失补齐 |
 | S1 token 契约改用宿主定义处精确对账 | 已做 | `scripts/verify-token-contract.mjs`（进 `verify:all`） |
-| S2 主题速选 Cmd/Ctrl+K | 已做 | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
+| S2 主题速选 Cmd/Ctrl+K | 已做（**2026-11-30 改键**：Cmd/Ctrl+Shift+K，见 §0c） | `src/17-quick-pick.js` / `18-quick-pick-ui.js` / `19-quick-pick-mount.js` |
 | 修 dev-sync 符号链接下 ERR_FS_CP_EINVAL | 已做 | `scripts/dev-sync.mjs` 的 `realpathSync` 判断 |
 | **S3 组件面拆分（右栏导航独立成插件）** | **撤回（不该做）** | 见下 |
 

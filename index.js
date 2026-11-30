@@ -15,20 +15,14 @@ const STATUS_DIR = 'dsh-zhuoer-theme';
 // 资源目录契约：url 是对外 URL 前缀，disk 是包内目录，ext 是要服务的扩展名。
 // 唯一声明处 —— index.js 按它注册路由，scripts/verify-assets.mjs 按它对账。
 // 改这里之前先看客户端请求的路径：客户端 URL 必须等于 url + 文件名。
+//
+// 2026-11-30 修订 4：底图与 logo 改走宿主官方 package-assets 通道
+// （/plugins/dsh-zhuoer-theme/assets/<path>，内容指纹进文件名、可 immutable 缓存），
+// 这里只剩**字体**——官方媒体类型白名单只有 .svg/.png/.webp/.jpg/.jpeg，woff2 不在其中。
 const ASSET_DIRS = [
-  // maxAge 现在只表示「多久回服务器问一次」，不再表示「多久换一次内容」——
-  // 每条响应都带弱 ETag（尺寸 + mtime），内容一变 ETag 就变（见 assetResponse）。
-  // 这一点必须是这样：路由按文件名逐个注册，而文件名**不带内容指纹**，
-  // 底图、字体、logo 都会同名换内容。
-  { url: '/dsh-zhuoer-theme/assets/bg/', disk: 'assets/bg/', ext: '.webp', type: 'image/webp', maxAge: 300 },
-  // P2：内置 dash 换成矢量底纹后，同一目录里会有 .svg。分开一条是为了拿到正确的 content-type
-  // （路由是按文件逐个注册的，同前缀不同扩展名互不冲突）。
-  { url: '/dsh-zhuoer-theme/assets/bg/', disk: 'assets/bg/', ext: '.svg', type: 'image/svg+xml', maxAge: 300 },
   // 字体与 logo 原来是 max-age=31536000（一年）。一年强缓存期间浏览器连 If-None-Match
   // 都不发，换一次同名字体就等于对老用户静默失效、且没有补救手段。改成一天 + must-revalidate。
   { url: '/dsh-zhuoer-theme/assets/fonts/', disk: 'assets/fonts/', ext: '.woff2', type: 'font/woff2', maxAge: 86400 },
-  // 品牌位 logo：svg 是纯文本、只有几 KB；换图要发新版本，靠 ETag 兜住（不支持运行时替换）。
-  { url: '/dsh-zhuoer-theme/assets/logo/', disk: 'assets/logo/', ext: '.svg', type: 'image/svg+xml', maxAge: 86400 },
 ];
 
 // ---- 资源响应：ETag 与条件请求 ----

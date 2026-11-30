@@ -9,7 +9,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.5**, MIT.
+- Current version **0.7.6**, MIT.
 
 ## At a glance
 
@@ -96,7 +96,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Market icon | `assets/icon-180.png` (180×180, rasterised from `assets/logo/zhuoer.svg`) |
 | Brand slot | Replaces the deepseek HARNESS wordmark; off by default. When on it uses the theme's own logo unless you upload an image (downscaled to 512px on the long edge) |
 | Text size | Five steps (90 / 100 / 110 / 125 / 140). **The host's three-role font model (text / code / terminal) is the single source of truth**: the plugin reads the host's current values, scales them by the chosen step, clamps them into the host's own ranges, and writes them back to the body inline variables (`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`) — so both directions work: changing the plugin's step moves bubbles and code blocks, and changing the size in DSH settings moves the plugin's markdown too. **100% means "hands off"**: nothing is written if the plugin never took over, and values are only restored to the host's own after it did; if the host values cannot be read, the inline declarations are removed instead of writing a possibly-wrong default (which would silently overwrite the user's setting). **Known boundary: text inside the terminal is not affected by this step** — the host's xterm takes its size from the JS value `theme.fontSizes.terminal` when the instance is created (`new Terminal({ fontSize })`, deps `[fontFamily, fontSize, model]`), not from the CSS variable; this plugin only writes the CSS variable, so the terminal follows the host's own "terminal font size" setting only. This is deliberate: a body-text step should not reach into the terminal. No geometric zoom is injected — `body{zoom}` breaks the host's sidebar-drag coordinate math and is banned by the gate |
-| Quick theme picker | **Cmd / Ctrl + K** opens an overlay: 12 built-in themes + custom themes + light/dark/system + colour-only + the five text-size steps, with search (subsequence matching, works for Chinese), arrow keys, Enter to apply, Esc to close. Mounted on the host's `shell.overlay`; the shortcut listens on `document` directly (no dependency on the host shortcuts service) and never steals keys from inputs or IME composition |
+| Quick theme picker | **Cmd / Ctrl + Shift + K** opens an overlay: 12 built-in themes + custom themes + light/dark/system + colour-only + the five text-size steps, with search (subsequence matching, works for Chinese), arrow keys, Enter to apply, Esc to close. Mounted on the host's `shell.overlay`, and the shortcut is **registered through the host's official `ctx.shortcuts` service** (command id `zhuoer-theme.quickPick`): it therefore shows up under Settings → General → Keyboard shortcuts, **can be rebound**, and takes part in the host's conflict checking. Versions up to 0.7.5 listened on `document` directly, which stole the host's `Cmd/Ctrl+K` (session search) — 0.7.6 moves the picker to its own key and hands `Cmd/Ctrl+K` back |
 | Transcript width | 920 px by default (the host's own cap), narrowing automatically on small windows; enter 640–1600 to override. Only the host's `--dsh-chat-user-width` is written — no layout geometry is touched. The host's own formula self-measures the column and pins the width near its 680 floor, so this field is the escape hatch |
 | Accent colour | Candidate colours per theme plus a free colour picker; button foregrounds are derived to stay readable |
 | UI font | Override the UI font family; CJK glyphs fall back to the bundled subsets |
@@ -405,10 +405,18 @@ scripts/             verify-* gates, sync-themes, coverage, token-surface,
 contracts/           host contract lists (positives / negatives), texture-luminance.json,
                      visual-baseline/ (real-device screenshots + labels.json)
 visual/              local capture area: current/ screenshots, css-current/ injected CSS
-docs/                design notes and runbooks: i18n-plan.md, live-verify.md, troubleshooting.md, color-derivation.md, official-requirements.md, git-integrity.md
-assets/fonts/        23 woff2 files (14 Latin families + 3 CJK subsets) plus provenance
-assets/bg/           24 theme backgrounds (webp) + 2 vector ones (svg, used by dash/Amber)
-assets/logo/         zhuoer.svg (brand-slot logo, served under /assets/logo/)
+docs/                design notes and runbooks: i18n-plan.md, live-verify.md, troubleshooting.md, color-derivation.md,
+                     official-requirements.md (host requirements + how to read the asar originals),
+                     official-alignment-2026-11-30.md (contract alignment: shortcuts / asset channel / settings entries),
+                     feedback-2026-11-30.md (0.7.6 feedback: issue ledger, real-device acceptance, coverage gaps),
+                     backlog.md (open work and the reasons behind "decided not to"), git-integrity.md
+lib/assets/          official package-assets output (25 files, content-hashed with the first 12 hex digits of SHA-1),
+                     produced by scripts/build-assets.mjs and referenced as plugins/dsh-zhuoer-theme/assets/
+assets/fonts/        23 woff2 files (14 Latin families + 3 CJK subsets) plus provenance — still on our own route,
+                     because the official channel's media-type whitelist covers images only (no woff2)
+assets/bg/           24 theme backgrounds (webp) + 2 vector ones (svg, used by dash/Amber) — sources;
+                     served to the browser through the official channel via lib/assets/
+assets/logo/         zhuoer.svg (brand-slot logo, same official channel)
 assets/icon-180.png  market card icon (180×180, rasterised from zhuoer.svg)
 icon.svg             plugin page icon (referenced by package.json "icon")
 docs/images/         README screenshots (panel light/dark, 12-theme grid, editor drawer, contrast chart)

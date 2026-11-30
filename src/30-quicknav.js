@@ -1180,6 +1180,13 @@
           // 底图在 IndexedDB 里，异步读完再触发一次重算。
           // 首屏先按"无底图"渲染，避免为了等图片把界面白屏卡住。
           try { preloadBgImages(); } catch (e) { /* ignore */ }
+          // 设置页 / 插件页入口（2026-11-30 修订 5）：归**主题自身**，不归导航模块。
+          // 导航模块是「可缺失」的（服务不到位就整个不激活），入口跟着它消失不合理。
+          try {
+            zrRegisterSettingsEntries(ctx);
+          } catch (e) {
+            try { console.warn('[zhuoer-theme] 设置入口注册失败', (e && e.message) || e); } catch (e2) { /* ignore */ }
+          }
           // 右侧栏快捷导航：只在这里挂一次（effect 只跑一次，apply 会被主题切换重复调用）
           try {
             const qn = makeQuicknavModule(React);
@@ -1253,80 +1260,10 @@
           };
         }, 'dsh-zhuoer-theme: token layer');
 
-        try {
-          ctx.slots.inject('settings.section', function () {
-            return ctx.slots.register({
-              name: 'settings.section',
-              id: 'zhuoer-theme',
-              order: 4,
-              label: function () { return t('panel.section.title'); },
-              // 注意：register() 上的 icon 字段是**无效**的（0.6.2 试过，宿主直接丢弃）。
-              // 分区图标走另一个槽 settings.section.icon，见下面那段。
-              inject: function () { return {}; },
-            }, function (props) { return h(PanelBoundary, null, h(SkinSettings, props)); });
-          });
-
-          // 分区图标：宿主渲染导航行时是
-          //   renderSlot('settings.section.icon', { size, active }, { only: row.id, fallback: 齿轮 })
-          // 所以注册 id 必须等于分区 id（zhuoer-theme），宿主才会把这一份塞进我们那一行；
-          // 没有贡献时它用内置齿轮兜底 —— 这就是 0.6.2 之前一直显示齿轮的真正原因。
-          ctx.slots.inject('settings.section.icon', function () {
-            return ctx.slots.register({
-              name: 'settings.section.icon',
-              id: 'zhuoer-theme',
-            }, function (props) {
-              var size = (props && props.size) || 16;
-              return h('img', {
-                src: BRAND_LOGO,
-                width: size,
-                height: size,
-                alt: '',
-                'aria-hidden': 'true',
-                style: { display: 'block', borderRadius: Math.max(2, Math.round(size / 8)) + 'px' },
-              });
-            });
-          });
-
-          // 主题显示名：内置主题在 THEMES 里存的是 '@theme.<key>'（由词典渲染），
-          // 自定义主题存的是用户起的名字。插件页摘要与设置页共用这一个口径 ——
-          // 两处各写一份（themeLabelOf 在面板里）迟早会漂。
-          function zrThemeNameOf(id) {
-            try {
-              if (!id) return '';
-              var pref = readPref();
-              var list = (pref && pref.customThemes) || [];
-              for (var i = 0; i < list.length; i++) {
-                if (list[i] && list[i].id === id) return list[i].label || id;
-              }
-              var def = THEMES[id];
-              var raw = String((def && def.label) || id);
-              return raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
-            } catch (e) { return ''; }
-          }
-
-          // 插件详情页的配置入口。
-          // 契约（以宿主 live slot 为准）：keyed slot，注册时必填 key = bundle 的包名，
-          // 宿主渲染在「插件页描述与 rows 之间」，且只在该页 view='page' 时才渲染表单；
-          // view='summary' 是那一格的一行摘要。两态由同一个注册函数分派。
-          // summary 只放一行字：把整个面板塞进去会和设置页那份抢同一块区域。
-          ctx.slots.inject('plugins.bundle.config', function () {
-            return ctx.slots.register({
-              name: 'plugins.bundle.config',
-              key: 'dsh-zhuoer-theme',
-            }, function (props) {
-              var view = (props && props.view) || 'page';
-              if (view === 'summary') {
-                var name = zrThemeNameOf((readPref() || {}).theme);
-                return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
-              }
-              // page：复用设置页的同一个面板。两处读同一份 pref，写路径都会 emitChange，
-              // 所以一边改了另一边会跟着重渲染，不存在两份独立状态。
-              return h(PanelBoundary, null, h(SkinSettings, props));
-            });
-          });
-        } catch (e) {
-          try { console.warn('[zhuoer-theme] 设置页 / 插件页入口注册失败', (e && e.message) || e); } catch (e2) { /* ignore */ }
-        }
+        // 设置页 / 插件页入口**不在这里注册**（2026-11-30 修订 5）：
+        // 它们归主题自身（src/26-settings-entries.js 的 zrRegisterSettingsEntries），
+        // 不再寄生在本模块上——本模块是「可缺失」的（服务不到位就整个不激活），
+        // 主题的设置入口不该跟着导航一起消失。
       },
     };
   },

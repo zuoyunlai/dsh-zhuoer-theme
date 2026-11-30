@@ -1,7 +1,7 @@
 # DSH 插件的官方要求与我们的合规对照
 
 > 用途：发版前照着勾一遍；回答「官方到底要求什么」时引用这一页，而不是翻聊天记录。
-> 记录时间 **2026-11-25**，本机宿主官方包 **0.2.2-rc.5**，本插件 **0.6.17**。
+> 记录时间 **2026-11-30**，本机宿主官方包 **0.2.2-rc.5**，本插件 **0.7.6**。
 
 ## 0. 先说清楚：有硬要求，没有官方认证
 
@@ -10,12 +10,33 @@
 - 社区那套 **ENTRY / FLOW / BOOST** 三层（`dsh-standards` 项目）原文自己写着
   「社区草案，非官方，不是认证/排名/安全审计」——可以自检，**不得对外称官方标准**。
 
+## 0b. 怎么读官方原文（2026-11-30 起改用一手来源）
+
+**官方文档就在本机**：`app.asar` 里打包了 `@deepseek-ai/dsh/docs/`（中英双语，
+2026-11-30 实测 495 个文件）。它有结构化文件表，可以按 offset 精确取单文件——
+**不必**再靠二手镜像，也**不必**把 199 MiB 的包当文本流正则扫。
+
+```bash
+# 取一节原文（本仓脚本，零 npm 依赖）
+node scripts/asar-extract.mjs cat "dsh/node_modules/@deepseek-ai/dsh/docs/user/guide/plugin-market.zh.md"
+node scripts/asar-extract.mjs cat "dsh/node_modules/@deepseek-ai/dsh-client-modules/src/assets.ts"
+node scripts/asar-extract.mjs grep "immediately" --ctx 1
+
+# 列目录
+node scripts/asar-extract.mjs list "dsh/docs/subsystems"
+```
+
+> **为什么改**：这一页原来写「依据官方仓库 AGENTS.md / docs/（本机通过 `dsh-primer`
+> 的官方文档镜像核对，该镜像钉在 `dsh-v0.2.2-rc.3`）」。而本机宿主是 `rc.5`——
+> 中间隔了两个 rc，版本敏感的条款就可能失真。原文既然在机器上，就直接读原文。
+> 二手镜像（`dsh-primer/references/official-docs/`）只作**交叉验证**，不再作依据。
+
 ## 1. 官方硬要求
 
 ### 1.1 插件包契约（决定能否被宿主识别、加载、展示）
 
-依据：官方仓库 `AGENTS.md` / `docs/`（本机通过 `dsh-primer` 的官方文档镜像核对，
-该镜像钉在 `dsh-v0.2.2-rc.3`；版本敏感条款请回官方原文复核）。
+依据：宿主 `app.asar` 内 `@deepseek-ai/dsh/docs/` 与官方包 README 原文。
+版本敏感条款请回原文复核（命令见 §0b）。
 
 | # | 要求 | 失效后果 |
 |---|---|---|
@@ -26,14 +47,20 @@
 | 5 | **waterfall 监听器必须调 `next()`** | 静默短路下游 |
 | 6 | **不得硬编码可调参数**；配置错误 fail loud（带字段路径）；实时字段用 `Volatile<T>` + `loader/volatile-update` | 用户改不动配置，且错得无声 |
 | 7 | UI 插件：**只渲染 slot 里的 React 组件**（禁止 iframe 托管页面）；样式只用 `--dsw-alias-*` token；**不 `require` 任何 Harness Client 包** | 抛错组件会把整个 slot 搞白 |
+| 8 | **客户端快捷键走官方服务**：`ctx.inject(['shortcuts'], cb)` 里 `ctx.shortcuts.register({...})`；命令 id 要匹配 `/^[a-z][a-zA-Z0-9-]*(?:\.[a-zA-Z][a-zA-Z0-9]*)+$/u`（**至少一段点号分隔**）；默认键位按 `runtime:platform` 逐个声明（`desktop:macos` / `web:windows` …） | 裸 `keydown` 监听不进速查表、不能重绑、不参与冲突校验；**键位与宿主重叠时官方直接抛错 → 该插件条目 failed → 整个应用 boot 失败**（真机实测过） |
+| 9 | **包资源（图片）走官方 package-assets 通道**：`exports["./assets/*"]` 指向 `./lib/assets/*`，文件名带内容 revision（SHA-1 前 12 位） | 自建路由要多一套路由注册与缓存策略；同名换内容还会静默失效 |
 
 ### 1.2 插件市场索引 schema（要上架才涉及）
 
-依据：官方 `docs/user/guide/plugin-market`。
+依据：宿主 `app.asar` 内 `dsh/docs/user/guide/plugin-market.zh.md`（原文，取法见 §0b）。
 
 - `LocalizedText` 字段（`title` / `description`）可以是字符串或 `{ "en": …, "zh": … }`，**对象必须含 `en`**；
 - `icon`：内联 `data:` URL（SVG/PNG/JPEG/WebP，**≤32 KiB**）或一个 URL（相对图标相对索引 URL 解析）；
+  **指向其他源（协议、主机、端口）的绝对图标 URL 必须使用 `https:`**；
 - 索引源 URL 必须是 `http:`/`https:`，**不得含用户名、密码或 `#` 片段**；
+- 索引文件**默认不超过 128 MiB**，以 2xx 状态码返回且**不经过重定向**；
+- **DSH 在每一层都忽略未知的对象字段**（已知字段与 `source.type` 仍须有效）；
+  所以索引里多写的字段（例如 `plugins[].version`）会被**静默丢弃**；
 - 市场生成器只列**未弃用、非 private、且声明了 `dsh.bundle`** 的版本——即 1.1 第 1 条也是上架前提；
 - 索引 `format: 1`；`plugins` 顺序有语义（初次展示与筛选要保持发布者顺序）。
 

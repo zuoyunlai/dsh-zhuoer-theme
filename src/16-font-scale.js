@@ -121,6 +121,19 @@
     // 为什么不用强制优先级：行内样式本身没有这种写法（要用就得写进样式表，
     // 反而多一条优先级债务）。棘轮门 verify:important 只认 client.js 里的
     // 强制优先级声明计数——这里不新增。
+    //
+    // ⚠️ terminal 这一条**当前没有消费者**（2026-11-30 真机 + 源码双向核实）：
+    //   ① 终端组件的字号读的是**主题快照**，不是 CSS 变量：
+    //      dsh-client-ui-sidebar-terminal/src/client/terminal.tsx
+    //        const fontSize = theme.fontSizes.terminal
+    //        xterm.options.fontSize = fontSize
+    //   ② 全包 grep `var(--dsh-terminal-font-size` → **0 命中**，
+    //      连宿主自己的 presenter 写它也没有人读（那是宿主的冗余变量）。
+    //   所以：**插件的字号档不影响终端**（终端跟的是宿主「设置 → 终端字号」的快照）。
+    //   为什么仍然写它：万一宿主后续版本给这个变量加了消费者，写了自动就生效；
+    //   不写则要等我们改代码。代价是三个 setProperty，可以忽略。
+    //   这条不是「写了没人读所以是 bug」——它是「写了、当前无人读、已在面板文案里
+    //   不承诺终端」的已知状态，记录在 docs/feedback-2026-11-30.md 的台账 T7。
     // 返回写入了哪些变量（供自检与测试用）。
     function zrApplyFontSizes(sizes) {
       const written = [];

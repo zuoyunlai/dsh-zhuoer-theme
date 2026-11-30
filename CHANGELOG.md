@@ -2,6 +2,156 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.6（2026-11-30）· 官方契约对齐（快捷键 / 资源通道 / 设置入口）
+
+依据：[`docs/official-alignment-2026-11-30.md`](docs/official-alignment-2026-11-30.md)
+（自顶向下读宿主 `app.asar` 内官方原文，逐项对照实现形态）。
+这一批**不是**代码审计——前三轮（11-26 / 11-28 / 11-29）已经把症状取证与自建门禁做完，
+本批问的是另一个问题：**在官方契约里，这些实现形态是不是最贴合的**。
+
+### 1. 主题速选的快捷键改走官方 `ctx.shortcuts`（并换键）
+
+**原来错在哪**（两个问题，第二个更严重）：
+
+1. 裸 `document.addEventListener('keydown', onKey, true)` —— 不进官方速查表、用户不能重绑、
+   不参与官方冲突校验；
+2. **它抢走了宿主的「搜索会话」快捷键**。宿主的 `session.search` 在桌面端就是
+   `Ctrl+K`（真机读 `ctx.shortcuts.catalog` 实测），官方分发在**冒泡**阶段，
+   而插件在**捕获**阶段就 `preventDefault + stopPropagation` → 官方收不到这个按键。
+   真机复验：装着 0.7.5 时按 `Ctrl+K`，速选与宿主搜索**都没反应**（键被吞掉）。
+
+**现在怎么改**（新分片 `src/17a-shortcut.js`）：
+
+- 命令 id `zhuoer-theme.quickPick`，经 `ctx.inject(['shortcuts'], cb)` 注册；
+- 键位 **`Cmd/Ctrl+Shift+K`** —— 宿主占用表（`scripts/host-shortcut-keys.mjs` 静态枚举
+  + 真机 catalog 复核）里两端都空闲，且不在官方 reserved 名单
+  （`primary + KeyC/V/X/Z/Y/Q/H/A` 才是保留键）；
+- `Ctrl/Cmd+K` **还给宿主**（会话搜索）。用户想用旧键可在
+  「设置 → 通用 → 键盘快捷键」里改，官方会标冲突且不执行，机制上抢不回来。
+
+**踩到的两个坑（都记在报告里，因为都是「官方契约的必然结果」而不是我们的疏忽）**：
+
+- **默认键位重叠 = 整个应用 boot 失败**。第一版直接沿用 `Ctrl+K`，
+  官方 `registry.register` 抛 `Conflicting shortcut defaults: session.search and
+  zhuoer-theme.quickPick (desktop:macos)` → `dsh-client-ui-workspace` 条目 failed →
+  `web boot: 2 required entries did not activate` → 全站白屏。
+- **速选自己也是模态，得把自己列进 `modals`**。速选浮层是
+  `role=dialog aria-modal=true`，官方按 `data-shortcut-modal` 给模态命名（缺省 `'other'`）；
+  命令的 `modals` 不含当前模态时官方**根本不派发** → 「再按一次同键关闭」失效。
+  修法：浮层加 `data-shortcut-modal="zhuoer-theme-pick"`，命令 `modals` 含该 id，
+  并且 `regions` 必须**含 `editable`**（否则焦点在速选自己的搜索框里时，官方在
+  editable 区域直接 pass，连 `resolve` 都不会调用）。
+
+**真机验收（2026-11-30，一次性 profile `zr-verify`，web 实例 3099）**：
+命令进官方目录（label「主题速选」/ keys `Ctrl+Shift+K` / `issue:null` / `conflicts:[]`）；
+全目录 18 条命令零冲突；`Ctrl+Shift+K` 开→`data-zr-pick-open=1`，再按→`0`；
+宿主 `session.search` 键位仍是 `Ctrl+Alt+K`（web），未被侵占。
+
+### 2. 资源 URL 改文档相对（消非根挂载脆弱性）
+
+**原来错在哪**：客户端把 `/dsh-zhuoer-theme/assets/fonts/…` 这类**根绝对路径**写死进
+`@font-face` 的 `url()`。宿主 index.html 带 `<base href="./">`，而 DSH 支持部署在
+**路径前缀**下（官方 `dsh-web-app/lib/public-url` 明确为「prefix-stripping proxy
+deployment」准备）。根绝对路径那样会绕过 base 直接指向源站根 → 24 个字体全 404。
+
+**现在怎么改**：`src/10-themes.js` 引入 `ZR_ASSET_BASE = 'dsh-zhuoer-theme/assets/'`
+（**无前导斜杠**），字体 URL 由它拼。根部署下解析结果与原值**逐字节相同**（行为不变），
+前缀部署下自动跟随挂载点。真机核对：相对与绝对在根部署下 `resolve` 到同一个绝对 URL。
+
+### 3. 底图与 logo 迁到官方 package-assets 通道
+
+**为什么值得改**：官方那条路由按**内容指纹**命名文件（`<name>-<sha1前12位>.<ext>`），
+所以「一个 URL 永远对应一份内容」，响应能带 `cache-control: public, max-age=31536000,
+immutable` + 路径即 ETag + nosniff，SVG 另带 `content-security-policy: script-src 'none'`。
+自建路由只能给「弱 ETag + 一天/五分钟 must-revalidate」（文件名不带指纹，同名换内容必须回源校验）。
+
+**为什么字体不迁**：官方媒体类型白名单只有 `.svg/.png/.webp/.jpg/.jpeg`
+（`dsh-client-modules/src/assets.ts` 的 `PACKAGE_ASSET_MEDIA_TYPES`），**woff2 不在内**。
+字体仍走自建路由 —— 这是官方通道的硬限制，不是重复造轮子。
+
+**怎么落地**：
+
+- `scripts/build-assets.mjs` 产出 `lib/assets/`（文件名带 SHA-1 前 12 位）
+  + `lib/assets-manifest.json`；**只产出客户端真正引用的资源**
+  （清单多一个文件就多一份包内容，且官方路由按包导出解析，多余文件没用）；
+- `scripts/sync-assets.mjs` 把清单生成到 `src/09-assets.js`（构建期产物，勿手改）。
+  为什么必须生成而不是运行时 import：client.js 被宿主合并进 `/plugins/??a,b,c`，
+  `import.meta.url` 指向合并 URL，相对 import 会错（与 themes/i18n 同一既有范式）；
+- `package.json` 加 `exports["./assets/*"]: "./lib/assets/*"` 与 `files: ["lib/assets"]`；
+- `index.js` 的 `ASSET_DIRS` 只剩字体一条；
+- `scripts/dev-sync.mjs` 补两项：同步 `lib/`、**同步 `package.json`**
+  （2026-11-30 实测踩坑：profile 里装的是旧 `package.json`，没有 `./assets/*` 导出 →
+  官方路由 `require.resolve` 解析不到 → 全部 404）。
+
+**真机验收**：`bg/bg-miami-<rev>.webp` → 200 `image/webp`
+`max-age=31536000, immutable`、`etag="bg/bg-miami-<rev>.webp"`；
+`logo/zhuoer-<rev>.svg` → 200 `image/svg+xml` 且带 `script-src 'none'`；
+`new Image()` 加载 1600×1000 解码正常。
+
+### 4. 主题的设置入口从快捷导航模块解耦
+
+**原来错在哪**：`settings.section` / `settings.section.icon` / `plugins.bundle.config`
+三处注册写在快捷导航模块（`src/30-quicknav.js`）里。而导航模块是**可缺失**的
+（靠 `ctx.inject(['slots','sidebarRightTabs','sidebarRight'])`，服务不到位就整个不激活）——
+于是「主题的设置入口」和「右栏导航」变成同生共死：导航不激活，设置入口也没了。
+
+**现在怎么改**：新分片 `src/26-settings-entries.js` 的 `zrRegisterSettingsEntries(ctx)`，
+由主题自身 `apply` 调用；`30-quicknav.js` 只留导航。
+
+**真机验收**：`settings.section` 的 occupants 里 `zhuoer-theme`（order 4，`active: true`）在位。
+
+### 5. `docs/official-requirements.md` 改用一手来源
+
+**原来错在哪**：那一页的依据写「通过 `dsh-primer` 的官方文档镜像核对，该镜像钉在
+`dsh-v0.2.2-rc.3`」，而本机宿主是 **rc.5** —— 中间隔两个 rc，版本敏感条款可能失真。
+
+**现在怎么改**：依据改成宿主 `app.asar` 内的原文，并给出可复现命令
+（`scripts/asar-extract.mjs cat/grep/list`）。顺带补齐原文里有、摘录里漏掉的 3 条：
+索引 **≤128 MiB**、指向其他源的绝对图标 URL **必须 https:**、
+「**DSH 在每一层都忽略未知的对象字段**」（这条正是 11-29 那轮逆向了
+`parseMarketIndex` 才发现的「`plugins[].version` 被丢弃」）。
+
+### 6. 记录而不改：`pref` 镜像不向 Host settings 收敛
+
+官方的偏好在 `ui-theme` 命名空间经 Host settings API 持久化；本插件自建
+`pref.json` 镜像 + `/api/pref`，代价是自己推导 profile 目录（0.7.5 的 P0 就是这笔账）。
+**现在不能改**是因为能力不对等而非偷懒：插件要存的东西（自定义主题数组、底纹字节、
+字号档、时段主题）远超 `ui-theme` 那 7 个字段；`ui-theme` 是宿主自己的命名空间，
+往里塞自定义键会被它的 Config schema 拒掉；底纹字节在 IndexedDB 里本来就进不了设置文档。
+重新评估的条件写在 `docs/backlog.md` §0c。
+
+### 7. 顺带坐实一个遗留疑问：字号档**不影响终端**
+
+11-29 的报告里留了一条「终端 xterm 内的字号：架构限制，刻意不做」，但
+`16-font-scale.js` 的 `ZR_FONT_ROLES` 又包含 `terminal` —— 两处说法不一致。
+本轮从源码与真机双向核实：
+
+- 终端组件的字号读的是**主题快照**：`terminal.tsx` 里
+  `const fontSize = theme.fontSizes.terminal` → `xterm.options.fontSize = fontSize`；
+- 全包 grep `var(--dsh-terminal-font-size` → **0 命中**，连宿主 presenter 写它也没有消费者。
+
+结论：插件的字号档**只影响正文与代码**，终端跟宿主「设置 → 终端字号」的快照走。
+写入保留（万一宿主后续给该变量加消费者，写了自动生效），但已在代码里标注这条实情，
+并在 `docs/feedback-2026-11-30.md` 的台账记作 T7。**面板文案本来就没有承诺终端**，
+所以这不算行为回归，只是把「以为会生效」变成「知道不会生效」。
+
+### 门禁与工具新增
+
+| 新增 | 作用 |
+|---|---|
+| `scripts/asar-extract.mjs` | 按结构化文件表精确抽取宿主 `app.asar` 内的官方文档/源码（`list` / `cat` / `grep`），替代「整包当文本流正则扫」 |
+| `scripts/host-shortcut-keys.mjs` | 枚举宿主官方插件的快捷键默认键位（静态解析 + 真机 catalog 两条路） |
+| `scripts/verify-shortcut-claim.mjs` | 真机验证：命令进官方目录、零冲突、宿主快捷键未被抢占 |
+| `scripts/build-assets.mjs` | 产出 `lib/assets/`（内容指纹文件名）+ 清单；`--check` 进 `verify:all` |
+| `scripts/sync-assets.mjs` | 清单 → `src/09-assets.js`；`--check` 进 `verify:all` |
+| `scripts/lib/strip-comments.mjs` | 剥注释共享件（`verify-i18n` 与 `verify-assets` 共用，避免各自实现漂移） |
+
+**门禁改动**：`verify:all` 增加 `build-assets --check` 与 `sync-assets --check`；
+`verify-assets` 改为「自建路由 + 官方通道」双通道对账；`host-contract.json` 的
+`own.attributes` 增补 `data-shortcut-modal`（我们自己的属性，不是宿主依赖）。
+
+---
+
 ## 0.7.5（2026-11-29）· 真机复现后的字号并轨与镜像目录修正
 
 依据：[`docs/feedback-2026-11-29.md`](docs/feedback-2026-11-29.md)（本轮真机复现 E1–E8 台账 + 分级 + 批次）。

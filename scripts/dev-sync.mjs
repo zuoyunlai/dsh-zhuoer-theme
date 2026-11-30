@@ -19,8 +19,13 @@ const profile = opt('--profile', process.env.DSH_PROFILE || 'desktop');
 const target = opt('--dir', join(home, 'profiles', profile, 'node_modules', 'dsh-zhuoer-theme'));
 
 const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 12);
-const FILES = ['client.js', 'index.js', 'theme-gen.js', 'theme-tool.js', 'cordis.patch.yml', 'icon.svg'];
+// package.json 必须同步（2026-11-30 修订 4）：官方 package-assets 通道靠
+// exports['./assets/*'] 声明资源，副本里的 package.json 是旧的就会 404。
+const FILES = ['client.js', 'index.js', 'theme-gen.js', 'theme-tool.js', 'cordis.patch.yml', 'icon.svg', 'package.json'];
 const DIRS = ['locale', 'assets'];
+// 官方 package-assets 通道的产物（2026-11-30 修订 4）：lib/assets/ 与清单。
+// 少了它，装到 profile 里的副本就少了底图/logo 的官方通道文件 -> 底图 404。
+const PKG_ASSET_DIRS = ['lib'];
 
 function build() {
   process.stdout.write('[dev-sync] build... ');
@@ -77,6 +82,13 @@ function sync() {
     copied.push(f + ' ' + sha(src));
   }
   for (const d of DIRS) {
+    const src = join(repo, d);
+    if (!existsSync(src)) continue;
+    mkdirSync(join(target, d), { recursive: true });
+    cpSync(src, join(target, d), { recursive: true });
+    copied.push(d + '/');
+  }
+  for (const d of PKG_ASSET_DIRS) {
     const src = join(repo, d);
     if (!existsSync(src)) continue;
     mkdirSync(join(target, d), { recursive: true });

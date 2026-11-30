@@ -89,6 +89,30 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (/monospace\s*$/.test(s)) return s.replace(/monospace\s*$/, CJK_MONO);
       return s;
     }
+    // ---- 资源 URL 前缀（2026-11-30 修订 2 改文档相对；修订 4 图片走官方通道）----
+    //
+    // 两类资源，两条通道：
+    //
+    // ① 字体（.woff2）：**插件自己的 assets 路由**。
+    //    官方 package-assets 的媒体类型白名单只有 .svg/.png/.webp/.jpg/.jpeg
+    //    （dsh-client-modules/src/assets.ts 的 PACKAGE_ASSET_MEDIA_TYPES），
+    //    woff2 不在其中，走官方通道会 404。所以字体必须自建路由 —— 这不是重复造轮子。
+    //
+    // ② 底图与 logo（.webp/.svg）：**宿主官方 package-assets 通道**，
+    //    路径 /plugins/dsh-zhuoer-theme/assets/<path>。
+    //    官方构建把内容指纹（SHA-1 前 12 位）插进文件名，所以一个 URL 永远对应一份内容，
+    //    响应能带 immutable 一年缓存 + 路径即 ETag。
+    //
+    // 为什么自建路由的字体 URL 用**文档相对**而不是根绝对：
+    //   宿主 index.html 带 `<base href="./">`（官方 dsh-host-frontend-static 原文：
+    //   「所服务的 HTML 携带唯一的文档 base <base href="./">……同一份 index 因而既服务
+    //   源站根目录，也服务剥离前缀的代理所拥有的任一挂载」）。
+    //   DSH 支持部署在路径前缀下（官方 publicUrl 就是为 prefix-stripping proxy 准备的），
+    //   根绝对路径在那种部署下会 404；文档相对路径自动跟随挂载点。
+    //   注意：相对形态**不能带前导斜杠** —— 带了就变根绝对路径，base 会被忽略。
+    const ZR_ASSET_BASE = 'dsh-zhuoer-theme/assets/';
+    // 官方 package-assets 通道的路径前缀（文档相对，官方 require.asset 也返回这种形态）。
+    const ZR_PKG_ASSET_BASE = 'plugins/dsh-zhuoer-theme/assets/';
     // 随插件分发的西文字体（assets/fonts/*.woff2，全部 SIL OFL 1.1，可商用可再分发）
     // 变量字体：一支文件覆盖多档字重，所以下面统一声明 font-weight:100 900。
     const FONT_FACES = [
@@ -111,10 +135,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       // 楷体是静态单字重（只有 Regular），第 4 位显式声明字重，避免被当成 100-900 变量字体合成假粗
       ['Zhuoer Kai SC', 'zhuoer-kai-sc-subset.woff2', '', '400'],
     ];
-    const FONT_BASE = '/dsh-zhuoer-theme/assets/fonts/';
-    // 品牌位「主题自带」档：走插件自己的 assets 路由（与 FONT_BASE 同源）。
+    const FONT_BASE = ZR_ASSET_BASE + 'fonts/';
+    // 品牌位「主题自带」档：走官方 package-assets 通道（与底图同源）。
     // 用户上传的图存在 localStorage 里，优先级高于它。
-    const BRAND_LOGO = '/dsh-zhuoer-theme/assets/logo/zhuoer.svg';
+    const BRAND_LOGO = ZR_PKG_ASSET_BASE + ZR_ASSET_MANIFEST['logo/zhuoer.svg'];
     const fontFaceCss = FONT_FACES.map(function (f) {
       let s = '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[1] + '") format("woff2");font-weight:' + (f[3] || '100 900') + ';font-style:normal;font-display:swap;}';
       if (f[2]) s += '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[2] + '") format("woff2");font-weight:100 900;font-style:italic;font-display:swap;}';

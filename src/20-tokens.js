@@ -1,8 +1,15 @@
-    // 主题底图：静态资源走插件自己的 assets 路由（同 FONT_BASE），不再内联 base64。
+    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+    // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
+    // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
+    // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
     // 注意：宿主的插件资源路由只服务启动时已存在的文件，新增图片必须重启 DSH 才可访问。
     // dash（琥珀）自 P2 起用矢量底纹：同名前缀保留 .webp 旧文件便于回滚，映射指到 .svg。
-    const BG_SOFT = {"absolutely":"/dsh-zhuoer-theme/assets/bg/bg-soft-absolutely.webp","knot":"/dsh-zhuoer-theme/assets/bg/bg-soft-knot.webp","beacon":"/dsh-zhuoer-theme/assets/bg/bg-soft-beacon.webp","zhuoer":"/dsh-zhuoer-theme/assets/bg/bg-soft-zhuoer.webp","crt":"/dsh-zhuoer-theme/assets/bg/bg-soft-crt.webp","dash":"/dsh-zhuoer-theme/assets/bg/bg-soft-dash.svg","manuscript":"/dsh-zhuoer-theme/assets/bg/bg-soft-manuscript.webp","miami":"/dsh-zhuoer-theme/assets/bg/bg-soft-miami.webp","phosphor":"/dsh-zhuoer-theme/assets/bg/bg-soft-phosphor.webp","rose":"/dsh-zhuoer-theme/assets/bg/bg-soft-rose.webp","tide":"/dsh-zhuoer-theme/assets/bg/bg-soft-tide.webp","vintage-paper":"/dsh-zhuoer-theme/assets/bg/bg-soft-vintage-paper.webp"};;
-    const BG = {"zhuoer":"/dsh-zhuoer-theme/assets/bg/bg-zhuoer.webp","knot":"/dsh-zhuoer-theme/assets/bg/bg-knot.webp","dash":"/dsh-zhuoer-theme/assets/bg/bg-dash.svg","absolutely":"/dsh-zhuoer-theme/assets/bg/bg-absolutely.webp","tide":"/dsh-zhuoer-theme/assets/bg/bg-tide.webp","beacon":"/dsh-zhuoer-theme/assets/bg/bg-beacon.webp","phosphor":"/dsh-zhuoer-theme/assets/bg/bg-phosphor.webp","crt":"/dsh-zhuoer-theme/assets/bg/bg-crt.webp","manuscript":"/dsh-zhuoer-theme/assets/bg/bg-manuscript.webp","rose":"/dsh-zhuoer-theme/assets/bg/bg-rose.webp","miami":"/dsh-zhuoer-theme/assets/bg/bg-miami.webp","vintage-paper":"/dsh-zhuoer-theme/assets/bg/bg-vintage-paper.webp"};;
+    function zrPkgAssetUrl(key) {
+      const emitted = ZR_ASSET_MANIFEST[key];
+      return emitted ? ZR_PKG_ASSET_BASE + emitted : '';
+    }
+    const BG_SOFT = {"absolutely":zrPkgAssetUrl('bg/bg-soft-absolutely.webp'),"knot":zrPkgAssetUrl('bg/bg-soft-knot.webp'),"beacon":zrPkgAssetUrl('bg/bg-soft-beacon.webp'),"zhuoer":zrPkgAssetUrl('bg/bg-soft-zhuoer.webp'),"crt":zrPkgAssetUrl('bg/bg-soft-crt.webp'),"dash":zrPkgAssetUrl('bg/bg-soft-dash.svg'),"manuscript":zrPkgAssetUrl('bg/bg-soft-manuscript.webp'),"miami":zrPkgAssetUrl('bg/bg-soft-miami.webp'),"phosphor":zrPkgAssetUrl('bg/bg-soft-phosphor.webp'),"rose":zrPkgAssetUrl('bg/bg-soft-rose.webp'),"tide":zrPkgAssetUrl('bg/bg-soft-tide.webp'),"vintage-paper":zrPkgAssetUrl('bg/bg-soft-vintage-paper.webp')};;
+    const BG = {"zhuoer":zrPkgAssetUrl('bg/bg-zhuoer.webp'),"knot":zrPkgAssetUrl('bg/bg-knot.webp'),"dash":zrPkgAssetUrl('bg/bg-dash.svg'),"absolutely":zrPkgAssetUrl('bg/bg-absolutely.webp'),"tide":zrPkgAssetUrl('bg/bg-tide.webp'),"beacon":zrPkgAssetUrl('bg/bg-beacon.webp'),"phosphor":zrPkgAssetUrl('bg/bg-phosphor.webp'),"crt":zrPkgAssetUrl('bg/bg-crt.webp'),"manuscript":zrPkgAssetUrl('bg/bg-manuscript.webp'),"rose":zrPkgAssetUrl('bg/bg-rose.webp'),"miami":zrPkgAssetUrl('bg/bg-miami.webp'),"vintage-paper":zrPkgAssetUrl('bg/bg-vintage-paper.webp')};;
 
     function ensureStyleById(id) {
       let el = document.getElementById(id);
