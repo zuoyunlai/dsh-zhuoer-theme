@@ -98,6 +98,10 @@ export const ZR_CSS_FIXTURES = {
   base: BASE_PREF,
   'purecolor-ownbg': OWN_BG_PREF,
   'full-photo': FULL_PHOTO_PREF,
+  // 玻璃分支（2026-11-30 补）：上面三个 fixture 的 `sidebarGlass` 全是 0，
+  // 会走 `glass <= 0` 早返回——**整段玻璃 CSS 从来没进过这张逐字节快照**。
+  // 结构约束由 scripts/verify-glass-layer.mjs 判，这里补的是「其余一切改动都要显形」。
+  'glass-photo': Object.assign({}, FULL_PHOTO_PREF, { sidebarGlass: 62 }),
 }
 
 // ---- 差分（纯函数，测试要靠它做负向验证）----

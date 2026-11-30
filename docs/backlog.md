@@ -9,6 +9,25 @@
 > 表；③ 本文件的散文（最不可靠，只当索引）。改完代码顺手把对应那条的状态改掉。
 已结项的不删除，改成「已决定不做 + 理由」——被推翻的结论比空表更有用。
 
+## 0d. 0.7.7 玻璃批（2026-11-30）
+
+依据 [`docs/report-ui-appearance-glass-borrowing-2026-11-30.md`](report-ui-appearance-glass-borrowing-2026-11-30.md)。
+**已做**：侧栏真磨砂（`::before` 承载 `backdrop-filter`）、修 `hiddenInEmpty` 的双 `html` 死选择器、
+新增玻璃层结构门 A1–A6。下面三条是**核实后明确不做**的，写下来免得下次重新论证：
+
+| 编号 | 结论 | 理由（都来自本轮 asar 取证） |
+|---|---|---|
+| G5 接管 `--dsw-menu-backdrop-filter` | **不做** | 宿主把它定义在 `[data-menu-material]` **元素作用域**上，写在 body 上既不生效（元素自身声明优先），又会波及其他插件——本 profile 就有 5 处消费（archive-manager / automation / mnemon ×2）。 |
+| G6 自持 fixed 背景层替换 `_frame` 底图 | **不做** | 上游那条路线要重验 Windows 顶栏打孔与右栏全屏两个宿主坑（它为这两个开了 issue #31 / #53）；本仓 `_frame` 锚定现在工作良好。只在 `_frame` 锚定失效时当备案。 |
+| G7 拖动时冻结全局过渡 | **不做** | 本仓生成的 CSS 里只有开关滑块与面板元素带 transition，侧栏/卡片面没有过渡，拖滑块不会抖。 |
+
+**两条给下次的提醒**：
+
+1. 磨砂半径（8px）**没有真机调过**——它是 0.7.1 注释里那个旧常量。要改就改 `GLASS_BLUR_PX` 一处，
+   改完 `verify-css-text --update` 重采基线。
+2. 若将来要给输入框卡片也加磨砂：那张卡片里挂着向上溢出边界的斜杠菜单浮层（`[data-composer-overlay]`），
+   挂在本体会把它裁成 0px——必须同样走 `::before`，并把浮层收到 `z-index:2`。新门 A1 会替你盯住前半条。
+
 ## 0c. 0.7.6 官方契约对齐批（2026-11-30）
 
 依据 [`docs/official-alignment-2026-11-30.md`](official-alignment-2026-11-30.md)（逐项对照 + 真机验证）。
