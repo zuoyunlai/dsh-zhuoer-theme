@@ -420,7 +420,7 @@ function zrSolveGlassFloor(pixels, iw, ih, textHex, baseHex) {
   const sidebarPx = Math.min(vw, 280);
   const scale = Math.max(vw / iw, vh / ih);
   const dw = iw * scale;
-  const dx = (vw - dw) / 2;                       // background-position: 50% 0%
+  const dx = (vw - dw) / 2;                       // background-position: 50% 50%
   const x0 = Math.max(0, (0 - dx) / scale);
   const x1 = Math.min(iw, (sidebarPx - dx) / scale);
   const c0 = Math.max(0, Math.floor(x0 / iw * S));
@@ -655,7 +655,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    玻璃分支早就是这么分的（见下方「蒙层只能上在最外层那一栏」），非玻璃分支之前漏了。
   //    用 `:not(:has(mainSel))` 取「没有同类后代」的那个 = 最内层，宿主换层序也自洽。
   var innerSel = mainSel + ':not(:has(' + mainSel + '))';
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 0% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
@@ -729,7 +729,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
       + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:fixed,fixed,fixed !important;background-size:cover,cover,cover !important;'
-      + 'background-position:50% 0,50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
+      + 'background-position:50% 50%,50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
   };
   var surfRule = function (sel, alpha) {
     var a = (typeof alpha === 'number') ? alpha : cardAlpha;
@@ -737,7 +737,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
-      + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}';
+      + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}';
   };
   var surfacesCss = (layer1Rgb && layer2Rgb)
     // 宿主管自己有一条 [style*="--dsw-alias-"], [style*="--dsw-font-"]{… !important}，
@@ -795,11 +795,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + ZR_MDC + ' thead th{background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
         + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
-        + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}'
+        + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       + ZR_MDC + ' tbody tr:nth-child(even){background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
         + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
-        + 'background-position:50% 0,50% 0 !important;background-repeat:no-repeat,no-repeat !important;}'
+        + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
       + surfRule('[class*="_newSession"]', smallAlpha)
@@ -862,7 +862,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-size:cover !important;background-position:50% 0 !important;'
+      + 'background-size:cover !important;background-position:50% 50% !important;'
       + 'background-repeat:no-repeat !important;}'
     + mainSel + '::before{display:none !important;}'
     // ⚠️ 蒙层只能上在最外层那一栏：mainSel 同时匹配 `_centerCol` 与 `_mainPanel`，而它们是父子，
@@ -921,7 +921,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   var fadeLayer = 'linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 320px),' + baseRgba1 + ' calc(100% - 60px))';
   return 'html [class*="_frame"]{background-image:' + fadeLayer + ',url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover,cover !important;'
-      + 'background-position:50% 0,50% 0 !important;'
+      + 'background-position:50% 50%,50% 50% !important;'
       + 'background-repeat:no-repeat,no-repeat !important;}'
     + mainSel + '::before{display:none !important;}'
     // 主栏用「底色半透明」把自己压回原来的可见度：等价于旧实现的 opacity=imgOpacity，

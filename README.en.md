@@ -278,6 +278,7 @@ Source: follow global / theme built-in / custom image / none.
 **Images live in IndexedDB** (database `dsh-zhuoer-theme-bg`), not localStorage — 5MB cannot hold several 1920px images and writes fail silently when full. Prefs keep only a reference key (`img_xxxx`); images are preloaded into memory at startup.
 
 - 3 MiB per image
+- **Centred, cover-fitted** (since 0.7.9): `cover` anchored at 50% 50%, so an aspect mismatch crops half top and half bottom; previously it was top-anchored and cut the whole bottom off on wide windows.
 - **Resolution follows the screen** (0.7.9): the normalisation cap is the current window's device-pixel width (3200 floor, 4096 ceiling). A 2K screen is fine with 3200×1800; **a maximised 4K screen needs 3840×2160 (16:9)** — a 3200-wide image is stretched 1.2× across 3840 device pixels, while 3840 is exactly 1.00×. Match the aspect too: `cover` crops 15–20% of a 3:2 / 4:3 composition and ~45% of a square. Run `JSON.parse(document.documentElement.dataset.zrBgFit)` in the console to read the actual size and upscale factor.
 - **Two slots: dark (main) and light (optional).** Each mode takes its own image, and photos are **never auto-inverted** — inverting a photo yields a negative. Leave the light slot empty and light mode reuses the dark image (no on-the-fly tinting).
 - Old saves keep working: a light slot without a recorded type is only trusted for line-art themes (that slot could hold a paper texture left over from before 0.6.27), so photo themes ignore it exactly as before.
