@@ -32,6 +32,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { INK_CANVAS } from './lib/texture-ink.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
@@ -120,6 +121,25 @@ const need = []
 for (const id of THEME_IDS) for (const mode of ['dark', 'light']) for (const v of ['full', 'soft']) need.push(id + '|' + mode + '|' + v)
 const have = new Set((contract.rows || []).map((r) => r.theme + '|' + r.mode + '|' + r.variant))
 for (const k of need) if (!have.has(k)) fail('契约缺行：' + k)
+
+// ── 「笔触 / 雾」量尺必须在场且是最新的（2026-11-30）─────────────────────────
+// 本门**不判美术**（像不像笔触），只判三件机械事实：
+//   ① 契约里有 ink 块；② 画布与 scripts/lib/texture-ink.mjs 的常量一致；
+//   ③ 每张纹理都有一条 ink 行（换图/加图没重测 = 红）。
+// 为什么不判美术：纸纹/颗粒类（vintage-paper）在这些数上天然落在「雾」那一侧，
+// 那是设计意图；用同一把尺子判「合格」会把它误判成缺陷。量尺本身由
+// scripts/texture-report.mjs 供人使用，判读阈值见上述模块的注释。
+if (!contract.ink || !Array.isArray(contract.ink.rows)) {
+  fail('契约缺 ink 块（「笔触 / 雾」量尺）——重跑 node scripts/measure-texture.mjs')
+} else {
+  if (contract.ink.canvas !== INK_CANVAS) {
+    fail('契约 ink.canvas = ' + contract.ink.canvas + '，实现要求 ' + INK_CANVAS + '——量尺口径变了却没重测')
+  }
+  const inkHave = new Set(contract.ink.rows.map((r) => r.texture))
+  for (const name of Object.keys(contract.textures || {})) {
+    if (!inkHave.has(name)) fail('契约 ink 缺纹理：' + name + '——加图/换图没重测')
+  }
+}
 
 const lum = (hex) => {
   const m = String(hex || '').trim().replace('#', '')

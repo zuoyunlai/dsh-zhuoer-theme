@@ -19,6 +19,7 @@ import { existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { extname, join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { INK_SCRIPT, INK_CANVAS } from './lib/texture-ink.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
@@ -57,6 +58,16 @@ for (const id of THEME_IDS) {
   }
 }
 
+// 第二遍的作业表：按**纹理文件**去重（同一张图会被明/暗、full/soft 复用多次）。
+// 只在真实渲染尺度上量一次，避免 48 个 job 重复栅格化同一张图。
+const inkJobs = []
+const seenFile = new Set()
+for (const job of jobs) {
+  if (seenFile.has(job.file)) continue
+  seenFile.add(job.file)
+  inkJobs.push({ file: job.file, texUrl: job.texUrl })
+}
+
 const html = `<!doctype html><meta charset="utf-8"><title>measure-texture</title>
 <pre id="out" style="font:13px ui-monospace,monospace;white-space:pre-wrap">starting…</pre>
 <script type="module">
@@ -64,6 +75,7 @@ const OUT = document.getElementById('out')
 window.onerror = (m,s,l,c) => { OUT.textContent = 'ERR ' + m + ' @' + l + ':' + c }
 window.addEventListener('unhandledrejection', (e) => { OUT.textContent = 'REJ ' + (e.reason && e.reason.message || e.reason) })
 const JOBS = ${JSON.stringify(jobs)}
+const INK_JOBS = ${JSON.stringify(inkJobs)}
 const ALPHA = ${ALPHA}
 const lum = (r,g,b) => { const f=(v)=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b) }
 const hex2rgb = (h) => { const m=String(h||'').replace('#',''); const f=m.length===3?m.split('').map(c=>c+c).join(''):m; return [0,2,4].map(i=>parseInt(f.slice(i,i+2),16)) }
@@ -72,6 +84,7 @@ const W = 320, H = 200  // 与 Node 侧 CANVAS 常量对应
 const cv = document.createElement('canvas'); cv.width = W; cv.height = H
 const cx = cv.getContext('2d', { willReadFrequently: true })
 const load = (url) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('load ' + url)); i.src = url })
+${INK_SCRIPT}
 
 const rows = []
 for (const job of JOBS) {
@@ -91,13 +104,22 @@ for (const job of JOBS) {
     lumP5: +pct(lums, 0.05).toFixed(5), lumP50: +pct(lums, 0.5).toFixed(5),
     lumP95: +pct(lums, 0.95).toFixed(5), lumP100: +lums[lums.length - 1].toFixed(5) })
 }
-const res = await fetch('/__result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rows }) })
-OUT.textContent = res.ok ? 'written ' + rows.length + ' rows' : 'server rejected: ' + (await res.text())
+// 第二遍：按**真实渲染尺度**量「笔触 / 雾」。与上面那遍的 320×200 是两个不同的问题，
+// 刻意分开：320 判「会不会把文字压破」（契约已冻结，改口径会牵动 knownDebt），
+// 1390 判「线看不看得见、像不像笔触」（细线在 320 下会被平均掉，看不见）。
+const ink = []
+for (const job of INK_JOBS) {
+  OUT.textContent = 'ink ' + (ink.length + 1) + '/' + INK_JOBS.length
+  const img = await load(job.texUrl)
+  ink.push(Object.assign({ texture: job.file }, zrInk(img)))
+}
+const res = await fetch('/__result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rows, ink }) })
+OUT.textContent = res.ok ? 'written ' + rows.length + ' rows + ' + ink.length + ' ink' : 'server rejected: ' + (await res.text())
 </script>`
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' }
 
-async function writeContract(rows) {
+async function writeContract(rows, ink) {
   const textures = {}
   for (const row of rows) {
     if (textures[row.texture]) continue
@@ -110,6 +132,9 @@ async function writeContract(rows) {
       '为什么存「合成后背景亮度的分位」而不是存纹理本身的均值：局部对比度由最不利的那个像素决定，',
       '而线稿纹理绝大多数像素 alpha=0（p50 就是底色），均值会把线条那一小撮完全平均掉。',
       '换了纹理文件必须重跑测量——门禁会比对 sha256，没重测就红。',
+      '两套口径量的是两个不同的问题：rows（320×200）判「会不会把文字压破」；ink（1390×869，真实渲染尺度）',
+      '记 haze/solid/strokeRatio，用来判「这张底纹像笔触还是像雾」。细线在 320 宽下会被平均掉，所以后者必须单独量。',
+      'ink 的定义与判读阈值在 scripts/lib/texture-ink.mjs；本门禁只判 ink 在场且覆盖每张纹理，不判美术。',
     ].join(''),
     alpha: ALPHA,
     blend: BLEND_FOR,
@@ -121,6 +146,13 @@ async function writeContract(rows) {
     roles: ROLES,
     textures,
     rows,
+    // 真实渲染尺度上的「笔触 / 雾」量尺。与 rows 是两个不同的问题（见上），
+    // 判读阈值与定义在 scripts/lib/texture-ink.mjs；这里只存数，不下结论。
+    ink: {
+      canvas: INK_CANVAS,
+      metrics: ['aP99', 'aMax', 'haze', 'solid', 'strokeRatio'],
+      rows: Array.isArray(ink) ? ink.slice().sort((a, b) => String(a.texture).localeCompare(String(b.texture))) : [],
+    },
   }
   const target = join(root, 'contracts', 'texture-luminance.json')
   // 已知负债必须跟着走：重测会整份重写契约，若不复用旧 knownDebt，
@@ -140,10 +172,11 @@ createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/__result') {
       let body = ''
       for await (const chunk of req) body += chunk
-      const { rows } = JSON.parse(body)
+      const { rows, ink } = JSON.parse(body)
       if (!Array.isArray(rows) || !rows.length) { res.writeHead(400); return res.end('no rows') }
-      const target = await writeContract(rows)
-      console.log('[measure-texture] 已写入 ' + target + '（' + rows.length + ' 行）')
+      if (!Array.isArray(ink) || !ink.length) { res.writeHead(400); return res.end('no ink') }
+      const target = await writeContract(rows, ink)
+      console.log('[measure-texture] 已写入 ' + target + '（' + rows.length + ' 行 + ' + ink.length + ' 条 ink）')
       res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok')
     }
     if (req.url === '/' || req.url.startsWith('/?') || req.url.startsWith('/index')) {
