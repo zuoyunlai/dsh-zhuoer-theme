@@ -27,6 +27,7 @@
     "contrast:update": "node scripts/verify-contrast.mjs --update",
     "verify:texture": "node scripts/verify-texture.mjs",
     "measure:texture": "node scripts/measure-texture.mjs",
+    "report:texture": "node scripts/texture-report.mjs",
     "verify:cssgrid": "node scripts/verify-css-grid.mjs",
     "verify:git": "node scripts/git-doctor.mjs",
     "git:guard": "node scripts/git-guard.mjs",

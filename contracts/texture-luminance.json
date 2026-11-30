@@ -1,12 +1,12 @@
 {
-  "$comment": "纹理对比度契约：由 scripts/measure-texture.mjs 在浏览器里逐像素合成生成，门禁 scripts/verify-texture.mjs 只读本文件。为什么存「合成后背景亮度的分位」而不是存纹理本身的均值：局部对比度由最不利的那个像素决定，而线稿纹理绝大多数像素 alpha=0（p50 就是底色），均值会把线条那一小撮完全平均掉。换了纹理文件必须重跑测量——门禁会比对 sha256，没重测就红。",
+  "$comment": "纹理对比度契约：由 scripts/measure-texture.mjs 在浏览器里逐像素合成生成，门禁 scripts/verify-texture.mjs 只读本文件。为什么存「合成后背景亮度的分位」而不是存纹理本身的均值：局部对比度由最不利的那个像素决定，而线稿纹理绝大多数像素 alpha=0（p50 就是底色），均值会把线条那一小撮完全平均掉。换了纹理文件必须重跑测量——门禁会比对 sha256，没重测就红。两套口径量的是两个不同的问题：rows（320×200）判「会不会把文字压破」；ink（1390×869，真实渲染尺度）记 haze/solid/strokeRatio，用来判「这张底纹像笔触还是像雾」。细线在 320 宽下会被平均掉，所以后者必须单独量。ink 的定义与判读阈值在 scripts/lib/texture-ink.mjs；本门禁只判 ink 在场且覆盖每张纹理，不判美术。",
   "alpha": 0.7,
   "blend": {
     "dark": "lighten",
     "light": "none"
   },
   "canvas": "320x200",
-  "generatedAt": "2026-11-28T14:26:19.201Z",
+  "generatedAt": "2026-11-30T11:39:05.830Z",
   "floors": {
     "absolute": 4.5,
     "erosionRatio": 0.4
@@ -644,6 +644,210 @@
       "lumP100": 0.88036
     }
   ],
+  "ink": {
+    "canvas": "1390x869",
+    "metrics": [
+      "aP99",
+      "aMax",
+      "haze",
+      "solid",
+      "strokeRatio"
+    ],
+    "rows": [
+      {
+        "texture": "bg-absolutely.webp",
+        "aP99": 0.0706,
+        "aMax": 0.1765,
+        "haze": 1.64,
+        "solid": 0.36,
+        "strokeRatio": 21.8
+      },
+      {
+        "texture": "bg-beacon.webp",
+        "aP99": 0.0431,
+        "aMax": 0.1765,
+        "haze": 1.48,
+        "solid": 0.14,
+        "strokeRatio": 9.2
+      },
+      {
+        "texture": "bg-crt.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 1.59,
+        "solid": 0.37,
+        "strokeRatio": 23.6
+      },
+      {
+        "texture": "bg-dash.svg",
+        "aP99": 0.0902,
+        "aMax": 0.2039,
+        "haze": 2.05,
+        "solid": 0.26,
+        "strokeRatio": 12.5
+      },
+      {
+        "texture": "bg-knot.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1725,
+        "haze": 2.52,
+        "solid": 0.13,
+        "strokeRatio": 5.2
+      },
+      {
+        "texture": "bg-manuscript.webp",
+        "aP99": 0.0471,
+        "aMax": 0.1765,
+        "haze": 1.63,
+        "solid": 0.13,
+        "strokeRatio": 8
+      },
+      {
+        "texture": "bg-miami.webp",
+        "aP99": 0.051,
+        "aMax": 0.1765,
+        "haze": 1.74,
+        "solid": 0.17,
+        "strokeRatio": 9.7
+      },
+      {
+        "texture": "bg-phosphor.webp",
+        "aP99": 0.0235,
+        "aMax": 0.1765,
+        "haze": 1.16,
+        "solid": 0.2,
+        "strokeRatio": 17.2
+      },
+      {
+        "texture": "bg-rose.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 1.85,
+        "solid": 0.22,
+        "strokeRatio": 11.8
+      },
+      {
+        "texture": "bg-soft-absolutely.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 1.65,
+        "solid": 0.38,
+        "strokeRatio": 23.2
+      },
+      {
+        "texture": "bg-soft-beacon.webp",
+        "aP99": 0.0471,
+        "aMax": 0.1765,
+        "haze": 1.48,
+        "solid": 0.14,
+        "strokeRatio": 9.3
+      },
+      {
+        "texture": "bg-soft-crt.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 1.59,
+        "solid": 0.41,
+        "strokeRatio": 25.5
+      },
+      {
+        "texture": "bg-soft-dash.svg",
+        "aP99": 0.0863,
+        "aMax": 0.1843,
+        "haze": 1.81,
+        "solid": 0.11,
+        "strokeRatio": 6.1
+      },
+      {
+        "texture": "bg-soft-knot.webp",
+        "aP99": 0.0196,
+        "aMax": 0.3176,
+        "haze": 1.51,
+        "solid": 0.2,
+        "strokeRatio": 13.6
+      },
+      {
+        "texture": "bg-soft-manuscript.webp",
+        "aP99": 0.0431,
+        "aMax": 0.1765,
+        "haze": 1.63,
+        "solid": 0.14,
+        "strokeRatio": 8.5
+      },
+      {
+        "texture": "bg-soft-miami.webp",
+        "aP99": 0.051,
+        "aMax": 0.1765,
+        "haze": 1.75,
+        "solid": 0.17,
+        "strokeRatio": 10
+      },
+      {
+        "texture": "bg-soft-phosphor.webp",
+        "aP99": 0.0235,
+        "aMax": 0.1765,
+        "haze": 1.17,
+        "solid": 0.21,
+        "strokeRatio": 18
+      },
+      {
+        "texture": "bg-soft-rose.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 1.86,
+        "solid": 0.21,
+        "strokeRatio": 11.3
+      },
+      {
+        "texture": "bg-soft-tide.webp",
+        "aP99": 0.0588,
+        "aMax": 0.1765,
+        "haze": 1.68,
+        "solid": 0.17,
+        "strokeRatio": 9.9
+      },
+      {
+        "texture": "bg-soft-vintage-paper.webp",
+        "aP99": 0.1216,
+        "aMax": 0.3569,
+        "haze": 42.66,
+        "solid": 0.34,
+        "strokeRatio": 0.8
+      },
+      {
+        "texture": "bg-soft-zhuoer.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 2.42,
+        "solid": 0.11,
+        "strokeRatio": 4.5
+      },
+      {
+        "texture": "bg-tide.webp",
+        "aP99": 0.0588,
+        "aMax": 0.1765,
+        "haze": 1.67,
+        "solid": 0.17,
+        "strokeRatio": 10.1
+      },
+      {
+        "texture": "bg-vintage-paper.webp",
+        "aP99": 0.0549,
+        "aMax": 0.1333,
+        "haze": 33.97,
+        "solid": 0,
+        "strokeRatio": 0
+      },
+      {
+        "texture": "bg-zhuoer.webp",
+        "aP99": 0.0667,
+        "aMax": 0.1765,
+        "haze": 2.4,
+        "solid": 0.11,
+        "strokeRatio": 4.6
+      }
+    ]
+  },
   "knownDebt": {
     "crt/light/soft|tertiary": {
       "worst": 4.455,
