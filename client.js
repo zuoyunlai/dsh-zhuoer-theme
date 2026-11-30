@@ -8903,7 +8903,10 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 // 公式与照片限幅对齐：照片在侧栏里最亮能到 cap（= 满足 4.5 的最大不透明度），
 // 那么侧栏底色就需要 α_min = 1 - cap 才不至于把字压到 4.5 以下。
 // 用户滑块 g∈[0,100] 再在 [α_min, 1] 之间插值：g=0 → 不透明（现状），g=100 → α_min。
-const GLASS_BLUR_PX = 8;
+// 侧栏磨砂半径。0.7.1 写的是 8px，但那时它只存在于注释里的旧实现、没有真机上过眼；
+// 2026-11-30 真机（Web 形态）第一次看到效果，用户判「太重了」→ 降到 5px。
+// 这是主观档位，不是可推导的量：再调只改这一个数，然后重采 CSS 文本基线。
+const GLASS_BLUR_PX = 5;
 const GLASS_FLOOR_FALLBACK = 0.45;
 const glassFloorCache = new Map();
 
