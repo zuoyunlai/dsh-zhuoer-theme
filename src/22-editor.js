@@ -182,6 +182,13 @@
         reader.onload = function () {
           const url = String(reader.result || '');
           if (url.indexOf('data:image/') !== 0) return;
+          // ★ 2026-11-30：**按素材类型判 kind，不能一律当照片**。
+          // 以前这里写死 `kind: 'photo'`，于是用「选择图片」传进来的**矢量线稿 SVG** 也被判成照片，
+          // 而照片那条路径会给侧栏加 5px 高斯磨砂（「只对照片开，纹理糊了看不出」）——
+          // 用户看到的正是「侧栏有底纹，但特别模糊」。
+          // 真机对照：同一张饕餮纹 SVG，走对话生成（kind='texture'）侧栏清晰；
+          // 走编辑器上传（kind='photo'）侧栏糊掉。判据与单测见 zrKindForDataUrl（20-tokens.js）。
+          const kind = zrKindForDataUrl(url);
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
           const prevKey = slot === 'keyLight'
             ? (draft.bg && draft.bg.keyLight)
@@ -194,7 +201,7 @@
             }
             if (slot === 'keyLight') {
               // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
-              setBg({ keyLight: key, kindLight: 'photo' });
+              setBg({ keyLight: key, kindLight: kind });
             } else {
               // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
               // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
@@ -204,8 +211,8 @@
                 try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
               setBg(keepLight
-                ? { source: 'image', key: key, kind: 'photo' }
-                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: 'photo' });
+                ? { source: 'image', key: key, kind: kind }
+                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: kind });
             }
           }).catch(function (e) {
             try { window.alert(t('panel.alert.imgStore')); } catch (e2) { /* ignore */ }

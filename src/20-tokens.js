@@ -381,6 +381,27 @@ function zrGlassBaseAlpha(glass, floor) {
 function zrGlassKeepRatio(glass, floor) {
   return +(1 - zrGlassBaseAlpha(glass, floor)).toFixed(4);
 }
+// 上传/生成进来的底图该按哪种素材处理（纯函数，好让 test-bg-kind 钉住）。
+//
+// 「照片」与「线稿」在渲染上是两条完全不同的路径：
+//   线稿：dark 走 lighten、可反相兜底、不受照片限幅、**不加侧栏磨砂**、玻璃地板用纹理档；
+//   照片：整张显示、按亮度解上限、侧栏加 5px 磨砂、地板用照片档。
+// 所以 kind 判错不是"略差"，而是会走进一套错误的规则。
+// 判据取 data URL 的前缀：SVG 在本插件的模型里就是线稿（README「底纹有两种素材」）。
+// 位图一律仍按照片——用户上传的 PNG/JPEG 绝大多数是照片，判成线稿会被 lighten 吃掉。
+function zrKindForDataUrl(url) {
+  return (typeof url === 'string' && url.indexOf('data:image/svg') === 0) ? 'texture' : 'photo';
+}
+
+// 老存档自愈：声明是 photo、但缓存里那张图其实是 SVG → 按 texture 渲染。
+// 2026-11-30 之前编辑器的上传入口把一切图都写成 photo，矢量线稿因此被加了侧栏 5px 磨砂
+// （「侧栏有底纹但特别模糊」）。这里只在**图确实是 SVG** 时纠正，位图一律不动。
+// 只影响渲染，不回写用户存档——存档形状由编辑器与对话生成两条入口各自负责。
+function zrKindWithHeal(declared, url) {
+  if (declared === 'texture') return 'texture';
+  return zrKindForDataUrl(url) === 'texture' ? 'texture' : 'photo';
+}
+
 // 主栏的保留量：vis 是 0..1 的可见度比例（bgOpacity/100），capMax 是照片限幅上限。
 // 与 bgCssFor 里的 imgOpacity = vis × capMax 同一口径。
 function zrMainKeepRatio(vis, capMax) {
@@ -1270,7 +1291,9 @@ function applyTokens(theme, prefIn) {
           const lightUrl = imageCache.get(specBg.keyLight) || '';
           // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
           const pick = zrPickBgUrl({
-            scheme: scheme, kind: kind, kindLight: specBg.kindLight,
+            scheme: scheme,
+            kind: zrKindWithHeal(kind, darkUrl),
+            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl),
             darkUrl: darkUrl, lightUrl: lightUrl,
           });
           bgUrl = pick.url;

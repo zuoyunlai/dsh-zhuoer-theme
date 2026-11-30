@@ -8966,6 +8966,27 @@ function zrGlassBaseAlpha(glass, floor) {
 function zrGlassKeepRatio(glass, floor) {
   return +(1 - zrGlassBaseAlpha(glass, floor)).toFixed(4);
 }
+// 上传/生成进来的底图该按哪种素材处理（纯函数，好让 test-bg-kind 钉住）。
+//
+// 「照片」与「线稿」在渲染上是两条完全不同的路径：
+//   线稿：dark 走 lighten、可反相兜底、不受照片限幅、**不加侧栏磨砂**、玻璃地板用纹理档；
+//   照片：整张显示、按亮度解上限、侧栏加 5px 磨砂、地板用照片档。
+// 所以 kind 判错不是"略差"，而是会走进一套错误的规则。
+// 判据取 data URL 的前缀：SVG 在本插件的模型里就是线稿（README「底纹有两种素材」）。
+// 位图一律仍按照片——用户上传的 PNG/JPEG 绝大多数是照片，判成线稿会被 lighten 吃掉。
+function zrKindForDataUrl(url) {
+  return (typeof url === 'string' && url.indexOf('data:image/svg') === 0) ? 'texture' : 'photo';
+}
+
+// 老存档自愈：声明是 photo、但缓存里那张图其实是 SVG → 按 texture 渲染。
+// 2026-11-30 之前编辑器的上传入口把一切图都写成 photo，矢量线稿因此被加了侧栏 5px 磨砂
+// （「侧栏有底纹但特别模糊」）。这里只在**图确实是 SVG** 时纠正，位图一律不动。
+// 只影响渲染，不回写用户存档——存档形状由编辑器与对话生成两条入口各自负责。
+function zrKindWithHeal(declared, url) {
+  if (declared === 'texture') return 'texture';
+  return zrKindForDataUrl(url) === 'texture' ? 'texture' : 'photo';
+}
+
 // 主栏的保留量：vis 是 0..1 的可见度比例（bgOpacity/100），capMax 是照片限幅上限。
 // 与 bgCssFor 里的 imgOpacity = vis × capMax 同一口径。
 function zrMainKeepRatio(vis, capMax) {
@@ -9855,7 +9876,9 @@ function applyTokens(theme, prefIn) {
           const lightUrl = imageCache.get(specBg.keyLight) || '';
           // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
           const pick = zrPickBgUrl({
-            scheme: scheme, kind: kind, kindLight: specBg.kindLight,
+            scheme: scheme,
+            kind: zrKindWithHeal(kind, darkUrl),
+            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl),
             darkUrl: darkUrl, lightUrl: lightUrl,
           });
           bgUrl = pick.url;
@@ -11381,6 +11404,13 @@ function applyTokens(theme, prefIn) {
         reader.onload = function () {
           const url = String(reader.result || '');
           if (url.indexOf('data:image/') !== 0) return;
+          // ★ 2026-11-30：**按素材类型判 kind，不能一律当照片**。
+          // 以前这里写死 `kind: 'photo'`，于是用「选择图片」传进来的**矢量线稿 SVG** 也被判成照片，
+          // 而照片那条路径会给侧栏加 5px 高斯磨砂（「只对照片开，纹理糊了看不出」）——
+          // 用户看到的正是「侧栏有底纹，但特别模糊」。
+          // 真机对照：同一张饕餮纹 SVG，走对话生成（kind='texture'）侧栏清晰；
+          // 走编辑器上传（kind='photo'）侧栏糊掉。判据与单测见 zrKindForDataUrl（20-tokens.js）。
+          const kind = zrKindForDataUrl(url);
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
           const prevKey = slot === 'keyLight'
             ? (draft.bg && draft.bg.keyLight)
@@ -11393,7 +11423,7 @@ function applyTokens(theme, prefIn) {
             }
             if (slot === 'keyLight') {
               // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
-              setBg({ keyLight: key, kindLight: 'photo' });
+              setBg({ keyLight: key, kindLight: kind });
             } else {
               // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
               // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
@@ -11403,8 +11433,8 @@ function applyTokens(theme, prefIn) {
                 try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
               setBg(keepLight
-                ? { source: 'image', key: key, kind: 'photo' }
-                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: 'photo' });
+                ? { source: 'image', key: key, kind: kind }
+                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: kind });
             }
           }).catch(function (e) {
             try { window.alert(t('panel.alert.imgStore')); } catch (e2) { /* ignore */ }
