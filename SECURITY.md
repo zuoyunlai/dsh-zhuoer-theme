@@ -67,7 +67,7 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 |---|---|---|
 | 自定义主题的 token 值 | 拼进 `overrideTokens` 的 token 对象 | **双重白名单**：键必须匹配 `^--dsw-(alias\|specific)-[a-z0-9-]+$`，值必须是 `^#[0-9a-fA-F]{6}$`。不是六个十六进制颜色的值**直接丢弃**，所以值里不可能出现 `;`、`}`、`url(` 等 |
 | 字体族名（下拉选择 / AI 生成） | 换进 `--dsw-font-*` 的族名段，再随其余 token 一起拼进 `<style>` 文本 | **字符白名单**：`sanitizeCustomSpec` 只保留非 ASCII（中文族名）、字母数字与空格 / 逗号 / 句点 / 下划线 / 连字符，上限 80 字符；`swapFamily` 再抹一遍花括号、分号、尖括号与反斜杠。**注意**：2026-11-30 审计发现这里原先只裁长度，而 token 是拼进 `<style>` 文本（不是 CSSOM 的 `setProperty`），族名里夹一个右花括号就能提前闭合声明所在的规则块——已修，回归用例见 `scripts/test-font-inject.mjs` |
-| 用户上传的底图 / 品牌位图片 | 归一化后存 IndexedDB / localStorage | 文件选择器只接受 `image/png,image/jpeg,image/webp` —— **不接受 SVG**（避免矢量里的脚本与外部引用）。上传后一律经 canvas 重编码（底图压到 ≤3 MiB、品牌位重采样到最长边 512px），这同时剥掉原始元数据 |
+| 用户上传的底图 / 品牌位图片 | 归一化后存 IndexedDB / localStorage | **品牌位**输入只接受 `image/png,image/jpeg,image/webp`（不接受 SVG），上传后经 canvas 重采样到最长边 512px 再存 localStorage。**底图**输入接受 `image/*`（**含 SVG**）——SVG 只经 CSS `url()` / `<img>` 引用进入页面（secure static mode：脚本不执行、外部资源不加载），**绝不内联进 DOM**；位图经 canvas 降采样到最长边 2560px 并重编码为 WebP 0.92（全局底图 1280px + JPEG 0.72），矢量**不重编码**（canvas 会把它变成位图）。重编码同时剥掉原始元数据 |
 | 内置 SVG 纹理（`assets/bg/*.svg`） | 直接作为背景图 | 随包分发的静态资源，**不是用户输入**；作为 `background-image` 引用时 SVG 内的脚本不执行 |
 | AI 生成的主题 JSON | 经 `sanitizeCustomSpec` 后才落盘 | 与手动输入走**同一个**校验函数（聊天卡片那条路径也必须复用，不得绕过）；非法 id、越界半径、超长标签全部截断或丢弃 |
 

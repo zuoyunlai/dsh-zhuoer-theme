@@ -5681,6 +5681,49 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return (typeof url === 'string' && zrBgMimes.get(url)) || '';
     }
 
+    // ---------- 位图降采样 + 重编码（上传端）----------
+    // 为什么要有：编辑器上传的底图原先**原样入库**（3 MiB 上限只拦文件大小，不缩放），
+    // 于是 3 MiB 的照片进 IDB 还是 3 MiB；玻璃模式下这张图会被写进注入 CSS 约 19 份
+    // （审计 2026-11-30 · P1-2）。压到最长边 2560 + WebP 0.92 之后，
+    // 同一张图入库约 0.4 MiB，样式表体积跟着降两个数量级。
+    //
+    // 矢量**不重编码**：canvas 会把 SVG 变成位图，25-chat-card.js 的分辨率优势当场归零
+    // （那里的注释已经写过这条）。所以 SVG 原样保留，也保住 `data:image/svg` 前缀 ——
+    // zrKindForDataUrl 靠它判 texture。
+    //
+    // 返回压缩后的 data URL；失败或不支持 WebP 时返回 null（调用方退回原图，别丢图）。
+    function zrDownscaleImage(dataUrl, maxEdge) {
+      return new Promise(function (resolve) {
+        try {
+          if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/') !== 0) { resolve(null); return; }
+          if (dataUrl.indexOf('data:image/svg') === 0) { resolve(null); return; }
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const w0 = img.naturalWidth || img.width || 0;
+              const h0 = img.naturalHeight || img.height || 0;
+              if (!w0 || !h0) { resolve(null); return; }
+              const scale = Math.min(1, (maxEdge || 2560) / Math.max(w0, h0));
+              const w = Math.max(1, Math.round(w0 * scale));
+              const h = Math.max(1, Math.round(h0 * scale));
+              const cv = document.createElement('canvas');
+              cv.width = w; cv.height = h;
+              const cx = cv.getContext('2d');
+              if (!cx) { resolve(null); return; }
+              cx.drawImage(img, 0, 0, w, h);
+              const out = cv.toDataURL('image/webp', 0.92);
+              // 不支持 WebP 编码时 toDataURL 会静默退回 png；那就别冒「格式变了」的险，
+              // 直接用原图（失败只影响体积，不影响功能）。
+              if (typeof out !== 'string' || out.indexOf('data:image/webp') !== 0) { resolve(null); return; }
+              resolve(out);
+            } catch (e) { resolve(null); }
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = dataUrl;
+        } catch (e) { resolve(null); }
+      });
+    }
+
     function bgDb() {
       if (!bgDbPromise) {
         bgDbPromise = new Promise(function (resolve, reject) {
@@ -11698,43 +11741,49 @@ function applyTokens(theme, prefIn) {
         }
         const reader = new FileReader();
         reader.onload = function () {
-          const url = String(reader.result || '');
-          if (url.indexOf('data:image/') !== 0) return;
+          const rawUrl = String(reader.result || '');
+          if (rawUrl.indexOf('data:image/') !== 0) return;
           // ★ 2026-11-30：**按素材类型判 kind，不能一律当照片**。
           // 以前这里写死 `kind: 'photo'`，于是用「选择图片」传进来的**矢量线稿 SVG** 也被判成照片，
           // 而照片那条路径会给侧栏加 5px 高斯磨砂（「只对照片开，纹理糊了看不出」）——
           // 用户看到的正是「侧栏有底纹，但特别模糊」。
           // 真机对照：同一张饕餮纹 SVG，走对话生成（kind='texture'）侧栏清晰；
           // 走编辑器上传（kind='photo'）侧栏糊掉。判据与单测见 zrKindForDataUrl（20-tokens.js）。
-          const kind = zrKindForDataUrl(url);
+          const kind = zrKindForDataUrl(rawUrl);
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
           const prevKey = slot === 'keyLight'
             ? (draft.bg && draft.bg.keyLight)
             : (draft.bg && draft.bg.key);
-          idbPut(key, url).then(function () {
-            // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
-            // file 本身就是 Blob，直接建地址即可，连一次 base64 都不用做。
-            zrBgCacheSet(key, file);
-            // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张原图。
-            // （原注释写「1280 宽的图」是错的——上传不做 canvas 重编码，也不缩放，见 P1-2。）
-            if (prevKey && prevKey !== key) {
-              try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
-            }
-            if (slot === 'keyLight') {
-              // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
-              setBg({ keyLight: key, kindLight: kind });
-            } else {
-              // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
-              // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
-              const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
-              const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
-              if (staleLight) {
-                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+          // 位图先降采样 + 重编码（2560 边 / WebP 0.92），SVG 原样保留。
+          // 为什么现在做：原先原样入库，3 MiB 的照片进 IDB 还是 3 MiB，
+          // 而玻璃模式下这张图会被写进注入 CSS 约 19 份（审计 2026-11-30 · P1-2）。
+          // 降采样失败就退回原图 —— 宁可多占一点体积，也不让图丢了。
+          zrDownscaleImage(rawUrl, 2560).then(function (smallUrl) {
+            const url = smallUrl || rawUrl;
+            return idbPut(key, url).then(function () {
+              // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
+              // 用**入库的这份**（可能是降采样后的）建地址，否则缓存与库里的字节会不一致。
+              zrBgCacheSet(key, url);
+              // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张图。
+              if (prevKey && prevKey !== key) {
+                try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
-              setBg(keepLight
-                ? { source: 'image', key: key, kind: kind }
-                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: kind });
-            }
+              if (slot === 'keyLight') {
+                // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
+                setBg({ keyLight: key, kindLight: kind });
+              } else {
+                // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
+                // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
+                const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
+                const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
+                if (staleLight) {
+                  try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                }
+                setBg(keepLight
+                  ? { source: 'image', key: key, kind: kind }
+                  : { source: 'image', key: key, keyLight: '', kindLight: '', kind: kind });
+              }
+            });
           }).catch(function (e) {
             try { window.alert(t('panel.alert.imgStore')); } catch (e2) { /* ignore */ }
           });

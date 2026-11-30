@@ -198,7 +198,31 @@
 组数读 `contracts/contrast-baseline.json`、基线读 `contracts/important-baseline.json`）——
 再失真就红，而不是等下一次审计发现。
 
-### 0i. 底图改走 blob 短地址：玻璃模式下不再把整张图写进样式表 19 次
+### 0n. 底图上传端降采样：3 MiB 的照片进库后只剩 ~0.4 MiB
+
+**起因**（审计 `docs/audit-2026-11-30.md` · P1-2 的第二半）：`handleBgFile` 原先**原样入库**——
+`IMG_MAX_BYTES = 3 MiB` 只拦文件大小，不缩放也不重编码。于是「3 MiB 上限」不是「存进去 3 MiB」，
+而是「存进去 3 MiB 的**原图**」（base64 后 4 MiB）。玻璃模式下这张图会被写进注入 CSS 约 19 份
+（0o 已把那 19 份换成短地址，但**库里那份原图**仍然是每个用户几十 MB 的常驻数据，
+导出/备份也会把它整个带走）。
+
+- `src/11-palette.js`：新增 `zrDownscaleImage(dataUrl, maxEdge)` ——
+  位图经 canvas 降采样到最长边 **2560** 并重编码为 **WebP 0.92**；
+  **SVG 原样保留**（canvas 会把矢量变成位图，`25-chat-card.js` 里那条分辨率优势会当场归零，
+  而且 `data:image/svg` 前缀是 `zrKindForDataUrl` 判 texture 的依据，不能丢）；
+  解码失败 / 浏览器不支持 WebP 编码 → **返回 null 退回原图**，宁可多占一点体积也不让图丢了。
+- `src/22-editor.js`：`handleBgFile` 改为先降采样再入库；**缓存与库存的是同一份字节**
+  （原先缓存放的是原始 `File`，入库放的是 data URL，两者会不一致）。
+- `SECURITY.md`：那条「上传后一律经 canvas 重编码」的描述按**三条入口各自的真实行为**改写 ——
+  品牌位 512px PNG、全局底图 1280px + JPEG 0.72、自定义主题底图 2560px + WebP 0.92；
+  并补上「底图输入接受 `image/*`（**含 SVG**），SVG 只经 CSS `url()` / `<img>` 引用、绝不内联进 DOM」
+  ——原写法「只接受 png/jpeg/webp、不接受 SVG」只对品牌位成立。
+
+**验证**：新增 `scripts/test-bg-downscale.mjs`（11 项断言，已接入 `npm test`）：
+SVG 不重编码且根本不建 canvas、位图裁到 2560×1920、输出是 webp 0.92、比 maxEdge 小的图不放大、
+解码失败 / 不支持 webp / 非图片串都返回 null。负向自证：把 SVG 分支改成不生效，该用例立刻红两条。
+
+### 0o. 底图改走 blob 短地址：玻璃模式下不再把整张图写进样式表 19 次
 
 **起因**（审计 `docs/audit-2026-11-30.md` · P1-2 / 附录 A.4）：玻璃模式下每个「面」都要自铺一张与视口对齐的底图——
 这是「半透明只透出紧挨着它下面那一层」的唯一正解；代价是同一张图的**地址文本**被写进注入 CSS **19 次**
