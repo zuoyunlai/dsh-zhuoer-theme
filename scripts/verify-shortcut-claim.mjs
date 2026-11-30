@@ -27,9 +27,10 @@
  * （插件若抢键，这里会看到速选打开而搜索没响应）。
  * 无 --url 时 SKIP 退出 0（它需要真机，不进 verify:all）。
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { validateCatalog } from './lib/shortcut-catalog.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
@@ -41,9 +42,22 @@ const url = argOf('--url') || (argOf('--url-file') ? readFileSync(argOf('--url-f
 if (!url) {
   console.log('SKIP  没有 --url：需要真机实例（宿主快捷键目录只在运行时可读）。')
   console.log('      用法：node scripts/verify-shortcut-claim.mjs --url "http://127.0.0.1:3099/?token=…"')
+  console.log('      重采契约：追加 --write-contract contracts/host-shortcuts.json')
   process.exit(0)
 }
 const cdpPort = argOf('--cdp-port') || '9222'
+// 可选：把真机目录写成契约快照（见 main() 里的说明）。
+const writeContractPath = argOf('--write-contract') || ''
+
+/** 宿主 app.asar 的字节数（契约新鲜度的判据，与 host-contract.json 同一套口径）。 */
+function asarBytesOfHost() {
+  const p = 'D:/Programs/DeepSeek Harness/resources/app.asar'
+  try {
+    return existsSync(p) ? statSync(p).size : null
+  } catch (e) {
+    return null
+  }
+}
 
 async function httpJson(path) {
   const res = await fetch(`http://127.0.0.1:${cdpPort}${path}`)
@@ -174,21 +188,54 @@ async function main() {
     )
   }
 
-  const ours = cat.rows.find((r) => r.id === 'zhuoer-theme.quickPick')
-  const problems = []
-  if (!ours) {
-    problems.push('插件命令 zhuoer-theme.quickPick 不在官方目录里（注册失败或未注册）')
-  } else {
+  const OURS = 'zhuoer-theme.quickPick'
+  const verdict = validateCatalog(cat.rows, { expectCommandId: OURS })
+  const ours = verdict.command
+  const problems = verdict.problems
+  if (ours) {
     console.log('\n=== 插件命令 ===')
     console.log('  id=' + ours.id + '  label=' + ours.label + '  keys=' + (ours.keys.join('') || '(unbound)'))
-    if (ours.issue) problems.push('插件命令的键位被官方判为不可用：' + ours.issue)
-    if (ours.conflicts.length) problems.push('插件命令与这些命令冲突：' + ours.conflicts.join(', '))
   }
 
-  // 全目录冲突检查：任何一行 issue 非空或 conflicts 非空都算红
-  for (const r of cat.rows) {
-    if (r.issue) problems.push(r.id + ' 的键位被官方判为不可用：' + r.issue)
-    if (r.conflicts.length) problems.push(r.id + ' 与 ' + r.conflicts.join(',') + ' 冲突')
+  // ---- 可选：把这次真机读到的目录写成契约快照 ----
+  // 为什么要写进契约：静态枚举从 asar 里只能还原出一部分（压缩产物里 code/id 常被提成
+  // 变量或走封装函数），而这 5 条恰恰可能是将来撞车的来源。真机目录是全量真值，
+  // 把它固化成 contracts/host-shortcuts.json，CI 侧的 verify-shortcut-defaults 就有了
+  // 完整占用表可比对（与 host-contract.json / asarBytes 是同一套「快照 + 新鲜度」范式）。
+  if (writeContractPath) {
+    const occupancy = {}
+    for (const r of cat.rows) {
+      if (!r.binding) continue
+      const key = String(r.binding.code) + '+' + (r.binding.modifiers || []).join('+')
+      if (!occupancy[key]) occupancy[key] = []
+      occupancy[key].push(r.id)
+    }
+    const contract = {
+      $comment: [
+        '宿主官方快捷键的占用表（真机读取 ctx.shortcuts.catalog 的快照）。',
+        '用途：verify-shortcut-defaults 用它做「我们的默认键位是否与宿主撞车」的静态前验。',
+        '为什么静态枚举不够：压缩 bundle 里 code/id 常被提成局部变量或走封装函数，',
+        'scripts/host-shortcut-keys.mjs 只能还原一部分（2026-11-30 实测 13/18）。',
+        '宿主升级后重采：node scripts/verify-shortcut-claim.mjs --url "…" --write-contract',
+        '刷新时 asarBytes 会一起更新，verify-shortcut-defaults 据此判断快照是否过期。',
+      ],
+      verifiedAgainst: {
+        asarBytes: String(asarBytesOfHost() || 'unknown'),
+        date: new Date().toISOString().slice(0, 10),
+        runtime: cat.runtime,
+        platform: cat.platform,
+      },
+      total: cat.rows.length,
+      commands: cat.rows.map((r) => ({
+        id: r.id,
+        keys: r.keys,
+        binding: r.binding,
+        fixed: r.fixed,
+      })),
+      occupancy,
+    }
+    writeFileSync(writeContractPath, JSON.stringify(contract, null, 2) + '\n', 'utf8')
+    console.log('\nWROTE 快捷键契约：' + writeContractPath + '（' + cat.rows.length + ' 条命令）')
   }
 
   // ---- 2) 真按键：验证宿主的「搜索会话」还能不能用 ----

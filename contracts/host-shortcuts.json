@@ -1,0 +1,390 @@
+{
+  "$comment": [
+    "宿主官方快捷键的占用表（真机读取 ctx.shortcuts.catalog 的快照）。",
+    "用途：verify-shortcut-defaults 用它做「我们的默认键位是否与宿主撞车」的静态前验。",
+    "为什么静态枚举不够：压缩 bundle 里 code/id 常被提成局部变量或走封装函数，",
+    "scripts/host-shortcut-keys.mjs 只能还原一部分（2026-11-30 实测 13/18）。",
+    "宿主升级后重采：node scripts/verify-shortcut-claim.mjs --url \"…\" --write-contract",
+    "刷新时 asarBytes 会一起更新，verify-shortcut-defaults 据此判断快照是否过期。"
+  ],
+  "verifiedAgainst": {
+    "asarBytes": "209083008",
+    "date": "2026-11-30",
+    "runtime": "web",
+    "platform": "windows"
+  },
+  "total": 18,
+  "commands": [
+    {
+      "id": "shortcuts.open",
+      "keys": [
+        "Ctrl",
+        "+",
+        "/"
+      ],
+      "binding": {
+        "code": "Slash",
+        "modifiers": [
+          "control"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "sidebar.left.toggle",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "B"
+      ],
+      "binding": {
+        "code": "KeyB",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "zhuoer-theme.quickPick",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "K"
+      ],
+      "binding": {
+        "code": "KeyK",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "sidebar.right.toggle",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "B"
+      ],
+      "binding": {
+        "code": "KeyB",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "pane.split",
+      "keys": [
+        "Ctrl",
+        "+",
+        "\\"
+      ],
+      "binding": {
+        "code": "Backslash",
+        "modifiers": [
+          "control"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "pane.fullscreen.toggle",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "Enter"
+      ],
+      "binding": {
+        "code": "Enter",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "page.close",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "W"
+      ],
+      "binding": {
+        "code": "KeyW",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "page.refresh",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "R"
+      ],
+      "binding": {
+        "code": "KeyR",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "session.new",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "N"
+      ],
+      "binding": {
+        "code": "KeyN",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "session.search",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "K"
+      ],
+      "binding": {
+        "code": "KeyK",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "workspace.add",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "O"
+      ],
+      "binding": {
+        "code": "KeyO",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "session.rename",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "G"
+      ],
+      "binding": {
+        "code": "KeyG",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "session.fork",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "F"
+      ],
+      "binding": {
+        "code": "KeyF",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "session.archive",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "A"
+      ],
+      "binding": {
+        "code": "KeyA",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "settings.open",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        ","
+      ],
+      "binding": {
+        "code": "Comma",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "workspace.openLocal",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "O"
+      ],
+      "binding": {
+        "code": "KeyO",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "workspace.files",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "P"
+      ],
+      "binding": {
+        "code": "KeyP",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "terminal.new",
+      "keys": [
+        "Ctrl",
+        "+",
+        "`"
+      ],
+      "binding": {
+        "code": "Backquote",
+        "modifiers": [
+          "control"
+        ]
+      },
+      "fixed": false
+    }
+  ],
+  "occupancy": {
+    "Slash+control": [
+      "shortcuts.open"
+    ],
+    "KeyB+control+alt": [
+      "sidebar.left.toggle"
+    ],
+    "KeyK+control+shift": [
+      "zhuoer-theme.quickPick"
+    ],
+    "KeyB+control+shift": [
+      "sidebar.right.toggle"
+    ],
+    "Backslash+control": [
+      "pane.split"
+    ],
+    "Enter+control+alt": [
+      "pane.fullscreen.toggle"
+    ],
+    "KeyW+control+alt": [
+      "page.close"
+    ],
+    "KeyR+control+alt": [
+      "page.refresh"
+    ],
+    "KeyN+control+alt": [
+      "session.new"
+    ],
+    "KeyK+control+alt": [
+      "session.search"
+    ],
+    "KeyO+control+alt": [
+      "workspace.add"
+    ],
+    "KeyG+control+alt": [
+      "session.rename"
+    ],
+    "KeyF+control+shift": [
+      "session.fork"
+    ],
+    "KeyA+control+alt": [
+      "session.archive"
+    ],
+    "Comma+control+alt": [
+      "settings.open"
+    ],
+    "KeyO+control+shift": [
+      "workspace.openLocal"
+    ],
+    "KeyP+control+alt": [
+      "workspace.files"
+    ],
+    "Backquote+control": [
+      "terminal.new"
+    ]
+  }
+}

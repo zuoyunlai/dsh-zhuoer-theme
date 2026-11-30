@@ -316,6 +316,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:themes` | 内联副本与真源逐 token 相等、两档 token 集合齐全、对比度达标 |
 | `verify:host` | 宿主选择器与契约对账，另查两类「静默失效」：契约登记的 id 片段是否还在代码里、`package.json` 的插件图标三件套（`icon` / `files` / `exports`）是否齐全 |
 | `verify:drift` | **宿主漂移门**：把契约里 23 个类名片段 + 1 个 id 片段对**本机 `app.asar`** 做子串匹配（DSH 用 `class*=`，必须子串）。基线外缺失即红——DSH 给类名改名时，那一片样式会**静默消失**（不报错、界面只是少一块），`verify:host` 两边名字都在、查不出这个。没有本机宿主时 SKIP（CI 正常），`--asar <path>` 指定其他安装 |
+| `verify:shortcut` | **快捷键默认键位门**：我们的 `ZR_SHORTCUT_DEFAULTS` 不得与宿主任何命令的默认键位在**同一 profile** 上重叠，也不得落在官方保留区（primary+KeyC/V/X/Z/Y/Q/H/A 等），Web 端还要过 `isWebBindingAllowed`。为什么必须有：官方对重叠默认键位**硬失败**，插件条目 failed → **整个应用白屏**（2026-11-30 实测踩过）。占用表来自 `contracts/host-shortcuts.json`（真机 `ctx.shortcuts.catalog` 快照）+ 静态枚举并集；快照过期时提示重采 |
 | `verify:host-fixture` | **宿主夹具门**（手动，**不在 `verify:all`**）：用 CDP 在真机 DOM 上断言主题强依赖的 6 条关键类名片段还在，并统计其余片段与属性的命中数。先断言 `data-zr-base` 已挂载——在没有装本插件的 profile 上跑会**假绿**（宿主类名自始至终都在）。要找的不一致是「`asar` 里还有、渲染出来没有」。零 npm 依赖（Node 内置 WebSocket）；没有 `--url` 时 SKIP 退出 0，用法见 `docs/backlog.md` 第 8 条 |
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |

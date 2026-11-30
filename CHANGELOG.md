@@ -140,15 +140,20 @@ immutable` + 路径即 ETag + nosniff，SVG 另带 `content-security-policy: scr
 | 新增 | 作用 |
 |---|---|
 | `scripts/asar-extract.mjs` | 按结构化文件表精确抽取宿主 `app.asar` 内的官方文档/源码（`list` / `cat` / `grep`），替代「整包当文本流正则扫」 |
-| `scripts/host-shortcut-keys.mjs` | 枚举宿主官方插件的快捷键默认键位（静态解析 + 真机 catalog 两条路） |
-| `scripts/verify-shortcut-claim.mjs` | 真机验证：命令进官方目录、零冲突、宿主快捷键未被抢占 |
+| `scripts/host-shortcut-keys.mjs` | 枚举宿主官方插件的快捷键默认键位（配对扫描，兼容反引号字符串与封装函数两种形态；静态可还原 13/18 条） |
+| `scripts/verify-shortcut-claim.mjs` | **真机**验证：命令进官方目录、零冲突、宿主快捷键未被抢占；`--write-contract` 把真机目录写成契约快照 |
+| `scripts/verify-shortcut-defaults.mjs` | **CI 可跑**的默认键位门：不撞宿主（按 profile 逐个比）、不占保留键、Web 端可用。**负向验证过**（改回 `Ctrl+K` 立刻红） |
+| `scripts/lib/shortcut-catalog.mjs` | 快捷键归一/保留键/Web 可用性/目录判定的共享件（真机脚本与 CI 门共用，避免两套规则漂） |
+| `scripts/test-shortcut-catalog.mjs` | 上条的单元测试：6 组基础判定 + 目录判定 1 正 6 负 + 默认键位对账 1 正 3 负（进 `npm test`） |
 | `scripts/build-assets.mjs` | 产出 `lib/assets/`（内容指纹文件名）+ 清单；`--check` 进 `verify:all` |
 | `scripts/sync-assets.mjs` | 清单 → `src/09-assets.js`；`--check` 进 `verify:all` |
-| `scripts/lib/strip-comments.mjs` | 剥注释共享件（`verify-i18n` 与 `verify-assets` 共用，避免各自实现漂移） |
+| `scripts/lib/strip-comments.mjs` | 剥注释共享件（`verify-i18n` / `verify-assets` / `host-shortcut-keys` 共用，避免各自实现漂移） |
 
-**门禁改动**：`verify:all` 增加 `build-assets --check` 与 `sync-assets --check`；
+**门禁改动**：`verify:all` 增加 `build-assets --check`、`sync-assets --check`、
+`verify-shortcut-defaults`；`npm test` 增加 `test-shortcut-catalog`；
 `verify-assets` 改为「自建路由 + 官方通道」双通道对账；`host-contract.json` 的
-`own.attributes` 增补 `data-shortcut-modal`（我们自己的属性，不是宿主依赖）。
+`own.attributes` 增补 `data-shortcut-modal`（我们自己的属性，不是宿主依赖）；
+新增契约 `contracts/host-shortcuts.json`（宿主快捷键占用表，真机快照 + asarBytes 新鲜度）。
 
 ---
 
