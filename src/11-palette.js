@@ -89,6 +89,49 @@
       return (typeof url === 'string' && zrBgMimes.get(url)) || '';
     }
 
+    // ---------- 位图降采样 + 重编码（上传端）----------
+    // 为什么要有：编辑器上传的底图原先**原样入库**（3 MiB 上限只拦文件大小，不缩放），
+    // 于是 3 MiB 的照片进 IDB 还是 3 MiB；玻璃模式下这张图会被写进注入 CSS 约 19 份
+    // （审计 2026-11-30 · P1-2）。压到最长边 2560 + WebP 0.92 之后，
+    // 同一张图入库约 0.4 MiB，样式表体积跟着降两个数量级。
+    //
+    // 矢量**不重编码**：canvas 会把 SVG 变成位图，25-chat-card.js 的分辨率优势当场归零
+    // （那里的注释已经写过这条）。所以 SVG 原样保留，也保住 `data:image/svg` 前缀 ——
+    // zrKindForDataUrl 靠它判 texture。
+    //
+    // 返回压缩后的 data URL；失败或不支持 WebP 时返回 null（调用方退回原图，别丢图）。
+    function zrDownscaleImage(dataUrl, maxEdge) {
+      return new Promise(function (resolve) {
+        try {
+          if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/') !== 0) { resolve(null); return; }
+          if (dataUrl.indexOf('data:image/svg') === 0) { resolve(null); return; }
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const w0 = img.naturalWidth || img.width || 0;
+              const h0 = img.naturalHeight || img.height || 0;
+              if (!w0 || !h0) { resolve(null); return; }
+              const scale = Math.min(1, (maxEdge || 2560) / Math.max(w0, h0));
+              const w = Math.max(1, Math.round(w0 * scale));
+              const h = Math.max(1, Math.round(h0 * scale));
+              const cv = document.createElement('canvas');
+              cv.width = w; cv.height = h;
+              const cx = cv.getContext('2d');
+              if (!cx) { resolve(null); return; }
+              cx.drawImage(img, 0, 0, w, h);
+              const out = cv.toDataURL('image/webp', 0.92);
+              // 不支持 WebP 编码时 toDataURL 会静默退回 png；那就别冒「格式变了」的险，
+              // 直接用原图（失败只影响体积，不影响功能）。
+              if (typeof out !== 'string' || out.indexOf('data:image/webp') !== 0) { resolve(null); return; }
+              resolve(out);
+            } catch (e) { resolve(null); }
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = dataUrl;
+        } catch (e) { resolve(null); }
+      });
+    }
+
     function bgDb() {
       if (!bgDbPromise) {
         bgDbPromise = new Promise(function (resolve, reject) {
