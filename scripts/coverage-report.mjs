@@ -72,6 +72,13 @@ const EXEMPT = {
   '--dsw-alias-tooltip-label': 'tooltip 文字：跟随 tooltip 底的反色，不跟正文色',
   '--dsw-alias-toast-bg': 'toast 底：浅色主题里刻意用深色反色面，跟底色会失去浮起感',
   '--dsw-specific-sidebar-fill': '由 applyTokens 按标题栏色现算（见 client.js 里 applyTokens 的 specific-sidebar-fill 计算），纳入组会被覆盖',
+  // 两个渐变 token 是**宿主的死 token**：2026-11-30 扫 app.asar 全文，各 6 处出现，
+  // 全部是 `body{...}` / `body[data-ds-dark-theme]{...}` 上的定义，`var(--dsw-linear-gradient-think)`
+  // 形式的引用 0 处。宿主自己都没消费，派生它们不会有任何像素变化 —— 所以归 SELF，
+  // 不归 HOLE。依据：`node -e` 流式扫 app.asar 得到 mentions=6 / var()=0；
+  // 将来宿主真引用它们时，token-surface 的 C 类会先红，这里再改派生。
+  '--dsw-linear-gradient-think': '宿主只定义、从不引用（app.asar 全文 var()=0，6 处全是 body 定义）',
+  '--dsw-linear-think-select': '同上：宿主只定义、从不引用',
 }
 
 const base = process.argv[3] === '--base' ? process.argv[4] : 'dash'

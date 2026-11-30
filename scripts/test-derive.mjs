@@ -418,5 +418,73 @@ for (const [key, floor] of FLOOR_CASES) {
 ok('文字地板：把正文锚点压暗后，地板表里的文字仍不低于各自门槛', floorMiss.length === 0,
   floorMiss.length ? floorMiss.slice(0, 6).join(', ') : FLOOR_CASES.length + ' 个文字 token 全部达标')
 
+// ---------- 关系档位（0.7.9）----------
+// 26) 缺省即身份：显式写 1× 与完全不写，必须逐 token 相同。
+//     「老存档不迁移」这条承诺全靠它 —— 缺省值不是 1 就会悄悄改掉所有老主题。
+const relSpec = { base: 'dash', light: { '--dsw-alias-bg-base': '#eef4fa' }, dark: { '--dsw-alias-bg-base': '#211d1b' } }
+const relMiss = []
+for (const scheme of ['light', 'dark']) {
+  const bare = buildCustomTokens(relSpec, scheme)
+  const one = buildCustomTokens(Object.assign({}, relSpec, { surfaceSep: 1, veilStrength: 1 }), scheme)
+  for (const k of Object.keys(bare)) if (String(bare[k]) !== String(one[k])) relMiss.push(scheme + ':' + k)
+}
+ok('关系档位缺省即身份：不写与写 1× 逐 token 相同', relMiss.length === 0,
+  relMiss.length ? relMiss.slice(0, 5).join(', ') : '两套方案全部一致')
+
+// 27) 层次分离单调：0.6× < 1× < 1.4×，且只动「面」不动色相。
+const sepOf = (k) => {
+  const out = buildCustomTokens({ base: 'dash', surfaceSep: k, dark: { '--dsw-alias-bg-base': '#211d1b' } }, 'dark')
+  return hexHsl(out['--dsw-alias-bg-layer-2'])[2] - hexHsl(out['--dsw-alias-bg-base'])[2]
+}
+const sepLo = sepOf(0.6)
+const sepMid = sepOf(1)
+const sepHi = sepOf(1.4)
+ok('层次分离：倍率越大，卡片层离底色越远', sepLo < sepMid && sepMid < sepHi,
+  '0.6×=' + sepLo.toFixed(3) + ' 1×=' + sepMid.toFixed(3) + ' 1.4×=' + sepHi.toFixed(3))
+
+// 28) 浅色幕布不能再被压成近黑：幕布必须比底色暗、但仍是浅色（L > 0.5）。
+//     旧实现硬夹 6%–12%，dash/light 的 #bcb7b3 会被派生成 #0f1f2e —— 弹窗一开整屏发黑。
+const lightVeil = buildCustomTokens({ base: 'dash', light: { '--dsw-alias-bg-base': '#eef4fa' } }, 'light')
+const lvBg = hexHsl(lightVeil['--dsw-alias-bg-base'])[2]
+const lvMask = hexHsl(lightVeil['--dsw-alias-bg-mask-1'])
+ok('浅色幕布：比底色暗一档，但仍是浅灰而不是近黑', !!lvMask && lvMask[2] < lvBg - 0.02 && lvMask[2] > 0.5,
+  'bg L=' + lvBg.toFixed(2) + ' mask=' + lightVeil['--dsw-alias-bg-mask-1'] + ' L=' + (lvMask ? lvMask[2].toFixed(2) : '?'))
+
+// 29) rgba 幕布跟随底色：陈纸那套是「底色的半透明版」，旧实现直接原样返回（覆盖率却记 COVERED）。
+const rgbaVeil = buildCustomTokens({ base: 'vintage-paper', light: { '--dsw-alias-bg-base': '#eef4fa' } }, 'light')
+const newRgb = parseHexColor('#eef4fa').join(',')
+ok('rgba 幕布：RGB 跟新底色走、alpha 保留', String(rgbaVeil['--dsw-alias-bg-mask-1']).indexOf('rgba(' + newRgb + ',0.6)') === 0,
+  'mask-1=' + rgbaVeil['--dsw-alias-bg-mask-1'])
+
+// 30) 遮罩浓度单调：浓度越大，暗幕越深（明度越低）。
+const veilL = (k) => hexHsl(buildCustomTokens({ base: 'dash', veilStrength: k, dark: { '--dsw-alias-bg-base': '#211d1b' } }, 'dark')['--dsw-alias-bg-mask-1'])[2]
+const vLo = veilL(0.5)
+const vMid = veilL(1)
+const vHi = veilL(1.8)
+// 同样要防「锚点没变就跳过」：不动任何锚点、只拉浓度，幕布也必须变深。
+const vNoAnchor = hexHsl(buildCustomTokens({ base: 'dash', veilStrength: 1.8, dark: {} }, 'dark')['--dsw-alias-bg-mask-1'])[2]
+const vBase = hexHsl(THEMES.dash.dark['--dsw-alias-bg-mask-1'])[2]
+ok('遮罩浓度：倍率越大，幕布越深（只拉浓度、不动锚点也生效）',
+  vHi < vMid && vMid < vLo && vNoAnchor < vBase,
+  '0.5×=' + vLo.toFixed(3) + ' 1×=' + vMid.toFixed(3) + ' 1.8×=' + vHi.toFixed(3) + ' 只调档位=' + vNoAnchor.toFixed(3) + '(base ' + vBase.toFixed(3) + ')')
+
+// 31) 只调档位、不动任何锚点也必须生效。applyGroup 有一条「锚点没变就整组跳过」
+//     （身份性质靠它），档位如果被它吞掉，用户拖了滑块却什么都没发生 —— 这版第一版就踩了。
+const sepOnly = (k) => {
+  const out = buildCustomTokens({ base: 'dash', surfaceSep: k, dark: {} }, 'dark')
+  const l2 = hexHsl(out['--dsw-alias-bg-layer-2'])
+  const bg = hexHsl(out['--dsw-alias-bg-base'])
+  return { gap: l2[2] - bg[2], h: l2[0] }
+}
+const so1 = sepOnly(1)
+const so14 = sepOnly(1.4)
+// 色相判据比的是「1× 与 1.4× 的层色色相」而不是「层色 vs 底色」——近黑处的 HSL 色相
+// 本来就和底色差好几度（#211d1b 与 #1a1210 差 3.8°），拿它当基准会误判成「档位染色」。
+// 容差 4°：hslHex 落回 8 位 hex 时有取整，L≈0.2 处 1 个色阶就能挪 1–2° 色相。
+const dh = (() => { const d = Math.abs(so14.h - so1.h); return Math.min(d, 360 - d) })()
+ok('只调档位（锚点全不动）也生效，且不改色相',
+  so14.gap > so1.gap + 1e-6 && so1.gap > 0 && dh < 4,
+  '1× gap=' + so1.gap.toFixed(3) + ' 1.4× gap=' + so14.gap.toFixed(3) + ' Δh=' + dh.toFixed(1) + '°')
+
 for (const r of results) console.log((r.pass ? 'PASS  ' : 'FAIL  ') + r.name + '  —  ' + r.detail)
 console.log(results.every((r) => r.pass) ? '\nALL PASS' : '\n有失败项')
