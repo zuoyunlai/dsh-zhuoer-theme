@@ -155,7 +155,7 @@ G5 / G6 / G7 进 `docs/backlog.md`，不排期。每批独立可回滚，改完�
 
 1. **上游自定义器交互**（拖动冻结、滑块实现）只读了 781-787 附近，未读全 32KB。
 2. **`backdrop-filter` 与 `background-attachment: fixed` 同窗的真实帧率**未测；G1 的「性能风险」仍是推导。
-3. **真机三形态观感**（桌面端 / Web / 折叠侧栏）：本批只做到结构合规 + 门禁全绿，没在真实宿主窗口里看过磨砂效果——要 dev-sync 后目视一次才算验收。
+3. **真机三形态观感**（桌面端 / Web / 折叠侧栏）：本批只做到结构合规 + 门禁全绿。**2026-11-30 14:00 补**：Web 形态已真机读到真值——`getComputedStyle(sidebarCol, '::before').backdropFilter === 'blur(8px) saturate(1.1)'`（用户控制台实拍）。桌面端与折叠侧栏两种形态、以及 8px 在照片上的观感仍未验。
 
 ## 7. 落地记录（2026-11-30，同日实施 0.7.7）
 
@@ -172,6 +172,7 @@ G5 / G6 / G7 进 `docs/backlog.md`，不排期。每批独立可回滚，改完�
 - 版本：**不动（仍 0.7.6）**。CHANGELOG 记为「0.7.7（待发版）」——`market/index.json` 的版本表与 npm 的 `publishTimestamp` 都是「已发布」的证据，本地改代码不能替它们造数；发版时再一起 bump `package.json` / `PVERSION` / README 两处 / 市场索引。
 - 门禁实况：`node build.mjs` exit 0；`verify-css-text --update` 重采 **4** 个 fixture（新增 `glass-photo`——原来 3 个 fixture 的 `sidebarGlass` 全是 0，整段玻璃 CSS 从没进过逐字节快照，这是本轮顺带补掉的覆盖洞）；`npm test` **exit 0**（`verify:all` 40 项 + 46 个测试脚本，含新门）。
 - 本轮**只做本地改动 + 本地提交**，没有 dev-sync、没有推送。原因是 `dev-sync` 会把新 CSS 推进用户正在用的 profile，而观感（磨砂强度 8px 是否合适）还没人看过——先让你在窗口里看一次再决定同步与推送。
+- **同步记录（2026-11-30 14:00）**：两个 profile（desktop / web）都是**符号链接安装**（`node_modules/dsh-zhuoer-theme` → 工作区），`dev-sync --apply` 报「无需同步，改源码即生效」；刷新客户端 bundle 后实拍读到 `::before` 的 `backdrop-filter = blur(8px) saturate(1.1)`，Web 形态确认生效。未推送远端。
 
 ## 8. 抓取方式记录（环境限制，留档省一次摸索）
 

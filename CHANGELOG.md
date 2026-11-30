@@ -85,6 +85,12 @@
 真机三形态（桌面端 / Web / 折叠侧栏）与「照片上磨砂的观感」**没有**在真实宿主观测过——
 本批只做到「结构合规 + 门禁全绿」。观感要 dev-sync 后在窗口里看一次才算验收，别当成已验收。
 
+**2026-11-30 14:00 补（用户控制台实拍）**：Web 形态已生效——与宿主同源的 profile 是符号链接安装，
+刷新客户端 bundle 后
+`getComputedStyle(document.querySelector('[class*="sidebarCol" i]'), '::before').backdropFilter`
+返回 `blur(8px) saturate(1.1)`。**仍未验**：桌面端与折叠侧栏两种形态、以及 8px 在照片上的观感
+（用户尚未给观感结论）。
+
 ## 0.7.6（2026-11-30）· 官方契约对齐（快捷键 / 资源通道 / 设置入口）
 
 依据：[`docs/official-alignment-2026-11-30.md`](docs/official-alignment-2026-11-30.md)
