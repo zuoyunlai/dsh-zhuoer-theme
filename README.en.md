@@ -9,7 +9,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.7**, MIT.
+- Current version **0.7.8**, MIT.
 
 ## At a glance
 
