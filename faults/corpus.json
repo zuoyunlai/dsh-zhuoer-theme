@@ -15,8 +15,8 @@
   "faults": [
     {
       "id": "bundle-config-key",
-      "why": "插件页入口的 keyed slot 注册名打错一个字母 → 用户看不到设置入口，界面不报错",
-      "file": "src/30-quicknav.js",
+      "why": "插件页入口的 keyed slot 注册名打错一个字母 → 用户看不到设置入口，界面不报错。0.7.6 把注册从 30-quicknav.js 搬到 26-settings-entries.js（设置入口与导航解耦），语料没跟着搬 → 语料腐化。",
+      "file": "src/26-settings-entries.js",
       "find": "name: 'plugins.bundle.config',",
       "replace": "name: 'plugins.bundle.confi',",
       "build": true,
@@ -45,10 +45,10 @@
     },
     {
       "id": "feature-dangling-ref",
-      "why": "功能反向映射里引用了不存在的契约条目 → 「动这条会坏什么」指向空气，反查失效而门还是绿的",
+      "why": "功能反向映射引用了不存在的契约条目 → 功能会坏掉什么没人知道，反查门是空的。契约的 uses 数组已从单行改多行，语料的 find 没跟着改 → 语料腐化。",
       "file": "contracts/host-contract.json",
-      "find": "\"uses\": [\"_frame\", \"_centerCol\", \"_mainPanel\"],",
-      "replace": "\"uses\": [\"_frame\", \"_centerCol\", \"_mainPanel\", \"_nope_\"],",
+      "find": "\"_centerCol\",\n        \"_mainPanel\"",
+      "replace": "\"_centerCol\",\n        \"_mainPanel\",\n        \"_nope_\"",
       "build": false,
       "gate": "scripts/verify-host-contract.mjs",
       "expect": "不存在的条目：_nope_"

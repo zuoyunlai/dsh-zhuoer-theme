@@ -1255,6 +1255,9 @@
             try { clearTimeout(lateProbeTimer); lateProbeTimer = 0; } catch (e) { /* ignore */ }
             try { if (zrSkinObs) { zrSkinObs.disconnect(); zrSkinObs = null; } } catch (e) { /* ignore */ }
             try { clearTimeout(hostReapplyTimer); hostReapplyTimer = 0; } catch (e) { /* ignore */ }
+            // 偏好镜像的去抖定时器（10-themes 的 zrMirrorTimer）：它一直没人清 —— 卸载后尾一次镜像
+            // 写入仍会触发（审计 2026-11-30 · P2-5；plugin_doctor K3 五条里唯一真的一条）。
+            try { if (zrMirrorTimer) { clearTimeout(zrMirrorTimer); zrMirrorTimer = 0; } } catch (e) { /* ignore */ }
             // 探针的定时器与观察者（doctor K3 指的那两处）：不回收的话热更新会越积越多。
             try { zrProbeCleanup(); } catch (e) { /* ignore */ }
           };

@@ -217,7 +217,13 @@ if (acceptDebt) {
     for (const b of fresh) next.knownDebt[b.key] = { worst: b.worst, kind: b.kind, recordedAt: new Date().toISOString().slice(0, 10) }
     wf(contractPath, JSON.stringify(next, null, 2) + '\n', 'utf8')
     console.log('DEBT  已记入 ' + fresh.length + ' 项已知负债（contracts/texture-luminance.json 的 knownDebt）')
-    for (const b of fresh) console.log('  + ' + b.key + '  worst=' + b.worst + ':1  ' + b.kind)
+    for (const b of fresh) console.log('  + ' + b.key + '  worst=' + b.worst + ':1  ' + b.msg)
+    // 记完债**不等于**这次运行通过了：别把本次积累的其他失败（bad）一起吞掉
+    // （审计 2026-11-30 · P2-4：这里原本无条件 exit(0)，当次其它违约被静默接受）。
+    if (bad) {
+      console.error('FAIL  本次仍有 ' + bad + ' 项失败未被记账，退出码 1（记债只处理 fresh 列表）')
+      process.exit(1)
+    }
     process.exit(0)
   }
   console.log('DEBT  没有新负债需要记录')

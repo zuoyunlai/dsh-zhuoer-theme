@@ -197,7 +197,8 @@
             // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
             // file 本身就是 Blob，直接建地址即可，连一次 base64 都不用做。
             zrBgCacheSet(key, file);
-            // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
+            // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张原图。
+            // （原注释写「1280 宽的图」是错的——上传不做 canvas 重编码，也不缩放，见 P1-2。）
             if (prevKey && prevKey !== key) {
               try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }

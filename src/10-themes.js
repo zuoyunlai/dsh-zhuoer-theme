@@ -147,7 +147,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 把 font token 值里的字体族尾巴整段换掉（简写形如 600 24px/32px "X", ...）。
     function swapFamily(value, stack) {
       const m = String(value).match(/"[^"]+"[\s\S]*$/);
-      return m ? String(value).slice(0, m.index) + stack : value;
+      // 第二道闸（审计 2026-11-30 · P1-1）：即便上游白名单漏了，也不许把能闭合声明结构的
+      // 字符带进这份**样式表文本**。宁可退化成一条无效的 font-family，也不生成新规则。
+      // 转义写法（\x7b 等）是为了让本仓那些「按花括号计数」的抠函数扫描器照常工作。
+      const safe = String(stack == null ? '' : stack)
+        .replace(/[\x7b\x7d\x3b\x3c\x3e\x5c]/g, '')
+        .replace(/[\x00-\x1f\x7f]/g, '');
+      return m ? String(value).slice(0, m.index) + safe : value;
     }
     // 各主题的阴影梯度（取自 Zhuoer /themes/<id>.css 的 --shadow-sm / --shadow-lg；
     // --shadow-xl 主题里没单独定义，按同色相递增一档补出）。

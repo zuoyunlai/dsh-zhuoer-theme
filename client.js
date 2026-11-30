@@ -5194,7 +5194,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 把 font token 值里的字体族尾巴整段换掉（简写形如 600 24px/32px "X", ...）。
     function swapFamily(value, stack) {
       const m = String(value).match(/"[^"]+"[\s\S]*$/);
-      return m ? String(value).slice(0, m.index) + stack : value;
+      // 第二道闸（审计 2026-11-30 · P1-1）：即便上游白名单漏了，也不许把能闭合声明结构的
+      // 字符带进这份**样式表文本**。宁可退化成一条无效的 font-family，也不生成新规则。
+      // 转义写法（\x7b 等）是为了让本仓那些「按花括号计数」的抠函数扫描器照常工作。
+      const safe = String(stack == null ? '' : stack)
+        .replace(/[\x7b\x7d\x3b\x3c\x3e\x5c]/g, '')
+        .replace(/[\x00-\x1f\x7f]/g, '');
+      return m ? String(value).slice(0, m.index) + safe : value;
     }
     // 各主题的阴影梯度（取自 Zhuoer /themes/<id>.css 的 --shadow-sm / --shadow-lg；
     // --shadow-xl 主题里没单独定义，按同色相递增一档补出）。
@@ -7278,6 +7284,25 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         return out;
       };
       const font = v.font && typeof v.font === 'object' ? v.font : {};
+      // 字体族名是唯一「用户可控、又会拼进 <style> 文本」的值：颜色有 hex 白名单、键名有白名单，
+      // 它原先只裁长度 —— 于是族名里夹一个右花括号，就能提前闭合声明所在的规则块
+      // （审计 2026-11-30 · P1-1）。这里改成**白名单**逐字筛：保留非 ASCII（中文族名）、
+      // 字母数字与空格逗号句点下划线连字符，其余一律丢弃 —— 未知的危险字符也就漏不进来。
+      // ⚠️ 这段注释与下面的代码里都不要出现花括号字面量：本仓多个门与单测用
+      //    「按花括号计数」的朴素扫描器从 client.js 抠函数原文，字面量会把扫描器带偏。
+      const zrFontName = function (x) {
+        if (typeof x !== 'string') return '';
+        const s = x.slice(0, 200);
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          const code = ch.charCodeAt(0);
+          if (code < 0x20 || code === 0x7f) continue;
+          if (code > 0x7f) { out += ch; continue; }
+          if (' ,._-'.indexOf(ch) !== -1 || /[0-9A-Za-z]/.test(ch)) out += ch;
+        }
+        return out.replace(/\s+/g, ' ').trim().slice(0, 80);
+      };
       return {
         id: v.id,
         label: typeof v.label === 'string' && v.label.trim() ? v.label.trim().slice(0, 24) : v.id,
@@ -7286,8 +7311,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         light: pick(v.light),
         // 字体按主题存（空 = 跟随 base 主题的字体）
         font: {
-          body: typeof font.body === 'string' ? font.body.slice(0, 80) : '',
-          chat: typeof font.chat === 'string' ? font.chat.slice(0, 80) : '',
+          body: zrFontName(font.body),
+          chat: zrFontName(font.chat),
         },
         // 圆角缩放：1 = 跟随 base，0 = 全直角，2 = 双倍
         radiusScale: typeof v.radiusScale === 'number' && v.radiusScale >= 0 && v.radiusScale <= 3
@@ -11690,7 +11715,8 @@ function applyTokens(theme, prefIn) {
             // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
             // file 本身就是 Blob，直接建地址即可，连一次 base64 都不用做。
             zrBgCacheSet(key, file);
-            // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
+            // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张原图。
+            // （原注释写「1280 宽的图」是错的——上传不做 canvas 重编码，也不缩放，见 P1-2。）
             if (prevKey && prevKey !== key) {
               try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }
@@ -15574,6 +15600,9 @@ function applyTokens(theme, prefIn) {
             try { clearTimeout(lateProbeTimer); lateProbeTimer = 0; } catch (e) { /* ignore */ }
             try { if (zrSkinObs) { zrSkinObs.disconnect(); zrSkinObs = null; } } catch (e) { /* ignore */ }
             try { clearTimeout(hostReapplyTimer); hostReapplyTimer = 0; } catch (e) { /* ignore */ }
+            // 偏好镜像的去抖定时器（10-themes 的 zrMirrorTimer）：它一直没人清 —— 卸载后尾一次镜像
+            // 写入仍会触发（审计 2026-11-30 · P2-5；plugin_doctor K3 五条里唯一真的一条）。
+            try { if (zrMirrorTimer) { clearTimeout(zrMirrorTimer); zrMirrorTimer = 0; } } catch (e) { /* ignore */ }
             // 探针的定时器与观察者（doctor K3 指的那两处）：不回收的话热更新会越积越多。
             try { zrProbeCleanup(); } catch (e) { /* ignore */ }
           };
