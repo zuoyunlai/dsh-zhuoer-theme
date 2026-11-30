@@ -64,6 +64,42 @@ expect('README.en.md', /compares (\d+) strings/, truth.strings, 'strings')
 expect('README.md', /当前合计 (\d+) 条/, truth.bareChinese, '当前合计 条')
 expect('README.en.md', /Currently (\d+) \|/, truth.bareChinese, 'Currently')
 
+// —— 2026-11-30 增补（审计 P2-3）：六处「用户会照着做决定」的数字 ——
+// 审计实测这六条全都失真过（分片数 18→21、快照字节 60,049→68,486/68,491、
+// 抽屉宽 352→392、市场版本 14→17、对比度组数 679→681、important 基线 78→162），
+// 而 verify-claims 一条都没查。加进去，让它们以后再失真就红。
+const shards = readdirSync(join(root, 'src')).filter((n) => n.endsWith('.js')).length
+expect('README.md', /`npm run build` 拼接 (\d+) 片/, shards, '拼接分片数')
+expect('README.en.md', /concatenates (\d+) shards/, shards, 'concatenated shards')
+
+const cssSnap = jread('contracts/css-snapshot/manifest.json')
+const snapBytes = (name) => {
+  const hit = (cssSnap.files || []).find((x) => String(x.file || '').indexOf(name) !== -1)
+  return Number((hit && hit.bytes) || 0)
+}
+const snapDark = snapBytes('dark')
+const snapLight = snapBytes('light')
+const snapStr = snapDark.toLocaleString('en-US') + ' / ' + snapLight.toLocaleString('en-US')
+expect('README.md', /当前两态各 ([\d,]+ \/ [\d,]+) B/, snapStr, 'CSS 快照字节')
+expect('README.en.md', /currently ([\d,]+ \/ [\d,]+) B per scheme/, snapStr, 'CSS snapshot bytes')
+
+const coreSrc = read('src/00-core.js')
+const edW = (coreSrc.match(/ZR_ED_W_DEFAULT\s*=\s*(\d+)/) || [])[1]
+expect('README.md', /左侧 (\d+)px 抽屉/, edW, '编辑器抽屉宽')
+expect('README.en.md', /(\d+)px drawer/, edW, 'editor drawer width')
+
+const marketVersions = (jread('market/index.json').plugins || []).reduce((n, p) => n + ((p.versions || []).length), 0)
+expect('README.md', /当前 (\d+) 条：/, marketVersions, '市场索引版本数')
+expect('README.en.md', /\((\d+) entries today:/, marketVersions, 'market index entries')
+
+const contrastCount = jread('contracts/contrast-baseline.json').count
+expect('README.md', /(\d+) 组正文\/提示\/语义色/, contrastCount, '对比度台账组数')
+expect('README.en.md', /(\d+) body\/hint\/semantic pairs/, contrastCount, 'contrast ledger count')
+
+const impMax = jread('contracts/important-baseline.json').max
+expect('README.md', /`!important`[^）]*当前 (\d+)/, impMax, 'important 基线')
+expect('README.en.md', /`!important`[^)]*currently (\d+)/, impMax, 'important baseline')
+
 // 底图映射必须覆盖全部内置主题：加主题忘了挂底图不会让任何门变红，只会「新主题没图」。
 const panelSrc = read('src/20-tokens.js')
 const mapKeys = (name) => {

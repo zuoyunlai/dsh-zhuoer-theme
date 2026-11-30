@@ -884,6 +884,25 @@
         return out;
       };
       const font = v.font && typeof v.font === 'object' ? v.font : {};
+      // 字体族名是唯一「用户可控、又会拼进 <style> 文本」的值：颜色有 hex 白名单、键名有白名单，
+      // 它原先只裁长度 —— 于是族名里夹一个右花括号，就能提前闭合声明所在的规则块
+      // （审计 2026-11-30 · P1-1）。这里改成**白名单**逐字筛：保留非 ASCII（中文族名）、
+      // 字母数字与空格逗号句点下划线连字符，其余一律丢弃 —— 未知的危险字符也就漏不进来。
+      // ⚠️ 这段注释与下面的代码里都不要出现花括号字面量：本仓多个门与单测用
+      //    「按花括号计数」的朴素扫描器从 client.js 抠函数原文，字面量会把扫描器带偏。
+      const zrFontName = function (x) {
+        if (typeof x !== 'string') return '';
+        const s = x.slice(0, 200);
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          const code = ch.charCodeAt(0);
+          if (code < 0x20 || code === 0x7f) continue;
+          if (code > 0x7f) { out += ch; continue; }
+          if (' ,._-'.indexOf(ch) !== -1 || /[0-9A-Za-z]/.test(ch)) out += ch;
+        }
+        return out.replace(/\s+/g, ' ').trim().slice(0, 80);
+      };
       return {
         id: v.id,
         label: typeof v.label === 'string' && v.label.trim() ? v.label.trim().slice(0, 24) : v.id,
@@ -892,8 +911,8 @@
         light: pick(v.light),
         // 字体按主题存（空 = 跟随 base 主题的字体）
         font: {
-          body: typeof font.body === 'string' ? font.body.slice(0, 80) : '',
-          chat: typeof font.chat === 'string' ? font.chat.slice(0, 80) : '',
+          body: zrFontName(font.body),
+          chat: zrFontName(font.chat),
         },
         // 圆角缩放：1 = 跟随 base，0 = 全直角，2 = 双倍
         radiusScale: typeof v.radiusScale === 'number' && v.radiusScale >= 0 && v.radiusScale <= 3

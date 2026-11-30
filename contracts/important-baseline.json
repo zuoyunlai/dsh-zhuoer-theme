@@ -1,5 +1,5 @@
 {
-  "$comment": "client.js 里 !important 的总数上限；只能降不能升（棘轮）。",
-  "max": 162,
-  "at": "2026-11-29T04:41:04.905Z"
+  "$comment": "client.js 里 !important 的总数上限；只能降不能升（棘轮）。抬高必须带理由，见 reason 字段。",
+  "max": 123,
+  "at": "2026-11-30T15:59:55.491Z"
 }

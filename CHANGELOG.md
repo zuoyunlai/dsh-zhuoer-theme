@@ -127,6 +127,77 @@
 **验收**：只有 photo+glass 那一个 fixture 的注入 CSS 变了 → `verify-css-text --update` 后逐字节一致；
 `verify:glass-layer` 三组仍绿（texture / chat-texture 的玻璃规则数 = 0）；`npm test` exit 0。
 
+### 0j. 字体族名白名单：堵掉唯一一条真实 CSS 注入面
+
+**起因**（审计 `docs/audit-2026-11-30.md` · P1-1）：自定义主题的 token 值有 hex 白名单、键名有白名单，
+**字体族名却只裁长度**。它随后被 `swapFamily` 换进 `--dsw-font-*` 的族名段，再由 `importantDecls`
+拼成样式表文本赋给 `styleEl.textContent` —— 于是族名里夹一个右花括号就能提前闭合声明所在的规则块，
+生成一条真规则。`SECURITY.md` 当时写的是「写入路径是 CSSOM 的 `setProperty()`……**插件从不把这些值拼进
+`<style>` 文本**」，与实现正好相反：token 是**拼进文本**的。
+
+- `src/12-theme-derive.js`：`sanitizeCustomSpec` 的 `font.body` / `font.chat` 改**白名单逐字筛** ——
+  只保留非 ASCII（中文族名）、字母数字与空格 / 逗号 / 句点 / 下划线 / 连字符，上限 80 字符。
+- `src/10-themes.js`：`swapFamily` 加**第二道闸**，抹掉花括号、分号、尖括号与反斜杠 ——
+  上游白名单漏了也不至于生成新规则（宁可退化成一条无效的 font-family）。
+- `SECURITY.md`：那条防护描述按实现改写，不再宣称一件不成立的事。
+
+**验证**：新增 `scripts/test-font-inject.mjs`（18 项断言，已接入 `npm test`）：6 个载荷净化后
+结构字符归零、中英文族名与逗号连字符不误伤、`swapFamily` 第二道闸有效。
+
+### 0k. 三道门与两条注释收口
+
+**① 故障语料修好并挂进 CI**（审计 P2-2）：`faults/corpus.json` 4 条里 2 条已腐化 ——
+`bundle-config-key` 还指着 `src/30-quicknav.js`（0.7.6 把注册搬到了 `src/26-settings-entries.js`），
+`feature-dangling-ref` 的 `find` 还是契约里 `uses` 数组的单行写法（已改成多行）。
+更关键的是这道「证明门还活着」的门**不在 `verify:all` 里**——一道不自动跑的自检门等于没有。
+现在语料修好、`verify:faults` 进 `verify:all`（实测 5.7 秒），4 条全部让对应门按预期变红。
+
+**② `!important` 棘轮口径对齐 + 抬高要留理由**（审计 P2-1）：
+门自己的注释写「只数插件注入的 CSS 文本，不数注释」，实现却是 `client.js` 全文正则 ——
+162 处里 11 处落在注释里。现在先 `stripComments` 再数（计数 162 → **123**，基线同步收紧到 123），
+口径与注释终于一致。`--update` 改成**只许收紧**；要抬高必须 `--raise-to N --reason "…"`，理由写进基线文件。
+背景：2026-11-29 一天内基线被抬了 27 次（77 → 162），等于这道刹车被自己拆了。
+
+**③ `verify:texture --accept-debt` 不再吞掉当次其它失败**（审计 P2-4）：
+原先 `fresh.length > 0` 时无条件 `exit(0)`，把本次累加的其他违约一起静默接受；
+现在记完债仍按 `bad` 决定退出码。
+
+**④ 零碎两条**：`zrMirrorTimer`（`10-themes.js`）终于有人清了 ——
+`plugin_doctor` K3 的五条里唯一真的一条；`src/22-editor.js` 那句「1280 宽的图」注释是错的
+（上传不做重编码也不缩放），按事实改写。`docs/audit-2026-11-28.md` 顶部加一行指向现行基线真源。
+
+### 0l. README 硬限制③ 改写 + 新增「宿主本体 filter」负向门
+
+**起因**（审计 P2-6）：README 那条「`filter` / `backdrop-filter` 挂到元素**本体**才会让它成为
+`position: fixed` 后代的包含块」——**只对本体成立，对伪元素不成立**。本仓此前把它读成「一律不能挂 blur」，
+于是整条否决了真磨砂；`dsh-ui-appearance` 与 `tianlight` 两家独立实现都走 `::before` 路线，
+后者还把它写成了自己的契约并配了回归门。
+
+- `README.md` / `README.en.md`：③ 改写为「只判本体」，并指出这条口径现在由门守着。
+- 新增 `scripts/verify-host-filter.mjs`（**进 `verify:all`**）：注入 CSS 里任何含
+  `filter` / `backdrop-filter` 的规则，选择器若不以 `::before` / `::after` 结尾即红；
+  含 6 条负向自证（把 filter 挂本体必须被识别出来），否则门是空转的。
+- 当前 6 个 fixture 全部通过：注入 CSS 里唯一的 blur 挂在
+  `html :is([class*="sidebarCol"] i],[class*="sidebarSurface" i])::before` 上。
+
+### 0m. README 六处数字对齐 + 把它们纳进 `verify:claims`
+
+**起因**（审计 P2-3）：README 里六个「用户会照着做决定」的数字全部失真过，而 `verify:claims` 一条都没查：
+
+| 口径 | 旧值 | 真值 |
+|---|---|---|
+| `npm run build` 拼接分片数 | 18 | **21** |
+| CSS 快照字节（两态） | 60,049 | **68,486 / 68,491** |
+| 编辑器抽屉宽 | 352px | **392px**（可拖 320–640） |
+| 市场索引版本数 | 14 条 | **17 条**（最新 0.7.8） |
+| 对比度台账组数 | 679 | **681**（同一份 README 里另一处写的就是 681） |
+| `!important` 基线 | 78 / 77 | **123** |
+
+现在六项都进了 `verify:claims` 的 `expect()` 清单（分片数现算、字节读 `contracts/css-snapshot/manifest.json`、
+抽屉宽从 `src/00-core.js` 的 `ZR_ED_W_DEFAULT` 正则抽、版本数读 `market/index.json`、
+组数读 `contracts/contrast-baseline.json`、基线读 `contracts/important-baseline.json`）——
+再失真就红，而不是等下一次审计发现。
+
 ### 0i. 底图改走 blob 短地址：玻璃模式下不再把整张图写进样式表 19 次
 
 **起因**（审计 `docs/audit-2026-11-30.md` · P1-2 / 附录 A.4）：玻璃模式下每个「面」都要自铺一张与视口对齐的底图——
