@@ -9,7 +9,7 @@
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.5**，MIT。
+- 当前版本 **0.7.6**，MIT。
 
 ## 一眼看清
 
@@ -95,7 +95,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | 市场图标 | `assets/icon-180.png`（180×180，由 `assets/logo/zhuoer.svg` 栅格化），用于插件市场卡片 |
 | 品牌位 | 替换左上角 deepseek HARNESS 徽标；默认关闭。开启后默认用主题自带 logo（红色 Z 方形标），上传图片则覆盖它（压到最长边 512px） |
 | 字号 | 90 / 100 / 110 / 125 / 140 五档。**宿主的三角色字号模型（正文 / 代码 / 终端）是唯一真源**：插件读宿主当前值、按档位比例缩放、夹在宿主允许范围内，再写回 body 行内变量（`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`）—— 所以两个方向都通：改插件档位，气泡与代码块跟着变；在 DSH 设置里改字号，插件的 markdown 也跟着变。**100% 档是「不接管」**：从未写过就一个字节都不动，写过才还原成宿主原值；万一读不到宿主原值，改为摘掉行内声明而不是写一个可能错的默认值（那会静默覆盖用户设置）。**已知边界：终端里的字号不受本档位影响** —— 宿主终端（xterm）的字号是在创建实例时由 JS 值 `theme.fontSizes.terminal` 决定的（`new Terminal({ fontSize })`，依赖数组 `[fontFamily, fontSize, model]`），不读 CSS 变量；本插件只写 CSS 变量，所以终端只跟随 DSH 设置里的「终端字号」，不跟随本档位。这是刻意的：正文档位不该越权改终端。不注入任何几何缩放——`body{zoom}` 会让宿主侧栏拖拽的坐标对账失效（实测「点不中把手、拖的却是中栏」），该写法已被门禁禁止 |
-| 主题速选 | **Cmd / Ctrl + K** 唤起浮层：12 套内置主题 + 自定义主题 + 明暗三态 + 纯配色 + 五档字号，支持搜索（子序列匹配，对中文友好）、上下键移动、Enter 选中、Esc 关闭。挂在宿主的 `shell.overlay`，快捷键直接监听 `document`（不走宿主 shortcuts 服务，少一条依赖）；输入框里、输入法组词中不抢键 |
+| 主题速选 | **Cmd / Ctrl + Shift + K** 唤起浮层：12 套内置主题 + 自定义主题 + 明暗三态 + 纯配色 + 五档字号，支持搜索（子序列匹配，对中文友好）、上下键移动、Enter 选中、Esc 关闭。挂在宿主的 `shell.overlay`，**快捷键注册进宿主的官方服务 `ctx.shortcuts`**（命令 id `zhuoer-theme.quickPick`）：因此它会出现在「设置 → 通用 → 键盘快捷键」里、**可以被你重绑**、并参与宿主的键位冲突校验。0.7.5 及之前用的是裸 `document` 监听，会抢走宿主的 `Cmd/Ctrl+K`（会话搜索）——0.7.6 起换键并把 `Cmd/Ctrl+K` 还给宿主 |
 | 对话宽度 | 默认 920px（宿主的宽度上限），窗口放不下时按视口自动收窄；填 640–1600 覆盖它。只写宿主的 `--dsh-chat-user-width`，不改任何布局尺寸；宿主自己那套「按中栏宽度自我测量」的公式会把正文锁在 680 下限附近，这个输入框就是绕开它的入口 |
 | 强调色 | 每套主题给一组候选色，也可自由取色；写入后会派生按钮前景色保证可读 |
 | 界面字体 | 可覆盖 UI 字体族；中文字形由随包子集兜底 |
@@ -413,11 +413,18 @@ visual/              本机采集区：current/ 截图、css-current/ 注入 CSS
 docs/                设计与权衡记录与操作规程：i18n-plan.md（多语言规划与进度）、
                      live-verify.md（起一次性 profile 做真机验证）、troubleshooting.md（按症状排障）、
                      color-derivation.md（调色口径：为什么用 OKLCH ΔL 表达抬亮）、
-                     official-requirements.md（官方硬要求与合规对照）、
+                     official-requirements.md（官方硬要求与合规对照 + 怎么读 asar 原文）、
+                     official-alignment-2026-11-30.md（官方契约对照：快捷键/资源通道/设置入口）、
+                     feedback-2026-11-30.md（0.7.6 反哺：问题台账 + 真机验收 + 覆盖缺口）、
+                     backlog.md（待办与「已决定不做」的理由）、
                      git-integrity.md（.git 事故与修复约定）
-assets/fonts/        23 个 woff2（14 个西文族 + 3 个中文子集）+ 来源说明
-assets/bg/           24 张主题底图（webp）+ 2 张矢量底纹（svg，dash/琥珀 用）
-assets/logo/         zhuoer.svg（品牌位自带 logo，走 /assets/logo/ 路由）
+lib/assets/          官方 package-assets 通道的产物（25 个文件，文件名带内容指纹 SHA-1 前 12 位）
+                     由 scripts/build-assets.mjs 生成；客户端经 plugins/dsh-zhuoer-theme/assets/ 引用
+assets/fonts/        23 个 woff2（14 个西文族 + 3 个中文子集）+ 来源说明（仍走自建路由：
+                     官方通道的媒体类型白名单只有图片，不含 woff2）
+assets/bg/           24 张主题底图（webp）+ 2 张矢量底纹（svg，dash/琥珀 用）—— 源文件；
+                     对外经官方通道由 lib/assets/ 提供
+assets/logo/         zhuoer.svg（品牌位自带 logo，同上走官方通道）
 assets/icon-180.png  市场卡片图标（180×180，由 zhuoer.svg 栅格化）
 icon.svg             插件页图标（package.json 的 "icon" 指向它）
 docs/images/         README 用的截图（面板深浅两张 + 12 套主题网格 + 编辑器抽屉 + 对比度图）

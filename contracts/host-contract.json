@@ -408,7 +408,8 @@
       "data-zr-pick-subs",
       "data-zr-font-branch",
       "data-zr-font-known",
-      "data-zr-font-taken"
+      "data-zr-font-taken",
+      "data-shortcut-modal"
     ]
   },
   "$todoPlaceholders": 0

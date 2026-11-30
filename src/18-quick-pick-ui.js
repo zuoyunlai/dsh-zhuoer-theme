@@ -158,7 +158,21 @@
           if (ev.target !== ev.currentTarget) return;
           try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
         },
-      }, h('div', { className: 'zp-pk', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('pick.title'), onKeyDown: onKeyDown },
+      }, h('div', {
+        className: 'zp-pk',
+        role: 'dialog',
+        'aria-modal': 'true',
+        // data-shortcut-modal：官方快捷键服务用它给「当前最上层的模态」命名
+        // （context.modal = top.dataset.shortcutModal ?? 'other'）。
+        // 缺省时这里是 'other'，而命令的 modals 列表里没有 'other'
+        // → 官方在模态打开时**根本不派发**该命令（dispatch 里
+        //   `context.modal !== null && !command.modals.includes(context.modal)` → blocked）。
+        // 真机实测踩到：第一次 Cmd+Shift+K 打开速选，第二次按不动 —— 因为速选自己是模态。
+        // 声明自己的 modal id，并把它写进命令的 modals（见 src/17a-shortcut.js）。
+        'data-shortcut-modal': ZR_PICK_MODAL,
+        'aria-label': t('pick.title'),
+        onKeyDown: onKeyDown,
+      },
         h('input', {
           className: 'zp-pk-in',
           ref: inputRef,
