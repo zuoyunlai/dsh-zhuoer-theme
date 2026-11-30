@@ -137,6 +137,10 @@ export function zrGlassFixtures() {
     // 与 verify-css-text 共用同一个「玻璃 + 照片」fixture：结构门判形状，文本门判逐字节。
     { name: 'photo+glass', pref: ZR_CSS_FIXTURES['glass-photo'], imageBg: true },
     { name: 'texture+glass', pref: Object.assign({}, ZR_CSS_FIXTURES.base, { sidebarGlass: 62 }), imageBg: false },
+    // ★ 2026-11-30：对话生成主题的真机形态（bgIsImage=true 且 bgKind='texture'）。
+    //   上面那条 texture fixture 的 bgIsImage 是 false，磨砂本来就不开 ——
+    //   它对「只该对照片开」这条判据**没有覆盖力**，真机上被糊掉的正是这条路径。
+    { name: 'chat-texture+glass', pref: ZR_CSS_FIXTURES['glass-chat-texture'], imageBg: false },
   ]
 }
 

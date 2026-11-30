@@ -812,7 +812,12 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // ② 代价：子层必须先提升为定位元素，否则它们按普通流绘制在 `::before` **之下**，
   //    会被自己这层糊掉。宿主把侧栏内容包在 `div[data-slot=sidebar]{display:contents}` 里，
   //    所以 `> :not([data-slot])` 与 `> [data-slot] > *` 两条必须一起写（穿透 display:contents）。
-  // ③ 只对照片底图开：纹理是极淡线稿，糊了看不出，只白付一遍整窗光栅。
+  // ③ 只对**照片**底图开：纹理是极淡线稿，糊了看不出，只白付一遍整窗光栅。
+  //    ⚠️ 2026-11-30 修：这条曾经写成「只要底图来源是图片就开」，于是**线稿也被糊**——
+  //    对话生成的每套主题都把线稿存成「自定义图片」（specBg.source='image'），
+  //    正好命中那个条件。用户在青铜饕餮里看到的「侧栏没有底纹」就是它：
+  //    主栏看得见（大圆盘纹样），侧栏一片平（被 5px 高斯糊掉，1px 细线的幅度从 ~26 级掉到 1-2 级）。
+  //    判据必须是**素材类型**（bgKind），不是**来源渠道**（bgIsImage）。
   // ④ 口径甲：「底图关闭 → 磨砂同关」由下方 hiddenInEmpty 的 display:none 负责。
   //    修 hiddenInEmpty 调用点之前那条规则是 `html[attr] html …` 的死选择器（永不命中）——
   //    scripts/verify-glass-layer.mjs 的 A6 就是把这类「看着有、其实没连上」的规则判红。
@@ -823,7 +828,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    抽屉态由宿主自己的 `.frame[data-sidebar-drawer] .sidebarCol{position:absolute;z-index:71}`
   //    接管（特异性高于本条），所以抽屉里侧栏的定位与层序都不受这条影响。
   var glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
-  var sideGlass = (o.bgIsImage === true)
+  // 判据是**素材类型**：照片才糊。isTexture 由 bgKind 决定（'texture'），
+  // 而 bgIsImage 只说明「图是从哪来的」（内置资产 / 自定义图片），两者不能互相顶替——
+  // 对话生成的主题一律把线稿存成 source='image'，只看 bgIsImage 就会把线稿一起糊掉。
+  var sideGlass = (o.bgIsImage === true && isTexture !== true)
     ? 'html ' + sideSel + '{position:relative;}'
       + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'

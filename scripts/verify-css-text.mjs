@@ -105,6 +105,26 @@ export const ZR_CSS_FIXTURES = {
   // 纹理 + 玻璃（2026-11-30 补）：base fixture 的底图是主题自带线稿（source='theme'），
   // 玻璃地板分档（GLASS_FLOOR_TEXTURE）只影响这条路径——没有它，改地板不会在快照里显形。
   'glass-texture': Object.assign({}, BASE_PREF, { sidebarGlass: 62 }),
+  // ★ 对话生成主题的真机形态（2026-11-30 补）：这条抓的是「磨砂只该对照片开」那条缺陷。
+  //   `bgIsImage` 的定义是「图从哪来」（specBg.source==='image' 或 pref.bgSource==='image'），
+  //   `bgKind` 的定义才是「这张图是什么」（photo / texture）。老代码用前者决定要不要糊。
+  //   夹具里没有 IndexedDB，自定义主题的 key 取不到（bgUrl 为空 → 整段 CSS 不生成），
+  //   所以用 `bgSource='image'` + `bgImage=''` 让第二个分支落空、落到 specBg.source='theme'：
+  //   此时 **bgIsImage=true 且 bgKind='texture'** —— 与青铜饕餮（自定义图片 + kind='texture'）
+  //   喂给磨砂判据的两个输入完全相同，CSS 形状也就相同。
+  'glass-chat-texture': Object.assign({}, BASE_PREF, {
+    sidebarGlass: 62,
+    bgSource: 'image',
+    bgImage: '',
+    bgStyle: 'full',
+    bgOpacity: 100,
+    theme: 'cfixture2',
+    customThemes: [{
+      id: 'cfixture2', label: 'chat-texture', base: 'zhuoer',
+      dark: {}, light: {},
+      bg: { source: 'theme', key: '', keyLight: '', kind: 'texture', opacity: null, style: '' },
+    }],
+  }),
 }
 
 // ---- 差分（纯函数，测试要靠它做负向验证）----
