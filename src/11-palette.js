@@ -697,7 +697,7 @@
           img.onerror = function () { resolve(url); };
           img.onload = function () {
             try {
-              const scale = Math.min(1, ZR_TEX_NORM_EDGE / Math.max(img.width, img.height));
+              const scale = Math.min(1, zrTexNormEdge() / Math.max(img.width, img.height));
               const w = Math.max(1, Math.round(img.width * scale));
               const h = Math.max(1, Math.round(img.height * scale));
               const cv = document.createElement('canvas');
