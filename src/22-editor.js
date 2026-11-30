@@ -194,10 +194,12 @@
             ? (draft.bg && draft.bg.keyLight)
             : (draft.bg && draft.bg.key);
           idbPut(key, url).then(function () {
-            imageCache.set(key, url);
+            // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
+            // file 本身就是 Blob，直接建地址即可，连一次 base64 都不用做。
+            zrBgCacheSet(key, file);
             // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
             if (prevKey && prevKey !== key) {
-              try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+              try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }
             if (slot === 'keyLight') {
               // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
@@ -208,7 +210,7 @@
               const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
               const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
               if (staleLight) {
-                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
               setBg(keepLight
                 ? { source: 'image', key: key, kind: kind }
@@ -618,7 +620,7 @@
                           title: t('panel.ed.removeImage'),
                           onClick: function () {
                             const oldKey = bg.keyLight;
-                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); zrBgRevoke(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
                             setBg({ keyLight: '', kindLight: '' });
                           },
                         }, t('panel.ed.removeImage'))
@@ -1202,7 +1204,7 @@
           return /^img_[a-z0-9]{4,32}$/.test(k) && typeof imgs[k] === 'string' && imgs[k].indexOf('data:image/') === 0;
         });
         Promise.all(keys.map(function (k) {
-          return idbPut(k, imgs[k]).then(function () { imageCache.set(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
+          return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
         })).then(function () {
           const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
           try {
@@ -1226,7 +1228,7 @@
             const k = bg[slot];
             if (!k) return;
             try {
-              idbDelete(k).then(function () { imageCache.delete(k); }).catch(function () { /* ignore */ });
+              idbDelete(k).then(function () { imageCache.delete(k); zrBgRevoke(k); }).catch(function () { /* ignore */ });
             } catch (e) { /* ignore */ }
           });
         }
@@ -1360,7 +1362,7 @@
         // 于是「重置」被撤销 —— 而且回来的主题底图永远补不上（底图字节不在镜像里）。
         try { zrClearPrefMirror(); } catch (e) { /* ignore */ }
         // localStorage 之外还有 IDB：主题底图本体在那里，不清就是无主数据。
-        try { idbClearAll().then(function () { imageCache.clear(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+        try { idbClearAll().then(function () { imageCache.clear(); zrBgRevokeAll(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
         setPref(readPref());
         emitChange();
         setResetArmed(false);

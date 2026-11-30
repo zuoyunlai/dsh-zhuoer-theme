@@ -15,6 +15,80 @@
     let bgDbPromise = null;
     let bgReady = false;
 
+    // ---------- 底图在运行期用短地址（blob:），不把 data URL 塞进 CSS ----------
+    // 为什么：玻璃模式下同一张图会被写进注入的 CSS 约 19 次；data URL 每次几 MB，
+    // 一张 3 MiB 照片 → 76 MiB 样式表（实测首次解析 366 ms，见 docs/audit-2026-11-30.md · A.4）。
+    // 存库格式**不动**（IDB 里仍是 data URL：导出、备份、老数据零迁移、零数据丢失风险），
+    // 只在「进内存缓存」这一步换成一个几十字节的 blob: 地址。成本模型于是从
+    // 「图有多大 × 份数」变成「几十字节 × 份数」。
+    const zrBgBlobUrls = new Map(); // key → blob: 地址
+    const zrBgMimes = new Map();    // blob: 地址 → mime（给 zrKindWithHeal 救老存档的 SVG 判定）
+
+    function zrBgRevoke(key) {
+      const u = zrBgBlobUrls.get(key);
+      if (!u) return;
+      zrBgBlobUrls.delete(key);
+      zrBgMimes.delete(u);
+      try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ }
+    }
+
+    function zrBgRevokeAll() {
+      zrBgBlobUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
+      zrBgBlobUrls.clear();
+      zrBgMimes.clear();
+    }
+
+    // 淘汰/删除之后，把已经没有归属的地址一并撤销，别让 blob 常驻。
+    function zrBgPrune() {
+      zrBgBlobUrls.forEach(function (u, k) { if (!imageCache.has(k)) zrBgRevoke(k); });
+    }
+
+    // data URL → Blob（同步；启动预载与导入各跑一次，代价是一次 base64 解码）
+    function zrDataUrlToBlob(u) {
+      const m = /^data:([^;,]*)(;base64)?,/.exec(u);
+      if (!m) return null;
+      const body = u.slice(m[0].length);
+      const mime = m[1] || 'application/octet-stream';
+      if (!m[2]) return new Blob([decodeURIComponent(body)], { type: mime });
+      const bin = atob(body);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
+      return new Blob([bytes], { type: mime });
+    }
+
+    // 把「库里的值」放进缓存，返回缓存里的短地址（失败时原样放进，绝不丢图）。
+    // keep：被主题引用的键，交给 zrCachePut 当保护集，别把在用的图淘汰掉。
+    function zrBgCacheSet(key, value, keep) {
+      let blob = null;
+      try {
+        if (typeof Blob !== 'undefined' && value instanceof Blob) blob = value;
+        else if (typeof value === 'string' && value.indexOf('data:') === 0) blob = zrDataUrlToBlob(value);
+      } catch (e) { blob = null; }
+      if (!blob) {
+        zrCachePut(imageCache, key, value, keep);
+        zrBgPrune();
+        return value;
+      }
+      zrBgRevoke(key);
+      let url = '';
+      // createObjectURL 不可用/抛错时退回原值：宁可多付一次体积，也不能让底图消失。
+      try { url = URL.createObjectURL(blob); } catch (e) { url = ''; }
+      if (!url) {
+        zrCachePut(imageCache, key, value, keep);
+        zrBgPrune();
+        return value;
+      }
+      zrBgBlobUrls.set(key, url);
+      zrBgMimes.set(url, blob.type || '');
+      zrCachePut(imageCache, key, url, keep);
+      zrBgPrune();
+      return url;
+    }
+
+    function zrBgMimeOf(url) {
+      return (typeof url === 'string' && zrBgMimes.get(url)) || '';
+    }
+
     function bgDb() {
       if (!bgDbPromise) {
         bgDbPromise = new Promise(function (resolve, reject) {
@@ -139,7 +213,7 @@
         const want = zrBgKeysToLoad(pairs, keep);
         const byKey = new Map();
         pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
-        want.forEach(function (k) { const v = byKey.get(k); if (v) zrCachePut(imageCache, k, v, keep); });
+        want.forEach(function (k) { const v = byKey.get(k); if (v) zrBgCacheSet(k, v, keep); });
         bgReady = true;
         emitChange();
       }).catch(function (e) {
