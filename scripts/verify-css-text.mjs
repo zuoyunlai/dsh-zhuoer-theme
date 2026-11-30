@@ -102,6 +102,9 @@ export const ZR_CSS_FIXTURES = {
   // 会走 `glass <= 0` 早返回——**整段玻璃 CSS 从来没进过这张逐字节快照**。
   // 结构约束由 scripts/verify-glass-layer.mjs 判，这里补的是「其余一切改动都要显形」。
   'glass-photo': Object.assign({}, FULL_PHOTO_PREF, { sidebarGlass: 62 }),
+  // 纹理 + 玻璃（2026-11-30 补）：base fixture 的底图是主题自带线稿（source='theme'），
+  // 玻璃地板分档（GLASS_FLOOR_TEXTURE）只影响这条路径——没有它，改地板不会在快照里显形。
+  'glass-texture': Object.assign({}, BASE_PREF, { sidebarGlass: 62 }),
 }
 
 // ---- 差分（纯函数，测试要靠它做负向验证）----
