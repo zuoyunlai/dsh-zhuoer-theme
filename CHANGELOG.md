@@ -2,6 +2,89 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.7（**待发版**，2026-11-30）· 侧栏真磨砂 + 玻璃层结构门
+
+依据：[`docs/report-ui-appearance-glass-borrowing-2026-11-30.md`](docs/report-ui-appearance-glass-borrowing-2026-11-30.md)
+（对照 `dsh-ui-appearance` 的玻璃实现，逐项核实后取其中三条落地）。
+
+### 1. 侧栏从「合成式假玻璃」补上一层真磨砂
+
+**原来是什么**：0.7.1 起玻璃模式是**合成式假玻璃**——每块面自铺一张与视口对齐的
+`background-attachment: fixed` 底图，再压半透明染。好处是纹路跨面连续、不依赖
+`backdrop-filter`；代价是**照片在侧栏后面始终是清晰的**，透出来的只是「变淡的清晰照片」。
+`backdrop-filter` 只在注释里留着，`GLASS_BLUR_PX` 因此成了死常量（全仓唯一引用在注释块内）。
+
+**为什么敢加了**：README 里那条硬限制（「`filter`/`backdrop-filter` 会让元素成为
+`position: fixed` 后代的包含块」）只对**元素本体**成立。挂到 `::before` 上，伪元素没有后代，
+既不会给出包含块，也不会当 CSS Backdrop Root 裁掉溢出浮层——这是上游用两个 issue 换出来的结论。
+本仓宿主实测也支持这条路：`.sidebarCol` 本体不设 `position`，`.frame::before` 是 Windows
+标题条（在 frame 上，不在侧栏内），抽屉态由宿主自己的 `position:absolute; z-index:71` 接管。
+
+**怎么改**（`src/20-tokens.js` 玻璃分支）：底图是**照片**时，给侧栏族加
+`::before{position:absolute; inset:0; pointer-events:none; z-index:0; backdrop-filter:blur(8px) saturate(110%)}`，
+并把直接子层提升为定位元素——宿主把侧栏内容包在 `div[data-slot=sidebar]{display:contents}` 里，
+所以 `> :not([data-slot])` 与 `> [data-slot] > *` 两条必须一起写，不提升就会被自己这层糊掉。
+
+四条取舍：
+
+- **只给侧栏，不给卡片**：卡片/气泡/表格自己铺着同一张对齐底图，背后没有可模糊的东西；
+- **只对照片，不对纹理**：纹理是极淡线稿，糊了看不出，只白付一遍整窗光栅；
+- **不新增滑块**：半径沿用旧常量 8px，滑块 0 仍走早返回，「0 = 与没有这功能逐像素一致」不受影响；
+- **不抬 `!important`**：侧栏 `::before` 在宿主里没有竞争规则，棘轮保持 162（本轮实测）。
+
+### 2. 修一条「看着有、其实没连上」的死选择器
+
+`hiddenInEmpty('html ' + sideSel)` 生成的是 `html[attr] html …` —— html 不可能是 html 的后代，
+整条规则永不命中。本轮实测：玻璃模式注入 CSS 里唯一一条死规则就是它（1 条，两段选择器）。
+改成 `hiddenInEmpty(sideSel)` 后，「底图关闭 → 侧栏磨砂同关」才真的连上（口径甲：底图关掉，
+磨砂也关）。这条现在由新门的 A6 钉住，写回去会直接红。
+
+### 3. 新增玻璃层结构门（A1–A6）
+
+`scripts/verify-glass-layer.mjs`（接进 `verify:all`）+ `scripts/test-glass-layer-gate.mjs`
+（接进 `npm test`）。读真实 `applyTokens` 产物、零浏览器、零新依赖：
+
+- **A1** `backdrop-filter` 只许出现在 `::before` 上（挂容器本体即红）；
+- **A2** 玻璃规则必须同时带 `position:absolute` / `inset:0` / `pointer-events:none`；
+- **A3** 只有照片底图允许有玻璃层（纹理有玻璃层即红；照片没有玻璃层也红）；
+- **A4** 只许挂侧栏族，不许挂 `_frame` / `_centerCol` / `_mainPanel`；
+- **A5** 「底图关闭 → 侧栏 `::before` 关掉」必须存在（否则磨砂会留在关掉底图的界面上）；
+- **A6** 全表不许出现 `html[attr] html …` 死选择器。
+
+负向验证五种坏法各判一次红（blur 挪本体 / 抽掉伴随声明 / 纹理塞玻璃 / 删掉关闭规则 /
+写回死选择器），并用 `--css` 喂坏文件证明整条门 exit 1。这条门守的是「三个月后有人图省事
+把 blur 加到容器上」——README 那条硬限制当年就是因为这件事放弃模糊的。
+
+### 核实后**不做**的三项（结论留档，别反复重查）
+
+- **`--dsw-alias-interactive-bg-hover-solid` 不补烘**：宿主把它定义为
+  `--dsw-static-neutral-bluish-75/800`，消费点是 chat 的常驻底色按钮、compaction 按钮悬停、
+  输入框「+」、以及**图片轮播的悬停箭头**（压在照片上）。语义就是「压住下层的不透明悬停」，
+  在照片上方不能换半透明——维持现状，不改。
+- **不接管 `--dsw-menu-backdrop-filter`**：宿主把它定义在 `[data-menu-material]` 元素作用域上
+  （`blur(40px) saturate(150%)`），写在 body 上赢不了元素作用域；本机 profile 还有 5 处第三方
+  消费（archive-manager / automation / mnemon ×2）。代价大、原方案还无效，进 backlog。
+- **不用自持 fixed 背景层替换 `_frame` 底图**：上游那条路线要重验 Windows 顶栏打孔与右栏全屏
+  两个宿主坑（它为此开了两个 issue），本仓 `_frame` 锚定现在工作良好，不动。
+
+### 门禁
+
+`node build.mjs` exit 0；`verify-css-text --update` 重采 **4** 个 fixture；`npm test` **exit 0**
+（含新门与新负向用例，`verify:important` 棘轮仍 162）。
+
+顺带补上一个覆盖洞：原来 3 个 fixture 的 `sidebarGlass` 都是 0，走 `glass <= 0` 早返回，
+**整段玻璃 CSS 从来没进过逐字节快照**。新增 `glass-photo` fixture（照片 + 滑块 62），
+现在玻璃分支的形状由结构门判、其余一切改动由文本门判。
+
+> **为什么 package.json 还停在 0.7.6**：`market/index.json` 的版本表与 npm 的 `publishTimestamp`
+> 都是「已发布」的证据，本地改代码不能替它们造数。本节记为**待发版**：发版时再 bump
+> `package.json` / `PVERSION` / README 两处，并补 `market/index.json` 的 0.7.7 条目。
+
+### 还没验的
+
+真机三形态（桌面端 / Web / 折叠侧栏）与「照片上磨砂的观感」**没有**在真实宿主观测过——
+本批只做到「结构合规 + 门禁全绿」。观感要 dev-sync 后在窗口里看一次才算验收，别当成已验收。
+
 ## 0.7.6（2026-11-30）· 官方契约对齐（快捷键 / 资源通道 / 设置入口）
 
 依据：[`docs/official-alignment-2026-11-30.md`](docs/official-alignment-2026-11-30.md)

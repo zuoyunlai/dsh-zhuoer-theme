@@ -9289,6 +9289,32 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
       + 'html [data-rightbar-col] [class*="_emptyTabHost_"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
+  // ── 侧栏真磨砂（2026-11-30，借 dsh-ui-appearance；见 docs/report-ui-appearance-glass-borrowing-2026-11-30.md）──
+  // ① `backdrop-filter` 只许挂 `::before`，不许挂容器本体：挂本体时该元素立刻成为
+  //    `position: fixed` 后代的包含块（浮层错位），同时成为 CSS Backdrop Root
+  //    （把超出元素边界的浮层 backdrop 裁成 0px）。伪元素没有后代，这两个坑都不存在。
+  // ② 代价：子层必须先提升为定位元素，否则它们按普通流绘制在 `::before` **之下**，
+  //    会被自己这层糊掉。宿主把侧栏内容包在 `div[data-slot=sidebar]{display:contents}` 里，
+  //    所以 `> :not([data-slot])` 与 `> [data-slot] > *` 两条必须一起写（穿透 display:contents）。
+  // ③ 只对照片底图开：纹理是极淡线稿，糊了看不出，只白付一遍整窗光栅。
+  // ④ 口径甲：「底图关闭 → 磨砂同关」由下方 hiddenInEmpty 的 display:none 负责。
+  //    修 hiddenInEmpty 调用点之前那条规则是 `html[attr] html …` 的死选择器（永不命中）——
+  //    scripts/verify-glass-layer.mjs 的 A6 就是把这类「看着有、其实没连上」的规则判红。
+  // ⑤ 这里刻意**不带强制优先级**（注释里连那个词都不写，否则 verify-important 的计数会把它算进去）：
+  //    `verify-important` 是「只许降不许升」的棘轮，而侧栏 `::before` 在宿主里没有任何竞争规则（AppFrame.module.css 只给 `.frame::before`
+  //    画 Windows 标题条；`.sidebarCol` 本体也不设 position）。真有第三方皮肤来抢，
+  //    按棘轮的规矩抬特异性，不抬优先级。
+  //    抽屉态由宿主自己的 `.frame[data-sidebar-drawer] .sidebarCol{position:absolute;z-index:71}`
+  //    接管（特异性高于本条），所以抽屉里侧栏的定位与层序都不受这条影响。
+  var glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
+  var sideGlass = (o.bgIsImage === true)
+    ? 'html ' + sideSel + '{position:relative;}'
+      + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
+      + 'pointer-events:none;z-index:0;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+      + 'html ' + sideSel + '> :not([data-slot]),'
+      + 'html ' + sideSel + '> [data-slot] > *{position:relative;}'
+    : '';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 0 !important;'
@@ -9320,11 +9346,16 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     // 但在玻璃模式下它自己就是一条压在底图上的窄带（用户两次反馈「靠下有渐变」「能去掉吗」）。
     // 去掉后列表末尾是硬切，但底部已有 170px 的压暗曲线接管观感，不留视觉断口。
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
+    + sideGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。
     + zrSeatCss
-    + hiddenInEmpty('html ' + sideSel)
+    // ⚠️ 这里**不能**传 'html ' + sideSel：hiddenInEmpty 自己会加 `html[data-…]` 前缀，
+    //    再叠一层 `html ` 就成了 `html[data-…] html …` —— html 不可能是 html 的后代，
+    //    整条规则永不命中（2026-11-30 实测：玻璃模式注入 CSS 里唯一一条死规则就是它）。
+    //    直接传 sideSel，规则才是 `html[data-…] :is([class*="sidebarCol" i],…)::before`，真的连得上。
+    + hiddenInEmpty(sideSel)
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','
