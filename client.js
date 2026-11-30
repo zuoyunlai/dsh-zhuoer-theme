@@ -321,7 +321,11 @@ window.__ModuleLoader__.load({
   function zrTexNormEdge() {
     let edge = ZR_TEX_NORM_EDGE;
     try {
-      const need = Math.ceil((window.innerWidth || 0) * (window.devicePixelRatio || 1));
+      const dpr = window.devicePixelRatio || 1;
+      // 取「屏幕」而不是「窗口」：窗口能缩，屏幕不能。否则用户在小窗口里换一次底图，
+      // 归一化就把 4K 压成 3200 并缓存下来，之后最大化仍然是 1.2× —— 这个坑很隐蔽。
+      const screenW = (window.screen && window.screen.width) || window.innerWidth || 0;
+      const need = Math.ceil(screenW * dpr);
       if (need > edge) edge = Math.min(ZR_TEX_NORM_EDGE_MAX, need);
     } catch (e) { /* 没有 window（脚本/SSR）时用下限 */ }
     return edge;
