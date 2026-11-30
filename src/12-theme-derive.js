@@ -817,6 +817,9 @@
             key: typeof b.key === 'string' && /^img_[a-z0-9]{4,32}$/.test(b.key) ? b.key : '',
             keyLight: typeof b.keyLight === 'string' && /^img_[a-z0-9]{4,32}$/.test(b.keyLight) ? b.keyLight : '',
             kind: b.kind === 'photo' ? 'photo' : (b.kind === 'texture' ? 'texture' : ''),
+            // 浅色槽自己的类型（0.7.7 新增）。空字符串 = 老存档：渲染时按「纹理可信、照片不可信」处理，
+            // 这样老照片主题里残留的旧纸纹不会被浅色模式挑中（那是 a965357 修的坑）。
+            kindLight: b.kindLight === 'photo' ? 'photo' : (b.kindLight === 'texture' ? 'texture' : ''),
             opacity: typeof b.opacity === 'number' && b.opacity >= 0 && b.opacity <= 100 ? Math.round(b.opacity) : null,
             style: b.style === 'full' || b.style === 'fade' ? b.style : '',
           };

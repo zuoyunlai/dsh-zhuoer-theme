@@ -806,7 +806,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': '用主题底纹',
         'panel.ed.bgCustom': '用我的照片',
         'panel.ed.bgNone': '不用底图',
-        'panel.ed.imageRow': '图片',
+        'panel.ed.imageRow': '深色（主图）',
+        'panel.ed.bgLightRow': '浅色（可选）',
+        'panel.ed.bgLightHint': '不传就用深色那张，不会自动反相',
+        'panel.ed.removeImage': '移除',
         'panel.ed.bgPreviewAlt': '主题底图预览',
         'panel.ed.bgStoredHint': '存 IndexedDB，单张 ≤ 3 MiB',
         'panel.ed.opacityRow': '可见度',
@@ -1305,7 +1308,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Theme texture',
         'panel.ed.bgCustom': 'My photo',
         'panel.ed.bgNone': 'No background',
-        'panel.ed.imageRow': 'Image',
+        'panel.ed.imageRow': 'Dark (main)',
+        'panel.ed.bgLightRow': 'Light (optional)',
+        'panel.ed.bgLightHint': 'Leave empty to reuse the dark image — never auto-inverted',
+        'panel.ed.removeImage': 'Remove',
         'panel.ed.bgPreviewAlt': 'Theme background preview',
         'panel.ed.bgStoredHint': 'Stored in IndexedDB, ≤ 3 MiB per image',
         'panel.ed.opacityRow': 'Visibility',
@@ -1811,7 +1817,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Thementextur',
         'panel.ed.bgCustom': 'Mein Foto',
         'panel.ed.bgNone': 'Kein Hintergrund',
-        'panel.ed.imageRow': 'Bild',
+        'panel.ed.imageRow': 'Dunkel (Haupt)',
+        'panel.ed.bgLightRow': 'Hell (optional)',
+        'panel.ed.bgLightHint': 'Leer lassen, um das dunkle Bild zu nutzen — nie automatisch invertiert',
+        'panel.ed.removeImage': 'Entfernen',
         'panel.ed.bgPreviewAlt': 'Vorschau des Themenhintergrunds',
         'panel.ed.bgStoredHint': 'Im IndexedDB gespeichert, ≤ 3 MiB je Bild',
         'panel.ed.opacityRow': 'Sichtbarkeit',
@@ -2317,7 +2326,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Textura del tema',
         'panel.ed.bgCustom': 'Mi foto',
         'panel.ed.bgNone': 'Sin fondo',
-        'panel.ed.imageRow': 'Imagen',
+        'panel.ed.imageRow': 'Oscuro (principal)',
+        'panel.ed.bgLightRow': 'Claro (opcional)',
+        'panel.ed.bgLightHint': 'Si queda vacío se usa la imagen oscura, sin invertir automáticamente',
+        'panel.ed.removeImage': 'Quitar',
         'panel.ed.bgPreviewAlt': 'Vista previa del fondo del tema',
         'panel.ed.bgStoredHint': 'Guardada en IndexedDB, ≤ 3 MiB por imagen',
         'panel.ed.opacityRow': 'Visibilidad',
@@ -2823,7 +2835,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Texture du thème',
         'panel.ed.bgCustom': 'Ma photo',
         'panel.ed.bgNone': 'Pas de fond',
-        'panel.ed.imageRow': 'Image',
+        'panel.ed.imageRow': 'Sombre (principale)',
+        'panel.ed.bgLightRow': 'Clair (facultatif)',
+        'panel.ed.bgLightHint': 'Laisser vide réutilise l’image sombre, sans inversion automatique',
+        'panel.ed.removeImage': 'Retirer',
         'panel.ed.bgPreviewAlt': 'Aperçu du fond du thème',
         'panel.ed.bgStoredHint': 'Stockée dans l\'IndexedDB, ≤ 3 MiB par image',
         'panel.ed.opacityRow': 'Visibilité',
@@ -3329,7 +3344,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'テーマのテクスチャ',
         'panel.ed.bgCustom': '自分の写真',
         'panel.ed.bgNone': '背景なし',
-        'panel.ed.imageRow': '画像',
+        'panel.ed.imageRow': 'ダーク（メイン）',
+        'panel.ed.bgLightRow': 'ライト（任意）',
+        'panel.ed.bgLightHint': '空欄ならダーク側の画像を使用（自動反転はしません）',
+        'panel.ed.removeImage': '削除',
         'panel.ed.bgPreviewAlt': 'テーマの背景プレビュー',
         'panel.ed.bgStoredHint': 'IndexedDB に保存。1 枚あたり 3 MiB 以下',
         'panel.ed.opacityRow': '濃度',
@@ -3835,7 +3853,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Textura do tema',
         'panel.ed.bgCustom': 'A minha foto',
         'panel.ed.bgNone': 'Sem fundo',
-        'panel.ed.imageRow': 'Imagem',
+        'panel.ed.imageRow': 'Escuro (principal)',
+        'panel.ed.bgLightRow': 'Claro (opcional)',
+        'panel.ed.bgLightHint': 'Se vazio, usa a imagem escura — nunca inverte automaticamente',
+        'panel.ed.removeImage': 'Remover',
         'panel.ed.bgPreviewAlt': 'Pré-visualização do fundo do tema',
         'panel.ed.bgStoredHint': 'Guardada no IndexedDB, ≤ 3 MiB por imagem',
         'panel.ed.opacityRow': 'Visibilidade',
@@ -4341,7 +4362,10 @@ window.__ModuleLoader__.load({
         'panel.ed.bgThemeOwn': 'Текстура темы',
         'panel.ed.bgCustom': 'Моё фото',
         'panel.ed.bgNone': 'Без фона',
-        'panel.ed.imageRow': 'Изображение',
+        'panel.ed.imageRow': 'Тёмная (основная)',
+        'panel.ed.bgLightRow': 'Светлая (необязательно)',
+        'panel.ed.bgLightHint': 'Если пусто — используется тёмное изображение, без автоинверсии',
+        'panel.ed.removeImage': 'Удалить',
         'panel.ed.bgPreviewAlt': 'Предпросмотр фона темы',
         'panel.ed.bgStoredHint': 'Хранится в IndexedDB, ≤ 3 МиБ на изображение',
         'panel.ed.opacityRow': 'Видимость',
@@ -7021,6 +7045,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             key: typeof b.key === 'string' && /^img_[a-z0-9]{4,32}$/.test(b.key) ? b.key : '',
             keyLight: typeof b.keyLight === 'string' && /^img_[a-z0-9]{4,32}$/.test(b.keyLight) ? b.keyLight : '',
             kind: b.kind === 'photo' ? 'photo' : (b.kind === 'texture' ? 'texture' : ''),
+            // 浅色槽自己的类型（0.7.7 新增）。空字符串 = 老存档：渲染时按「纹理可信、照片不可信」处理，
+            // 这样老照片主题里残留的旧纸纹不会被浅色模式挑中（那是 a965357 修的坑）。
+            kindLight: b.kindLight === 'photo' ? 'photo' : (b.kindLight === 'texture' ? 'texture' : ''),
             opacity: typeof b.opacity === 'number' && b.opacity >= 0 && b.opacity <= 100 ? Math.round(b.opacity) : null,
             style: b.style === 'full' || b.style === 'fade' ? b.style : '',
           };
@@ -9018,6 +9045,39 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
 // markdown 容器的选择器前缀（bgCssFor 与 markdown 样式两处共用，改一处即可）。
 var ZR_MDC = 'html body [class*="_markdown_"]';
 
+// 明暗两张底图怎么挑（0.7.7 抽成纯函数，便于无头断言——scripts/test-bg-pair.mjs）。
+//
+// 三个约束叠在一起，所以它不能是「缺省取另一张」这种一行逻辑：
+//   ① **照片绝不反相**：纹理反相仍是线稿，照片反相是负片。`invert` 只允许出现在纹理上。
+//   ② **老存档里照片的浅色槽不可信**：a965357 之前，先建主题会往 keyLight 塞一张纸纹，
+//      用户再换成自己照片时那槽还留着。当时靠「照片一律用 key」堵住。现在 kindLight 明确
+//      标了类型，只有标过的槽才按方案挑；没标的沿用旧规则（纹理可用、照片不可用）。
+//   ③ **缺一张的回退是“用同一张”，不是“临时调色”**：保守，可预期。
+// 返回 { url, kind, invert }：kind 是被选中那张的类型（bgCssFor 靠它决定叠不叠混合模式）。
+function zrPickBgUrl(o) {
+  var scheme = o.scheme === 'light' ? 'light' : 'dark';
+  var kind = o.kind === 'texture' ? 'texture' : 'photo';
+  var kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
+  var darkUrl = o.darkUrl || '';
+  var lightUrl = o.lightUrl || '';
+  // 浅色槽能不能用：标过类型就按类型用；没标的只在「深色槽是纹理」时可用（老纹理主题的正路）。
+  var lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
+  var usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
+  if (scheme === 'light') {
+    if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
+    if (darkUrl) {
+      // 只有深色那张：纹理按旧惯例反相顶浅色；照片直接用（绝不反相）。
+      return { url: darkUrl, kind: kind, invert: kind === 'texture' };
+    }
+    if (lightUrl) return { url: lightUrl, kind: lightKind || 'photo', invert: false };
+    return { url: '', kind: kind, invert: false };
+  }
+  if (darkUrl) return { url: darkUrl, kind: kind, invert: false };
+  if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
+  if (lightUrl) return { url: lightUrl, kind: lightKind || 'photo', invert: lightKind === 'texture' };
+  return { url: '', kind: kind, invert: false };
+}
+
 function bgCssFor(o) {  var bgUrl = o.bgUrl;
   if (!bgUrl) return '';
   var bgOpacity = o.bgOpacity;
@@ -9743,18 +9803,14 @@ function applyTokens(theme, prefIn) {
           } else {
           const darkUrl = imageCache.get(specBg.key) || '';
           const lightUrl = imageCache.get(specBg.keyLight) || '';
-          if (kind === 'photo') {
-            // 照片**不分方案**：永远用 key。
-            // 踩过的坑：主题里可能残留一个旧的 keyLight（先建主题时生成的纸纹），
-            // 浅色若按方案去挑就会挑到那张纸纹，表现为「浅色显示的是主题自带图而不是我上传的照片」。
-            bgUrl = darkUrl || lightUrl;
-          } else if (scheme === 'light') {
-            if (lightUrl) bgUrl = lightUrl;
-            else if (darkUrl) { bgUrl = darkUrl; bgInvert = true; }
-          } else {
-            if (darkUrl) bgUrl = darkUrl;
-            else if (lightUrl) { bgUrl = lightUrl; bgInvert = true; }
-          }
+          // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
+          const pick = zrPickBgUrl({
+            scheme: scheme, kind: kind, kindLight: specBg.kindLight,
+            darkUrl: darkUrl, lightUrl: lightUrl,
+          });
+          bgUrl = pick.url;
+          bgKind = pick.kind;
+          if (pick.invert) bgInvert = true;
           }
         }
         // source === 'none' → 该主题明确不要底图
@@ -9903,7 +9959,7 @@ function applyTokens(theme, prefIn) {
           const bs0 = cc0 ? getComputedStyle(cc0, '::before') : null;
           zrBgProbe({
             scheme: scheme, theme: effTheme,
-            specBg: specBg ? { source: specBg.source, key: specBg.key, keyLight: specBg.keyLight, kind: specBg.kind, opacity: specBg.opacity, style: specBg.style } : null,
+            specBg: specBg ? { source: specBg.source, key: specBg.key, keyLight: specBg.keyLight, kind: specBg.kind, kindLight: specBg.kindLight, opacity: specBg.opacity, style: specBg.style } : null,
             cached: { key: !!(specBg && specBg.key && imageCache.has(specBg.key)), keyLight: !!(specBg && specBg.keyLight && imageCache.has(specBg.keyLight)) },
             bgUrlLen: String(bgUrl || '').length, bgUrlHead: String(bgUrl || '').slice(0, 48),
             resolvedKind: bgKind, invert: bgInvert, cssLen: (bgCss || '').length,
@@ -11258,7 +11314,10 @@ function applyTokens(theme, prefIn) {
         n.bg = Object.assign({ source: '', key: '', opacity: null, style: '' }, n.bg || {}, patch);
         commit(n);
       };
-      const handleBgFile = function (ev) {
+      // slot: 'key'（深色/主图）或 'keyLight'（浅色，可选）。
+      // 两个槽各存一张 IDB 图、各带自己的 kind（kindLight 标浅色那张的类型）：
+      // 照片不能反相，所以「浅色拿深色那张临时反相」这条路对照片永远不成立（见 zrPickBgUrl）。
+      const handleBgFile = function (ev, slot) {
         const file = ev.target.files && ev.target.files[0];
         try { ev.target.value = ''; } catch (e) { /* ignore */ }
         if (!file) return;
@@ -11273,14 +11332,30 @@ function applyTokens(theme, prefIn) {
           const url = String(reader.result || '');
           if (url.indexOf('data:image/') !== 0) return;
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-          const prevKey = draft.bg && draft.bg.key;
+          const prevKey = slot === 'keyLight'
+            ? (draft.bg && draft.bg.keyLight)
+            : (draft.bg && draft.bg.key);
           idbPut(key, url).then(function () {
             imageCache.set(key, url);
             // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
             if (prevKey && prevKey !== key) {
               try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }
-            setBg({ source: 'image', key: key, keyLight: '', kind: 'photo' });
+            if (slot === 'keyLight') {
+              // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
+              setBg({ keyLight: key, kindLight: 'photo' });
+            } else {
+              // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
+              // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
+              const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
+              const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
+              if (staleLight) {
+                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+              }
+              setBg(keepLight
+                ? { source: 'image', key: key, kind: 'photo' }
+                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: 'photo' });
+            }
           }).catch(function (e) {
             try { window.alert(t('panel.alert.imgStore')); } catch (e2) { /* ignore */ }
           });
@@ -11634,16 +11709,41 @@ function applyTokens(theme, prefIn) {
               })
             ),
             bg.source === 'image'
-              ? h(Row, { label: t('panel.ed.imageRow') },
-                  h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
-                    h('input', {
-                      type: 'file', accept: 'image/*',
-                      onChange: function (ev) { handleBgFile(ev); },
-                    })
+              ? h('div', null,
+                  h(Row, { label: t('panel.ed.imageRow') },
+                    h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
+                      h('input', {
+                        type: 'file', accept: 'image/*',
+                        onChange: function (ev) { handleBgFile(ev, 'key'); },
+                      })
+                    ),
+                    (bg.key && imageCache.has(bg.key))
+                      ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.key) })
+                      : h('span', { className: 'zp-hint' }, t('panel.ed.bgStoredHint'))
                   ),
-                  (bg.key && imageCache.has(bg.key))
-                    ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.key) })
-                    : h('span', { className: 'zp-hint' }, t('panel.ed.bgStoredHint'))
+                  // 浅色槽（可选）：两张都是照片时才按模式取；只传这一张也能用（深色模式同样用它）。
+                  h(Row, { label: t('panel.ed.bgLightRow') },
+                    h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
+                      h('input', {
+                        type: 'file', accept: 'image/*',
+                        onChange: function (ev) { handleBgFile(ev, 'keyLight'); },
+                      })
+                    ),
+                    (bg.keyLight && imageCache.has(bg.keyLight))
+                      ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.keyLight) })
+                      : h('span', { className: 'zp-hint' }, t('panel.ed.bgLightHint')),
+                    bg.keyLight
+                      ? h('button', {
+                          type: 'button', className: 'zp-btn zp-btn-ghost',
+                          title: t('panel.ed.removeImage'),
+                          onClick: function () {
+                            const oldKey = bg.keyLight;
+                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                            setBg({ keyLight: '', kindLight: '' });
+                          },
+                        }, t('panel.ed.removeImage'))
+                      : null
+                  )
                 )
               : null,
             (bg.source && bg.source !== 'none')
@@ -13411,7 +13511,7 @@ function applyTokens(theme, prefIn) {
             imageCache.set(keyLight, urlL);
             try { idbPut(keyLight, urlL).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
           }
-          return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture' };
+          return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
         })(),
       };
       const safe = sanitizeCustomSpec(candidate);

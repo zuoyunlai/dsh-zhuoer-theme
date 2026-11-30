@@ -165,7 +165,10 @@
         n.bg = Object.assign({ source: '', key: '', opacity: null, style: '' }, n.bg || {}, patch);
         commit(n);
       };
-      const handleBgFile = function (ev) {
+      // slot: 'key'（深色/主图）或 'keyLight'（浅色，可选）。
+      // 两个槽各存一张 IDB 图、各带自己的 kind（kindLight 标浅色那张的类型）：
+      // 照片不能反相，所以「浅色拿深色那张临时反相」这条路对照片永远不成立（见 zrPickBgUrl）。
+      const handleBgFile = function (ev, slot) {
         const file = ev.target.files && ev.target.files[0];
         try { ev.target.value = ''; } catch (e) { /* ignore */ }
         if (!file) return;
@@ -180,14 +183,30 @@
           const url = String(reader.result || '');
           if (url.indexOf('data:image/') !== 0) return;
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-          const prevKey = draft.bg && draft.bg.key;
+          const prevKey = slot === 'keyLight'
+            ? (draft.bg && draft.bg.keyLight)
+            : (draft.bg && draft.bg.key);
           idbPut(key, url).then(function () {
             imageCache.set(key, url);
             // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
             if (prevKey && prevKey !== key) {
               try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }
-            setBg({ source: 'image', key: key, keyLight: '', kind: 'photo' });
+            if (slot === 'keyLight') {
+              // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
+              setBg({ keyLight: key, kindLight: 'photo' });
+            } else {
+              // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
+              // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
+              const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
+              const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
+              if (staleLight) {
+                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+              }
+              setBg(keepLight
+                ? { source: 'image', key: key, kind: 'photo' }
+                : { source: 'image', key: key, keyLight: '', kindLight: '', kind: 'photo' });
+            }
           }).catch(function (e) {
             try { window.alert(t('panel.alert.imgStore')); } catch (e2) { /* ignore */ }
           });
@@ -541,16 +560,41 @@
               })
             ),
             bg.source === 'image'
-              ? h(Row, { label: t('panel.ed.imageRow') },
-                  h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
-                    h('input', {
-                      type: 'file', accept: 'image/*',
-                      onChange: function (ev) { handleBgFile(ev); },
-                    })
+              ? h('div', null,
+                  h(Row, { label: t('panel.ed.imageRow') },
+                    h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
+                      h('input', {
+                        type: 'file', accept: 'image/*',
+                        onChange: function (ev) { handleBgFile(ev, 'key'); },
+                      })
+                    ),
+                    (bg.key && imageCache.has(bg.key))
+                      ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.key) })
+                      : h('span', { className: 'zp-hint' }, t('panel.ed.bgStoredHint'))
                   ),
-                  (bg.key && imageCache.has(bg.key))
-                    ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.key) })
-                    : h('span', { className: 'zp-hint' }, t('panel.ed.bgStoredHint'))
+                  // 浅色槽（可选）：两张都是照片时才按模式取；只传这一张也能用（深色模式同样用它）。
+                  h(Row, { label: t('panel.ed.bgLightRow') },
+                    h('label', { className: 'zp-btn zp-file' }, t('panel.ed.pickImage'),
+                      h('input', {
+                        type: 'file', accept: 'image/*',
+                        onChange: function (ev) { handleBgFile(ev, 'keyLight'); },
+                      })
+                    ),
+                    (bg.keyLight && imageCache.has(bg.keyLight))
+                      ? h('img', { className: 'zp-thumb', alt: t('panel.ed.bgPreviewAlt'), src: imageCache.get(bg.keyLight) })
+                      : h('span', { className: 'zp-hint' }, t('panel.ed.bgLightHint')),
+                    bg.keyLight
+                      ? h('button', {
+                          type: 'button', className: 'zp-btn zp-btn-ghost',
+                          title: t('panel.ed.removeImage'),
+                          onClick: function () {
+                            const oldKey = bg.keyLight;
+                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                            setBg({ keyLight: '', kindLight: '' });
+                          },
+                        }, t('panel.ed.removeImage'))
+                      : null
+                  )
                 )
               : null,
             (bg.source && bg.source !== 'none')

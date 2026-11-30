@@ -460,6 +460,39 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
 // markdown 容器的选择器前缀（bgCssFor 与 markdown 样式两处共用，改一处即可）。
 var ZR_MDC = 'html body [class*="_markdown_"]';
 
+// 明暗两张底图怎么挑（0.7.7 抽成纯函数，便于无头断言——scripts/test-bg-pair.mjs）。
+//
+// 三个约束叠在一起，所以它不能是「缺省取另一张」这种一行逻辑：
+//   ① **照片绝不反相**：纹理反相仍是线稿，照片反相是负片。`invert` 只允许出现在纹理上。
+//   ② **老存档里照片的浅色槽不可信**：a965357 之前，先建主题会往 keyLight 塞一张纸纹，
+//      用户再换成自己照片时那槽还留着。当时靠「照片一律用 key」堵住。现在 kindLight 明确
+//      标了类型，只有标过的槽才按方案挑；没标的沿用旧规则（纹理可用、照片不可用）。
+//   ③ **缺一张的回退是“用同一张”，不是“临时调色”**：保守，可预期。
+// 返回 { url, kind, invert }：kind 是被选中那张的类型（bgCssFor 靠它决定叠不叠混合模式）。
+function zrPickBgUrl(o) {
+  var scheme = o.scheme === 'light' ? 'light' : 'dark';
+  var kind = o.kind === 'texture' ? 'texture' : 'photo';
+  var kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
+  var darkUrl = o.darkUrl || '';
+  var lightUrl = o.lightUrl || '';
+  // 浅色槽能不能用：标过类型就按类型用；没标的只在「深色槽是纹理」时可用（老纹理主题的正路）。
+  var lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
+  var usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
+  if (scheme === 'light') {
+    if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
+    if (darkUrl) {
+      // 只有深色那张：纹理按旧惯例反相顶浅色；照片直接用（绝不反相）。
+      return { url: darkUrl, kind: kind, invert: kind === 'texture' };
+    }
+    if (lightUrl) return { url: lightUrl, kind: lightKind || 'photo', invert: false };
+    return { url: '', kind: kind, invert: false };
+  }
+  if (darkUrl) return { url: darkUrl, kind: kind, invert: false };
+  if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
+  if (lightUrl) return { url: lightUrl, kind: lightKind || 'photo', invert: lightKind === 'texture' };
+  return { url: '', kind: kind, invert: false };
+}
+
 function bgCssFor(o) {  var bgUrl = o.bgUrl;
   if (!bgUrl) return '';
   var bgOpacity = o.bgOpacity;
@@ -1185,18 +1218,14 @@ function applyTokens(theme, prefIn) {
           } else {
           const darkUrl = imageCache.get(specBg.key) || '';
           const lightUrl = imageCache.get(specBg.keyLight) || '';
-          if (kind === 'photo') {
-            // 照片**不分方案**：永远用 key。
-            // 踩过的坑：主题里可能残留一个旧的 keyLight（先建主题时生成的纸纹），
-            // 浅色若按方案去挑就会挑到那张纸纹，表现为「浅色显示的是主题自带图而不是我上传的照片」。
-            bgUrl = darkUrl || lightUrl;
-          } else if (scheme === 'light') {
-            if (lightUrl) bgUrl = lightUrl;
-            else if (darkUrl) { bgUrl = darkUrl; bgInvert = true; }
-          } else {
-            if (darkUrl) bgUrl = darkUrl;
-            else if (lightUrl) { bgUrl = lightUrl; bgInvert = true; }
-          }
+          // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
+          const pick = zrPickBgUrl({
+            scheme: scheme, kind: kind, kindLight: specBg.kindLight,
+            darkUrl: darkUrl, lightUrl: lightUrl,
+          });
+          bgUrl = pick.url;
+          bgKind = pick.kind;
+          if (pick.invert) bgInvert = true;
           }
         }
         // source === 'none' → 该主题明确不要底图
@@ -1345,7 +1374,7 @@ function applyTokens(theme, prefIn) {
           const bs0 = cc0 ? getComputedStyle(cc0, '::before') : null;
           zrBgProbe({
             scheme: scheme, theme: effTheme,
-            specBg: specBg ? { source: specBg.source, key: specBg.key, keyLight: specBg.keyLight, kind: specBg.kind, opacity: specBg.opacity, style: specBg.style } : null,
+            specBg: specBg ? { source: specBg.source, key: specBg.key, keyLight: specBg.keyLight, kind: specBg.kind, kindLight: specBg.kindLight, opacity: specBg.opacity, style: specBg.style } : null,
             cached: { key: !!(specBg && specBg.key && imageCache.has(specBg.key)), keyLight: !!(specBg && specBg.keyLight && imageCache.has(specBg.keyLight)) },
             bgUrlLen: String(bgUrl || '').length, bgUrlHead: String(bgUrl || '').slice(0, 48),
             resolvedKind: bgKind, invert: bgInvert, cssLen: (bgCss || '').length,

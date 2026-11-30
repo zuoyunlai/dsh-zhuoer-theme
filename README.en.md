@@ -85,7 +85,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Spot overrides | Beyond the 8 anchors, up to 4 extra `--dsw-*` keys are allowed |
 | Image palette | Picks 6 dominant colours locally and maps them onto anchors; the image is never uploaded |
 | Editor drawer | 352px drawer on the left, live UI preview on the right; six sections, sticky header and footer; closing with unsaved edits asks first |
-| Theme background | Bind an image to a custom theme, stored in IndexedDB (3 MiB per image); dark and light can each have one, and the image is composited in blend mode (lines only, no base replacement) |
+| Theme background | Bind an image to a custom theme, stored in IndexedDB (3 MiB per image); **dark and light can each have one** — photos included: each mode takes its own and is never auto-inverted; with a single image both modes share it. Vector line art is still composited in blend mode (lines only, no base replacement) |
 | Auto theme by time | Bind one **built-in** theme each to morning (6-12) / day (12-18) / evening (18-6); off by default. Switches only at slot boundaries — a theme you pick manually stays until the next boundary; only the hue rotates, light/dark still follows the host preference |
 | Colour-only mode | One switch turns texture, glass and the brand mark off, leaving just the token palette. Use it to shrink to the minimum when something looks wrong (it tells you instantly whether the problem is in the palette layer or a decoration layer); the texture / glass / brand settings come back as soon as you turn it off |
 | Preference mirror | The palette preference is also stored under the host data directory (`$DSH_HOME/dsh-zhuoer-theme/pref.json`), so the desktop app and a web instance stay in sync and clearing browser data does not lose it; whoever has the newer `savedAt` wins (no merging) |
@@ -268,6 +268,8 @@ Source: follow global / theme built-in / custom image / none.
 **Images live in IndexedDB** (database `dsh-zhuoer-theme-bg`), not localStorage — 5MB cannot hold several 1920px images and writes fail silently when full. Prefs keep only a reference key (`img_xxxx`); images are preloaded into memory at startup.
 
 - 3 MiB per image
+- **Two slots: dark (main) and light (optional).** Each mode takes its own image, and photos are **never auto-inverted** — inverting a photo yields a negative. Leave the light slot empty and light mode reuses the dark image (no on-the-fly tinting).
+- Old saves keep working: a light slot without a recorded type is only trusted for line-art themes (that slot could hold a paper texture left over from before 0.6.27), so photo themes ignore it exactly as before.
 - Deleting a theme removes its image
 - JSON export excludes images (binary is not JSON); re-pick them on another machine
 
