@@ -401,8 +401,12 @@ function zrKindForDataUrl(url) {
 // 2026-11-30 之前编辑器的上传入口把一切图都写成 photo，矢量线稿因此被加了侧栏 5px 磨砂
 // （「侧栏有底纹但特别模糊」）。这里只在**图确实是 SVG** 时纠正，位图一律不动。
 // 只影响渲染，不回写用户存档——存档形状由编辑器与对话生成两条入口各自负责。
-function zrKindWithHeal(declared, url) {
+// mime（可选）：运行期底图已改用 blob: 短地址，URL 里读不出类型了；调用方把建地址时
+// 记下的 mime 传进来，老存档的 SVG 判定才不会因为换地址而失效。
+// ⚠️ 这两个函数必须保持**自包含**：scripts/test-bg-kind.mjs 会把它们的原文抠出来 new Function。
+function zrKindWithHeal(declared, url, mime) {
   if (declared === 'texture') return 'texture';
+  if (mime) return String(mime).indexOf('image/svg') === 0 ? 'texture' : 'photo';
   return zrKindForDataUrl(url) === 'texture' ? 'texture' : 'photo';
 }
 
@@ -1296,8 +1300,8 @@ function applyTokens(theme, prefIn) {
           // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
           const pick = zrPickBgUrl({
             scheme: scheme,
-            kind: zrKindWithHeal(kind, darkUrl),
-            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl),
+            kind: zrKindWithHeal(kind, darkUrl, zrBgMimeOf(darkUrl)),
+            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl, zrBgMimeOf(lightUrl)),
             darkUrl: darkUrl, lightUrl: lightUrl,
           });
           bgUrl = pick.url;

@@ -127,6 +127,31 @@
 **验收**：只有 photo+glass 那一个 fixture 的注入 CSS 变了 → `verify-css-text --update` 后逐字节一致；
 `verify:glass-layer` 三组仍绿（texture / chat-texture 的玻璃规则数 = 0）；`npm test` exit 0。
 
+### 0i. 底图改走 blob 短地址：玻璃模式下不再把整张图写进样式表 19 次
+
+**起因**（审计 `docs/audit-2026-11-30.md` · P1-2 / 附录 A.4）：玻璃模式下每个「面」都要自铺一张与视口对齐的底图——
+这是「半透明只透出紧挨着它下面那一层」的唯一正解；代价是同一张图的**地址文本**被写进注入 CSS **19 次**
+（`glass-photo` fixture 实测计数）。用户上传的底图是 data URL，3 MiB 的图 → base64 4.0 MiB × 19 = **76 MiB 样式表**；
+在 Chromium 里实测**首次解析 366 ms + 强制重算 58 ms ≈ 0.42 s**，渲染进程另多占约 73 MB 堆。
+
+**改法：只动运行期，不动存库格式。** IDB 里仍存 data URL——导出、备份、老数据零迁移、零丢失风险；
+只在「进内存缓存」这一步换成一个几十字节的 `blob:` 地址。成本模型于是从「图有多大 × 份数」变成「几十字节 × 份数」。
+
+- `11-palette.js`：新增 `zrDataUrlToBlob` / `zrBgCacheSet` / `zrBgRevoke` / `zrBgRevokeAll` / `zrBgPrune` / `zrBgMimeOf`；
+  预载与备份导入都走 `zrBgCacheSet`；删除、重置、缓存淘汰时撤销地址并清 mime 表（别让 blob 常驻）。
+- `22-editor.js`：上传时直接用 `File` 建对象地址（**连一次 base64 都不做**）；换图、删图、重置同步撤销。
+- `25-chat-card.js`：对话生成的两张底纹同样走短地址。
+- `zrKindWithHeal` 增加可选 `mime` 形参：地址换成 `blob:` 之后 URL 里读不出类型，
+  老存档「声明 photo、实为 SVG」的自愈判定靠建地址时记下的 mime 继续生效。
+  两个函数仍保持**自包含**，`test-bg-kind` 的原文抠取不受影响。
+
+**实测**：注入 CSS 从 **76.1 MiB → 62.5 KiB**（1246×）；按 A.4 同一套量法，63 KiB 档约 3 ms。
+代价：启动预载时对每张要用的图各做一次 base64 解码（每张约 10–30 ms，一次性）。
+
+**验证**：新增 `scripts/test-bg-blob.mjs`（已接入 `npm test`，17 项断言，含负向自证——
+故意把 mime 分支改坏时该用例必须变红，实测红在「SVG 的 blob 地址 + mime → texture」一条）；
+`npm run verify:all` exit 0；既有 48 个测试全绿。
+
 ## 0.7.8（2026-11-30）· 纹理底图在玻璃模式下看不见
 
 ### 00. 新增「笔触 / 雾」量尺：让「好不好看」第一次可量

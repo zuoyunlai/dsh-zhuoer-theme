@@ -318,12 +318,12 @@
           let keyLight = '';
           if (url) {
             key = 'img_' + stamp;
-            imageCache.set(key, url);
+            zrBgCacheSet(key, url);
             try { idbPut(key, url).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
           }
           if (urlL) {
             keyLight = 'img_' + stamp + 'b';
-            imageCache.set(keyLight, urlL);
+            zrBgCacheSet(keyLight, urlL);
             try { idbPut(keyLight, urlL).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
           }
           return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };

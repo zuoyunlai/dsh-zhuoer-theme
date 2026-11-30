@@ -5601,6 +5601,80 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     let bgDbPromise = null;
     let bgReady = false;
 
+    // ---------- 底图在运行期用短地址（blob:），不把 data URL 塞进 CSS ----------
+    // 为什么：玻璃模式下同一张图会被写进注入的 CSS 约 19 次；data URL 每次几 MB，
+    // 一张 3 MiB 照片 → 76 MiB 样式表（实测首次解析 366 ms，见 docs/audit-2026-11-30.md · A.4）。
+    // 存库格式**不动**（IDB 里仍是 data URL：导出、备份、老数据零迁移、零数据丢失风险），
+    // 只在「进内存缓存」这一步换成一个几十字节的 blob: 地址。成本模型于是从
+    // 「图有多大 × 份数」变成「几十字节 × 份数」。
+    const zrBgBlobUrls = new Map(); // key → blob: 地址
+    const zrBgMimes = new Map();    // blob: 地址 → mime（给 zrKindWithHeal 救老存档的 SVG 判定）
+
+    function zrBgRevoke(key) {
+      const u = zrBgBlobUrls.get(key);
+      if (!u) return;
+      zrBgBlobUrls.delete(key);
+      zrBgMimes.delete(u);
+      try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ }
+    }
+
+    function zrBgRevokeAll() {
+      zrBgBlobUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
+      zrBgBlobUrls.clear();
+      zrBgMimes.clear();
+    }
+
+    // 淘汰/删除之后，把已经没有归属的地址一并撤销，别让 blob 常驻。
+    function zrBgPrune() {
+      zrBgBlobUrls.forEach(function (u, k) { if (!imageCache.has(k)) zrBgRevoke(k); });
+    }
+
+    // data URL → Blob（同步；启动预载与导入各跑一次，代价是一次 base64 解码）
+    function zrDataUrlToBlob(u) {
+      const m = /^data:([^;,]*)(;base64)?,/.exec(u);
+      if (!m) return null;
+      const body = u.slice(m[0].length);
+      const mime = m[1] || 'application/octet-stream';
+      if (!m[2]) return new Blob([decodeURIComponent(body)], { type: mime });
+      const bin = atob(body);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
+      return new Blob([bytes], { type: mime });
+    }
+
+    // 把「库里的值」放进缓存，返回缓存里的短地址（失败时原样放进，绝不丢图）。
+    // keep：被主题引用的键，交给 zrCachePut 当保护集，别把在用的图淘汰掉。
+    function zrBgCacheSet(key, value, keep) {
+      let blob = null;
+      try {
+        if (typeof Blob !== 'undefined' && value instanceof Blob) blob = value;
+        else if (typeof value === 'string' && value.indexOf('data:') === 0) blob = zrDataUrlToBlob(value);
+      } catch (e) { blob = null; }
+      if (!blob) {
+        zrCachePut(imageCache, key, value, keep);
+        zrBgPrune();
+        return value;
+      }
+      zrBgRevoke(key);
+      let url = '';
+      // createObjectURL 不可用/抛错时退回原值：宁可多付一次体积，也不能让底图消失。
+      try { url = URL.createObjectURL(blob); } catch (e) { url = ''; }
+      if (!url) {
+        zrCachePut(imageCache, key, value, keep);
+        zrBgPrune();
+        return value;
+      }
+      zrBgBlobUrls.set(key, url);
+      zrBgMimes.set(url, blob.type || '');
+      zrCachePut(imageCache, key, url, keep);
+      zrBgPrune();
+      return url;
+    }
+
+    function zrBgMimeOf(url) {
+      return (typeof url === 'string' && zrBgMimes.get(url)) || '';
+    }
+
     function bgDb() {
       if (!bgDbPromise) {
         bgDbPromise = new Promise(function (resolve, reject) {
@@ -5725,7 +5799,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         const want = zrBgKeysToLoad(pairs, keep);
         const byKey = new Map();
         pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
-        want.forEach(function (k) { const v = byKey.get(k); if (v) zrCachePut(imageCache, k, v, keep); });
+        want.forEach(function (k) { const v = byKey.get(k); if (v) zrBgCacheSet(k, v, keep); });
         bgReady = true;
         emitChange();
       }).catch(function (e) {
@@ -9175,8 +9249,12 @@ function zrKindForDataUrl(url) {
 // 2026-11-30 之前编辑器的上传入口把一切图都写成 photo，矢量线稿因此被加了侧栏 5px 磨砂
 // （「侧栏有底纹但特别模糊」）。这里只在**图确实是 SVG** 时纠正，位图一律不动。
 // 只影响渲染，不回写用户存档——存档形状由编辑器与对话生成两条入口各自负责。
-function zrKindWithHeal(declared, url) {
+// mime（可选）：运行期底图已改用 blob: 短地址，URL 里读不出类型了；调用方把建地址时
+// 记下的 mime 传进来，老存档的 SVG 判定才不会因为换地址而失效。
+// ⚠️ 这两个函数必须保持**自包含**：scripts/test-bg-kind.mjs 会把它们的原文抠出来 new Function。
+function zrKindWithHeal(declared, url, mime) {
   if (declared === 'texture') return 'texture';
+  if (mime) return String(mime).indexOf('image/svg') === 0 ? 'texture' : 'photo';
   return zrKindForDataUrl(url) === 'texture' ? 'texture' : 'photo';
 }
 
@@ -10070,8 +10148,8 @@ function applyTokens(theme, prefIn) {
           // 挑图逻辑抽在 zrPickBgUrl 里（三条约束：照片不反相 / 老槽不可信 / 缺一张用同一张）。
           const pick = zrPickBgUrl({
             scheme: scheme,
-            kind: zrKindWithHeal(kind, darkUrl),
-            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl),
+            kind: zrKindWithHeal(kind, darkUrl, zrBgMimeOf(darkUrl)),
+            kindLight: zrKindWithHeal(specBg.kindLight, lightUrl, zrBgMimeOf(lightUrl)),
             darkUrl: darkUrl, lightUrl: lightUrl,
           });
           bgUrl = pick.url;
@@ -11609,10 +11687,12 @@ function applyTokens(theme, prefIn) {
             ? (draft.bg && draft.bg.keyLight)
             : (draft.bg && draft.bg.key);
           idbPut(key, url).then(function () {
-            imageCache.set(key, url);
+            // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
+            // file 本身就是 Blob，直接建地址即可，连一次 base64 都不用做。
+            zrBgCacheSet(key, file);
             // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张 1280 宽的图。
             if (prevKey && prevKey !== key) {
-              try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+              try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
             }
             if (slot === 'keyLight') {
               // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
@@ -11623,7 +11703,7 @@ function applyTokens(theme, prefIn) {
               const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
               const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
               if (staleLight) {
-                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
               setBg(keepLight
                 ? { source: 'image', key: key, kind: kind }
@@ -12033,7 +12113,7 @@ function applyTokens(theme, prefIn) {
                           title: t('panel.ed.removeImage'),
                           onClick: function () {
                             const oldKey = bg.keyLight;
-                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                            try { idbDelete(oldKey).then(function () { imageCache.delete(oldKey); zrBgRevoke(oldKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
                             setBg({ keyLight: '', kindLight: '' });
                           },
                         }, t('panel.ed.removeImage'))
@@ -12617,7 +12697,7 @@ function applyTokens(theme, prefIn) {
           return /^img_[a-z0-9]{4,32}$/.test(k) && typeof imgs[k] === 'string' && imgs[k].indexOf('data:image/') === 0;
         });
         Promise.all(keys.map(function (k) {
-          return idbPut(k, imgs[k]).then(function () { imageCache.set(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
+          return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
         })).then(function () {
           const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
           try {
@@ -12641,7 +12721,7 @@ function applyTokens(theme, prefIn) {
             const k = bg[slot];
             if (!k) return;
             try {
-              idbDelete(k).then(function () { imageCache.delete(k); }).catch(function () { /* ignore */ });
+              idbDelete(k).then(function () { imageCache.delete(k); zrBgRevoke(k); }).catch(function () { /* ignore */ });
             } catch (e) { /* ignore */ }
           });
         }
@@ -12775,7 +12855,7 @@ function applyTokens(theme, prefIn) {
         // 于是「重置」被撤销 —— 而且回来的主题底图永远补不上（底图字节不在镜像里）。
         try { zrClearPrefMirror(); } catch (e) { /* ignore */ }
         // localStorage 之外还有 IDB：主题底图本体在那里，不清就是无主数据。
-        try { idbClearAll().then(function () { imageCache.clear(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+        try { idbClearAll().then(function () { imageCache.clear(); zrBgRevokeAll(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
         setPref(readPref());
         emitChange();
         setResetArmed(false);
@@ -13817,12 +13897,12 @@ function applyTokens(theme, prefIn) {
           let keyLight = '';
           if (url) {
             key = 'img_' + stamp;
-            imageCache.set(key, url);
+            zrBgCacheSet(key, url);
             try { idbPut(key, url).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
           }
           if (urlL) {
             keyLight = 'img_' + stamp + 'b';
-            imageCache.set(keyLight, urlL);
+            zrBgCacheSet(keyLight, urlL);
             try { idbPut(keyLight, urlL).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
           }
           return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
