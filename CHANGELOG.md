@@ -140,7 +140,7 @@ immutable` + 路径即 ETag + nosniff，SVG 另带 `content-security-policy: scr
 | 新增 | 作用 |
 |---|---|
 | `scripts/asar-extract.mjs` | 按结构化文件表精确抽取宿主 `app.asar` 内的官方文档/源码（`list` / `cat` / `grep`），替代「整包当文本流正则扫」 |
-| `scripts/host-shortcut-keys.mjs` | 枚举宿主官方插件的快捷键默认键位（配对扫描，兼容反引号字符串与封装函数两种形态；静态可还原 13/18 条） |
+| `scripts/host-shortcut-keys.mjs` | 枚举宿主官方插件的快捷键默认键位（配对扫描，兼容反引号字符串与封装函数两种形态）。真机目录 18 条 = 宿主 17 + 我们 1；静态还原 13 条，宿主那 17 条里缺 5 条、另多出 1 条按需注册的 `browser.new` —— 所以占用表以真机快照为准 |
 | `scripts/verify-shortcut-claim.mjs` | **真机**验证：命令进官方目录、零冲突、宿主快捷键未被抢占；`--write-contract` 把真机目录写成契约快照 |
 | `scripts/verify-shortcut-defaults.mjs` | **CI 可跑**的默认键位门：不撞宿主（按 profile 逐个比）、不占保留键、Web 端可用。**负向验证过**（改回 `Ctrl+K` 立刻红） |
 | `scripts/lib/shortcut-catalog.mjs` | 快捷键归一/保留键/Web 可用性/目录判定的共享件（真机脚本与 CI 门共用，避免两套规则漂） |
