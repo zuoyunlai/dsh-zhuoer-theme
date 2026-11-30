@@ -11,6 +11,9 @@
  */
 import { zrTextureSize, ZR_TEX_MIN_WIDTH } from '../theme-tool.js'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 // PNG：8 字节签名 + 4 字节长度 + 'IHDR' + 宽(4, BE) + 高(4, BE) + 位深/色型…
 function png(w, h) {
@@ -96,4 +99,44 @@ const small = zrTextureSize(png(1000, 625))
 assert.ok(small.w < ZR_TEX_MIN_WIDTH, '1000 宽必须低于下限——否则工具不会拒收，事故会重演')
 pass++
 
-console.log('OK    底纹分辨率下限：' + pass + ' 例通过（下限 ' + ZR_TEX_MIN_WIDTH + 'px 宽）')
+// ---- 归一化上限（0.7.9）：跟着窗口设备像素宽走，不再是一根 3200 的硬线 ----
+// 为什么测：上限决定「4K 屏上会不会被拉」，而它依赖 window，出问题只会在真机显形。
+const clientSrc = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'client.js'), 'utf8')
+const grabFn = (name) => {
+  const i = clientSrc.indexOf('function ' + name + '(')
+  if (i < 0) throw new Error('client.js 里找不到 function ' + name)
+  const open = clientSrc.indexOf('{', i)
+  let depth = 0
+  let j = open
+  let inS = false
+  let esc = false
+  for (; j < clientSrc.length; j++) {
+    const c = clientSrc[j]
+    if (inS) {
+      if (esc) esc = false
+      else if (c === '\\') esc = true
+      else if (c === '"') inS = false
+      continue
+    }
+    if (c === '"') { inS = true; continue }
+    if (c === '{') depth++
+    else if (c === '}') { depth--; if (depth === 0) { j++; break } }
+  }
+  return clientSrc.slice(i, j)
+}
+const EDGE = Number(/const ZR_TEX_NORM_EDGE = (\d+)/.exec(clientSrc)[1])
+const EDGE_MAX = Number(/const ZR_TEX_NORM_EDGE_MAX = (\d+)/.exec(clientSrc)[1])
+assert.equal(EDGE, 3200, '基准上限仍是 3200（与校准素材同尺寸）')
+assert.ok(EDGE_MAX >= 3840, '封顶至少要能容纳 4K 设备宽（3840）')
+const edgeFn = grabFn('zrTexNormEdge')
+const runEdge = (innerWidth, dpr) => new Function('window', 'ZR_TEX_NORM_EDGE', 'ZR_TEX_NORM_EDGE_MAX',
+  edgeFn + '\nreturn zrTexNormEdge();')({ innerWidth, devicePixelRatio: dpr }, EDGE, EDGE_MAX)
+assert.equal(runEdge(1440, 1), 3200, '1080p：窗口设备宽不足 3200，不该抬')
+assert.equal(runEdge(1920, 1), 3200, '1080p 全屏仍不抬')
+assert.equal(runEdge(2560, 1.5), 3840, '4K 屏 150% 缩放最大化：抬到 3840（3200 会被拉 1.2×）')
+assert.equal(runEdge(1920, 2), 3840, '2 倍屏 1920 CSS：同样 3840')
+assert.equal(runEdge(5120, 1), EDGE_MAX, '5K 窗口封顶在 4096，不无限抬')
+assert.equal(runEdge(0, 0), 3200, '拿不到 window（脚本/SSR）：退回下限')
+pass += 7
+
+console.log('OK    底纹分辨率下限：' + pass + ' 例通过（下限 ' + ZR_TEX_MIN_WIDTH + 'px 宽，归一化上限 ' + EDGE + '–' + EDGE_MAX + '）')

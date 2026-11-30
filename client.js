@@ -310,6 +310,22 @@ window.__ModuleLoader__.load({
   // 代价说在明处：apply 时一次性多占约 25 MB 像素缓冲、PNG 重编码约 1 秒、
   // data URL 约 2–2.5 MB（内存缓存 LRU 12 条，靠上面的淘汰策略兜住）。
   const ZR_TEX_NORM_EDGE = 3200;
+  // 4K 屏的补口（0.7.9）：3200 是按「1600 宽的校准素材 ×2」定的，在 4K 设备宽的窗口上
+  // 仍会被 cover 放大 —— 2560 CSS × 1.5 DPR = 3840 设备像素，3200 的图放大 1.2×，
+  // 线宽被拉粗、细纹变软。所以上限跟着**当前窗口的设备像素宽**走：
+  //   · 不足 3200 → 仍是 3200（小屏不为 4K 付内存与编码时间）；
+  //   · 超过 3200 → 抬到窗口设备宽，封顶 4096（再大只有代价，没有可看的收益）。
+  // 依据：本机 4K + 150% 缩放实测 —— 3200×2000 的底纹在最大化窗口下被拉 1.2×，
+  // `<html data-zr-bg-fit>` 的 `winW`/`natW` 可复核；3840 的图在最大化时正好 1.00×。
+  const ZR_TEX_NORM_EDGE_MAX = 4096;
+  function zrTexNormEdge() {
+    let edge = ZR_TEX_NORM_EDGE;
+    try {
+      const need = Math.ceil((window.innerWidth || 0) * (window.devicePixelRatio || 1));
+      if (need > edge) edge = Math.min(ZR_TEX_NORM_EDGE_MAX, need);
+    } catch (e) { /* 没有 window（脚本/SSR）时用下限 */ }
+    return edge;
+  }
     function zrCachePut(map, key, value, protectedKeys) {
       if (map.has(key)) { map.delete(key); map.set(key, value); return value; }
       map.set(key, value);
@@ -6223,7 +6239,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           img.onerror = function () { resolve(url); };
           img.onload = function () {
             try {
-              const scale = Math.min(1, ZR_TEX_NORM_EDGE / Math.max(img.width, img.height));
+              const scale = Math.min(1, zrTexNormEdge() / Math.max(img.width, img.height));
               const w = Math.max(1, Math.round(img.width * scale));
               const h = Math.max(1, Math.round(img.height * scale));
               const cv = document.createElement('canvas');
