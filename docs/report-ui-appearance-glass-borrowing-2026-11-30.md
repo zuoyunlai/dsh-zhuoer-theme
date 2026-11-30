@@ -163,7 +163,7 @@ G5 / G6 / G7 进 `docs/backlog.md`，不排期。每批独立可回滚，改完�
 |---|---|---|---|
 | **B1** 玻璃层结构门 | **已落地** | 新增 [`scripts/verify-glass-layer.mjs`](../scripts/verify-glass-layer.mjs)（A1–A6，读真实 `applyTokens` 产物）＋ [`scripts/test-glass-layer-gate.mjs`](../scripts/test-glass-layer-gate.mjs)；`verify:all` 加 `verify-glass-layer`，`npm test` 加负向用例；`package.json` 加 `verify:glass` | 改前先跑：**红**（A3 照片下无玻璃层 + A6 死选择器）；改后绿。负向五种坏法各判红一次，`--css` 喂坏文件 exit 1 |
 | **B4** 修死选择器 | **已落地** | [`src/20-tokens.js`](../src/20-tokens.js) 玻璃分支 `hiddenInEmpty(sideSel)`（删掉多余的 `'html ' +`），代码内注释点名「再叠一层 html 就是永不命中」 | 门 A6 绿；`verify-css-text` 重采后逐字节一致 |
-| **B2** 侧栏真磨砂 | **已落地（结构层面）** | [`src/20-tokens.js`](../src/20-tokens.js) 玻璃分支新增 `sideGlass`：`::before{position:absolute;inset:0;pointer-events:none;z-index:0;backdrop-filter:blur(8px) saturate(110%)}` + 两条子层提升；只在 `bgIsImage` 时生成；**不新增滑块、不抬 `!important`** | 门 A1/A2/A3/A4 绿；`verify:important` 棘轮仍 162；`npm test` exit 0 |
+| **B2** 侧栏真磨砂 | **已落地（结构层面）** | [`src/20-tokens.js`](../src/20-tokens.js) 玻璃分支新增 `sideGlass`：`::before{position:absolute;inset:0;pointer-events:none;z-index:0;backdrop-filter:blur(5px) saturate(110%)}` + 两条子层提升；只在 `bgIsImage` 时生成；**不新增滑块、不抬 `!important`**。半径 8px → **5px**（真机回调，见下） | 门 A1/A2/A3/A4 绿；`verify:important` 棘轮仍 162；`npm test` exit 0 |
 | **B3** `-hover-solid` | **核实完成，不改** | — | 证据见 §6：它用在图片轮播悬停箭头上，换半透明会看不清；维持「不透明悬停」语义 |
 | **G5** 菜单滤镜接管 | **明确不做** | — | 元素作用域定义 + 5 处第三方消费，代价大且原方案无效 |
 | **G6** 自持背景层 | **明确不做** | — | `_frame` 锚定工作良好；换路线要重验顶栏打孔与右栏全屏 |
@@ -173,6 +173,7 @@ G5 / G6 / G7 进 `docs/backlog.md`，不排期。每批独立可回滚，改完�
 - 门禁实况：`node build.mjs` exit 0；`verify-css-text --update` 重采 **4** 个 fixture（新增 `glass-photo`——原来 3 个 fixture 的 `sidebarGlass` 全是 0，整段玻璃 CSS 从没进过逐字节快照，这是本轮顺带补掉的覆盖洞）；`npm test` **exit 0**（`verify:all` 40 项 + 46 个测试脚本，含新门）。
 - 本轮**只做本地改动 + 本地提交**，没有 dev-sync、没有推送。原因是 `dev-sync` 会把新 CSS 推进用户正在用的 profile，而观感（磨砂强度 8px 是否合适）还没人看过——先让你在窗口里看一次再决定同步与推送。
 - **同步记录（2026-11-30 14:00）**：两个 profile（desktop / web）都是**符号链接安装**（`node_modules/dsh-zhuoer-theme` → 工作区），`dev-sync --apply` 报「无需同步，改源码即生效」；刷新客户端 bundle 后实拍读到 `::before` 的 `backdrop-filter = blur(8px) saturate(1.1)`，Web 形态确认生效。未推送远端。
+- **观感回调（2026-11-30 14:0x）**：8px 当场被判「太重了」——它是 0.7.1 注释里的旧值，本批复活前从没在任何真机上过眼。降到 **5px**（`GLASS_BLUR_PX` 一处），重采基线，门禁仍全绿。**不给它开滑块**：只影响侧栏一种面，开滑块会把「一个滑块 = 一整套玻璃」拆散。
 
 ## 8. 抓取方式记录（环境限制，留档省一次摸索）
 

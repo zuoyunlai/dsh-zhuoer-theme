@@ -21,7 +21,7 @@
 标题条（在 frame 上，不在侧栏内），抽屉态由宿主自己的 `position:absolute; z-index:71` 接管。
 
 **怎么改**（`src/20-tokens.js` 玻璃分支）：底图是**照片**时，给侧栏族加
-`::before{position:absolute; inset:0; pointer-events:none; z-index:0; backdrop-filter:blur(8px) saturate(110%)}`，
+`::before{position:absolute; inset:0; pointer-events:none; z-index:0; backdrop-filter:blur(5px) saturate(110%)}`，
 并把直接子层提升为定位元素——宿主把侧栏内容包在 `div[data-slot=sidebar]{display:contents}` 里，
 所以 `> :not([data-slot])` 与 `> [data-slot] > *` 两条必须一起写，不提升就会被自己这层糊掉。
 
@@ -29,7 +29,8 @@
 
 - **只给侧栏，不给卡片**：卡片/气泡/表格自己铺着同一张对齐底图，背后没有可模糊的东西；
 - **只对照片，不对纹理**：纹理是极淡线稿，糊了看不出，只白付一遍整窗光栅；
-- **不新增滑块**：半径沿用旧常量 8px，滑块 0 仍走早返回，「0 = 与没有这功能逐像素一致」不受影响；
+- **不新增滑块**：半径沿用旧常量 `GLASS_BLUR_PX`（真机回调后落到 **5px**，见下节第 4 条），
+  滑块 0 仍走早返回，「0 = 与没这功能逐像素一致」不受影响；
 - **不抬 `!important`**：侧栏 `::before` 在宿主里没有竞争规则，棘轮保持 162（本轮实测）。
 
 ### 2. 修一条「看着有、其实没连上」的死选择器
@@ -90,6 +91,17 @@
 `getComputedStyle(document.querySelector('[class*="sidebarCol" i]'), '::before').backdropFilter`
 返回 `blur(8px) saturate(1.1)`。**仍未验**：桌面端与折叠侧栏两种形态、以及 8px 在照片上的观感
 （用户尚未给观感结论）。
+
+### 4. 观感回调：8px → 5px（2026-11-30 14:0x，真机第一次上眼）
+
+8px 是 0.7.1 注释里的旧值，**从没在任何真机上过眼**——本批把它复活后用户当场判「太重了」。
+降到 **5px**（同一条越界也是「模糊到能读出磨砂、又不会被读成低分辨率」的经验区间）。
+
+为什么不是「加个滑块让用户自己调」：这个数只影响一种面（侧栏）、且与「通透度」正交，
+再开一个滑块会把「一个滑块 = 一整套玻璃」的叙事拆散。调一次落死值、写清可调点就够。
+
+改动：`src/20-tokens.js` 的 `GLASS_BLUR_PX` 8 → 5，重采 CSS 文本基线（`glass-photo` fixture 会跟着变）。
+结构门不看半径数值，因此仍绿；`verify:important` 未受影响。
 
 ## 0.7.6（2026-11-30）· 官方契约对齐（快捷键 / 资源通道 / 设置入口）
 
