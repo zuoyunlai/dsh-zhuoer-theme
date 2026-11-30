@@ -290,6 +290,12 @@ if (isMain) {
       + '  web=[' + fmt('web:windows') + ']')
   }
   console.log('\n共 ' + list.length + ' 条命令。')
-  console.log('提示：这里只是**静态**枚举（压缩产物里 code 若被提成变量则解析不出，本版已用配对扫描覆盖反引号字符串）。')
-  console.log('      运行时真值（含宿主后续动态注册）用 scripts/verify-shortcut-claim.mjs 读真机 catalog。')
+  console.log('覆盖口径（2026-11-30 与真机 ctx.shortcuts.catalog 逐条对过）：')
+  console.log('  · 真机目录 18 条 = 宿主 17 条 + 我们自己 1 条（zhuoer-theme.quickPick）')
+  console.log('  · 本脚本静态还原 13 条；宿主那 17 条里 **缺 5 条**（pane.split /')
+  console.log('    pane.fullscreen.toggle / page.close / page.refresh / workspace.files），')
+  console.log('    它们在压缩产物里解析不出字面键位')
+  console.log('  · 反过来还会**多 1 条**：browser.new 是按需注册的，在没装浏览器能力的')
+  console.log('    profile 里真机目录没有它 —— 所以「静态 13 vs 真机 18」不是简单的覆盖率')
+  console.log('  结论：占用表以 contracts/host-shortcuts.json（真机快照）为准，本脚本做交叉核对。')
 }

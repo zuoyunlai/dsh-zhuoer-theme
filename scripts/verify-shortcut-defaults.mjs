@@ -22,7 +22,7 @@
  * 用法：node scripts/verify-shortcut-defaults.mjs [--update]
  *   （无参数 = 对账；--update 不在本脚本，重采快照请用 verify-shortcut-claim --write-contract）
  */
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -32,6 +32,8 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SHORTCUT_SRC = 'src/17a-shortcut.js'
 const contractPath = join(root, 'contracts', 'host-shortcuts.json')
+// 宿主安装位置（与 host-shortcut-keys.mjs / verify-host-drift 同一默认值）。
+const HOST_ASAR = 'D:/Programs/DeepSeek Harness/resources/app.asar'
 
 const problems = []
 const notes = []
@@ -89,8 +91,14 @@ function readOurDefaults() {
   return { id, defaults }
 }
 
-/** 读真机快照里的占用键位（按 profile）。 */
-function readContractOccupancy(ownId) {
+/**
+ * 读真机快照里的占用键位（按 profile）。
+ * @param {string} ownId - 我们自己的命令 id（快照含它，对账要排除）。
+ * @param {{recordedBytes: string, currentBytes: string, ids: string[], total: number}} freshness
+ *   出参：把新鲜度信息带回去，由调用方在拿到静态枚举后再算「有多少条只有快照知道」。
+ * @returns {Record<string, Array<{id: string, key: string}>>} 按 profile 的占用表。
+ */
+function readContractOccupancy(ownId, freshness) {
   if (!existsSync(contractPath)) {
     notes.push('没有 contracts/host-shortcuts.json（真机快照缺失）——本门只用静态枚举，覆盖不全')
     return {}
@@ -102,6 +110,29 @@ function readContractOccupancy(ownId) {
     problems.push('contracts/host-shortcuts.json 解析失败：' + (e && e.message))
     return {}
   }
+
+  // ---- 新鲜度：宿主升级后，快照里的占用表可能已经不成立 ----
+  // 判据与 host-contract.json 同一套口径：比 app.asar 的字节数。
+  // 为什么重要：静态枚举只能还原一部分命令（2026-11-30 实测 13/18），
+  // 剩下的只有快照知道。宿主升级后若新加一条命令占用了我们的键，
+  // 静态枚举可能根本看不见它 —— 那时这道门就是「假绿」。
+  // 处理：WARN 而非 FAIL，因为复采需要真机（CI 里无法自动完成）；
+  //       但要把「有多少条只有快照知道」算出来，让风险是量化的、不是感觉。
+  let currentBytes = null
+  try {
+    currentBytes = existsSync(HOST_ASAR) ? statSync(HOST_ASAR).size : null
+  } catch (e) { currentBytes = null }
+  freshness.recordedBytes = c.verifiedAgainst && c.verifiedAgainst.asarBytes
+    ? String(c.verifiedAgainst.asarBytes)
+    : ''
+  freshness.currentBytes = currentBytes === null ? '' : String(currentBytes)
+  // 只统计**宿主**命令：快照里的 `zhuoer-theme.quickPick` 是我们自己，
+  // 它当然不在静态枚举里，算进来会把盲区数量多报 1。
+  freshness.ids = (c.commands || [])
+    .filter((x) => x && x.id && x.id !== ownId)
+    .map((x) => x.id)
+  freshness.total = c.total || freshness.ids.length
+
   const byProfile = {}
   for (const cmd of c.commands || []) {
     // 快照是从**装着本插件**的实例采的，里面自然含我们自己的命令。
@@ -121,7 +152,40 @@ function readContractOccupancy(ownId) {
   return byProfile
 }
 
-/** 静态枚举宿主默认键位（兜底，覆盖不全但能补快照缺的部分）。 */
+/**
+ * 输出快照新鲜度结论。
+ * 「只有快照知道」= 快照里有、静态枚举还原不出来的命令 —— 这才是过期时真正的盲区。
+ * @param {{recordedBytes: string, currentBytes: string, ids: string[], total: number}} freshness
+ * @param {Set<string>} staticIds - 静态枚举能还原的命令 id 集合。
+ */
+function reportFreshness(freshness, staticIds) {
+  if (!freshness.ids.length) return
+  const snapshotOnly = freshness.ids.filter((id) => !staticIds.has(id))
+  const stale = freshness.recordedBytes && freshness.currentBytes
+    && freshness.recordedBytes !== freshness.currentBytes
+  if (stale) {
+    notes.push(
+      '宿主 app.asar 已变化（快照记录 ' + freshness.recordedBytes + ' B，当前 '
+      + freshness.currentBytes + ' B）——快捷键占用表**可能过期**。'
+      + '快照里 ' + freshness.ids.length + ' 条宿主命令中有 ' + snapshotOnly.length
+      + ' 条静态枚举还原不出来（' + snapshotOnly.join(', ') + '），'
+      + '宿主新增的命令也可能正落在这批盲区里。请重采：\n'
+      + '        node scripts/verify-shortcut-claim.mjs --url "http://127.0.0.1:<port>/?token=…" --write-contract contracts/host-shortcuts.json')
+  } else if (freshness.recordedBytes && freshness.currentBytes) {
+    notes.push(
+      '快照新鲜：app.asar 字节数与契约记录一致（' + freshness.currentBytes + ' B）。'
+      + '快照里 ' + freshness.ids.length + ' 条宿主命令中有 ' + snapshotOnly.length
+      + ' 条静态枚举还原不出来，只有快照提供')
+  } else {
+    notes.push('读不到本机 app.asar，跳过快照新鲜度判断（只做静态对账）')
+  }
+}
+
+/**
+ * 静态枚举宿主默认键位（兜底，覆盖不全但能补快照缺的部分）。
+ * @returns {Promise<{byProfile: Record<string, Array<{id: string, key: string}>>, ids: Set<string>}>}
+ *   byProfile 是按 profile 的占用表；ids 是能还原出的命令 id 集合（用于算快照盲区）。
+ */
 async function readStaticOccupancy() {
   const { enumerateHostShortcutDefaults } = await import('./host-shortcut-keys.mjs')
   let list = []
@@ -129,10 +193,12 @@ async function readStaticOccupancy() {
     list = enumerateHostShortcutDefaults()
   } catch (e) {
     notes.push('静态枚举宿主快捷键失败（不影响快照对账）：' + (e && e.message))
-    return {}
+    return { byProfile: {}, ids: new Set() }
   }
   const byProfile = {}
+  const ids = new Set()
   for (const cmd of list) {
+    ids.add(cmd.id)
     for (const profile of PROFILES) {
       const b = cmd.defaults[profile]
       if (!b) continue
@@ -142,7 +208,7 @@ async function readStaticOccupancy() {
       byProfile[profile].push({ id: cmd.id, key })
     }
   }
-  return byProfile
+  return { byProfile, ids }
 }
 
 const ours = readOurDefaults()
@@ -161,8 +227,13 @@ if (ours) {
   }
 
   // ---- ③：与宿主占用是否重叠 ----
-  const fromContract = readContractOccupancy(ours.id)
-  const fromStatic = await readStaticOccupancy()
+  // freshness 是出参：读完快照后，用「静态枚举能还原的 id 集合」反算快照盲区有多大。
+  const freshness = { recordedBytes: '', currentBytes: '', ids: [], total: 0 }
+  const fromContract = readContractOccupancy(ours.id, freshness)
+  const stat = await readStaticOccupancy()
+  const fromStatic = stat.byProfile
+  reportFreshness(freshness, stat.ids)
+
   const merged = {}
   for (const profile of PROFILES) {
     const map = new Map()
