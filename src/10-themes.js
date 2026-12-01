@@ -434,10 +434,34 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 合并成「最后一次生效」：400ms 内的连续写入只落一次盘。
     let zrMirrorTimer = 0;
     let zrMirrorPending = null;
+    // 首拉闸门（2026-12-01 真机坐实：它是「换 origin 不丢」能否成立的关键）。
+    // 现场：全新 origin 首开 → 启动期的模式对齐先 writePref({mode}) → 400ms 后 POST 出去 →
+    // 用户那份「有主题」的镜像被换成一份只有 {"mode":"light"} 的默认值；随后 pull 拿回来的
+    // 就是这份空壳，于是换 origin 表现为「主题全没了」。
+    // 所以：**首拉给出结论之前，任何推送都先压着**；而「加载时本地没有存档」这一档，
+    // 压着的默认值一律不推（宁可这一趟不建镜像，也不许用默认值覆盖别人的镜像）。
+    let zrPrefPullDone = false;
+    function zrPrefSettlePull(adopted) {
+      zrPrefPullDone = true;
+      try {
+        var p = zrMirrorPending;
+        zrMirrorPending = null;
+        // 只有「本地本来就有用户存档、且没被镜像接管」时，压着的那笔才值得推。
+        if (p && !adopted && ZR_LOCAL_STORE_AT_BOOT) zrPushPrefMirror(p);
+      } catch (e) { /* ignore */ }
+    }
+    // 兜底：首拉若因为没挂载 / 网络等原因一直没回来，4 秒后放行，别把推送永久卡死。
+    try {
+      (window.setTimeout || setTimeout)(function () {
+        if (!zrPrefPullDone) zrPrefSettlePull(false);
+      }, 4000);
+    } catch (e) { /* ignore */ }
     function zrPushPrefMirror(payload) {
       try {
         if (!window.fetch || !payload) return;
         zrMirrorPending = payload;
+        // 首拉未落地：先压着（见上面 zrPrefPullDone 的注释）。
+        if (!zrPrefPullDone) return;
         if (zrMirrorTimer) return;
         zrMirrorTimer = (window.setTimeout || setTimeout)(function () {
           zrMirrorTimer = 0;
@@ -463,9 +487,25 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 拉取时「要不要用镜像覆盖本地」的判定（抽成纯函数，好让无头测试钉住）。
     // 规则：镜像比本地新才覆盖。**前提是本地也记 savedAt** —— 原来本地从不记，
     // localSaved 恒为 0，于是「镜像只要存在就赢」，那句保护是死代码（真机 N2）。
-    function zrPrefShouldTakeRemote(remoteSavedAt, localSavedAt) {
-      return Number(remoteSavedAt || 0) > Number(localSavedAt || 0);
+    //
+    // 2026-12-01 真机补一个前提（否则「换 origin 不丢」根本不成立）：
+    // 启动期的模式对齐会先 writePref({mode})，把 savedAt 抬到**当前时间**；于是全新 origin
+    // （清过站点数据 / `dsh web` 换了端口）上本地看起来永远比镜像「新」，镜像一律被拒
+    // —— 真机实测：新端口首开，主题没接回来、本地只剩 {"mode":"light"}，
+    // 连底图回补都因为 pref 里没有 bg 键而从未触发。
+    // 判据不能只看时间，还要看「本地这份存档是不是本来就在」：加载时本地压根没有存档，
+    // 就没有任何用户编辑需要保护，镜像（只要真的带 savedAt）应当直接接管。
+    function zrPrefShouldTakeRemote(remoteSavedAt, localSavedAt, localStoreAtBoot) {
+      const remote = Number(remoteSavedAt || 0);
+      if (!(remote > 0)) return false;          // 镜像没有可信的 savedAt：不用
+      if (localStoreAtBoot === false) return true; // 全新 origin：本地没有用户数据可保护
+      return remote > Number(localSavedAt || 0);
     }
+    // 本次页面加载**开始时**本地有没有存档。必须在这里取值（模块作用域、早于任何 effect），
+    // 否则启动期的模式对齐一写，这个信号就没了。
+    const ZR_LOCAL_STORE_AT_BOOT = (function () {
+      try { return !!window.localStorage.getItem(STORE); } catch (e) { return true; }
+    })();
     function zrPullPrefMirror() {
       try {
         if (!window.fetch) return;
@@ -474,7 +514,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 整份写进这个 origin 的 localStorage —— 真机踩过：一次夹具跑完，日常实例的
         // 9 套自定义主题变成了测试态的 1 套。
         try {
-          if (window.localStorage.getItem('dsh-zhuoer-theme:no-pull') === '1') return;
+          if (window.localStorage.getItem('dsh-zhuoer-theme:no-pull') === '1') { zrPrefPullDone = true; return; }
         } catch (e) { /* ignore */ }
         window.fetch('/dsh-zhuoer-theme/api/pref', { headers: { 'x-zhuoer-client': '1' }, cache: 'no-store' })
           .then(function (r) {
@@ -483,19 +523,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             return r.ok ? r.json() : null;
           })
           .then(function (remote) {
-            if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
-            var localSaved = 0;
-            try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
-            // 本地更新 ⇒ 镜像过期，别覆盖用户刚改的（下一次写入会把本地推上去）。
-            // 前提是**本地也记 savedAt**——现在 writePref 会落（见下），所以这条保护是真的。
-            if (!zrPrefShouldTakeRemote(remote.savedAt, localSaved)) return;
-            try { window.localStorage.setItem(STORE, JSON.stringify(remote)); } catch (e) { return; }
-            // 记下来源：面板页脚据此告诉用户「这份偏好是从宿主镜像接上的」，
-            // 而不是让「换实例后外观突然变了」成为一件没人解释的事（评审 S8）。
-            zrPrefFromMirror = true;
-            try { emitChange(); } catch (e) { /* ignore */ }
+            var adopted = false;
+            try {
+              if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
+              var localSaved = 0;
+              try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
+              // 本地更新 ⇒ 镜像过期，别覆盖用户刚改的（下一次写入会把本地推上去）。
+              // 前提是**本地也记 savedAt**——现在 writePref 会落（见下），所以这条保护是真的。
+              if (!zrPrefShouldTakeRemote(remote.savedAt, localSaved, ZR_LOCAL_STORE_AT_BOOT)) return;
+              try { window.localStorage.setItem(STORE, JSON.stringify(remote)); } catch (e) { return; }
+              // 记下来源：面板页脚据此告诉用户「这份偏好是从宿主镜像接上的」，
+              // 而不是让「换实例后外观突然变了」成为一件没人解释的事（评审 S8）。
+              zrPrefFromMirror = true;
+              adopted = true;
+              try { emitChange(); } catch (e) { /* ignore */ }
+            } finally {
+              // 无论采纳与否，首拉到此结束：闸门放行，并决定压着的那笔要不要推。
+              zrPrefSettlePull(adopted);
+            }
           })
-          .catch(function () { /* 拉不到就用本地 */ });
+          .catch(function () { zrPrefSettlePull(false); });
       } catch (e) { /* ignore */ }
     }
     function writePref(patch) {
