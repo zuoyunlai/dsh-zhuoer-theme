@@ -54,6 +54,8 @@
   "panel.bg.opacityAria": "Sichtbarkeit des Hintergrunds (100 % am Regler entsprechen 70 % realer Deckkraft)",
   "panel.bg.showRow": "Anzeigen in",
   "panel.bg.showEmpty": "Neue Sitzungsseite",
+  "panel.bg.missing": "Das Hintergrundbild ist weg: Das Bild dieses Themes liegt im IndexedDB des Browsers und übersteht weder einen anderen Browser noch einen anderen Port noch das Löschen der Website-Daten (die Einstellungen kommen zurück, das Bild nicht). Bitte wähle erneut ein Bild aus.",
+  "panel.bg.missingClose": "Verstanden",
   "panel.bg.showSession": "In der Sitzung",
   "panel.bg.offHint": "Der Hintergrund ist aus; diese Stile greifen, sobald du eine Quelle wählst",
   "panel.section.title": "Zhuoer-Thema",

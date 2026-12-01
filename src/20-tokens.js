@@ -673,6 +673,18 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
   if (glass <= 0) return mainRules(mainSel);
+  // ⚠️ **底图缺失时不能走玻璃分支**（2026-12-01 真机坐实）。
+  // 玻璃的语义是「透出底图」；没有底图时，玻璃分支会：
+  //   ① 给 appFrame 铺一条空 url 的 background-image；
+  //   ② 把 mainSel 刷成 transparent、只给 _centerCol 留一层半透明底色；
+  //   ⇒ 主栏实际渲染成**全透明**（真机读数 background-color: rgba(0,0,0,0)），
+  //     连主题底色都没了 —— 比「底图没显示」更严重，界面直接露白。
+  // 触发条件：pref 说有底图（source=image + key），但 **IndexedDB 里那张图不在**。
+  //   换 origin（web profile 换端口 / 换浏览器 / 清站点数据）就会这样 ——
+  //   pref 能从服务端镜像恢复，**图字节只在浏览器的 IndexedDB 里，恢复不了**。
+  // 所以这里必须退到安全态：主题底色照常（mainRules），玻璃这轮不生效。
+  // 用户侧的提示由 zrBgMissingHint 负责（不能只在诊断日志里记一笔就完事）。
+  if (!bgUrl) return mainRules(mainSel);
   // ── 玻璃模式（0.7.1）────────────────────────────────────────────────────────
   // 层契约：L0 _frame 自身 background 承载底图（唯一一层，天生在 columns 之下）；
   //         L1 各列填充退透明；L2 侧栏 rgba + 静态高光；L3 标题条不动（WCO 按钮取色不变）。
@@ -1915,6 +1927,22 @@ function applyTokens(theme, prefIn) {
           const rootEl = document.documentElement;
           rootEl.setAttribute('data-zr-bg-empty', pref.bgOnEmpty === false ? '0' : '1');
           rootEl.setAttribute('data-zr-bg-session', pref.bgOnSession === false ? '0' : '1');
+          // ⚠️ **底图丢失的可见标记**（2026-12-01 真机坐实）。
+          // 现象：pref 说「有底图」（source=image + key），但 IndexedDB 里那张图不在 ——
+          //   换 origin（web profile 换端口 / 换浏览器 / 清站点数据）就会这样：
+          //   pref 能从服务端镜像恢复，**图字节只在浏览器的 IndexedDB 里，恢复不了**。
+          // 后果（比「底图没显示」更严重）：玻璃分支会铺一条空 url 的图并把主栏刷成 transparent，
+          //   实测主栏 background-color 变成 rgba(0,0,0,0)，连主题底色都没了。
+          // 现在：① 玻璃分支在缺底图时整体退到安全态（见 bgCssFor 里的 !bgUrl 早返回）；
+          //   ② 这里打一个标记，面板据此**给用户看**一条提示 ——
+          //   以前只有诊断日志里记一笔 bgUrl:""（真机 11-29 的记录就是空的），
+          //   用户只看到「底图没了」，没有任何解释。
+          // 标记值：'1' = 声明有底图但取不到；'0' = 正常（没有底图声明，或图在）。
+          try {
+            const declares = !!(specBg && specBg.source === 'image' && (specBg.key || specBg.keyLight));
+            const missing = declares && !bgUrl;
+            rootEl.setAttribute('data-zr-bg-missing', missing ? '1' : '0');
+          } catch (e) { /* ignore */ }
           // A3：变量已经写完了，隔帧回读看有没有被别的插件盖掉（冲突只上报，不改行为）。
           try { scheduleConflictProbe(tokens); } catch (e) { /* ignore */ }
           const markState = function () {

@@ -742,6 +742,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': '底图可见度（滑块 100% 对应实际不透明度 70%）',
         'panel.bg.showRow': '显示',
         'panel.bg.showEmpty': '新建会话页',
+        'panel.bg.missing': '底图丢了：这张主题的底图保存在浏览器的 IndexedDB 里，换浏览器、换端口或清站点数据后就没了（偏好能恢复，图不能）。请重新选一张图。',
+        'panel.bg.missingClose': '知道了',
         'panel.bg.showSession': '会话中',
         'panel.bg.offHint': '当前未启用底图，以上样式会在选中来源后生效。',
         'panel.section.title': 'Zhuoer 主题',
@@ -1260,6 +1262,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Background visibility (100% on the slider equals 70% actual opacity)',
         'panel.bg.showRow': 'Show on',
         'panel.bg.showEmpty': 'New session page',
+        'panel.bg.missing': 'The background image is gone: this theme\'s image lives in the browser\'s IndexedDB, so it does not survive a different browser, a different port, or clearing site data (the preferences come back, the image does not). Please pick an image again.',
+        'panel.bg.missingClose': 'Got it',
         'panel.bg.showSession': 'In session',
         'panel.bg.offHint': 'Background is off; these styles apply once you pick a source.',
         'panel.section.title': 'Zhuoer theme',
@@ -1778,6 +1782,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Sichtbarkeit des Hintergrunds (100 % am Regler entsprechen 70 % realer Deckkraft)',
         'panel.bg.showRow': 'Anzeigen in',
         'panel.bg.showEmpty': 'Neue Sitzungsseite',
+        'panel.bg.missing': 'Das Hintergrundbild ist weg: Das Bild dieses Themes liegt im IndexedDB des Browsers und übersteht weder einen anderen Browser noch einen anderen Port noch das Löschen der Website-Daten (die Einstellungen kommen zurück, das Bild nicht). Bitte wähle erneut ein Bild aus.',
+        'panel.bg.missingClose': 'Verstanden',
         'panel.bg.showSession': 'In der Sitzung',
         'panel.bg.offHint': 'Der Hintergrund ist aus; diese Stile greifen, sobald du eine Quelle wählst',
         'panel.section.title': 'Zhuoer-Thema',
@@ -2296,6 +2302,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Visibilidad del fondo (100 % en el control equivale a 70 % de opacidad real)',
         'panel.bg.showRow': 'Mostrar en',
         'panel.bg.showEmpty': 'Página de sesión nueva',
+        'panel.bg.missing': 'La imagen de fondo ha desaparecido: la imagen de este tema vive en el IndexedDB del navegador, así que no sobrevive a otro navegador, otro puerto ni a borrar los datos del sitio (las preferencias vuelven, la imagen no). Vuelve a elegir una imagen.',
+        'panel.bg.missingClose': 'Entendido',
         'panel.bg.showSession': 'En sesión',
         'panel.bg.offHint': 'El fondo está desactivado; estos estilos se aplican cuando elijas un origen',
         'panel.section.title': 'Tema Zhuoer',
@@ -2814,6 +2822,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Visibilité du fond (100 % sur le curseur = 70 % d\'opacité réelle)',
         'panel.bg.showRow': 'Afficher dans',
         'panel.bg.showEmpty': 'Page de nouvelle session',
+        'panel.bg.missing': 'L\'image de fond a disparu : l\'image de ce thème vit dans l\'IndexedDB du navigateur, elle ne survit donc ni à un autre navigateur, ni à un autre port, ni à l\'effacement des données du site (les préférences reviennent, l\'image non). Veuillez choisir une image à nouveau.',
+        'panel.bg.missingClose': 'Compris',
         'panel.bg.showSession': 'En session',
         'panel.bg.offHint': 'Le fond est désactivé ; ces styles s\'appliquent dès que vous choisissez une source',
         'panel.section.title': 'Thème Zhuoer',
@@ -3332,6 +3342,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': '背景の濃度（スライダー 100%＝実際の不透明度 70%）',
         'panel.bg.showRow': '表示場所',
         'panel.bg.showEmpty': '新しいセッション画面',
+        'panel.bg.missing': '背景画像が消えました：このテーマの画像はブラウザの IndexedDB に保存されているため、別のブラウザ・別のポート・サイトデータの削除では残りません（設定は復元されますが、画像は復元されません）。もう一度画像を選んでください。',
+        'panel.bg.missingClose': '了解',
         'panel.bg.showSession': 'セッション中',
         'panel.bg.offHint': '背景はオフ。ソースを選ぶとこれらの設定が使われます',
         'panel.section.title': 'Zhuoer テーマ',
@@ -3850,6 +3862,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Visibilidade do fundo (100 % no cursor = 70 % de opacidade real)',
         'panel.bg.showRow': 'Mostrar em',
         'panel.bg.showEmpty': 'Página de nova sessão',
+        'panel.bg.missing': 'A imagem de fundo desapareceu: a imagem deste tema vive no IndexedDB do navegador, por isso não sobrevive a outro navegador, outra porta ou à limpeza dos dados do site (as preferências voltam, a imagem não). Escolha uma imagem novamente.',
+        'panel.bg.missingClose': 'Entendi',
         'panel.bg.showSession': 'Em sessão',
         'panel.bg.offHint': 'O fundo está desligado; estes estilos aplicam-se assim que escolher uma origem',
         'panel.section.title': 'Tema Zhuoer',
@@ -4368,6 +4382,8 @@ window.__ModuleLoader__.load({
         'panel.bg.opacityAria': 'Видимость фона (100 % на ползунке = 70 % фактической непрозрачности)',
         'panel.bg.showRow': 'Показывать в',
         'panel.bg.showEmpty': 'Страница новой сессии',
+        'panel.bg.missing': 'Фоновое изображение потерялось: картинка этой темы хранится в IndexedDB браузера, поэтому не переживает смену браузера, смену порта или очистку данных сайта (настройки восстановятся, изображение — нет). Выберите изображение заново.',
+        'panel.bg.missingClose': 'Понятно',
         'panel.bg.showSession': 'В сессии',
         'panel.bg.offHint': 'Фон выключен; эти стили заработают, как только выберете источник',
         'panel.section.title': 'Тема Zhuoer',
@@ -9589,6 +9605,18 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
   if (glass <= 0) return mainRules(mainSel);
+  // ⚠️ **底图缺失时不能走玻璃分支**（2026-12-01 真机坐实）。
+  // 玻璃的语义是「透出底图」；没有底图时，玻璃分支会：
+  //   ① 给 appFrame 铺一条空 url 的 background-image；
+  //   ② 把 mainSel 刷成 transparent、只给 _centerCol 留一层半透明底色；
+  //   ⇒ 主栏实际渲染成**全透明**（真机读数 background-color: rgba(0,0,0,0)），
+  //     连主题底色都没了 —— 比「底图没显示」更严重，界面直接露白。
+  // 触发条件：pref 说有底图（source=image + key），但 **IndexedDB 里那张图不在**。
+  //   换 origin（web profile 换端口 / 换浏览器 / 清站点数据）就会这样 ——
+  //   pref 能从服务端镜像恢复，**图字节只在浏览器的 IndexedDB 里，恢复不了**。
+  // 所以这里必须退到安全态：主题底色照常（mainRules），玻璃这轮不生效。
+  // 用户侧的提示由 zrBgMissingHint 负责（不能只在诊断日志里记一笔就完事）。
+  if (!bgUrl) return mainRules(mainSel);
   // ── 玻璃模式（0.7.1）────────────────────────────────────────────────────────
   // 层契约：L0 _frame 自身 background 承载底图（唯一一层，天生在 columns 之下）；
   //         L1 各列填充退透明；L2 侧栏 rgba + 静态高光；L3 标题条不动（WCO 按钮取色不变）。
@@ -10831,6 +10859,22 @@ function applyTokens(theme, prefIn) {
           const rootEl = document.documentElement;
           rootEl.setAttribute('data-zr-bg-empty', pref.bgOnEmpty === false ? '0' : '1');
           rootEl.setAttribute('data-zr-bg-session', pref.bgOnSession === false ? '0' : '1');
+          // ⚠️ **底图丢失的可见标记**（2026-12-01 真机坐实）。
+          // 现象：pref 说「有底图」（source=image + key），但 IndexedDB 里那张图不在 ——
+          //   换 origin（web profile 换端口 / 换浏览器 / 清站点数据）就会这样：
+          //   pref 能从服务端镜像恢复，**图字节只在浏览器的 IndexedDB 里，恢复不了**。
+          // 后果（比「底图没显示」更严重）：玻璃分支会铺一条空 url 的图并把主栏刷成 transparent，
+          //   实测主栏 background-color 变成 rgba(0,0,0,0)，连主题底色都没了。
+          // 现在：① 玻璃分支在缺底图时整体退到安全态（见 bgCssFor 里的 !bgUrl 早返回）；
+          //   ② 这里打一个标记，面板据此**给用户看**一条提示 ——
+          //   以前只有诊断日志里记一笔 bgUrl:""（真机 11-29 的记录就是空的），
+          //   用户只看到「底图没了」，没有任何解释。
+          // 标记值：'1' = 声明有底图但取不到；'0' = 正常（没有底图声明，或图在）。
+          try {
+            const declares = !!(specBg && specBg.source === 'image' && (specBg.key || specBg.keyLight));
+            const missing = declares && !bgUrl;
+            rootEl.setAttribute('data-zr-bg-missing', missing ? '1' : '0');
+          } catch (e) { /* ignore */ }
           // A3：变量已经写完了，隔帧回读看有没有被别的插件盖掉（冲突只上报，不改行为）。
           try { scheduleConflictProbe(tokens); } catch (e) { /* ignore */ }
           const markState = function () {
@@ -12564,6 +12608,15 @@ function applyTokens(theme, prefIn) {
       const [deleteArmed, setDeleteArmed] = useState(false);
       // 读取侧截断提示：被丢的主题 id 存在 pref 里，用户点「知道了」才清掉（不自动消失，避免再次静默）。
       const [droppedDismissed, setDroppedDismissed] = useState(false);
+      // 底图丢失提示的关闭状态（同 droppedCustomIds 那套：一次会话内不再打扰）。
+      const [bgMissingDismissed, setBgMissingDismissed] = useState(false);
+      // 底图丢失的事实：applyTokens 打在 <html data-zr-bg-missing> 上（见 20-tokens.js）。
+      // 读一次即可 —— 面板是长驻的，applyTokens 每次重算都会更新这个属性。
+      const bgMissing = (() => {
+        try {
+          return document.documentElement.getAttribute('data-zr-bg-missing') === '1';
+        } catch (e) { return false; }
+      })();
       // 屏读播报：切主题 / 改模式后把结果说给辅助技术听（视觉用户看不到这块）。
       const [liveMsg, setLiveMsg] = useState('');
       // 窄屏判定：按**面板自身宽度**（不是视口）。宿主设置栏可能很窄，视口却宽；
@@ -13005,6 +13058,19 @@ function applyTokens(theme, prefIn) {
                 }).join('、'),
               }),
               h('button', { type: 'button', className: 'zp-btn', onClick: function () { setDroppedDismissed(true); } }, t('panel.custom.droppedClose'))
+            )
+          : null,
+        // 底图丢失提示（2026-12-01 真机坐实）：pref 说有底图、IndexedDB 里那张图不在
+        // （换 origin / 换浏览器 / 清站点数据都会这样 —— pref 能从服务端镜像恢复，图字节不能）。
+        // 以前只有诊断日志里记一笔 bgUrl:""，用户只看到「底图没了」，没有任何解释。
+        // 这里给一条人话提示 + 一个「知道了」的关闭动作。
+        (!bgMissingDismissed && bgMissing)
+          ? h('div', { className: 'zp-note', role: 'status' },
+              t('panel.bg.missing'),
+              h('button', {
+                type: 'button', className: 'zp-btn',
+                onClick: function () { setBgMissingDismissed(true); },
+              }, t('panel.bg.missingClose'))
             )
           : null,
 

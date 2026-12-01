@@ -314,6 +314,43 @@ rAF 间隔**量不到**这件事：rAF 回调在主线程上按 vsync 触发，
 前提是这个成本**用户能感觉到**。真机证明感觉不到 ⇒ 那条路线**降级为不建议做**，
 现有「每面自铺 + fixed」架构**保持不变**（不是「因为没测才没改」，是「测了、量了、看过接缝，确认它是对的」）。
 
+### 0u. 底图丢失的退化与提示：不再露白，也不再静默
+
+**起因**（真机复验时撞上的新缺陷）：pref 说「有底图」（`source=image` + `key`），
+但 **IndexedDB 里那张图不在** —— 换 origin 就会这样（web profile 换端口 / 换浏览器 / 清站点数据）：
+pref 能从服务端镜像恢复，**图字节只在浏览者的 IndexedDB 里，恢复不了**
+（仓库里 `recovered-textures/` 与 `backup-recovery-2026-11-29/` 就是用户手工捞回来的痕迹）。
+
+**后果比「底图没显示」更严重**：玻璃分支会 ① 给 `appFrame` 铺一条**空 url** 的 background-image；
+② 把 `mainSel` 刷成 transparent、只给 `_centerCol` 留一层半透明底色
+⇒ 主栏实际渲染成**全透明**（真机读数 `_centerCol` 的 background-color 是 rgba(0,0,0,0)），
+连主题底色都没了，界面直接露白。
+
+**而且没有任何提示**：以前只有诊断日志里记一笔 `bgUrl: ""`（真机 11-29 的 client-report.log 里就是空的），
+用户只看到「底图没了」，没有任何解释 —— 与本仓反复吃过的「静默失败」同一类。
+
+**改法**
+
+- `src/20-tokens.js` · `bgCssFor`：玻璃分支入口加 `if (!bgUrl) return mainRules(mainSel);`
+  —— 玻璃的语义是「透出底图」，没有底图就没有玻璃，退回主题底色是唯一正确的行为。
+- `src/20-tokens.js` · `applyTokens`：打 `<html data-zr-bg-missing="1|0">`（声明有底图但没取到 = 1）。
+- `src/22-editor.js`：面板据此显示一条人话提示（`zp-note` + `role="status"`）与「知道了」按钮；
+  一次会话内不重复打扰。8 语新键 `panel.bg.missing` / `panel.bg.missingClose`（真源 i18n/*.json）。
+- `contracts/host-contract.json`：attributes 登记 `data-zr-bg-missing`
+  —— `verify:host` 自己把新属性拦下来了（这条门做了它该做的事）。
+- `scripts/smoke-panel.mjs`：加 `--bg-missing 1|0` 参数，供渲染层回归用例使用。
+
+**验证**
+
+- 新增 `scripts/test-bg-missing.mjs`（产物层 13 项）与 `scripts/test-bg-missing-panel.mjs`（渲染层 4 项，
+  复用 smoke-panel 的沙箱把面板**真的渲染一遍**，确认提示文本出现在面板文案里 —— 「源码里有这段代码」
+  不等于「用户看得到」）。两条都做过负向自证（去掉早返回 / 让提示永不渲染 → 立刻红）。
+- 真客户端终验：缺失标记 1、url("") 数 0、attachment:fixed 数 0、_frame 底色 rgb(235,229,213)（不再露白）。
+- verify:all exit 0；54 个测试全绿。
+
+**根因仍在**：本轮只保证「丢了不露白、不静默」。要不要让服务端也存一份图字节（像 pref 镜像那样），
+是产品级决策（体积 / 隐私 / 备份策略），不由审计单方面定。
+
 ### 0t. 收口摘要 + `!important` 分布诊断门 + 真客户端可访问性核对
 
 **① 收口摘要**（新增 `docs/audit-2026-11-30-closeout.md`）：把本批 11 条问题、一个架构性结论、

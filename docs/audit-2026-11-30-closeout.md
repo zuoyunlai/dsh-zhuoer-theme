@@ -20,6 +20,7 @@
 | **P2-5** | `zrMirrorTimer` 无人回收（doctor K3 五条里唯一真的一条） | 补 `clearTimeout` | `f2faf59` |
 | **P2-6** | README 硬限制③ 被读成「一律不能挂 blur」，整条否决了真磨砂 | 中英 README 改写为「只判本体」；新增 `verify:host-filter` 负向门 | `f2faf59` |
 | **P3-1…4** | `assets-manifest` 不进包、36.5 MB 临时物、错注释、1280 宽的说法 | 逐条改写或清理 | `f2faf59` / `9b1ad7d` |
+| **P1-3** | 底图丢失 + 玻璃开着 = **主栏全透明**，且**没有任何提示**（真机复验时发现的新缺陷） | 玻璃分支在缺底图时整体退到安全态；打 `data-zr-bg-missing` 标记 + 面板人话提示（8 语）；两条回归用例 + 宿主契约登记 | 见 §七 |
 
 **当前状态**：`verify:all` **43 段**全绿 · **50 个测试脚本**全绿 · `client.js` 1,305,769 B（21 分片）· i18n 516 键 × 8 语。
 
@@ -128,3 +129,24 @@ node scripts/verify-important-map.mjs --fixture glass-texture
 ① 找一个能被门证明安全的批次（例如宿主同特性的规则已足够强、能去掉 `!important` 的那些），
    配一条「该选择器在真机上算出的值不变」的断言；
 ② 换架构：把 18 条玻璃面规则合并成一条 + CSS 变量（改动大，要重新采 `verify-css-text` 基线）。
+
+## 七、复验时撞上的新缺陷：底图丢失 → 主栏露白（P1-3）
+
+**触发条件**：pref 说「有底图」（`source=image` + `key`），但 **IndexedDB 里那张图不在**。
+换 origin 就会这样 —— web profile 换端口 / 换浏览器 / 清站点数据。
+pref 能从服务端镜像恢复，**图字节只在浏览器的 IndexedDB 里，恢复不了**
+（仓库里 `recovered-textures/` 与 `backup-recovery-2026-11-29/` 就是用户手工捞回来的痕迹）。
+
+**后果**：玻璃分支会铺一条空 url 的图、并把主栏刷成 `transparent` ⇒ 主栏实际渲染成**全透明**
+（真机读数 `_centerCol` 的 `background-color: rgba(0,0,0,0)`），连主题底色都没了，界面直接露白。
+**而且没有任何提示** —— 以前只有诊断日志里记一笔 `bgUrl: ""`，用户只看到「底图没了」。
+
+**已修**（0.7.9）：
+① `bgCssFor` 的玻璃分支入口加 `if (!bgUrl) return mainRules(mainSel);` —— 没有底图就没有玻璃；
+② `applyTokens` 打 `<html data-zr-bg-missing>`，面板据此显示人话提示 + 「知道了」（8 语）；
+③ 宿主契约登记该属性（`verify:host` 自己把新属性拦下来了）；
+④ 两条回归用例：`test-bg-missing`（产物层）+ `test-bg-missing-panel`（**渲染层**：把面板真的渲染一遍，
+确认提示文本出现在文案里 ——「源码里有这段代码」不等于「用户看得到」）。
+
+**根因仍在**：本轮只保证「丢了不露白、不静默」。要不要让服务端也存一份图字节（像 pref 镜像那样），
+是**产品级决策**（体积 / 隐私 / 备份策略），不由审计单方面定。
