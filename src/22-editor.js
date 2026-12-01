@@ -991,6 +991,15 @@
       const [deleteArmed, setDeleteArmed] = useState(false);
       // 读取侧截断提示：被丢的主题 id 存在 pref 里，用户点「知道了」才清掉（不自动消失，避免再次静默）。
       const [droppedDismissed, setDroppedDismissed] = useState(false);
+      // 底图丢失提示的关闭状态（同 droppedCustomIds 那套：一次会话内不再打扰）。
+      const [bgMissingDismissed, setBgMissingDismissed] = useState(false);
+      // 底图丢失的事实：applyTokens 打在 <html data-zr-bg-missing> 上（见 20-tokens.js）。
+      // 读一次即可 —— 面板是长驻的，applyTokens 每次重算都会更新这个属性。
+      const bgMissing = (() => {
+        try {
+          return document.documentElement.getAttribute('data-zr-bg-missing') === '1';
+        } catch (e) { return false; }
+      })();
       // 屏读播报：切主题 / 改模式后把结果说给辅助技术听（视觉用户看不到这块）。
       const [liveMsg, setLiveMsg] = useState('');
       // 窄屏判定：按**面板自身宽度**（不是视口）。宿主设置栏可能很窄，视口却宽；
@@ -1432,6 +1441,19 @@
                 }).join('、'),
               }),
               h('button', { type: 'button', className: 'zp-btn', onClick: function () { setDroppedDismissed(true); } }, t('panel.custom.droppedClose'))
+            )
+          : null,
+        // 底图丢失提示（2026-12-01 真机坐实）：pref 说有底图、IndexedDB 里那张图不在
+        // （换 origin / 换浏览器 / 清站点数据都会这样 —— pref 能从服务端镜像恢复，图字节不能）。
+        // 以前只有诊断日志里记一笔 bgUrl:""，用户只看到「底图没了」，没有任何解释。
+        // 这里给一条人话提示 + 一个「知道了」的关闭动作。
+        (!bgMissingDismissed && bgMissing)
+          ? h('div', { className: 'zp-note', role: 'status' },
+              t('panel.bg.missing'),
+              h('button', {
+                type: 'button', className: 'zp-btn',
+                onClick: function () { setBgMissingDismissed(true); },
+              }, t('panel.bg.missingClose'))
             )
           : null,
 

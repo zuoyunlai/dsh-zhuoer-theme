@@ -54,6 +54,8 @@
   "panel.bg.opacityAria": "背景の濃度（スライダー 100%＝実際の不透明度 70%）",
   "panel.bg.showRow": "表示場所",
   "panel.bg.showEmpty": "新しいセッション画面",
+  "panel.bg.missing": "背景画像が消えました：このテーマの画像はブラウザの IndexedDB に保存されているため、別のブラウザ・別のポート・サイトデータの削除では残りません（設定は復元されますが、画像は復元されません）。もう一度画像を選んでください。",
+  "panel.bg.missingClose": "了解",
   "panel.bg.showSession": "セッション中",
   "panel.bg.offHint": "背景はオフ。ソースを選ぶとこれらの設定が使われます",
   "panel.section.title": "Zhuoer テーマ",

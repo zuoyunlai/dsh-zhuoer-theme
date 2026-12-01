@@ -21,6 +21,8 @@ const argOf = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i +
 const bundlePath = argOf('--file') || join(root, 'client.js')
 const dumpPath = argOf('--dump')
 const forceLang = argOf('--lang')
+// --bg-missing 1/0：模拟「<html data-zr-bg-missing>」的值（面板据此显示「底图丢了」提示）。
+const bgMissingAttr = argOf('--bg-missing')
 const code = readFileSync(bundlePath, 'utf8')
 
 let hookCursor = 0
@@ -60,7 +62,13 @@ const styleEl = () => ({ textContent: '', setAttribute() {}, remove() {}, append
 const doc = {
   head: { appendChild() {}, removeChild() {} },
   body: { appendChild() {}, removeChild() {}, style: {} },
-  documentElement: { style: {}, setAttribute() {}, classList: { add() {}, remove() {} } },
+  // documentElement 要能回读属性：面板用 <html data-zr-bg-missing> 判断「底图丢了」
+  // （2026-12-01 新增的提示，回归用例 scripts/test-bg-missing-panel.mjs 走这条路径）。
+  // --bg-missing 1 让它读成「丢了」，--bg-missing 0 读成「正常」。
+  documentElement: {
+    style: {}, setAttribute() {}, classList: { add() {}, remove() {} },
+    getAttribute: (k) => (k === 'data-zr-bg-missing' ? bgMissingAttr : null),
+  },
   createElement: () => styleEl(),
   createElementNS: () => styleEl(),
   createTextNode: () => ({}),

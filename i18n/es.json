@@ -54,6 +54,8 @@
   "panel.bg.opacityAria": "Visibilidad del fondo (100 % en el control equivale a 70 % de opacidad real)",
   "panel.bg.showRow": "Mostrar en",
   "panel.bg.showEmpty": "Página de sesión nueva",
+  "panel.bg.missing": "La imagen de fondo ha desaparecido: la imagen de este tema vive en el IndexedDB del navegador, así que no sobrevive a otro navegador, otro puerto ni a borrar los datos del sitio (las preferencias vuelven, la imagen no). Vuelve a elegir una imagen.",
+  "panel.bg.missingClose": "Entendido",
   "panel.bg.showSession": "En sesión",
   "panel.bg.offHint": "El fondo está desactivado; estos estilos se aplican cuando elijas un origen",
   "panel.section.title": "Tema Zhuoer",

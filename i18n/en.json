@@ -54,6 +54,8 @@
   "panel.bg.opacityAria": "Background visibility (100% on the slider equals 70% actual opacity)",
   "panel.bg.showRow": "Show on",
   "panel.bg.showEmpty": "New session page",
+  "panel.bg.missing": "The background image is gone: this theme's image lives in the browser's IndexedDB, so it does not survive a different browser, a different port, or clearing site data (the preferences come back, the image does not). Please pick an image again.",
+  "panel.bg.missingClose": "Got it",
   "panel.bg.showSession": "In session",
   "panel.bg.offHint": "Background is off; these styles apply once you pick a source.",
   "panel.section.title": "Zhuoer theme",
