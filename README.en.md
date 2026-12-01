@@ -100,7 +100,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Transcript width | 920 px by default (the host's own cap), narrowing automatically on small windows; enter 640–1600 to override. Only the host's `--dsh-chat-user-width` is written — no layout geometry is touched. The host's own formula self-measures the column and pins the width near its 680 floor, so this field is the escape hatch |
 | Accent colour | Candidate colours per theme plus a free colour picker; button foregrounds are derived to stay readable |
 | UI font | Override the UI font family; CJK glyphs fall back to the bundled subsets |
-| Right-sidebar quick nav | Three modes: off / show three with hover expansion / show all |
+| Right-sidebar quick nav | Three modes: off / show three with hover expansion / show all. The rail is drawn by the theme itself (`dsh-rqn-rail`) and, under glass, shares the **sidebar's tier**: whatever transparency the sidebar is set to, the rail follows (since 0.7.10; it used to ride the "small control" tier that kept only ~16% of the image and read as solid). The hover bubble's fill is derived from the rail surface and falls back to the tint token when the rail is transparent — before 0.7.10 that derivation resolved to pure black |
 | Import & export | Custom themes and all preferences export to JSON and import back; "Restore default settings" requires two clicks |
 | Multilingual | UI copy in **8 languages** (中文 / English / 日本語 / Español / Français / Deutsch / Русский / Português), switching live with the host language; the set matches the host's own list exactly, and the gate fails if one is missing (theme names are localised as poetic translations, see the list below) |
 

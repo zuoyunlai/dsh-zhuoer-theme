@@ -51,6 +51,54 @@
     /** 兜底位置：宿主展开按钮找不到时的默认顶部坐标。 */
     const DEFAULT_TOP = 64
 
+    /**
+     * 标题气泡的底色来源（0.7.10）。两段式：先用轨道自己的计算底色，它不可信时回落到 layer-2。
+     *
+     * 为什么要回落：玻璃模式下主题给轨道写了 `background-color: transparent !important`
+     * （见 20-tokens.js 的 surfRule 与 rqn-rail 那两条），于是 `getComputedStyle(rail).backgroundColor`
+     * 读到的是 `rgba(0, 0, 0, 0)`；旧实现把它的 rgb 直接拿去「往黑/往白偏 8%」，
+     * 结果在浅色下算出 **rgb(0,0,0) —— 纯黑气泡**（用户报的就是这个），
+     * 深色下也只有 rgb(25,25,25)。透明底色不是「很深的颜色」，而是**没有颜色**，
+     * 所以这里必须把 α 一起读出来：α < 0.5 就认为不可信，改用主题的表面令牌。
+     *
+     * 返回 { r, g, b } 或 null；接受 #rgb / #rgba / #rrggbb / #rrggbbaa / rgb() / rgba()
+     * （令牌以十六进制字符串下发，所以 hex 分支是必需的）。
+     */
+    function zrTipBaseRgb(computedBg, layer2) {
+      const parse = (s) => {
+        const t = String(s == null ? '' : s).trim()
+        if (!t) return null
+        let m = t.match(/^#([0-9a-fA-F]{3,8})$/)
+        if (m) {
+          const hx = m[1]
+          if (hx.length === 3 || hx.length === 4) {
+            return {
+              r: parseInt(hx[0] + hx[0], 16), g: parseInt(hx[1] + hx[1], 16), b: parseInt(hx[2] + hx[2], 16),
+              a: hx.length === 4 ? parseInt(hx[3] + hx[3], 16) / 255 : 1,
+            }
+          }
+          if (hx.length === 6 || hx.length === 8) {
+            return {
+              r: parseInt(hx.slice(0, 2), 16), g: parseInt(hx.slice(2, 4), 16), b: parseInt(hx.slice(4, 6), 16),
+              a: hx.length === 8 ? parseInt(hx.slice(6, 8), 16) / 255 : 1,
+            }
+          }
+          return null
+        }
+        m = t.match(/rgba?\(([^)]+)\)/i)
+        if (!m) return null
+        const p = m[1].split(',').map((v) => parseFloat(v))
+        if (p.length < 3 || p.slice(0, 3).some((v) => !isFinite(v))) return null
+        const a = p.length > 3 ? parseFloat(String(p[3])) : 1
+        return { r: p[0], g: p[1], b: p[2], a: isFinite(a) ? a : 1 }
+      }
+      const own = parse(computedBg)
+      if (own && own.a >= 0.5) return { r: own.r, g: own.g, b: own.b }
+      const fb = parse(layer2)
+      if (fb) return { r: fb.r, g: fb.g, b: fb.b }
+      return own ? { r: own.r, g: own.g, b: own.b } : null
+    }
+
     /* ---- 三态与主题设置共享（同一个 localStorage key，由设置面板写入） ---- */
     const SKIN_STORE = 'dsh-zhuoer-theme:v1'
     const SKIN_PREF_EVENT = 'dsh-zhuoer-theme:pref'
@@ -777,23 +825,19 @@
        *  - 坐标每次按当前布局重测（不用悬停瞬间的快照）。
        */
       const tipStyle = useCallback(() => {
-        // 解析 rgb()/rgba() 字面量
-        const parseRgb = (s) => {
-          const m = String(s || '').match(/rgba?\(([^)]+)\)/)
-          if (!m) return null
-          const p = m[1].split(',').map((v) => parseFloat(v))
-          if (p.length < 3 || p.some((v) => !isFinite(v))) return null
-          return { r: p[0], g: p[1], b: p[2] }
-        }
         const railEl = railRef.current
         if (!railEl) return null
         let base = ''
+        let layer2 = ''
         try {
           base = getComputedStyle(railEl).backgroundColor
+          // 玻璃模式下轨道的 background-color 被主题压成 transparent（要透出底图），
+          // 这时底色的真值是 tint 令牌本身，读它做回落（见 zrTipBaseRgb 的注释）。
+          layer2 = getComputedStyle(railEl).getPropertyValue('--dsw-alias-bg-layer-2')
         } catch (e) {
           return null
         }
-        const c = parseRgb(base)
+        const c = zrTipBaseRgb(base, layer2)
         if (!c) return null
         // 深色模式往白偏（变浅），亮色模式往黑偏（变深）
         let dark = false
