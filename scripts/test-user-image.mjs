@@ -77,9 +77,24 @@ ok('启动预载时回补缺失的图', /zrRestoreUserImages\(missing\)/.test(cl
 ok('恢复默认设置时清服务端那份', /zrDeleteUserImages\(\)/.test(clientSrc))
 ok('上传失败不阻塞（本地仍可用）', /zrPushUserImage\(key, url\)[\s\S]{0,200}?catch/.test(clientSrc))
 
+// ---- 7) 上传通路的请求留痕（2026-12-01 真机排查加的观测面）----
+// 为什么要有这一组：真机上「上传后目录不存在」与「请求根本没发」在磁盘上是**同一个现象**
+// （两者都是什么都没有）。这条日志是唯一能把两者分开的证据，所以它本身也要被钉住——
+// 尤其是「留痕必须在来源校验之前」：放在 403 之后写，外部来源被拒的那次就永远看不到。
+ok('服务端有 user-image.log 留痕', /USER_IMAGE_LOG\s*=\s*'user-image\.log'/.test(serverSrc))
+ok('留痕有上限并按轮转', /function logUserImage[\s\S]{0,700}?128\s*\*\s*1024[\s\S]{0,300}?renameSync/.test(serverSrc))
+ok('留痕不记 UA（只记 origin / referer / 结果码）', !/logUserImage\('REQ[\s\S]{0,400}?user-agent/.test(serverSrc))
+{
+  const iReq = serverSrc.indexOf("logUserImage('REQ '")
+  const iOwn = serverSrc.indexOf('if (!own) { logUserImage')
+  ok('留痕在来源校验之前（403 也留得下来）', iReq > 0 && iOwn > 0 && iReq < iOwn, 'iReq=' + iReq + ' iOwn=' + iOwn)
+}
+ok('上传成功也留痕（key / file / bytes）', /logUserImage\('POST 200 key=/.test(serverSrc))
+ok('取回与清理的结果码也留痕', /logUserImage\('GET 404 miss key='/.test(serverSrc) && /logUserImage\('DELETE 200 removed='/.test(serverSrc))
+
 if (bad) {
   console.error('FAIL  用户底图服务端副本（A2）：' + bad + ' 项断言未过')
   process.exitCode = 1
 } else {
-  console.log('OK    用户底图服务端副本（A2）：目录分离 / 白名单 / 内容指纹 / 三路由 / 清理 / 客户端双写与回补，全部断言通过')
+  console.log('OK    用户底图服务端副本（A2）：目录分离 / 白名单 / 内容指纹 / 三路由 / 清理 / 请求留痕 / 客户端双写与回补，全部断言通过')
 }
