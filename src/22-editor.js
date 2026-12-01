@@ -203,7 +203,18 @@
               // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
               // 用**入库的这份**（可能是降采样后的）建地址，否则缓存与库里的字节会不一致。
               zrBgCacheSet(key, url);
+              // A2：再传一份到服务端（~/.dsh/dsh-zhuoer-theme/user-images/）。
+              // 为什么：底图字节只在浏览器的 IndexedDB 里的话，换 origin 就只剩 key 没了字节。
+              // **不阻塞**：传失败只记一笔，主题照常按本地那份工作（失败也不该让图消失）。
+              try {
+                zrPushUserImage(key, url).then(function (ok) {
+                  // 诊断用英文：这条只出现在 DevTools 里，没有本地化需求，
+                  // 而中文文案会撞 i18n 棘轮门（界面文案才该进 I18N）。
+                  if (!ok) { try { console.warn('[zhuoer-theme] background upload to server failed (local copy still works)'); } catch (e) { /* ignore */ } }
+                });
+              } catch (e) { /* ignore */ }
               // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张图。
+              // （服务端那份由「恢复默认设置」整体清，不逐张删 —— 那是它的语义。）
               if (prevKey && prevKey !== key) {
                 try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
@@ -1379,6 +1390,10 @@
         try { zrClearPrefMirror(); } catch (e) { /* ignore */ }
         // localStorage 之外还有 IDB：主题底图本体在那里，不清就是无主数据。
         try { idbClearAll().then(function () { imageCache.clear(); zrBgRevokeAll(); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+        // A2：用户上传的底图还有**服务端**那份（~/.dsh/dsh-zhuoer-theme/user-images/）。
+        // 「恢复默认设置」的语义是「回到初始状态」，留着它就等于没重置 ——
+        // 而且这是用户唯一一条明确的「把照片从磁盘上清干净」的路径（A2 选的就是这个方案）。
+        try { zrDeleteUserImages(); } catch (e) { /* ignore */ }
         setPref(readPref());
         emitChange();
         setResetArmed(false);

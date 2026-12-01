@@ -247,6 +247,54 @@ function texturesDir() {
   return path.join(dir(), 'textures');
 }
 
+// 用户上传的底图目录（A2，2026-12-01）：与 textures/ **分开**。
+// 为什么分开：textures/ 装的是 AI 生成的产物（工具写的，用户不一定想留）；
+// 这里装的是用户亲手选的照片 —— 它们会被「恢复默认设置」连同 user-images.json 一起清掉，
+// 所以用户始终有一条明确的「清干净」的路径。
+function userImagesDir() {
+  return path.join(dir(), 'user-images');
+}
+// key → 文件名的映射表。为什么要单独一张表：
+// 上传的图在客户端按 `img_xxxx` 这个 key 引用（IDB 里也是这个 key），
+// 而服务端按内容指纹命名文件（sha256 前 16 位 + 扩展名）——
+// 两边要对上，就得有这张映射表；否则 pref 里的 key 在服务端找不到字节。
+const USER_IMAGES_MAP = 'user-images.json';
+// 用户图的 key 形态：与客户端生成的 key 同口径（img_ + 时间戳36进制 + 随机后缀）。
+const USER_IMAGE_KEY_RE = /^img_[a-z0-9]{4,32}$/;
+// 文件名形态：内容指纹 16 位十六进制 + 白名单扩展名（与 textures/ 同一套规则，防路径穿越）。
+const USER_IMAGE_FILE_RE = /^[a-f0-9]{16}\.(jpg|png|webp|svg)$/;
+const USER_IMAGE_MAX_BYTES = 4 * 1024 * 1024; // 单张上限（客户端上传前已降到 3 MiB，这里留余量）
+
+function userImagesMapPath() {
+  return path.join(dir(), USER_IMAGES_MAP);
+}
+
+function readUserImagesMap() {
+  try {
+    const raw = fs.readFileSync(userImagesMapPath(), 'utf8');
+    const j = JSON.parse(raw);
+    return (j && typeof j === 'object' && j.images && typeof j.images === 'object') ? j.images : {};
+  } catch (e) { return {}; }
+}
+
+function writeUserImagesMap(images) {
+  return writeJsonAtomic(USER_IMAGES_MAP, { images: images, at: new Date().toISOString() });
+}
+
+/** 清掉用户上传的所有底图（A2 的「可独立清理」）。返回删掉了几张。 */
+export function zrClearUserImages() {
+  const images = readUserImagesMap();
+  const files = new Set(Object.values(images).map((v) => v && v.file).filter(Boolean));
+  let removed = 0;
+  for (const f of files) {
+    if (!USER_IMAGE_FILE_RE.test(String(f))) continue;
+    try { fs.unlinkSync(path.join(userImagesDir(), f)); removed++; } catch (e) { /* 已不存在 */ }
+  }
+  try { fs.rmSync(userImagesDir(), { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  try { writeUserImagesMap({}); } catch (e) { /* ignore */ }
+  return removed;
+}
+
 function writeJson(name, data) {
   try {
     fs.mkdirSync(dir(), { recursive: true });
@@ -575,6 +623,97 @@ export function apply(ctx, config) {
             } catch (e) {
               try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ }
             }
+          },
+        });
+      } catch (e) { /* ignore */ }
+
+      // ---- 用户上传的底图（A2，2026-12-01）----
+      // 为什么要这三条路由：底图字节原先**只**存在浏览器的 IndexedDB 里，
+      // 而 pref（含 key 引用）存在 localStorage + 服务端镜像 ⇒
+      //   换 origin（web profile 换端口 / 换浏览器 / 清站点数据）就只剩 key、没了字节，
+      //   主题就变成「有引用没图」。服务端也存一份，这个分裂就没了。
+      // 隐私边界（A2 的「可独立清理」）：单独目录 user-images/ + 单独映射表 user-images.json，
+      // 「恢复默认设置」时连它一起清 —— 用户始终有一条明确的清干净路径。
+      try {
+        register({
+          kind: 'exact',
+          path: '/dsh-zhuoer-theme/api/user-image',
+          handler: (req, res) => {
+            if (!isOwnClient(req)) return rejectForeign(res);
+            const method = String(req.method || 'GET').toUpperCase();
+            const u = new URL(req.url || '/', 'http://localhost');
+
+            // DELETE：清掉全部用户底图（映射表 + 文件）
+            if (method === 'DELETE') {
+              try {
+                const removed = zrClearUserImages();
+                res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ ok: true, removed: removed }));
+              } catch (e) {
+                res.writeHead(500); res.end();
+              }
+              return;
+            }
+
+            // GET ?key=img_xxx：按 key 取字节
+            if (method === 'GET') {
+              try {
+                const key = String(u.searchParams.get('key') || '');
+                if (!USER_IMAGE_KEY_RE.test(key)) { res.writeHead(400); res.end(); return; }
+                const entry = readUserImagesMap()[key];
+                if (!entry || !USER_IMAGE_FILE_RE.test(String(entry.file || ''))) { res.writeHead(404); res.end(); return; }
+                const buf = fs.readFileSync(path.join(userImagesDir(), entry.file));
+                const mime = entry.file.endsWith('.png') ? 'image/png'
+                  : entry.file.endsWith('.webp') ? 'image/webp'
+                    : entry.file.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
+                res.writeHead(200, {
+                  'content-type': mime,
+                  'content-length': String(buf.length),
+                  'x-content-type-options': 'nosniff',
+                  'cache-control': 'no-store',
+                });
+                res.end(buf);
+              } catch (e) {
+                try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ }
+              }
+              return;
+            }
+
+            // POST：上传字节（base64 JSON）
+            if (method !== 'POST') { res.writeHead(405, { allow: 'GET, POST, DELETE' }); res.end(); return; }
+            const collector = zrBodyCollector(USER_IMAGE_MAX_BYTES * 2, 2000);
+            req.on('data', (c) => { collector.push(c); });
+            req.on('end', () => {
+              try {
+                const got = collector.result();
+                if (got.truncated) { res.writeHead(413); res.end('{"error":"too-big"}'); return; }
+                const parsed = JSON.parse(got.body);
+                const key = String(parsed.key || '');
+                const b64 = String(parsed.data || '');
+                if (!USER_IMAGE_KEY_RE.test(key)) { res.writeHead(400); res.end('{"error":"bad-key"}'); return; }
+                if (!b64) { res.writeHead(400); res.end('{"error":"no-data"}'); return; }
+                const buf = Buffer.from(b64, 'base64');
+                if (!buf.length || buf.length > USER_IMAGE_MAX_BYTES) {
+                  res.writeHead(413); res.end('{"error":"too-big"}'); return;
+                }
+                // 文件名按**内容指纹**命名：同一张图重复上传不会产生第二份，
+                // 不同 key 指向同一张图时也共用一份字节。
+                const sha = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
+                const ext = (parsed.mime === 'image/png') ? 'png'
+                  : (parsed.mime === 'image/webp') ? 'webp'
+                    : (parsed.mime === 'image/svg+xml') ? 'svg' : 'jpg';
+                const file = sha + '.' + ext;
+                fs.mkdirSync(userImagesDir(), { recursive: true });
+                fs.writeFileSync(path.join(userImagesDir(), file), buf);
+                const images = readUserImagesMap();
+                images[key] = { file: file, bytes: buf.length, mime: parsed.mime || ('image/' + ext), at: new Date().toISOString() };
+                writeUserImagesMap(images);
+                res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ ok: true, key: key, file: file, bytes: buf.length }));
+              } catch (e) {
+                try { res.writeHead(400); res.end('{"error":"bad-body"}'); } catch (e2) { /* ignore */ }
+              }
+            });
           },
         });
       } catch (e) { /* ignore */ }

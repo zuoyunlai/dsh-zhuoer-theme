@@ -320,11 +320,14 @@
             key = 'img_' + stamp;
             zrBgCacheSet(key, url);
             try { idbPut(key, url).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
+            // A2：也传一份到服务端（换 origin 后底图不会只剩 key 没有字节）。不阻塞、失败不影响本次应用。
+            try { zrPushUserImage(key, url); } catch (e) { /* ignore */ }
           }
           if (urlL) {
             keyLight = 'img_' + stamp + 'b';
             zrBgCacheSet(keyLight, urlL);
             try { idbPut(keyLight, urlL).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
+            try { zrPushUserImage(keyLight, urlL); } catch (e) { /* ignore */ }
           }
           return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
         })(),
