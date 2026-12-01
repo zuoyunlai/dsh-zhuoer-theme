@@ -62,7 +62,8 @@ DSH="D:/Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd"
 
 ### 步骤
 
-1. 视口 **1264×771**（`Emulation.setDeviceMetricsOverride`），打开 设置 → Zhuoer 主题；
+1. 视口 **1264×771**（`Emulation.setDeviceMetricsOverride`），**先断言当前是浅色**
+   （`body[data-ds-dark-theme]` 不存在，见坑 10），再打开 设置 → Zhuoer 主题；
 2. 三张主图：浅色/深色各截一次 `clip = .zp-root ∩ viewport`；再切 **360×780** 截窄视口；
 3. 特写：`.zp-th` → `.zp-th-add`（抽屉）→ `.zp-json`（弹层），明暗各一轮；
 4. 注入 CSS（两态）：`document.querySelectorAll('style')` 里取文本匹配 `/\\.zp-|dsh-wordmark-badge-clip|--zr-/` 的，
@@ -88,6 +89,32 @@ DSH="D:/Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd"
    或者先给指针挪开；裁进基线就是焊死一块气泡，之后每次比对都在 4% 上下晃。
 9. **`.zp-json` 的祖先里也挂着 `.zp-ed-panel`**：按 class 往上找会拿到抽屉那份 392×771，
    而导入弹层本身是 359×270。要按 `.zp-json` 自身的 `getBoundingClientRect()` 取，不要按祖先取。
+10. **一次性 profile 默认可能是深色模式**（2026-12-01 实测：新建的 `zr-verify` 一进来
+    `document.body.hasAttribute('data-ds-dark-theme')` 就是 `true`）。于是「先截 `settings-light.png`」
+    会把**深色**焊进以 light 命名的文件里，而 `verify:visual` 只会告诉你 92% 差异、不告诉你是截错了。
+    **做法**：每次截之前先断言 `hasAttribute('data-ds-dark-theme') === false`（深色那轮反之），
+    切换路径是 设置 → 通用设置 → 浅色/深色；把这条断言写进采集脚本的返回值里，别靠记忆。
+11. **写进草稿主题的不仅是 `customThemes`，还有 `theme` 本身**：点「+ 新建主题」除了往
+    `customThemes` 加一条，还会把当前生效主题切成那个草稿的 id。只清 `customThemes` 而不把
+    `theme` 改回 `zhuoer`，下次进面板会落到一个不存在的主题上（面板显示错乱），
+    三张主图也就白截了。清理脚本要一起处理这两个字段。
+12. **agent 浏览器的 `clip` 截图会压住视口，之后截图一律超时**（2026-12-01 实测，ego-lite 通道）：
+    - 现象：`ego_screenshot --clip 559×693` 之后，`innerWidth/innerHeight` 就变成 559×693；
+      再截别的必然 100% 差异，且 `Page.captureScreenshot` 开始报 `CDP request timed out`。
+    - `Emulation.clearDeviceMetricsOverride` **清不掉**：它走的是另一次 CDP 会话，而被压住的覆盖
+      挂在发起截图的那条长驻会话上。窗口 `Browser.setWindowBounds` 恢复 `normal` 也没用
+      ——那只恢复窗口，不解除已经压住的视口。
+    - 唯一可靠的复位：**关掉 task space 再开**（页面重建，覆盖随会话消失），或用工具自己的
+      clip 重新把视口设回 1264×771。
+    - 正确采集姿势：**一个脚本里做完三件事** —— `Emulation.setDeviceMetricsOverride(1264×771)` →
+      量 `getBoundingClientRect()` → `page.screenshot({clip})`；**不要把「设视口」和「截图」
+      拆成两次工具调用**，跨调用覆盖会丢，量出来的 rect 与截图时的布局不是同一份。
+    - 附带一条：窗口被最小化时渲染暂停，截图必然超时（本仓 0.7.9 的审计也记过 rAF 降到 1 Hz 的
+      同类现象）。先 `Browser.getWindowForTarget` 确认 `windowState === 'normal'` 再截。
+13. **截失败但图还在**：采集失败时 `visual/current/` 里可能已经是半套垃圾（本次实测 4 张 100% 差异）。
+    `verify:visual` 会指着它们判红，看着像「CSS 改坏了」。裁断顺序是：先看差异是 **100%** 还是
+    几 %——100% 基本是截错/截空，不是回归；再决定重截还是回滚 `visual/current`（可从
+    `contracts/visual-baseline/*.png` 复制回来复位）。
 
 **为什么是面板本体而不是整窗**：整窗截图会把左侧会话列表、时间戳等**场景内容**焊进基线。
 换一个实例重采时，同样的代码也会因为会话历史不同而差异 4% 以上（实测 4.714%），
