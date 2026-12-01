@@ -309,7 +309,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
-        bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, bgFixed: true, sharp: false,
+        bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
         a11yHit: false, mdDensity: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
@@ -363,11 +363,6 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           bgStyle: p.bgStyle === 'full' ? 'full' : 'fade',
           bgOpacity: typeof p.bgOpacity === 'number' && p.bgOpacity >= 0 && p.bgOpacity <= 100 ? p.bgOpacity : 85,
           sidebarGlass: typeof p.sidebarGlass === 'number' && p.sidebarGlass >= 0 && p.sidebarGlass <= 100 ? p.sidebarGlass : 0,
-          // 玻璃面的取景方式：fixed = 与视口对齐（跨面纹路连续、无接缝），
-          // scroll = 随元素滚（面之间会错位，但省掉每个面的独立光栅化任务）。
-          // 实测代价见 docs/audit-2026-11-30.md · A.6（真客户端 RasterTask +21%~48%）。
-          // 默认 fixed —— 保持 0.7.x 的既有观感；关掉它只是省性能，接缝要靠眼睛裁决。
-          bgFixed: p.bgFixed !== false,
           // 底图与品牌图都是**用户可控的字符串**，会被拼进注入的样式表。
           // 与 brandImage 同口径校验（data:image/ 前缀）：前者能提前闭合 url(") 并注入任意 CSS。
           bgImage: typeof p.bgImage === 'string' && p.bgImage.indexOf('data:image/') === 0 ? p.bgImage : '',

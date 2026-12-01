@@ -713,11 +713,17 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
   //
-  // 「与视口对齐」这一句是可切的（2026-12-01）：`fixed` 的代价是**每个带图的面一个独立光栅化任务**
-  // ——真客户端实测玻璃开(固定)比改用 scroll 多 21%~48% 的 RasterTask（CDP Tracing，
-  // 见 docs/audit-2026-11-30.md · A.6）。但 fixed 也是「跨面纹路连续、不接缝」的唯一做法。
-  // 两者只能靠眼睛裁决，所以做成一个开关（pref.bgFixed），默认 fixed = 保持现状。
-  var attach = (o.bgFixed === false) ? 'scroll' : 'fixed';
+  // 为什么写死 fixed（2026-12-01 定）：这个取值曾做成开关（pref.bgFixed），允许切到 scroll
+  // 省掉光栅化开销。真机实测的结论是**不要这个开关**：
+  //   · 省下的量：真客户端 RasterTask 少 21%~48%（CDP Tracing，见 docs/audit-2026-11-30.md · A.6），
+  //     但用户真机滚动「感知不到差别」；
+  //   · 换来的代价：scroll 让每个面按**自己**的盒子取景，于是对话卡片、表格斑马纹里的图
+  //     与主栏底图明显错位 —— 一眼可见。
+  // 收益不可感知、代价一眼可见 ⇒ 固定用 fixed。量具（Tracing 脚本与报告）留着，别撤。
+  //
+  // ⚠️ 若将来又要动这里：先想清楚「少一次光栅化」值多少，再看接缝能不能接受。
+  //   实测路径在 scripts/measure-glass-raster.mjs（合成页）与 measure-glass-raster-real.mjs（真客户端）。
+  var attach = 'fixed';
   // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
   // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
   // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
@@ -1454,7 +1460,7 @@ function applyTokens(theme, prefIn) {
         try {
           isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
         } catch (e) { isEmptyState = false; }
-        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor, bgFixed: pref.bgFixed });
+        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');

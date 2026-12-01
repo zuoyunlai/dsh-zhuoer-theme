@@ -484,8 +484,6 @@
   "tok.hovercard-state-done": "carte au survol : terminé",
   "tok.json-tree-string": "chaîne de l'arbre JSON",
   "panel.bg.glassRow": "Transparence de la barre latérale",
-  "panel.bg.fixedRow": "Cadrage du fond",
-  "panel.bg.fixedHint": "\"Aligner sur la fenêtre\" = le motif continue d'une surface à l'autre, sans raccord ; \"Défiler avec le contenu\" = les surfaces se désalignent, mais le défilement évite de rastériser chacune d'elles (mesuré : environ 21 % à 48 % de coût par image en moins)",
   "panel.bg.glassAria": "Transparence de la barre latérale",
   "panel.bg.glassHint": "0 % = barre opaque ; 100 % = le plus transparent que le fond autorise ; la limite est calculée d’après la luminosité sous la barre pour garder le texte lisible ; l’image doit faire au moins 1,5× la largeur de la fenêtre, sinon elle sera agrandie et floue",
   "panel.auto.title": "Thème selon l'heure",
