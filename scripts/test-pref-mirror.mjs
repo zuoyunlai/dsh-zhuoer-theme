@@ -48,12 +48,16 @@ const bundle = new Function('window', [
   'let zrMirrorTimer = 0;',
   'let zrMirrorPending = null;',
   'let zrPrefFromMirror = false;',
+  // 首拉闸门（2026-12-01 加的推送闸门）与「加载时本地有没有存档」
+  'let zrPrefPullDone = false;',
+  'const ZR_LOCAL_STORE_AT_BOOT = (function () { try { return !!window.localStorage.getItem(STORE); } catch (e) { return true; } })();',
   grabFn('zrMergePref'),
   grabFn('zrPrefShouldTakeRemote'),
+  grabFn('zrPrefSettlePull'),
   grabFn('zrPushPrefMirror'),
   grabFn('zrClearPrefMirror'),
   grabFn('writePref'),
-  'return { writePref, zrClearPrefMirror, zrPrefShouldTakeRemote, STORE, CUSTOM_MAX };',
+  'return { writePref, zrClearPrefMirror, zrPrefShouldTakeRemote, STORE, CUSTOM_MAX, settle: (adopted) => zrPrefSettlePull(adopted) };',
 ].join('\n'))
 
 function makeWindow(seed) {
@@ -83,7 +87,10 @@ function makeWindow(seed) {
 const cases = []
 const ctx = (seed) => {
   const w = makeWindow(seed)
-  return { api: bundle(w.win), store: w.store, calls: w.calls }
+  const api = bundle(w.win)
+  // 这些用例都假定「首拉已经落地」——闸门本身在第 4b 组单独测。
+  api.settle(false)
+  return { api, store: w.store, calls: w.calls }
 }
 
 // ---- 1) 覆盖判定（纯函数）：镜像比本地新才用镜像 ----
@@ -95,6 +102,18 @@ const ctx = (seed) => {
   cases.push(['本地没有 savedAt（0）+ 有镜像 → 用镜像（首装接上的场景）', api.zrPrefShouldTakeRemote(200, 0), true])
   cases.push(['镜像没有 savedAt → 不用', api.zrPrefShouldTakeRemote(0, 100), false])
   cases.push(['脏值不炸', api.zrPrefShouldTakeRemote('x', null), false])
+}
+
+// ---- 1b) 全新 origin 的前提（2026-12-01 真机：「换 origin 不丢」在这里断掉）----
+// 现场：新端口首开，页面先由模式对齐 writePref({mode}) 把本地 savedAt 抬到「现在」，
+// 于是镜像（几天前的 savedAt）永远输给这个本地存档 → 主题没接回来、本地只剩 {mode:'light'}，
+// 连底图回补都没触发（pref 里没有 bg 键）。判据必须再带一个「加载时本地有没有存档」。
+{
+  const { api } = ctx()
+  cases.push(['全新 origin：镜像更旧也接管（本地没有用户数据可保护）', api.zrPrefShouldTakeRemote(100, 999, false), true])
+  cases.push(['全新 origin + 镜像没有 savedAt → 仍不用', api.zrPrefShouldTakeRemote(0, 999, false), false])
+  cases.push(['有本地存档时仍按时间比（不因新参数放宽）', api.zrPrefShouldTakeRemote(100, 999, true), false])
+  cases.push(['省略第三参 → 保持旧语义（老调用方不受影响）', api.zrPrefShouldTakeRemote(100, 999), false])
 }
 
 // ---- 2) writePref 必须把 savedAt 落进本地存档 ----
@@ -137,6 +156,32 @@ const ctx = (seed) => {
   cases.push(['推送的是最后一次的值', body.fontScale, 120])
 }
 
+// ---- 4b) 首拉闸门（2026-12-01 真机：全新 origin 的默认值把用户镜像冲成空壳）----
+// 现场：新端口首开 → 模式对齐先 writePref({mode}) → 400ms 后 POST → 用户那份「有主题」的
+// 镜像变成 {"mode":"light"}；pull 拿回来的是空壳，于是「换 origin 不丢」表现为「主题全没了」。
+{
+  const w = makeWindow({})
+  const api = bundle(w.win)
+  const posts = () => w.calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST').length
+  api.writePref({ theme: 'tide' })
+  await new Promise((r) => setTimeout(r, 620))
+  cases.push(['全新 origin：首拉未落地时先压着，不推', posts(), 0])
+  api.settle(false)
+  await new Promise((r) => setTimeout(r, 620))
+  cases.push(['全新 origin：首拉落地后也不推默认值（不许冲掉别人的镜像）', posts(), 0])
+}
+{
+  const w = makeWindow({ 'dsh-zhuoer-theme:v1': JSON.stringify({ theme: 'old', savedAt: 1 }) })
+  const api = bundle(w.win)
+  const posts = () => w.calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST').length
+  api.writePref({ theme: 'tide' })
+  await new Promise((r) => setTimeout(r, 620))
+  cases.push(['已有本地存档：首拉未落地时同样先压着', posts(), 0])
+  api.settle(false)
+  await new Promise((r) => setTimeout(r, 620))
+  cases.push(['已有本地存档：首拉落地后补推那一笔', posts(), 1])
+}
+
 // ---- 5) 重置要清镜像：发 DELETE，打到同一个端点 ----
 {
   const { api, calls } = ctx()
@@ -152,4 +197,4 @@ for (const [name, got, want] of cases) {
   assert.equal(got, want, name)
   pass++
 }
-console.log('OK    偏好镜像：覆盖判定 6 例 + 落盘/推送/重置 ' + (pass - 6) + ' 例，共 ' + pass + ' 例通过')
+console.log('OK    偏好镜像：覆盖判定 10 例 + 落盘/推送/重置 ' + (pass - 10) + ' 例，共 ' + pass + ' 例通过')
