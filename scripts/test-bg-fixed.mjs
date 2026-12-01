@@ -1,21 +1,27 @@
 #!/usr/bin/env node
 /**
- * 底图取景开关（pref.bgFixed：fixed / scroll）回归用例（2026-12-01）。
+ * 玻璃面取景口径锁（2026-12-01）。
  *
- * 为什么要有：玻璃模式下每个面都自铺一张底图，`background-attachment` 决定它与视口对齐
- * （fixed，纹路跨面连续）还是随元素滚（scroll，面之间错位但省掉重新光栅化）。
- * 真客户端实测 RasterTask 差 21%~48%（docs/audit-2026-11-30.md · A.6）——
- * 两者只能靠眼睛裁决，所以做成开关；**开关本身必须真的改变产物**，否则就是个假开关。
+ * 背景：玻璃模式下每个面都自铺一张底图，`background-attachment` 决定它与视口对齐
+ * （fixed，纹路跨面连续、无接缝）还是随元素滚（scroll，面之间错位）。
+ * 这个取值**曾经**做成用户可见的开关（pref.bgFixed），2026-12-01 撤掉了，理由：
  *
- * 钉四件事：
- *   1) 默认（pref 里没有 bgFixed）= fixed —— 与 0.7.x 的既有观感一致；
- *   2) bgFixed=false → 全部改成 scroll，没有漏网的 fixed；
- *   3) bgFixed=true → 全部 fixed（显式开也要对）；
- *   4) 两种取值生成的 CSS **确实不同**（不是空转）。
+ *   · 省下的量：真客户端 RasterTask 少 21%~48%（CDP Tracing，见 docs/audit-2026-11-30.md · A.6），
+ *     但真机滚动**感知不到差别**；
+ *   · 换来的代价：scroll 让每个面按自己的盒子取景 —— 对话卡片、表格斑马纹里的图
+ *     与主栏底图明显错位（真机实见）。
+ *
+ * 收益不可感知、代价一眼可见 ⇒ 固定用 fixed。这条门把这个口径钉住：
+ * ① 所有带图的面必须是 fixed；② 代码里不允许再出现用户可切换的 bgFixed 分支。
+ *
+ * 要重新评估这个决定时，先跑量具（scripts/measure-glass-raster.mjs 与
+ * measure-glass-raster-real.mjs），再让**眼睛**看接缝——数据只能说明代价多大，
+ * 说明不了接缝好不好看。
  */
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { zrCaptureInjectedCss, ZR_CSS_FIXTURES } from './verify-css-text.mjs'
-
-const GLASS = ZR_CSS_FIXTURES['glass-photo']
 
 let bad = 0
 const ok = (name, cond, extra) => {
@@ -23,58 +29,42 @@ const ok = (name, cond, extra) => {
   bad++
   console.error('  FAIL ' + name + (extra !== undefined ? ' —— ' + extra : ''))
 }
-const count = (css, re) => (css.match(re) || []).length
 
-// 缺省：pref 里没有 bgFixed → 必须全是 fixed
+const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'client.js'), 'utf8')
+
+// ---- ① 注入 CSS：带图的面必须全是 fixed ----
 {
-  const css = zrCaptureInjectedCss('./client.js', GLASS)
-  const fixed = count(css, /attachment:fixed/g)
-  const scroll = count(css, /attachment:scroll/g)
-  ok('缺省时全是 fixed（' + fixed + ' 处）', fixed > 0 && scroll === 0, 'fixed=' + fixed + ' scroll=' + scroll)
+  const css = zrCaptureInjectedCss('./client.js', ZR_CSS_FIXTURES['glass-photo'])
+  const fixed = (css.match(/attachment:fixed/g) || []).length
+  const scroll = (css.match(/attachment:scroll/g) || []).length
+  ok('玻璃面全部用 attachment:fixed（' + fixed + ' 处）', fixed > 0 && scroll === 0,
+    'fixed=' + fixed + ' scroll=' + scroll)
 }
 
-// 显式 false → 全部 scroll
+// ---- ② 代码里不许再有用户可切换的分支 ----
 {
-  const pref = Object.assign({}, GLASS, { bgFixed: false })
-  const css = zrCaptureInjectedCss('./client.js', pref)
-  const fixed = count(css, /attachment:fixed/g)
-  const scroll = count(css, /attachment:scroll/g)
-  ok('bgFixed=false 时全是 scroll（' + scroll + ' 处）', scroll > 0 && fixed === 0, 'fixed=' + fixed + ' scroll=' + scroll)
+  // 只看代码：注释里提到 bgFixed 是「这个取值曾做成开关」的说明，不算分支。
+  const code = src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+    .join('\n')
+  ok('代码里不存在 bgFixed 开关', !/bgFixed/.test(code))
+  ok('attach 写死为 fixed', /var attach = 'fixed'/.test(code))
+  ok('没有 attachment:scroll 分支', !/attach\s*[:=]\s*'scroll'/.test(code))
+  ok('决定理由写在代码注释里', /收益不可感知、代价一眼可见/.test(src))
 }
 
-// 显式 true → 全部 fixed
+// ---- ③ 玻璃关时不产生这些面（滑块 0 直接早返回）----
 {
-  const pref = Object.assign({}, GLASS, { bgFixed: true })
-  const css = zrCaptureInjectedCss('./client.js', pref)
-  const fixed = count(css, /attachment:fixed/g)
-  const scroll = count(css, /attachment:scroll/g)
-  ok('bgFixed=true 时全是 fixed（' + fixed + ' 处）', fixed > 0 && scroll === 0, 'fixed=' + fixed + ' scroll=' + scroll)
-}
-
-// 两种取值产物必须不同（防「开关空转」）
-{
-  const a = zrCaptureInjectedCss('./client.js', GLASS)
-  const b = zrCaptureInjectedCss('./client.js', Object.assign({}, GLASS, { bgFixed: false }))
-  ok('两态产物不同（不是空转）', a !== b, '长度 ' + a.length + ' vs ' + b.length)
-}
-
-// 底图本身不能被开关改掉（只换取景方式，不换图）
-{
-  const a = zrCaptureInjectedCss('./client.js', GLASS)
-  const b = zrCaptureInjectedCss('./client.js', Object.assign({}, GLASS, { bgFixed: false }))
-  const urls = (s) => (s.match(/url\("[^"]*"\)/g) || []).join('|')
-  ok('两态的底图地址完全相同（只换 attachment）', urls(a) === urls(b))
-}
-
-// 玻璃关时不产生这些面（滑块 0 直接早返回）
-{
-  const css = zrCaptureInjectedCss('./client.js', Object.assign({}, GLASS, { sidebarGlass: 0 }))
-  ok('玻璃关时不产生 attachment 规则', count(css, /attachment:/g) === 0, String(count(css, /attachment:/g)))
+  const css = zrCaptureInjectedCss('./client.js', Object.assign({}, ZR_CSS_FIXTURES['glass-photo'], { sidebarGlass: 0 }))
+  ok('玻璃关时不产生 attachment 规则', (css.match(/attachment:/g) || []).length === 0,
+    String((css.match(/attachment:/g) || []).length))
 }
 
 if (bad) {
-  console.error('FAIL  底图取景开关：' + bad + ' 项断言未过')
+  console.error('FAIL  玻璃面取景口径：' + bad + ' 项断言未过')
   process.exitCode = 1
 } else {
-  console.log('OK    底图取景开关：缺省=fixed / false=scroll / true=fixed / 两态不同 / 图不变，全部断言通过')
+  console.log('OK    玻璃面取景口径：全部 fixed / 无可切换分支 / 理由在注释里，全部断言通过')
 }

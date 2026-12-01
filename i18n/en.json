@@ -484,8 +484,6 @@
   "tok.hovercard-state-done": "Hover card · done",
   "tok.json-tree-string": "JSON tree · string",
   "panel.bg.glassRow": "Sidebar glass",
-  "panel.bg.fixedRow": "Background framing",
-  "panel.bg.fixedHint": "\"Align to viewport\" = the pattern runs continuously across surfaces with no seams; \"Scroll with content\" = surfaces drift out of alignment with each other, but scrolling skips re-rasterizing each surface (measured: about 21%–48% less frame cost)",
   "panel.bg.glassAria": "Sidebar glass transparency",
   "panel.bg.glassHint": "0% = solid sidebar; 100% = as clear as the background allows — the floor is solved from the brightness under the sidebar so text stays readable; the image should be at least 1.5× the window width, otherwise covering the window upscales it and it goes soft",
   "panel.auto.title": "Auto theme by time",

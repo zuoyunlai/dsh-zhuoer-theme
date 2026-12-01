@@ -1623,22 +1623,10 @@
                 // 暗山能差一倍）。所以这里只解释语义，具体下限由 zrSolveGlassFloor 现算。
                 h('span', { className: 'zp-hint' }, t('panel.bg.glassHint'))
               ),
-              // 底图取景（fixed / scroll）：玻璃模式下每个面都自铺一张图，
-              // fixed 让纹路跨面连续（无接缝），scroll 则省掉滚动时每个面的重新光栅化
-              // （真客户端实测 RasterTask +21%~48%，见 docs/audit-2026-11-30.md · A.6）。
-              // 两者只能靠眼睛裁决，所以做成开关：默认 fixed = 保持既有观感。
-              // 只在玻璃真的开着时出现（玻璃 0 时根本没有这些面）。
-              (Number(pref.sidebarGlass) || 0) <= 0 ? null
-                : h(Row, { label: t('panel.bg.fixedRow'), off: pref.pureColor === true },
-                  h('label', { className: 'zp-chk' },
-                    h('input', {
-                      type: 'checkbox', checked: pref.bgFixed !== false,
-                      onChange: function (ev) { set({ bgFixed: Boolean(ev.target.checked) }); },
-                    }),
-                    t('panel.bg.fixedRow')
-                  ),
-                  h('span', { className: 'zp-hint' }, t('panel.bg.fixedHint'))
-                ),
+              // 这里曾有过一行「底图取景」开关（fixed / scroll），2026-12-01 撤掉了。
+              // 原因写在 20-tokens.js 的 surfRule 注释里：scroll 省下的光栅化开销（真客户端
+              // RasterTask 少 21%~48%）在真机上感知不到，而它换来的错位（对话卡片、表格斑马纹
+              // 里的图与主栏底图对不上）一眼可见。收益不可感知、代价一眼可见 ⇒ 不给用户这个选择。
               h(Row, { label: t('panel.bg.showRow') },
                 h('label', { className: 'zp-chk' },
                   h('input', {
