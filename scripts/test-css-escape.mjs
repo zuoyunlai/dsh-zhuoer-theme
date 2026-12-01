@@ -78,4 +78,37 @@ pass += 4
 assert.ok(cssUrl('x")').indexOf('\\"') !== -1, '闭合引号没有被转义')
 pass += 1
 
+// ---- 声明串的纵深防御（审计 2026-11-30 · P1-1 修法第 3 条）----
+// 前面的白名单/闸门都在「值还没进样式表」这一层；importantDecls 是最后一道——
+// 它拼的是 `k: v !important;`，所以只要 v 里能混进结构字符，就能提前闭合规则块。
+// 断言按**性质**判：带结构字符的值不许出现在输出里（不比对具体文案）。
+{
+  const importantDecls = new Function('return (' + grabFn('importantDecls') + ')')()
+  // 注意：输出里本来就有分隔用的分号，所以「结构字符」只能按花括号判；分号那一路改成
+  // 「整条坏值一个字符都不许出现」来判（否则会把合法的 `!important;` 也算成漏网）。
+  const BRACES = /[\x7b\x7d]/
+  assert.equal(importantDecls({ '--dsw-alias-bg-base': '#12100d' }), '--dsw-alias-bg-base:#12100d !important;', '普通值应原样输出')
+  pass += 1
+  const payloads = [
+    'x' + String.fromCharCode(0x7d) + 'html' + String.fromCharCode(0x7b) + 'color:red' + String.fromCharCode(0x7d),
+    'red' + String.fromCharCode(0x3b) + 'background:#fff',
+  ]
+  for (const bad of payloads) {
+    const out = importantDecls({ '--dsw-alias-bg-base': bad, '--dsw-alias-label-primary': '#fff' })
+    assert.ok(!BRACES.test(out), '花括号漏进了声明串：' + JSON.stringify(out))
+    assert.ok(out.indexOf(bad) === -1, '坏值整条都不该出现：' + JSON.stringify(out))
+    assert.ok(out.indexOf('#fff') !== -1, '一条坏值不应连累其它声明')
+    pass += 3
+  }
+  assert.equal(importantDecls({ 'color:red': '#fff' }), '', '不合规键名应被丢弃')
+  pass += 1
+  assert.equal(importantDecls({}), '', '空对象 → 空串')
+  pass += 1
+  // 数字值：合法数字按原样串化，NaN/Infinity 丢弃
+  assert.equal(importantDecls({ '--dsw-alias-x': 0.85 }), '--dsw-alias-x:0.85 !important;', '数字值应串化')
+  pass += 1
+  assert.equal(importantDecls({ '--dsw-alias-x': NaN }), '', 'NaN 应被丢弃')
+  pass += 1
+}
+
 console.log('OK    CSS 转义：' + pass + ' 项通过')
