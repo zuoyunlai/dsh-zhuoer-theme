@@ -484,6 +484,8 @@
   "tok.hovercard-state-done": "cartão ao passar: concluído",
   "tok.json-tree-string": "cadeia da árvore JSON",
   "panel.bg.glassRow": "Transparência da barra lateral",
+  "panel.bg.fixedRow": "Enquadramento do fundo",
+  "panel.bg.fixedHint": "\"Alinhar à janela\" = o padrão atravessa as superfícies sem emendas; \"Rolar com o conteúdo\" = as superfícies se desalinham entre si, mas a rolagem dispensa rasterizar cada uma (medido: ~21%–48% menos custo por quadro)",
   "panel.bg.glassAria": "Transparência da barra lateral",
   "panel.bg.glassHint": "0% = barra sólida; 100% = o mais transparente que o fundo permitir; o limite é calculado pela luminosidade sob a barra para manter o texto legível; a imagem deve ter pelo menos 1,5× a largura da janela, senão será ampliada e ficará desfocada",
   "panel.auto.title": "Tema conforme a hora",

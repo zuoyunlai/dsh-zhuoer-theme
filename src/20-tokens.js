@@ -712,6 +712,12 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + smallAlpha + ') !important;'
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
+  //
+  // 「与视口对齐」这一句是可切的（2026-12-01）：`fixed` 的代价是**每个带图的面一个独立光栅化任务**
+  // ——真客户端实测玻璃开(固定)比改用 scroll 多 21%~48% 的 RasterTask（CDP Tracing，
+  // 见 docs/audit-2026-11-30.md · A.6）。但 fixed 也是「跨面纹路连续、不接缝」的唯一做法。
+  // 两者只能靠眼睛裁决，所以做成一个开关（pref.bgFixed），默认 fixed = 保持现状。
+  var attach = (o.bgFixed === false) ? 'scroll' : 'fixed';
   // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
   // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
   // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
@@ -736,7 +742,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
       + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-attachment:fixed,fixed,fixed !important;background-size:cover,cover,cover !important;'
+      + 'background-attachment:' + attach + ',' + attach + ',' + attach + ' !important;background-size:cover,cover,cover !important;'
       + 'background-position:50% 50%,50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
   };
   var surfRule = function (sel, alpha) {
@@ -744,7 +750,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+      + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
       + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}';
   };
   var surfacesCss = (layer1Rgb && layer2Rgb)
@@ -802,11 +808,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 并给一个更低的下限 alpha（条纹要能看见，又不能盖住底图）。
       + ZR_MDC + ' thead th{background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
-        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
         + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       + ZR_MDC + ' tbody tr:nth-child(even){background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
-        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
         + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
@@ -1448,7 +1454,7 @@ function applyTokens(theme, prefIn) {
         try {
           isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
         } catch (e) { isEmptyState = false; }
-        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor, bgFixed: pref.bgFixed });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');

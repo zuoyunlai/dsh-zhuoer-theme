@@ -280,6 +280,25 @@ rAF 间隔**量不到**这件事：rAF 回调在主线程上按 vsync 触发，
 `fixed` 的代价与**带图的面数量**成正比（19 个面各一个独立光栅化任务），
 所以「减少带图的面」比「换掉 fixed」更可能是有收益的那条路。观感 A/B（接缝）未做。
 
+### 0r. 「底图取景」开关：把 `fixed` 的代价交给你裁决
+
+**起因**（审计 `docs/audit-2026-11-30.md` · A.6）：玻璃模式下每个面都自铺一张底图，
+`background-attachment: fixed` 让纹路跨面连续（无接缝），但代价是**每个带图的面一个独立光栅化任务**
+——真客户端实测 RasterTask 比改用 `scroll` 多 **21%~48%**（CDP Tracing，合成页与真客户端两份对照一致）。
+两者只能靠眼睛裁决（接缝差异是肉眼的事，量不出来），所以做成一个开关，而不是替你选。
+
+- **新增 pref `bgFixed`**（缺省 `true` = 与 0.7.x 观感逐像素一致）。
+  `src/20-tokens.js` 的四个玻璃面生成点（`surfRuleTinted` / `surfRule` / markdown 表头 / 斑马纹）
+  统一改用 `var attach = (o.bgFixed === false) ? 'scroll' : 'fixed'`。
+- **设置面板**：新增一行「底图取景」，**只在侧栏通透度 > 0 时出现**（玻璃关时没有这些面）；
+  8 语 i18n 键 `panel.bg.fixedRow` / `panel.bg.fixedHint`（真源是 `i18n/*.json`，内联块由 `sync:i18n` 生成）。
+- **只换取景方式，不换图**：底图地址与 alpha 分档一字未动。
+
+**验证**：新增 `scripts/test-bg-fixed.mjs`（6 项断言，已接入 `npm test`）：
+缺省全是 fixed / `false` 全是 scroll / `true` 全是 fixed / 两态产物不同（防「开关空转」）/
+两态底图地址完全相同 / 玻璃关时不产生 attachment 规则。
+负向自证：把 `attach` 写死成 `'fixed'`，该用例立刻红两条（缺 `scroll`、两态相同）。
+
 ### 0q. 底图改走 blob 短地址：玻璃模式下不再把整张图写进样式表 19 次
 
 **起因**（审计 `docs/audit-2026-11-30.md` · P1-2 / 附录 A.4）：玻璃模式下每个「面」都要自铺一张与视口对齐的底图——

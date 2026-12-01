@@ -1172,6 +1172,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': '悬停卡里的完成色',
         'tok.json-tree-string': 'JSON 树的字符串',
         'panel.bg.glassRow': '侧栏通透度',
+        'panel.bg.fixedRow': '底图取景',
+        'panel.bg.fixedHint': '「对齐视口」= 纹路跨面连续、无接缝；「随内容滚动」= 面之间会错位，但滚动时省下每个面的重新光栅化（实测帧成本约 -21%~-48%）',
         'panel.bg.glassAria': '侧栏通透度',
         'panel.bg.glassHint': '0% = 侧栏实色；100% = 底图允许的最透，下限按侧栏那块图的亮度自动算，保证文字不糊；图宽需 ≥1.5× 窗口，否则整窗铺开会被放大发糊',
         'panel.auto.title': '自动更换主题',
@@ -1690,6 +1692,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'Hover card · done',
         'tok.json-tree-string': 'JSON tree · string',
         'panel.bg.glassRow': 'Sidebar glass',
+        'panel.bg.fixedRow': 'Background framing',
+        'panel.bg.fixedHint': '"Align to viewport" = the pattern runs continuously across surfaces with no seams; "Scroll with content" = surfaces drift out of alignment with each other, but scrolling skips re-rasterizing each surface (measured: about 21%–48% less frame cost)',
         'panel.bg.glassAria': 'Sidebar glass transparency',
         'panel.bg.glassHint': '0% = solid sidebar; 100% = as clear as the background allows — the floor is solved from the brightness under the sidebar so text stays readable; the image should be at least 1.5× the window width, otherwise covering the window upscales it and it goes soft',
         'panel.auto.title': 'Auto theme by time',
@@ -2208,6 +2212,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'Hover-Karte: erledigt',
         'tok.json-tree-string': 'JSON-Baum: Zeichenkette',
         'panel.bg.glassRow': 'Seitenleisten-Transparenz',
+        'panel.bg.fixedRow': 'Hintergrund-Ausrichtung',
+        'panel.bg.fixedHint': '"Am Viewport ausrichten" = Muster läuft durchgängig über Flächen, keine Nähte; "Mit Inhalt scrollen" = Flächen verschieben sich gegeneinander, das Scrollen spart aber die Neu-Rasterisierung jeder Fläche (gemessen: rund 21 %–48 % weniger Frame-Kosten)',
         'panel.bg.glassAria': 'Seitenleisten-Transparenz',
         'panel.bg.glassHint': '0 % = deckende Leiste; 100 % = so durchsichtig wie der Hintergrund erlaubt; die Untergrenze wird aus der Helligkeit unter der Leiste berechnet, damit Text lesbar bleibt; das Bild sollte mindestens 1,5× so breit wie das Fenster sein, sonst wird es hochskaliert und unscharf',
         'panel.auto.title': 'Thema nach Tageszeit',
@@ -2726,6 +2732,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'tarjeta al pasar: hecho',
         'tok.json-tree-string': 'cadena del árbol JSON',
         'panel.bg.glassRow': 'Transparencia de la barra lateral',
+        'panel.bg.fixedRow': 'Encuadre del fondo',
+        'panel.bg.fixedHint': '"Alinear a la ventana" = el patrón continúa entre las superficies sin costuras; "Desplazar con el contenido" = las superficies se desalinean entre sí, pero el desplazamiento evita rasterizar cada superficie (medido: ~21 %–48 % menos coste por fotograma)',
         'panel.bg.glassAria': 'Transparencia de la barra lateral',
         'panel.bg.glassHint': '0% = barra sólida; 100% = lo más transparente que permita el fondo; el límite se calcula con el brillo bajo la barra para que el texto siga legible; la imagen debe medir al menos 1,5× el ancho de la ventana, o al cubrirla se ampliará y se verá borrosa',
         'panel.auto.title': 'Tema según la hora',
@@ -3244,6 +3252,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'carte au survol : terminé',
         'tok.json-tree-string': 'chaîne de l\'arbre JSON',
         'panel.bg.glassRow': 'Transparence de la barre latérale',
+        'panel.bg.fixedRow': 'Cadrage du fond',
+        'panel.bg.fixedHint': '"Aligner sur la fenêtre" = le motif continue d\'une surface à l\'autre, sans raccord ; "Défiler avec le contenu" = les surfaces se désalignent, mais le défilement évite de rastériser chacune d\'elles (mesuré : environ 21 % à 48 % de coût par image en moins)',
         'panel.bg.glassAria': 'Transparence de la barre latérale',
         'panel.bg.glassHint': '0 % = barre opaque ; 100 % = le plus transparent que le fond autorise ; la limite est calculée d’après la luminosité sous la barre pour garder le texte lisible ; l’image doit faire au moins 1,5× la largeur de la fenêtre, sinon elle sera agrandie et floue',
         'panel.auto.title': 'Thème selon l\'heure',
@@ -3762,6 +3772,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'ホバーカード内の完了色',
         'tok.json-tree-string': 'JSON ツリーの文字列',
         'panel.bg.glassRow': 'サイドバーの透明度',
+        'panel.bg.fixedRow': '背景の扱い',
+        'panel.bg.fixedHint': '「ビューポートに合わせる」＝模様が面をまたいで途切れず 이어집니다。「内容と一緒にスクロール」＝面どうしの位置がずれますが、スクロール時の再ラスタライズが省けます（実測でフレームコストが約 21 %〜48 % 減）',
         'panel.bg.glassAria': 'サイドバーの透明度',
         'panel.bg.glassHint': '0% = 不透明。100% = 背景が許す最大の透明度（サイドバー部分の明るさから下限を自動計算し、文字が読める範囲に収めます）。画像の幅はウィンドウ幅の 1.5 倍以上が必要（それ未満だと拡大されてぼやけます）',
         'panel.auto.title': '時間帯でテーマを切り替え',
@@ -4280,6 +4292,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'cartão ao passar: concluído',
         'tok.json-tree-string': 'cadeia da árvore JSON',
         'panel.bg.glassRow': 'Transparência da barra lateral',
+        'panel.bg.fixedRow': 'Enquadramento do fundo',
+        'panel.bg.fixedHint': '"Alinhar à janela" = o padrão atravessa as superfícies sem emendas; "Rolar com o conteúdo" = as superfícies se desalinham entre si, mas a rolagem dispensa rasterizar cada uma (medido: ~21%–48% menos custo por quadro)',
         'panel.bg.glassAria': 'Transparência da barra lateral',
         'panel.bg.glassHint': '0% = barra sólida; 100% = o mais transparente que o fundo permitir; o limite é calculado pela luminosidade sob a barra para manter o texto legível; a imagem deve ter pelo menos 1,5× a largura da janela, senão será ampliada e ficará desfocada',
         'panel.auto.title': 'Tema conforme a hora',
@@ -4798,6 +4812,8 @@ window.__ModuleLoader__.load({
         'tok.hovercard-state-done': 'карточка: готово',
         'tok.json-tree-string': 'дерево JSON: строка',
         'panel.bg.glassRow': 'Прозрачность боковой панели',
+        'panel.bg.fixedRow': 'Кадрирование фона',
+        'panel.bg.fixedHint': '«По окну» — узор идёт непрерывно по всем поверхностям, без стыков; «Вместе с содержимым» — поверхности смещаются друг относительно друга, зато при прокрутке не приходится перерисовывать каждую (измерено: примерно на 21 %–48 % меньше стоимости кадра)',
         'panel.bg.glassAria': 'Прозрачность боковой панели',
         'panel.bg.glassHint': '0 % = панель непрозрачна; 100 % = максимальная прозрачность, которую допускает фон; нижняя граница считается по яркости под панелью, чтобы текст оставался читаемым; ширина изображения должна быть не меньше 1,5× ширины окна, иначе оно растянется и станет размытым',
         'panel.auto.title': 'Тема по времени суток',
@@ -5356,7 +5372,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
-        bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
+        bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, bgFixed: true, sharp: false,
         a11yHit: false, mdDensity: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
@@ -5410,6 +5426,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           bgStyle: p.bgStyle === 'full' ? 'full' : 'fade',
           bgOpacity: typeof p.bgOpacity === 'number' && p.bgOpacity >= 0 && p.bgOpacity <= 100 ? p.bgOpacity : 85,
           sidebarGlass: typeof p.sidebarGlass === 'number' && p.sidebarGlass >= 0 && p.sidebarGlass <= 100 ? p.sidebarGlass : 0,
+          // 玻璃面的取景方式：fixed = 与视口对齐（跨面纹路连续、无接缝），
+          // scroll = 随元素滚（面之间会错位，但省掉每个面的独立光栅化任务）。
+          // 实测代价见 docs/audit-2026-11-30.md · A.6（真客户端 RasterTask +21%~48%）。
+          // 默认 fixed —— 保持 0.7.x 的既有观感；关掉它只是省性能，接缝要靠眼睛裁决。
+          bgFixed: p.bgFixed !== false,
           // 底图与品牌图都是**用户可控的字符串**，会被拼进注入的样式表。
           // 与 brandImage 同口径校验（data:image/ 前缀）：前者能提前闭合 url(") 并注入任意 CSS。
           bgImage: typeof p.bgImage === 'string' && p.bgImage.indexOf('data:image/') === 0 ? p.bgImage : '',
@@ -9628,6 +9649,12 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + smallAlpha + ') !important;'
     : '';
   // 玻璃面生成器：底色（半透明）叠在与视口对齐的固定图上，attachment:fixed 让每块面与整窗图同取景。
+  //
+  // 「与视口对齐」这一句是可切的（2026-12-01）：`fixed` 的代价是**每个带图的面一个独立光栅化任务**
+  // ——真客户端实测玻璃开(固定)比改用 scroll 多 21%~48% 的 RasterTask（CDP Tracing，
+  // 见 docs/audit-2026-11-30.md · A.6）。但 fixed 也是「跨面纹路连续、不接缝」的唯一做法。
+  // 两者只能靠眼睛裁决，所以做成一个开关（pref.bgFixed），默认 fixed = 保持现状。
+  var attach = (o.bgFixed === false) ? 'scroll' : 'fixed';
   // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
   // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
   // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
@@ -9652,7 +9679,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
       + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-attachment:fixed,fixed,fixed !important;background-size:cover,cover,cover !important;'
+      + 'background-attachment:' + attach + ',' + attach + ',' + attach + ' !important;background-size:cover,cover,cover !important;'
       + 'background-position:50% 50%,50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
   };
   var surfRule = function (sel, alpha) {
@@ -9660,7 +9687,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
     var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+      + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
       + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}';
   };
   var surfacesCss = (layer1Rgb && layer2Rgb)
@@ -9718,11 +9745,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 并给一个更低的下限 alpha（条纹要能看见，又不能盖住底图）。
       + ZR_MDC + ' thead th{background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + thAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
-        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
         + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       + ZR_MDC + ' tbody tr:nth-child(even){background-color:transparent !important;'
         + 'background-image:linear-gradient(' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + ',' + 'rgba(' + layer1Rgb.join(',') + ',' + zebraAlpha + ')' + '),url("' + cssUrl(bgUrl) + '") !important;'
-        + 'background-attachment:fixed,fixed !important;background-size:cover,cover !important;'
+        + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
         + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}'
       // 「新会话」按钮（`*_newSession`）也不读令牌，实测固定 rgb(36,27,24)。这里不用纯 rgba——
       // 它下面只有侧栏 27% 的图，再用 0.65 一乘只剩 ~9%，肉眼看不出，所以同样走 surfRule 自铺底图。
@@ -10364,7 +10391,7 @@ function applyTokens(theme, prefIn) {
         try {
           isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
         } catch (e) { isEmptyState = false; }
-        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
+        const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor, bgFixed: pref.bgFixed });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
         try {
           const cc0 = document.querySelector('[class*="_centerCol"]');
@@ -13184,6 +13211,22 @@ function applyTokens(theme, prefIn) {
                 // 暗山能差一倍）。所以这里只解释语义，具体下限由 zrSolveGlassFloor 现算。
                 h('span', { className: 'zp-hint' }, t('panel.bg.glassHint'))
               ),
+              // 底图取景（fixed / scroll）：玻璃模式下每个面都自铺一张图，
+              // fixed 让纹路跨面连续（无接缝），scroll 则省掉滚动时每个面的重新光栅化
+              // （真客户端实测 RasterTask +21%~48%，见 docs/audit-2026-11-30.md · A.6）。
+              // 两者只能靠眼睛裁决，所以做成开关：默认 fixed = 保持既有观感。
+              // 只在玻璃真的开着时出现（玻璃 0 时根本没有这些面）。
+              (Number(pref.sidebarGlass) || 0) <= 0 ? null
+                : h(Row, { label: t('panel.bg.fixedRow'), off: pref.pureColor === true },
+                  h('label', { className: 'zp-chk' },
+                    h('input', {
+                      type: 'checkbox', checked: pref.bgFixed !== false,
+                      onChange: function (ev) { set({ bgFixed: Boolean(ev.target.checked) }); },
+                    }),
+                    t('panel.bg.fixedRow')
+                  ),
+                  h('span', { className: 'zp-hint' }, t('panel.bg.fixedHint'))
+                ),
               h(Row, { label: t('panel.bg.showRow') },
                 h('label', { className: 'zp-chk' },
                   h('input', {

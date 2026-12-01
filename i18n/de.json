@@ -484,6 +484,8 @@
   "tok.hovercard-state-done": "Hover-Karte: erledigt",
   "tok.json-tree-string": "JSON-Baum: Zeichenkette",
   "panel.bg.glassRow": "Seitenleisten-Transparenz",
+  "panel.bg.fixedRow": "Hintergrund-Ausrichtung",
+  "panel.bg.fixedHint": "\"Am Viewport ausrichten\" = Muster läuft durchgängig über Flächen, keine Nähte; \"Mit Inhalt scrollen\" = Flächen verschieben sich gegeneinander, das Scrollen spart aber die Neu-Rasterisierung jeder Fläche (gemessen: rund 21 %–48 % weniger Frame-Kosten)",
   "panel.bg.glassAria": "Seitenleisten-Transparenz",
   "panel.bg.glassHint": "0 % = deckende Leiste; 100 % = so durchsichtig wie der Hintergrund erlaubt; die Untergrenze wird aus der Helligkeit unter der Leiste berechnet, damit Text lesbar bleibt; das Bild sollte mindestens 1,5× so breit wie das Fenster sein, sonst wird es hochskaliert und unscharf",
   "panel.auto.title": "Thema nach Tageszeit",
