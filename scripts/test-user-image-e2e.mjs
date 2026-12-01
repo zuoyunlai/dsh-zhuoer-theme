@@ -26,6 +26,21 @@ const ok = (name, cond, extra) => {
   console.error('  FAIL ' + name + (extra !== undefined ? ' —— ' + extra : ''))
 }
 
+// ---- 真实数据目录的基线：这一轮跑完必须**逐字节没变** ----
+// 这条守卫原先写的是「真实目录里没有 user-images.json」—— 用户真机上传过底图之后它必然存在，
+// 于是守卫变成**假红**（2026-12-01 撞上：真机上真有 user-images.json 了）。
+// 改成快照比对：不假设用户没传过图，只断言「这一轮测试没碰它」。
+const realDir = join(process.env.USERPROFILE || '', '.dsh', 'profiles', 'desktop', 'dsh-zhuoer-theme')
+const realSnapshot = () => {
+  const out = {}
+  for (const f of ['user-images.json', 'user-image.log', 'pref.json']) {
+    try { out[f] = readFileSync(join(realDir, f), 'utf8') } catch (e) { out[f] = null }
+  }
+  try { out.__files = readdirSync(join(realDir, 'user-images')).sort().join(',') } catch (e) { out.__files = null }
+  return JSON.stringify(out)
+}
+const realBefore = realSnapshot()
+
 // ---- 临时「profile 目录」：宿主给的 profileContext.dir 指这里 ----
 const profileDir = join(process.env.TEMP || '/tmp', 'zr-a2-e2e-' + Date.now())
 mkdirSync(profileDir, { recursive: true })
@@ -145,11 +160,15 @@ const b64 = img.toString('base64')
   ok('DELETE 后映射表清空', !map.images || Object.keys(map.images).length === 0)
 }
 
-// ---- 8) 真实 ~/.dsh 没被碰 ----
+// ---- 8) 真实 ~/.dsh 没被碰（快照比对，不假设用户没传过图）----
 {
-  const realDir = join(process.env.USERPROFILE || '', '.dsh', 'profiles', 'desktop', 'dsh-zhuoer-theme')
-  const leaked = existsSync(join(realDir, 'user-images.json'))
-  ok('真实数据目录没有被写（无 user-images.json）', !leaked, realDir)
+  ok('真实数据目录这一轮没被改动（快照逐字节相同）', realSnapshot() === realBefore, realDir)
+  let leaked = false
+  try {
+    const m = JSON.parse(readFileSync(join(realDir, 'user-images.json'), 'utf8'))
+    leaked = !!(m.images && (m.images.img_testkey001 || m.images.img_otherkey002))
+  } catch (e) { leaked = false }
+  ok('测试用的 key 没写进真实映射表', !leaked, realDir)
 }
 
 http.close()

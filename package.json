@@ -146,10 +146,11 @@
         "GET /dsh-zhuoer-theme/api/texture（同源端点，回传对话里生成的底纹图片字节，文件名限 16 位十六进制 + 白名单扩展名）",
         "GET /dsh-zhuoer-theme/api/last-theme（同源端点，读取上次生效的配色，供进程外读取方使用）",
         "GET /dsh-zhuoer-theme/api/pref（同源端点，读取/写入主题偏好镜像，供换实例时接上；只存偏好，不存图片字节）",
+        "GET|POST|DELETE /dsh-zhuoer-theme/api/user-image（同源端点，用户上传底图的本机副本：按 key 取回 / 写入 / 全清；只写本机 <profile 数据目录>/user-images/，不出网）",
         "GET /dsh-zhuoer-theme/api/boot-colors（同源端点，客户端回传首屏实际生效的配色）",
         "POST /dsh-zhuoer-theme/api/gen-theme（同源端点，调用宿主已配置的模型生成主题 JSON）"
       ],
-      "retention": "诊断日志写 <profile 数据目录>/client-report.log（超 2 MiB 轮转为 .1，最多两份）；探针默认关闭，localStorage 设 dsh-zhuoer-theme:debug=1 才采集；主题偏好存在浏览器 localStorage，并在宿主数据目录留一份镜像 <profile 数据目录>/pref.json（profile 数据目录 = $DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/，全局安装时为 $DSH_HOME/dsh-zhuoer-theme/）；**底图字节只存在浏览器 IndexedDB，不随偏好镜像同步**；上次生效的配色写 last-theme.json，首屏配色写 boot-colors.json，工具生成的底纹写 textures/；不上传任何数据"
+      "retention": "诊断日志写 <profile 数据目录>/client-report.log（超 2 MiB 轮转为 .1，最多两份）；探针默认关闭，localStorage 设 dsh-zhuoer-theme:debug=1 才采集；主题偏好存在浏览器 localStorage，并在宿主数据目录留一份镜像 <profile 数据目录>/pref.json（profile 数据目录 = $DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/，全局安装时为 $DSH_HOME/dsh-zhuoer-theme/）；**底图字节存在浏览器 IndexedDB，并在宿主数据目录留一份本机副本 <profile 数据目录>/user-images/（key→文件名映射写 user-images.json，请求留痕写 user-image.log，超 128 KiB 轮转一次）**；上次生效的配色写 last-theme.json，首屏配色写 boot-colors.json，工具生成的底纹写 textures/；不上传任何数据"
     }
   },
   "engines": {

@@ -281,6 +281,26 @@ function writeUserImagesMap(images) {
   return writeJsonAtomic(USER_IMAGES_MAP, { images: images, at: new Date().toISOString() });
 }
 
+// 上传通路的落地日志（2026-12-01 真机排查）：只记「谁打了这条路由、结果如何」。
+// 为什么必须要有：真机上「上传没落盘」有两种完全不同的原因 ——
+//   ① 客户端根本没发（页面跑的是缓存里的旧 bundle）；
+//   ② 发了但被拒（403 / 413 / 坏 body）。
+// 这两种在磁盘上留下的痕迹**一模一样**（什么都没有），只能靠服务端留痕区分。
+// 不记录字节、不记录除 key 之外的内容；超过 128 KiB 轮转为 .1，最多两份。
+const USER_IMAGE_LOG = 'user-image.log';
+function logUserImage(line) {
+  try {
+    const f = path.join(dir(), USER_IMAGE_LOG);
+    try {
+      if (fs.statSync(f).size > 128 * 1024) {
+        try { fs.unlinkSync(f + '.1'); } catch (e) { /* 还没有旧档 */ }
+        fs.renameSync(f, f + '.1');
+      }
+    } catch (e) { /* 日志还不存在 */ }
+    fs.appendFileSync(f, new Date().toISOString() + ' ' + line + '\n', 'utf8');
+  } catch (e) { /* 诊断失败不影响上传 */ }
+}
+
 /** 清掉用户上传的所有底图（A2 的「可独立清理」）。返回删掉了几张。 */
 export function zrClearUserImages() {
   const images = readUserImagesMap();
@@ -639,14 +659,23 @@ export function apply(ctx, config) {
           kind: 'exact',
           path: '/dsh-zhuoer-theme/api/user-image',
           handler: (req, res) => {
-            if (!isOwnClient(req)) return rejectForeign(res);
             const method = String(req.method || 'GET').toUpperCase();
+            const h0 = (req && req.headers) || {};
+            const own = isOwnClient(req);
+            // 先留痕再判定：404/403 与「根本没请求」在磁盘上是同一个现象。
+            logUserImage('REQ ' + method
+              + ' own=' + (own ? 1 : 0)
+              + ' hdr=' + (String(h0['x-zhuoer-client'] || '') === '1' ? 1 : 0)
+              + ' origin=' + String(h0.origin || '-').slice(0, 80)
+              + ' referer=' + String(h0.referer || '-').slice(0, 80));
+            if (!own) { logUserImage('REJECT 403 forbidden'); return rejectForeign(res); }
             const u = new URL(req.url || '/', 'http://localhost');
 
             // DELETE：清掉全部用户底图（映射表 + 文件）
             if (method === 'DELETE') {
               try {
                 const removed = zrClearUserImages();
+                logUserImage('DELETE 200 removed=' + removed);
                 res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
                 res.end(JSON.stringify({ ok: true, removed: removed }));
               } catch (e) {
@@ -659,9 +688,9 @@ export function apply(ctx, config) {
             if (method === 'GET') {
               try {
                 const key = String(u.searchParams.get('key') || '');
-                if (!USER_IMAGE_KEY_RE.test(key)) { res.writeHead(400); res.end(); return; }
+                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('GET 400 bad-key'); res.writeHead(400); res.end(); return; }
                 const entry = readUserImagesMap()[key];
-                if (!entry || !USER_IMAGE_FILE_RE.test(String(entry.file || ''))) { res.writeHead(404); res.end(); return; }
+                if (!entry || !USER_IMAGE_FILE_RE.test(String(entry.file || ''))) { logUserImage('GET 404 miss key=' + key); res.writeHead(404); res.end(); return; }
                 const buf = fs.readFileSync(path.join(userImagesDir(), entry.file));
                 const mime = entry.file.endsWith('.png') ? 'image/png'
                   : entry.file.endsWith('.webp') ? 'image/webp'
@@ -672,6 +701,7 @@ export function apply(ctx, config) {
                   'x-content-type-options': 'nosniff',
                   'cache-control': 'no-store',
                 });
+                logUserImage('GET 200 hit key=' + key + ' file=' + entry.file + ' bytes=' + buf.length);
                 res.end(buf);
               } catch (e) {
                 try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ }
@@ -686,14 +716,15 @@ export function apply(ctx, config) {
             req.on('end', () => {
               try {
                 const got = collector.result();
-                if (got.truncated) { res.writeHead(413); res.end('{"error":"too-big"}'); return; }
+                if (got.truncated) { logUserImage('POST 413 truncated'); res.writeHead(413); res.end('{"error":"too-big"}'); return; }
                 const parsed = JSON.parse(got.body);
                 const key = String(parsed.key || '');
                 const b64 = String(parsed.data || '');
-                if (!USER_IMAGE_KEY_RE.test(key)) { res.writeHead(400); res.end('{"error":"bad-key"}'); return; }
-                if (!b64) { res.writeHead(400); res.end('{"error":"no-data"}'); return; }
+                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('POST 400 bad-key key=' + key.slice(0, 40)); res.writeHead(400); res.end('{"error":"bad-key"}'); return; }
+                if (!b64) { logUserImage('POST 400 no-data key=' + key); res.writeHead(400); res.end('{"error":"no-data"}'); return; }
                 const buf = Buffer.from(b64, 'base64');
                 if (!buf.length || buf.length > USER_IMAGE_MAX_BYTES) {
+                  logUserImage('POST 413 bytes=' + buf.length + ' key=' + key);
                   res.writeHead(413); res.end('{"error":"too-big"}'); return;
                 }
                 // 文件名按**内容指纹**命名：同一张图重复上传不会产生第二份，
@@ -708,9 +739,11 @@ export function apply(ctx, config) {
                 const images = readUserImagesMap();
                 images[key] = { file: file, bytes: buf.length, mime: parsed.mime || ('image/' + ext), at: new Date().toISOString() };
                 writeUserImagesMap(images);
+                logUserImage('POST 200 key=' + key + ' file=' + file + ' bytes=' + buf.length + ' mime=' + String(parsed.mime || ('image/' + ext)));
                 res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
                 res.end(JSON.stringify({ ok: true, key: key, file: file, bytes: buf.length }));
               } catch (e) {
+                logUserImage('POST 400 bad-body ' + String((e && e.message) || e).slice(0, 80));
                 try { res.writeHead(400); res.end('{"error":"bad-body"}'); } catch (e2) { /* ignore */ }
               }
             });
