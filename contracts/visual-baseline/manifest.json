@@ -14,7 +14,7 @@
       "file": "card-light.png",
       "w": 134,
       "h": 100,
-      "sha256": "aca0d6f0fc2c7fab0336892610dab45669ba2d439742fb2fbae262c44d3d23c0"
+      "sha256": "5584cd53198e8d2649eafde609addf063d202a1eeaf08b61591d2f67f5b1ba82"
     },
     {
       "file": "dialog-dark.png",
@@ -32,13 +32,13 @@
       "file": "editor-dark.png",
       "w": 392,
       "h": 771,
-      "sha256": "409fa6fbbaeefe33821637104a50ae833e6cde845ed21783e4657710c3e80b52"
+      "sha256": "d1f47f0a983de2a3ef4dea079902fbf2d6c52fce11fe7097211594b859b5fdcd"
     },
     {
       "file": "editor-light.png",
       "w": 392,
       "h": 771,
-      "sha256": "fe654bdb6ff96b24770e802ba3ea440a51fc7bc2a593c41e64427c6359abd7eb"
+      "sha256": "92c20828e1e0679492cfb980f47d8196bd8e64b3550df1f7358258a6795c0adb"
     },
     {
       "file": "settings-dark.png",
@@ -50,13 +50,13 @@
       "file": "settings-light.png",
       "w": 559,
       "h": 693,
-      "sha256": "6e8dc65099770bd25087924f32a924a5c3ad9820fc8df2168cb05b1b7587d038"
+      "sha256": "16d2a15833d607c30bd6bbac5dbbb1de2953e3b50a5e3dc94b6f0c5c45d7c1fa"
     },
     {
       "file": "settings-narrow.png",
       "w": 323,
       "h": 666,
-      "sha256": "cc7dff6a106eb24680d57f160ce9bfc553d392efb4c537dde86c61599a33a19b",
+      "sha256": "de6d43e1f77ff648ac55762303eafbc9b09c955f996e8ca7e795be30c98eeb37",
       "viewport": "360x780"
     }
   ]
