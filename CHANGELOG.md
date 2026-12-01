@@ -2,7 +2,26 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
-## 0.7.9（**待发版**，2026-11-30）· 关系档位（层次分离 / 遮罩浓度）+ 幕布跟随的两处缺陷
+## 0.7.9（2026-12-01）· 关系档位 + 底图链路收口（A2 / 回补 / 换 origin）+ 审计收口
+
+**这批里有什么**（按主题归并；每条在小节标题里都有「为什么」）：
+
+- **关系档位**（0）：`surfaceSep` 层次分离 / `veilStrength` 遮罩浓度两个倍率，1× 与改动前逐字节相同；0c 把宿主死 token 从覆盖率缺口里剔除。
+- **幕布与底纹观感**（0b / 0e / 0f / 0g / 0h）：浅色幕布被压成近黑、底纹归一化上限跟着设备像素走（4K 不再被拉 1.2×）、底图默认居中、编辑器加「素材类型」、侧栏磨砂 5px → 3px。
+- **安全与门禁**（0j / 0k / 0l / 0m / 0t）：字体族名白名单堵掉唯一一条真实 CSS 注入面；`!important` 棘轮剥注释后重定基线；README 硬限制③ 改写并新增「宿主本体 filter」负向门；README 六处数字对齐并纳进 `verify:claims`。
+- **底图性能**（0n / 0s）：上传端降采样到 2560 边 + WebP 0.92；运行期改走 `blob:` 短地址，玻璃模式下注入 CSS 从 76 MiB 降到 63 KiB。
+- **底图链路（本批主线）**（0u / 0v / 0v-2）：底图丢失时不再露白、给 8 语提示；**A2** 把上传的底图额外写一份到宿主 `user-images/`，换 origin 不再丢图；换 origin 时偏好镜像被默认值冲掉的 P1 一并修掉（全新 origin 直接采纳镜像 + 首拉闸门）。
+- **审计收口**（0v-3）：`importantDecls` 纵深断言、注入 CSS 体积上限、审计文档 10 处节号指向修正、P3-2 清理 9.57 MB。
+- **真机裁决**（0p / 0w）：`background-attachment: fixed` 的光栅化代价实测后**保留 fixed**，那个开关做了又撤 —— 记录在案，避免下次重开。
+
+**发版前按清单重采了基线**（本批改了面板视觉：关系档位两个滑块、素材类型控件、侧栏磨砂 5→3px）：
+9 张视觉基线（`contracts/visual-baseline`，其中 5 张真有像素差异：settings-light 1.83%、editor-light 4.38%、
+editor-dark 13.06%、card-light 2.25%、settings-narrow 0.22%，另 4 张 0.000%）、两张 docs 面板图
+（`docs/images/panel-*.png`）、面板 CSS 快照（`contracts/css-snapshot`：68,486 / 68,491 → **71,806 / 71,806 B**）。
+采集口径：一次性 profile `zr-verify`（`dev-sync --apply` 推本仓构建）+ 真实宿主，`<style>` 里匹配
+`/.zp-|dsh-wordmark-badge-clip|--zr-/` 的文本 + `document.adoptedStyleSheets` 的 `cssText`，按 DOM 序用 `\n` 拼接。
+**口径变化一处**：这次的快照多出 2,070 B 的 `.zp-pk-mask{…}`（取色浮层样式，`<style id="…-tokens-pick">`）——
+旧基线（0.6.44）采集时它还没进 DOM；按「所有匹配的 style + adopted，按 DOM 序」这条口径，它本来就该在内。
 
 ### 0. 为什么加档位，而不是第 9 组锚点
 
