@@ -9306,10 +9306,27 @@ function findZrExtraSheet() {
     }
 
     // 带 !important 的变量声明串。写在 html,body 上压过宿主同名定义（DSH 在 body 上也有一份）。
+    // 纵深防御（审计 2026-11-30 · P1-1 修法第 3 条）：token 是拼进 <style> **文本**的，
+    // 值里只要能闭合声明的结构字符，就能提前闭合规则块、凭空生成一条新规则。
+    // 上游对颜色、键名、字体族名都有白名单，这里再兜最后一道：
+    // 键名不合规、或值里带左/右花括号与分号的声明一律**丢弃**（不是抛）——
+    // 一个坏 token 不该让整份主题失效，但开发期必须看得见（console.warn 一次）。
+    // 结构字符一律写成转义形式：本仓多个门按花括号计数从 client.js 抠函数原文。
     function importantDecls(tokens) {
-      return Object.keys(tokens).map(function (k) {
-        return k + ':' + tokens[k] + ' !important;';
-      }).join('');
+      const dropped = [];
+      const decls = [];
+      Object.keys(tokens || {}).forEach(function (k) {
+        const v = tokens[k];
+        const s = typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : '');
+        if (!s || !/^--[A-Za-z0-9-]+$/.test(k) || /[\x7b\x7d\x3b]/.test(s)) { dropped.push(k); return; }
+        decls.push(k + ':' + s + ' !important;');
+      });
+      if (dropped.length) {
+        // 诊断用英文：只出现在 DevTools 里，没有本地化需求，而中文文案会撞 i18n 棘轮门
+        // （界面文案才该进 I18N；同一约定见 22-editor.js 的上传失败告警）。
+        try { console.warn('[zhuoer-theme] dropped ' + dropped.length + ' declaration(s) with structural chars: ' + dropped.slice(0, 5).join(',')); } catch (e) { /* ignore */ }
+      }
+      return decls.join('');
     }
 
     // —— 纯 CSS 构造器（0.6.8 从 applyTokens 抽出）——

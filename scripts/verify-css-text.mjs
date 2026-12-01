@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * 注入 CSS 文本门（2026-11-29，评审 M5 / 真机 N3+N5）。
  *
@@ -278,6 +278,12 @@ function main() {
 
   // 每个 fixture 跑一遍真实 applyTokens，抓出注入的 CSS
   const captured = {}
+  // 文本体积上限（审计 2026-11-30 · P1-2 验证命令里的那条）：底图以短地址进 CSS 之后，
+  // 这份文本不该再随图片字节膨胀。基线逐字节比对守的是「变了」，这条守的是「量级对了」——
+  // 万一哪天退回把 data URL 拼进每条规则（当年 3 MiB 照片 → 约 76 MiB 文本），
+  // 基线要比对的是「新写一份」，而这条会当场红。
+  const CSS_TEXT_MAX = 2 * 1024 * 1024
+  const oversize = []
   for (const [name, pref] of Object.entries(ZR_CSS_FIXTURES)) {
     let css
     try {
@@ -287,6 +293,7 @@ function main() {
       process.exit(1)
     }
     if (!css.length) { console.error('FAIL  fixture ' + name + ' 的注入 CSS 是空的'); process.exit(1) }
+    if (css.length > CSS_TEXT_MAX) oversize.push(name + '=' + css.length + ' B')
     // 自毁模式：故意改坏 1 个字节，证明这道门会红
     if (has('--mutate')) {
       const at = Math.floor(css.length / 2)
@@ -294,6 +301,10 @@ function main() {
       console.log('MUTATE  fixture ' + name + ' 故意改坏第 ' + at + ' 个字节')
     }
     captured[name] = css
+  }
+  if (oversize.length) {
+    console.error('FAIL  注入 CSS 文本超过上限 ' + CSS_TEXT_MAX + ' B：' + oversize.join(', '))
+    process.exit(1)
   }
 
   if (has('--update')) {
