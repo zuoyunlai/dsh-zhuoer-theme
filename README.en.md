@@ -9,7 +9,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.9**, MIT.
+- Current version **0.7.10**, MIT.
 
 ## At a glance
 
@@ -173,7 +173,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (18 entries today: 0.7.9 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (19 entries today: 0.7.10 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 
