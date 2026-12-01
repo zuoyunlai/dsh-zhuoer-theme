@@ -89,6 +89,112 @@
       return (typeof url === 'string' && zrBgMimes.get(url)) || '';
     }
 
+    // ---------- 用户底图的服务端副本（A2，2026-12-01）----------
+    //
+    // 为什么要有：底图字节原先**只**存在浏览器的 IndexedDB 里，而 pref（含 key 引用）
+    // 存在 localStorage + 服务端镜像 ⇒ 换 origin（web profile 换端口 / 换浏览器 /
+    // 清站点数据）就只剩 key、没了字节，主题变成「有引用没图」，而且**静默**。
+    // 服务端也存一份，这个分裂就没了（服务端目录 user-images/，可被「恢复默认设置」连同清掉）。
+    //
+    // 三条约束：
+    //   ① **不阻塞渲染**：上传失败只记一笔，主题照常按 IDB 里那份工作；
+    //   ② **不阻塞启动**：回补是异步的，取不到就维持「底图丢了」的提示（已由 P1-3 覆盖）；
+    //   ③ **不重复上传**：同一 key 已经在服务端（回补过）就不重复传。
+
+    /** 把一张图（data URL 或 Blob）传到服务端。返回 true/false，绝不抛。 */
+    function zrPushUserImage(key, dataUrlOrBlob) {
+      try {
+        if (!window.fetch) return Promise.resolve(false);
+        if (!key) return Promise.resolve(false);
+        return Promise.resolve().then(function () {
+          // 转成 base64（服务端按内容指纹命名）
+          return new Promise(function (resolve) {
+            if (typeof dataUrlOrBlob === 'string' && dataUrlOrBlob.indexOf('data:') === 0) {
+              const comma = dataUrlOrBlob.indexOf(',');
+              const mime = dataUrlOrBlob.slice(5, comma).split(';')[0] || 'image/png';
+              const b64 = comma >= 0 ? dataUrlOrBlob.slice(comma + 1) : '';
+              resolve({ mime: mime, data: b64 });
+              return;
+            }
+            if (typeof Blob !== 'undefined' && dataUrlOrBlob instanceof Blob) {
+              const reader = new FileReader();
+              reader.onload = function () {
+                const s = String(reader.result || '');
+                const comma = s.indexOf(',');
+                resolve({ mime: dataUrlOrBlob.type || 'image/png', data: comma >= 0 ? s.slice(comma + 1) : '' });
+              };
+              reader.onerror = function () { resolve(null); };
+              reader.readAsDataURL(dataUrlOrBlob);
+              return;
+            }
+            resolve(null);
+          });
+        }).then(function (payload) {
+          if (!payload || !payload.data) return false;
+          return window.fetch('/dsh-zhuoer-theme/api/user-image', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
+            body: JSON.stringify({ key: key, mime: payload.mime, data: payload.data }),
+          }).then(function (r) { return !!r && r.ok; }).catch(function () { return false; });
+        }).catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    }
+
+    /** 从服务端按 key 取回字节（回补用）。返回 data URL 或空串。 */
+    function zrFetchUserImage(key) {
+      try {
+        if (!window.fetch || !key) return Promise.resolve('');
+        return window.fetch('/dsh-zhuoer-theme/api/user-image?key=' + encodeURIComponent(key), {
+          headers: { 'x-zhuoer-client': '1' },
+          cache: 'no-store',
+        }).then(function (r) {
+          if (!r || !r.ok) return '';
+          return r.blob().then(function (b) {
+            if (!b || !b.size) return '';
+            return new Promise(function (resolve) {
+              const reader = new FileReader();
+              reader.onload = function () { resolve(String(reader.result || '')); };
+              reader.onerror = function () { resolve(''); };
+              reader.readAsDataURL(b);
+            });
+          });
+        }).catch(function () { return ''; });
+      } catch (e) { return Promise.resolve(''); }
+    }
+
+    /** 清掉服务端全部用户底图（「恢复默认设置」用）。 */
+    function zrDeleteUserImages() {
+      try {
+        if (!window.fetch) return Promise.resolve(false);
+        return window.fetch('/dsh-zhuoer-theme/api/user-image', {
+          method: 'DELETE',
+          headers: { 'x-zhuoer-client': '1' },
+          keepalive: true,
+        }).then(function (r) { return !!r && (r.ok || r.status === 204); })
+          .catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    }
+
+    /**
+     * 启动时回补：pref 里声明了底图、但 IDB 里没有 → 从服务端取回来存进 IDB。
+     * 取不到就维持「底图丢了」的提示（P1-3），不静默、不报错。
+     * @param {string[]} keys 需要回补的 key
+     * @returns {Promise<string[]>} 成功回补的 key
+     */
+    function zrRestoreUserImages(keys) {
+      const list = (keys || []).filter(function (k) { return typeof k === 'string' && k.indexOf('img_') === 0; });
+      if (!list.length) return Promise.resolve([]);
+      return Promise.all(list.map(function (k) {
+        return zrFetchUserImage(k).then(function (dataUrl) {
+          if (!dataUrl) return '';
+          return idbPut(k, dataUrl).then(function () {
+            try { zrBgCacheSet(k, dataUrl); } catch (e) { /* ignore */ }
+            return k;
+          }).catch(function () { return ''; });
+        }).catch(function () { return ''; });
+      })).then(function (rs) { return rs.filter(Boolean); });
+    }
+
     // ---------- 位图降采样 + 重编码（上传端）----------
     // 为什么要有：编辑器上传的底图原先**原样入库**（3 MiB 上限只拦文件大小，不缩放），
     // 于是 3 MiB 的照片进 IDB 还是 3 MiB；玻璃模式下这张图会被写进注入 CSS 约 19 份
@@ -259,6 +365,19 @@
         want.forEach(function (k) { const v = byKey.get(k); if (v) zrBgCacheSet(k, v, keep); });
         bgReady = true;
         emitChange();
+
+        // A2 回补：pref 声明了底图、但 IDB 里没有 → 从服务端取回来。
+        // 这就是「换 origin 后底图消失」的解药：字节不只在浏览器里了。
+        // 取不到就维持「底图丢了」的提示（P1-3），**不静默**。
+        try {
+          const missing = [];
+          keep.forEach(function (k) { if (!byKey.has(k)) missing.push(k); });
+          if (missing.length) {
+            zrRestoreUserImages(missing).then(function (restored) {
+              if (restored.length) { try { emitChange(); } catch (e) { /* ignore */ } }
+            });
+          }
+        } catch (e) { /* ignore */ }
       }).catch(function (e) {
         bgReady = true;
         try { console.warn('[zhuoer-theme] 底图索引库不可用，按无底图处理', (e && e.message) || e); } catch (e2) { /* ignore */ }
