@@ -722,7 +722,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': '删除',
         'panel.theme.importJson': '导入 JSON',
         'panel.bg.title': '背景底图',
-        'panel.bg.note': '只铺主栏，左栏与输入框保持主题实色',
+        'panel.bg.note': '主栏与左栏共用一张底图；左栏透出多少由「侧栏通透度」决定，输入框保持主题实色',
         'panel.bg.sourceRow': '来源',
         'panel.bg.sourceAria': '底图来源',
         'panel.bg.optNone': '无',
@@ -1175,7 +1175,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'JSON 树的字符串',
         'panel.bg.glassRow': '侧栏通透度',
         'panel.bg.glassAria': '侧栏通透度',
-        'panel.bg.glassHint': '0% = 侧栏实色；100% = 底图允许的最透，下限按侧栏那块图的亮度自动算，保证文字不糊；图宽需 ≥1.5× 窗口，否则整窗铺开会被放大发糊',
+        'panel.bg.glassHint': '0% = 侧栏实色；侧栏透出的底图量 = 可见度 × 本滑块，100% = 该图在侧栏区域允许的最透（纹理档与主栏同等），下限按侧栏那块图的亮度自动算，保证文字不糊；图宽需 ≥1.5× 窗口，否则整窗铺开会被放大发糊',
         'panel.auto.title': '自动更换主题',
         'panel.auto.note': '按时段换：开启后立刻应用当前时段，之后在时段边界切换。边界一到会用该时段的主题替换当前主题（手选的那套可在列表里再点回来）',
         'panel.auto.toggle': '开关',
@@ -1242,7 +1242,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Delete',
         'panel.theme.importJson': 'Import JSON',
         'panel.bg.title': 'Background image',
-        'panel.bg.note': 'Only the main column; sidebar and composer keep the theme solid color',
+        'panel.bg.note': 'One image shared by the main column and the sidebar (the sidebar share follows “Sidebar glass”); the composer keeps the theme solid color',
         'panel.bg.sourceRow': 'Source',
         'panel.bg.sourceAria': 'Background source',
         'panel.bg.optNone': 'None',
@@ -1695,7 +1695,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'JSON tree · string',
         'panel.bg.glassRow': 'Sidebar glass',
         'panel.bg.glassAria': 'Sidebar glass transparency',
-        'panel.bg.glassHint': '0% = solid sidebar; 100% = as clear as the background allows — the floor is solved from the brightness under the sidebar so text stays readable; the image should be at least 1.5× the window width, otherwise covering the window upscales it and it goes soft',
+        'panel.bg.glassHint': '0% = solid sidebar; the sidebar share of the image = visibility × this slider, 100% = the most this image allows under the sidebar (equal to the main column for line textures), solved from the brightness under the sidebar so text stays readable; the image should be at least 1.5× the window width, otherwise covering the window upscales it and it goes soft',
         'panel.auto.title': 'Auto theme by time',
         'panel.auto.note': 'Switches by time slot: enabling applies the current slot right away, then switches at each boundary. At a boundary the slot theme replaces whatever is active (your manual pick can be re-selected from the list)',
         'panel.auto.toggle': 'Enable',
@@ -1762,7 +1762,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Löschen',
         'panel.theme.importJson': 'JSON importieren',
         'panel.bg.title': 'Hintergrundbild',
-        'panel.bg.note': 'Nur die Hauptspalte; Seitenleiste und Eingabefeld behalten die Volltonfarbe des Themas',
+        'panel.bg.note': 'Ein Bild für Hauptspalte und Seitenleiste (der Anteil der Leiste folgt „Seitenleisten-Transparenz“); das Eingabefeld behält die Volltonfarbe des Themas',
         'panel.bg.sourceRow': 'Quelle',
         'panel.bg.sourceAria': 'Hintergrundquelle',
         'panel.bg.optNone': 'Keins',
@@ -2215,7 +2215,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'JSON-Baum: Zeichenkette',
         'panel.bg.glassRow': 'Seitenleisten-Transparenz',
         'panel.bg.glassAria': 'Seitenleisten-Transparenz',
-        'panel.bg.glassHint': '0 % = deckende Leiste; 100 % = so durchsichtig wie der Hintergrund erlaubt; die Untergrenze wird aus der Helligkeit unter der Leiste berechnet, damit Text lesbar bleibt; das Bild sollte mindestens 1,5× so breit wie das Fenster sein, sonst wird es hochskaliert und unscharf',
+        'panel.bg.glassHint': '0 % = deckende Leiste; der Bildanteil der Leiste = Sichtbarkeit × dieser Regler, 100 % = das Maximum, das dieses Bild unter der Leiste zulässt (bei Linien-Texturen gleich der Hauptspalte), die Untergrenze wird aus der Helligkeit unter der Leiste berechnet, damit Text lesbar bleibt; das Bild sollte mindestens 1,5× so breit wie das Fenster sein, sonst wird es hochskaliert und unscharf',
         'panel.auto.title': 'Thema nach Tageszeit',
         'panel.auto.note': 'Wechselt nach Zeitfenster: beim Einschalten gilt sofort das aktuelle Fenster, danach wird an jeder Grenze gewechselt. An der Grenze ersetzt das Fenster-Thema das aktive (die eigene Wahl lässt sich in der Liste erneut anklicken)',
         'panel.auto.toggle': 'Aktivieren',
@@ -2282,7 +2282,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Eliminar',
         'panel.theme.importJson': 'Importar JSON',
         'panel.bg.title': 'Imagen de fondo',
-        'panel.bg.note': 'Solo la columna principal; la barra lateral y el compositor mantienen el color sólido del tema',
+        'panel.bg.note': 'Una sola imagen para la columna principal y la barra lateral (la parte de la barra la marca «Transparencia de la barra lateral»); el compositor mantiene el color sólido del tema',
         'panel.bg.sourceRow': 'Origen',
         'panel.bg.sourceAria': 'Origen del fondo',
         'panel.bg.optNone': 'Ninguno',
@@ -2735,7 +2735,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'cadena del árbol JSON',
         'panel.bg.glassRow': 'Transparencia de la barra lateral',
         'panel.bg.glassAria': 'Transparencia de la barra lateral',
-        'panel.bg.glassHint': '0% = barra sólida; 100% = lo más transparente que permita el fondo; el límite se calcula con el brillo bajo la barra para que el texto siga legible; la imagen debe medir al menos 1,5× el ancho de la ventana, o al cubrirla se ampliará y se verá borrosa',
+        'panel.bg.glassHint': '0% = barra sólida; la parte de la imagen que se ve en la barra = visibilidad × este control, 100% = lo máximo que permite la imagen bajo la barra (igual a la columna principal en tramas de línea); el límite se calcula con el brillo bajo la barra para que el texto siga legible; la imagen debe medir al menos 1,5× el ancho de la ventana, o al cubrirla se ampliará y se verá borrosa',
         'panel.auto.title': 'Tema según la hora',
         'panel.auto.note': 'Cambia por franja horaria: al activarlo se aplica la franja actual de inmediato y luego cambia en cada límite. En el límite, el tema de la franja sustituye al activo (tu elección manual se puede volver a seleccionar en la lista)',
         'panel.auto.toggle': 'Activar',
@@ -2802,7 +2802,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Supprimer',
         'panel.theme.importJson': 'Importer un JSON',
         'panel.bg.title': 'Image de fond',
-        'panel.bg.note': 'Colonne principale uniquement ; la barre latérale et la zone de saisie gardent la couleur pleine du thème',
+        'panel.bg.note': 'Une seule image pour la colonne principale et la barre latérale (la part de la barre suit « Transparence de la barre latérale ») ; la zone de saisie garde la couleur pleine du thème',
         'panel.bg.sourceRow': 'Source',
         'panel.bg.sourceAria': 'Source du fond',
         'panel.bg.optNone': 'Aucun',
@@ -3255,7 +3255,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'chaîne de l\'arbre JSON',
         'panel.bg.glassRow': 'Transparence de la barre latérale',
         'panel.bg.glassAria': 'Transparence de la barre latérale',
-        'panel.bg.glassHint': '0 % = barre opaque ; 100 % = le plus transparent que le fond autorise ; la limite est calculée d’après la luminosité sous la barre pour garder le texte lisible ; l’image doit faire au moins 1,5× la largeur de la fenêtre, sinon elle sera agrandie et floue',
+        'panel.bg.glassHint': '0 % = barre opaque ; la part de l’image visible dans la barre = visibilité × ce curseur, 100 % = le maximum que l’image autorise sous la barre (égal à la colonne principale pour les trames de lignes) ; la limite est calculée d’après la luminosité sous la barre pour garder le texte lisible ; l’image doit faire au moins 1,5× la largeur de la fenêtre, sinon elle sera agrandie et floue',
         'panel.auto.title': 'Thème selon l\'heure',
         'panel.auto.note': 'Change selon la tranche horaire : à l\'activation, la tranche actuelle s\'applique immédiatement, puis le changement a lieu à chaque limite. À la limite, le thème de la tranche remplace celui en cours (votre choix manuel reste sélectionnable dans la liste)',
         'panel.auto.toggle': 'Activer',
@@ -3322,7 +3322,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': '削除',
         'panel.theme.importJson': 'JSON を読み込む',
         'panel.bg.title': '背景画像',
-        'panel.bg.note': 'メイン列のみ。サイドバーと入力欄はテーマの単色のまま',
+        'panel.bg.note': 'メイン列とサイドバーで同じ背景画像を共有します（サイドバーの透け具合は「サイドバーの透明度」で決まります）。入力欄はテーマの単色のままです',
         'panel.bg.sourceRow': 'ソース',
         'panel.bg.sourceAria': '背景のソース',
         'panel.bg.optNone': 'なし',
@@ -3775,7 +3775,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'JSON ツリーの文字列',
         'panel.bg.glassRow': 'サイドバーの透明度',
         'panel.bg.glassAria': 'サイドバーの透明度',
-        'panel.bg.glassHint': '0% = 不透明。100% = 背景が許す最大の透明度（サイドバー部分の明るさから下限を自動計算し、文字が読める範囲に収めます）。画像の幅はウィンドウ幅の 1.5 倍以上が必要（それ未満だと拡大されてぼやけます）',
+        'panel.bg.glassHint': '0% = 不透明。サイドバーに見える背景の量 = 可視度 × このスライダー。100% = 画像がサイドバー部分で許す最大の透明度（線画ではメイン列と同等）。下限はサイドバー部分の明るさから自動計算し、文字が読める範囲に収めます。画像の幅はウィンドウ幅の 1.5 倍以上が必要（それ未満だと拡大されてぼやけます）',
         'panel.auto.title': '時間帯でテーマを切り替え',
         'panel.auto.note': '時間帯ごとに切り替えます：オンにすると現在の時間帯がすぐに適用され、以降は境界で切り替わります。境界では時間帯のテーマが現在のテーマを置き換えます（手動で選んだものは一覧から選び直せます）',
         'panel.auto.toggle': '有効にする',
@@ -3842,7 +3842,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Eliminar',
         'panel.theme.importJson': 'Importar JSON',
         'panel.bg.title': 'Imagem de fundo',
-        'panel.bg.note': 'Apenas a coluna principal; a barra lateral e a caixa de escrita mantêm a cor sólida do tema',
+        'panel.bg.note': 'Uma só imagem para a coluna principal e a barra lateral (a parte da barra segue «Transparência da barra lateral»); a caixa de escrita mantém a cor sólida do tema',
         'panel.bg.sourceRow': 'Origem',
         'panel.bg.sourceAria': 'Origem do fundo',
         'panel.bg.optNone': 'Nenhum',
@@ -4295,7 +4295,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'cadeia da árvore JSON',
         'panel.bg.glassRow': 'Transparência da barra lateral',
         'panel.bg.glassAria': 'Transparência da barra lateral',
-        'panel.bg.glassHint': '0% = barra sólida; 100% = o mais transparente que o fundo permitir; o limite é calculado pela luminosidade sob a barra para manter o texto legível; a imagem deve ter pelo menos 1,5× a largura da janela, senão será ampliada e ficará desfocada',
+        'panel.bg.glassHint': '0% = barra sólida; a parte da imagem que aparece na barra = visibilidade × este controle, 100% = o máximo que a imagem permite sob a barra (igual à coluna principal em tramas de linha); o limite é calculado pela luminosidade sob a barra para manter o texto legível; a imagem deve ter pelo menos 1,5× a largura da janela, senão será ampliada e ficará desfocada',
         'panel.auto.title': 'Tema conforme a hora',
         'panel.auto.note': 'Muda por período do dia: ao ativar, o período atual aplica-se de imediato e depois muda em cada limite. No limite, o tema do período substitui o ativo (a sua escolha manual pode ser novamente selecionada na lista)',
         'panel.auto.toggle': 'Ativar',
@@ -4362,7 +4362,7 @@ window.__ModuleLoader__.load({
         'panel.theme.delete': 'Удалить',
         'panel.theme.importJson': 'Импорт JSON',
         'panel.bg.title': 'Фоновое изображение',
-        'panel.bg.note': 'Только основная колонка; боковая панель и поле ввода остаются сплошным цветом темы',
+        'panel.bg.note': 'Одно изображение на основную колонку и боковую панель (долю панели задаёт «Прозрачность боковой панели»); поле ввода остаётся сплошным цветом темы',
         'panel.bg.sourceRow': 'Источник',
         'panel.bg.sourceAria': 'Источник фона',
         'panel.bg.optNone': 'Нет',
@@ -4815,7 +4815,7 @@ window.__ModuleLoader__.load({
         'tok.json-tree-string': 'дерево JSON: строка',
         'panel.bg.glassRow': 'Прозрачность боковой панели',
         'panel.bg.glassAria': 'Прозрачность боковой панели',
-        'panel.bg.glassHint': '0 % = панель непрозрачна; 100 % = максимальная прозрачность, которую допускает фон; нижняя граница считается по яркости под панелью, чтобы текст оставался читаемым; ширина изображения должна быть не меньше 1,5× ширины окна, иначе оно растянется и станет размытым',
+        'panel.bg.glassHint': '0 % = панель непрозрачна; доля изображения в панели = видимость × этот ползунок, 100 % = максимум, который изображение допускает под панелью (для линейных текстур — как в основной колонке); нижняя граница считается по яркости под панелью, чтобы текст оставался читаемым; ширина изображения должна быть не меньше 1,5× ширины окна, иначе оно растянется и станет размытым',
         'panel.auto.title': 'Тема по времени суток',
         'panel.auto.note': 'Переключает по времени суток: при включении сразу применяется текущий слот, далее переключение на каждой границе. На границе тема слота заменяет активную (свой выбор можно снова выбрать в списке)',
         'panel.auto.toggle': 'Включить',
@@ -9476,10 +9476,15 @@ const GLASS_BLUR_PX = 3;
 // 纹理（线稿）不适用这一档 —— 2026-11-30 实测：内置线稿的 alpha 极值只有 45/255，
 // 墨像素占整幅 2.13%，**最坏墨差只有 22.8 级**（ΔL，0-255 亮度口径）。照片那种
 // 「大面积压字」的风险线稿压根没有，拿 0.45 去挡它等于把线稿按到看不见：
-//   玻璃 70% 时侧栏保留量 = 0.70 × (1−0.45) = 0.385，而主栏恒为 vis×0.7 = 0.595
-//   → 侧栏只有主栏的 65%，墨差从 22.8 级掉到 8.8 级（用户标定：19 级即判不明显）。
-// 所以纹理走 GLASS_FLOOR_TEXTURE：按「侧栏保留量 ≥ 主栏的 80%」反推，
-// 0.70 × (1−f) ≥ 0.8 × 0.595 → f ≤ 0.32。取 0.30（留一点余量，且底色仍托着字）。
+//   玻璃 70% 时侧栏保留量 = 0.70 × (1−0.45) = 0.385，墨差从 22.8 级掉到 8.8 级
+//   （用户标定：19 级即判不明显）。
+// 所以纹理走 GLASS_FLOOR_TEXTURE。0.30 这个数没变，但 0.7.10 之后钉住它的理由换了：
+//   0.7.8 是「侧栏保留量 ≥ 主栏的 80%」反推出 f ≤ 0.32，取 0.30 留余量；
+//   0.7.10 把可见度折进侧栏公式后（见 zrGlassBaseAlpha），那条体感下界不再可满足
+//   （同一组数下 side/main = g×(1−floor)/capMax，与 vis 无关，上限就是玻璃比例本身），
+//   于是改由**契约上限**钉住：vis=1 / 玻璃 100% 时侧栏保留量 = 1−floor，
+//   必须 ≤ contracts/texture-luminance.json 验证过的合成档 0.7 → floor ≥ 0.30。
+//   也就是 0.30 现在是「纹理地板能取的最小值（最透的合法值）」，不再是体感余量。
 const GLASS_FLOOR_FALLBACK = 0.45;
 const GLASS_FLOOR_TEXTURE = 0.30;
 const glassFloorCache = new Map();
@@ -9488,17 +9493,37 @@ const glassFloorCache = new Map();
 //
 // 背景事实：底图画在 _frame 上，各个面再用自己的底色**盖**在它上面。
 // 所以「这个面还剩多少底图」= 1 − 盖在上面的底色 alpha。
-//   侧栏：盖 rgba(base, glassAlpha)，glassAlpha = 1 − g×(1−floor)  → 保留量 = g×(1−floor)
-//   主栏：盖 rgba(base, 1−imgOpacity)，imgOpacity = vis×capMax     → 保留量 = vis×capMax
-// 两式同源，抽出来是为了让 scripts/test-glass-floor.mjs 能直接断言「侧栏 ≥ 主栏的 80%」，
-// 而不是去猜 CSS 文本里那几个数字。
-function zrGlassBaseAlpha(glass, floor) {
+//   主栏：盖 rgba(base, 1−imgOpacity)，imgOpacity = vis×capMax        → 保留量 = vis×capMax
+//   侧栏：盖 rgba(base, glassAlpha)，glassAlpha = 1 − vis×g×(1−floor) → 保留量 = vis×g×(1−floor)
+// 两式同源，抽出来是为了让 scripts/verify-glass-floor.mjs 能直接断言「侧栏保留量 ÷ 主栏保留量
+// 恒等于玻璃比例、与可见度无关」，而不是去猜 CSS 文本里那几个数字。
+//
+// ⚠️ 0.7.10（2026-12-01，用户报「可见度对侧栏不生效」）—— 侧栏公式里原来**没有 vis**：
+//   侧栏保留量被算成 g×(1−floor)，与底图可见度完全无关。于是可见度 20% 时主栏只剩 0.14、
+//   侧栏仍是 0.49（主栏的 3.5 倍），可见度 0% 时主栏是纯色、侧栏还透着一层线稿 —— 两个滑块
+//   各算各的，看起来像「底图可见度对侧栏失效」。折叠规则统一成一句话：
+//     **可见度是底图强度的全局乘数，每个面只决定自己让出多少底色。**
+//   落到公式上就是「让出量再乘 vis」（= 在面的底色与底图之间插一层 rgba(base, 1−vis)，
+//   但少一层合成、少一份光栅）。主栏那一层本来就含 vis，**不再折叠**，否则双乘。
+//
+// 副作用是默认观感变淡一档（默认 85% 时侧栏保留量 0.49 → 0.4165，从「主栏的 82%」变成
+// 恒定的玻璃比例 70%）。想回到今天的手感把「侧栏通透度」从 70 拉到 82，比值即回 82%。
+function zrGlassBaseAlpha(glass, floor, vis) {
   var g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
   var f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
-  return +(1 - g * (1 - f)).toFixed(2);
+  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  return +(1 - g * (1 - f) * v).toFixed(3);
 }
-function zrGlassKeepRatio(glass, floor) {
-  return +(1 - zrGlassBaseAlpha(glass, floor)).toFixed(4);
+function zrGlassKeepRatio(glass, floor, vis) {
+  return +(1 - zrGlassBaseAlpha(glass, floor, vis)).toFixed(4);
+}
+// 一个玻璃面的底色 alpha 按可见度折叠：α' = 1 − (1−α)×vis。
+// 只给**自铺底图**的面用（卡片/气泡/标签/斑马纹/右栏…），它们原来只表达「自己让出多少」，
+// 不含可见度；主栏 _centerCol 的压底色已是 1−vis×capMax，不能过这层。
+function zrFoldVisAlpha(alpha, vis) {
+  var a = Math.max(0, Math.min(1, typeof alpha === 'number' ? alpha : 0));
+  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  return +(1 - (1 - a) * v).toFixed(3);
 }
 // 上传/生成进来的底图该按哪种素材处理（纯函数，好让 test-bg-kind 钉住）。
 //
@@ -9810,7 +9835,10 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    `html ` 前缀与后面的 ` [class*="_root"]` 都只作用到最后一段，等于没生效。
   var sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
   var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
-  var glassAlpha = zrGlassBaseAlpha(glass, floor);
+  // 可见度在这里就折进侧栏底色（0.7.10）：侧栏保留量 = vis × g × (1−floor)。
+  // 下面所有派生档位都从 glassAlpha 长出来，因此自动带上同一个 vis 因子 ——
+  // 这条链是「可见度一改，侧栏/卡片/气泡/斑马纹一起变」的唯一实现点，别再各自乘一遍。
+  var glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
   var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
@@ -9862,6 +9890,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
   // 斑马纹比小控件更透一档：它是「条纹」不是「面」，要能看见底图、又要能与奇数行区分。
   var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
+  // ⚠️ 上面这几档全部由 (1 − glassAlpha) 长出，而 glassAlpha 已折过 vis（见上面的注释）：
+  //    保留量 = k × (1 − glassAlpha) = k × vis × g × (1 − floor)。所以可见度一改，这些面
+  //    跟着一起变淡 —— 这正是 0.7.10 之前缺的那一环（当时每个面都自铺一张 100% 的 url 图，
+  //    可见度 0 时主栏已经纯色，卡片和气泡里的底图还在）。别再单独乘 vis，否则双乘。
+  //    max() 是「面积越小越实」的实度下限，只在高保留量端起作用，不会把低可见度撑回去。
   // 表头比斑马纹更实一档：它要能和紧邻的偶数行区分开（同档时表头与首行看起来是一块）。
   var thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
   // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
@@ -9960,10 +9993,12 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 改成按当前明暗取纸面色：浅色仍用宿主那张纸 rgb(240,241,234)，深色改用本主题的 layer-1。
       // 只换底不换字会出现「黑底黑字」，所以深色分支同时把 pane 的正文与边框指回主题 token
       // （层级：子元素若有自己的颜色规则会覆盖它，但继承链从这里开始跟着主题走）。
-      + (o.scheme === 'light'
-        ? 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(240,241,234,0.85) !important;}'
-        : 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba(' + layer1Rgb.join(',') + ',0.85) !important;'
-          + 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
+      // 0.7.10：0.85 是**唯一不派生自 glassAlpha** 的实度（它写死的是宿主那张纸），所以
+      // 可见度折叠必须在这里单独做一次：0.85 → 1 − 0.15×vis。否则可见度 0 时右栏还透着一块底图。
+      + 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba('
+        + (o.scheme === 'light' ? '240,241,234' : layer1Rgb.join(','))
+        + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
+        + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
       // 右栏未开标签时的占位宿主（宿主 dockkit 的 `_emptyTabHost_123xe_xxx`）用
       // `background: var(--dsw-alias-bg-base)` 铺了一整块**不透明**纸面 —— 玻璃模式下它就是右栏那一整块浅色
       // （用户实拍「右侧栏是白的」，而且左栏明明是深色）。
@@ -10561,6 +10596,10 @@ function applyTokens(theme, prefIn) {
           document.documentElement.setAttribute('data-zr-glass', JSON.stringify({
             photoCap: photoCap,
             imgOpacity: +(bgOpacity * Math.min(PHOTO_CAP_MAX, photoCap)).toFixed(3),
+            // vis 与侧栏底色（已折可见度）：Console 里直接看这两个数就能回答
+            // 「我把可见度调到 20% 了，侧栏为什么还透」这类问题（0.7.10 之前它们根本不同步）。
+            vis: +(bgOpacity / 100).toFixed(3),
+            glassAlpha: zrGlassBaseAlpha(pref.sidebarGlass, glassFloor, bgOpacity / 100),
             textHex: tokens['--dsw-alias-label-primary'],
             baseHex: tokens['--dsw-alias-bg-base'],
             kind: bgKind,
