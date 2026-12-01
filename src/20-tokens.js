@@ -848,11 +848,21 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
       // 比「卡片内所有子元素」安全得多。
       + surfRule('[class*="_card"] > :first-child')
-      // 右侧栏快捷导航（dsh-rqn 插件的浮动工具条）：它把底色写成**内联**样式
-      // `background: var(--dsw-alias-bg-base, #1b1c1f)`，所以只能覆盖那个变量本身（在元素作用域内），
-      // 或者用 !important 压过内联——这里两者一起用：变量改成半透明，同时铺与视口对齐的底图。
-      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + smallAlpha + ') !important;}'
-      + surfRule('[class*="rqn-rail"]', smallAlpha)
+      // 右侧栏快捷导航（**本插件自己**的浮动竖条，见 30-quicknav.js 的 dsh-rqn-rail）：
+      // 它把底色写成**内联**样式 `background: var(--dsw-alias-bg-base, #1b1c1f)`，
+      // 所以只能覆盖那个变量本身（在元素作用域内）或者用 !important 压过内联——这里两者一起用：
+      // 变量改成半透明，同时铺与视口对齐的底图。
+      //
+      // 0.7.10 修两处（用户报「浅色下提示框是黑底」「竖条不跟侧栏透明」）：
+      // ① 档位从「小控件」改成**大档**（= 侧栏本体的 glassAlpha）。它 36px 宽、浮在整块底图上，
+      //    按小档算（α≈0.834，因为小控件要压住底下那一小块图）只剩 16.6% 图像，肉眼就是实色 ——
+      //    用户说的「侧栏设了透明它不跟」其实是它确实连了、但只透了一点点。改成大档后
+      //    它的进深与侧栏同源：保留量 = vis × 滑块比例 × (1−floor)。
+      // ② 这一改会让竖条的 `background-color` 变成 transparent，而 30-quicknav 的提示框底色
+      //    是从「竖条的计算底色」派生的 → 会派生出 rgb(0,0,0)（纯黑）。所以那边同时加了
+      //    「底色透明时回落到 layer-2 令牌」的兜底（zrTipBaseRgb），两处必须一起改。
+      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + glassAlpha + ') !important;}'
+      + surfRule('[class*="rqn-rail"]', glassAlpha)
       // 分段标签（「任务 / 定时」这类）：容器 `_tabs_<hash>_<n>` + 选中滑块 `_indicator_<hash>_<n>`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
       + surfRule('[class*="_tabs_"]', smallAlpha)
