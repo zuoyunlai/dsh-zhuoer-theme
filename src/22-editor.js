@@ -1032,7 +1032,14 @@
       useEffect(function () {
         const fn = function () { setPref(readPref()); };
         listeners.add(fn);
-        return function () { listeners.delete(fn); };
+        // 偏好镜像的同步状态变化时也走同一条重渲染路径（2026-12-02：超 512 KiB 时
+        // 页脚要能显示「没同步上去」，否则用户以为换机器能带走）。
+        const prevDirty = zrMirrorDirty;
+        zrMirrorDirty = fn;
+        return function () {
+          listeners.delete(fn);
+          zrMirrorDirty = prevDirty;
+        };
       }, []);
       useEffect(function () {
         if (!resetArmed) return undefined;
@@ -2004,6 +2011,16 @@
           // 「这份偏好从哪来」：换实例后外观突然变成另一端的样子，必须有一句话解释。
           zrPrefSource() === 'mirror'
             ? h('div', { className: 'zp-hint' }, t('panel.foot.fromMirror'))
+            : null,
+          // 镜像没同步上去时明说（2026-12-02）：/api/pref 有 512 KiB 上限，整个 pref
+          // 含全局底图 data URL 超限就被拒收。原来客户端不看响应码，用户以为换机器能带走。
+          zrPrefMirrorInfo().state === 'too-big'
+            ? h('div', { className: 'zp-hint is-warn', role: 'status' },
+                t('panel.foot.mirrorTooBig', { n: Math.round(zrPrefMirrorInfo().bytes / 1024) }))
+            : null,
+          zrPrefMirrorInfo().state === 'failed'
+            ? h('div', { className: 'zp-hint is-warn', role: 'status' },
+                t('panel.foot.mirrorFailed'))
             : null
         )
       );

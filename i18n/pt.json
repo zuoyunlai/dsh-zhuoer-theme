@@ -524,5 +524,7 @@
   "panel.intro.close": "Entendido",
   "panel.tag.warm": "Quente",
   "panel.tag.cool": "Fria",
-  "panel.tag.neutral": "Neutra"
+  "panel.tag.neutral": "Neutra",
+  "panel.foot.mirrorTooBig": "Espelho de preferências não sincronizado: o conteúdo tem {n} KB e excede o limite de 512 KiB (normalmente um fundo global grande demais). Funciona nesta máquina mas não viaja consigo.",
+  "panel.foot.mirrorFailed": "Espelho de preferências não sincronizado: o endpoint do host está a reiniciar ou indisponível. Funciona localmente e volta a tentar."
 }

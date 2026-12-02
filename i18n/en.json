@@ -524,5 +524,7 @@
   "panel.intro.close": "Got it",
   "panel.tag.warm": "Warm",
   "panel.tag.cool": "Cool",
-  "panel.tag.neutral": "Neutral"
+  "panel.tag.neutral": "Neutral",
+  "panel.foot.mirrorTooBig": "Preference mirror not synced: the payload is {n} KB, over the 512 KiB limit (usually a large global background). It still works on this machine but will not travel with you.",
+  "panel.foot.mirrorFailed": "Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later."
 }

@@ -838,10 +838,17 @@ export function apply(ctx, config) {
               req.on('data', (c) => { collector.push(c); });
               req.on('end', () => {
                 const got = collector.result();
+                // 超限与「坏体」分开报（2026-12-02）：原来两种都回 400，客户端分不清
+                // 「偏大没同步」和「写坏了」，只能一起静默。413 让客户端能给出正确的说明。
+                if (got.truncated) {
+                  res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' });
+                  res.end('{"error":"too-big","limit":' + PREF_MAX_BYTES + '}');
+                  return;
+                }
                 let parsed = null;
                 try { parsed = JSON.parse(got.body); } catch (e) { parsed = null; }
                 // 只收普通对象：数组/null 是客户端写坏了，不该覆盖磁盘上那份好的。
-                if (got.truncated || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
                   res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
                   res.end('{"error":"bad-body"}');
                   return;
