@@ -50,16 +50,30 @@ export function cmpSemver(a, b) {
 
 // 与本仓一致性（抽成纯函数：这三条规则要能被无头测试钉住，
 // 尤其是「缺当前版本」升级为判红之后，得证明它真的会红）。
-export function zrMarketConsistency(idx, pkg) {
+// engines.dsh 对账只看「当前 package.json 版本」那一条索引（2026-12-02 评审 D7 核实时发现）：
+// 索引条目记的是**发版当时**的 engines.dsh，历史版本各自不同是对的——把它们全和当前
+// package.json 比，等于要求走廊一旦变过就得改写历史条目，而那是在伪造 npm 上不存在的口径。
+// 当前版本那条不一致也不直接判红：工作区改了走廊、版本号还没升（作者约定只在发版那刻升），
+// 这段中间态是合法的。返回提醒文案；无漂移返回 ''。
+export function zrMarketEnginesDrift(idx, pkg) {
+  const me = (idx.plugins || []).find((p) => p && p.name === pkg.name)
+  const want = (pkg.engines && pkg.engines.dsh) || ''
+  if (!me || !want) return ''
+  for (const v of me.versions || []) {
+    if (v.version !== String(pkg.version)) continue
+    if (v.engines && v.engines.dsh && v.engines.dsh !== want) {
+      return '索引里 ' + v.version + ' 的 engines.dsh（' + v.engines.dsh + '）与 package.json（' + want + '）不一致 —— 发版时按新走廊写索引条目'
+    }
+  }
+  return ''
+}
+
+export function zrMarketConsistency(idx, pkg, opts = {}) {
   const problems = []
   const me = (idx.plugins || []).find((p) => p && p.name === pkg.name)
   if (!me) { problems.push('索引里没有本仓插件 ' + pkg.name); return problems }
-  const want = (pkg.engines && pkg.engines.dsh) || ''
-  for (const v of me.versions || []) {
-    if (v.engines && v.engines.dsh && want && v.engines.dsh !== want) {
-      problems.push('版本 ' + v.version + ' 的 engines.dsh（' + v.engines.dsh + '）与 package.json（' + want + '）不一致')
-    }
-  }
+  const drift = zrMarketEnginesDrift(idx, pkg)
+  if (drift && opts.strict) problems.push(drift)
   const latest = String(pkg.version)
   const hasLatest = (me.versions || []).some((v) => v.version === latest)
   // 「索引里没有当前版本」原来是 console.error 而不计入失败 —— 等于 WARN：
@@ -122,7 +136,11 @@ function main() {
     }
   }
 
-  for (const m of zrMarketConsistency(idx, pkg)) fail(m)
+  const strict = process.argv.includes('--strict')
+  for (const m of zrMarketConsistency(idx, pkg, { strict })) fail(m)
+  // engines.dsh 漂移：默认 WARN（工作区走廊已改、版本未升的合法中间态），--strict 判红（发版前用）。
+  const drift = zrMarketEnginesDrift(idx, pkg)
+  if (drift && !strict) console.log('WARN  ' + drift)
 
   if (bad) { console.error('FAIL  ' + bad + ' 处索引问题'); process.exit(1) }
   console.log('PASS  市场索引合规：' + (idx.plugins || []).length + ' 个插件 / ' + (idx.plugins || []).reduce((n, p) => n + (p.versions || []).length, 0) + ' 个版本')

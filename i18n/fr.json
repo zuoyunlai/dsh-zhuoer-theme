@@ -21,7 +21,7 @@
   "panel.header.live": "Les changements s'appliquent immédiatement",
   "panel.theme.title": "Thème de couleurs",
   "panel.theme.note": "Le choix s'applique aussitôt ; clair/sombre décide laquelle des deux palettes est active",
-  "panel.theme.modeRow": "Mode",
+  "panel.theme.modeRow": "Clair/sombre",
   "panel.theme.modeAria": "Mode de couleur",
   "panel.theme.optLight": "Clair",
   "panel.theme.optDark": "Sombre",
@@ -519,5 +519,10 @@
   "pick.group.theme": "Thèmes intégrés",
   "pick.group.custom": "Thèmes personnalisés",
   "pick.group.toggle": "Affichage",
-  "pick.key": "Appuyez sur {key} pour ouvrir"
+  "pick.key": "Appuyez sur {key} pour ouvrir",
+  "panel.intro.note": "Zhuoer Theme a pris en charge les couleurs ; vous êtes sur 「{theme}」. Choisissez une autre carte ci-dessous pour changer, ou utilisez 「{reset}」 pour tout désactiver.",
+  "panel.intro.close": "C'est compris",
+  "panel.tag.warm": "Chaud",
+  "panel.tag.cool": "Froid",
+  "panel.tag.neutral": "Neutre"
 }

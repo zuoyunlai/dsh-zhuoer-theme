@@ -21,7 +21,7 @@
   "panel.header.live": "変更は即座に適用",
   "panel.theme.title": "配色をテーマ",
   "panel.theme.note": "選ぶと即座に適用。ライト／ダークで 2 組のうちどちらを使うかが決まります",
-  "panel.theme.modeRow": "モード",
+  "panel.theme.modeRow": "明暗",
   "panel.theme.modeAria": "配色モード",
   "panel.theme.optLight": "ライト",
   "panel.theme.optDark": "ダーク",
@@ -519,5 +519,10 @@
   "pick.group.theme": "組み込みテーマ",
   "pick.group.custom": "カスタムテーマ",
   "pick.group.toggle": "表示",
-  "pick.key": "{key} で開く"
+  "pick.key": "{key} で開く",
+  "panel.intro.note": "卓尔テーマが配色を管理しています。現在のテーマは「{theme}」です。下から別のテーマを選ぶか、「{reset}」で完全にオフにしてください。",
+  "panel.intro.close": "了解",
+  "panel.tag.warm": "暖色",
+  "panel.tag.cool": "寒色",
+  "panel.tag.neutral": "ニュートラル"
 }

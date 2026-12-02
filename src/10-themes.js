@@ -314,15 +314,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (v === 'normal') return 'normal';
       return v === undefined || v === null ? legacy : 'normal';
     }
+    // 右侧导航档位解码（2026-12-02 评审 D3）。抽成纯函数是为了能无头测（readPref 含 localStorage）。
+    // 规则：显式 'off' / 'all' / 'three' 原样；**老存档**（有存档、却从没存过 quicknav 键）保持旧默认 'three'；
+    // 其余（新装、脏值）落新默认 'off' —— 一个主题插件不该默认多一条导航栏。
+    // 老存档必须保持 'three'，否则升级后导航栏静默消失，等于替用户改外观（与 0.6.28「老数据不迁移」同一原则）。
+    function zrQuicknavDecode(v, hasStore) {
+      if (v === 'off' || v === 'all' || v === 'three') return v;
+      return (hasStore === true && (v === undefined || v === null)) ? 'three' : 'off';
+    }
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
         bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
         a11yHit: false, mdLineHeight: 'normal', mdParaGap: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
-        fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
+        fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'off',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
+        // 首次引导条是否已看过（2026-12-02 评审 D4）：插件装完就静默接管了配色，
+        // 用户第一次进面板时给一条说明并可关闭；关掉后写 true，不再出现。
+        introSeen: false,
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
       };
     }
@@ -404,7 +415,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           accent: typeof p.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.accent) ? p.accent : '',
           uiFont: typeof p.uiFont === 'string' ? p.uiFont.slice(0, 60) : '',
           // 右侧栏快捷导航：off 关闭 / three 只露三个（悬停展开）/ all 全部常驻
-          quicknav: p.quicknav === 'off' || p.quicknav === 'all' ? p.quicknav : 'three',
+          // 右侧导航：解码规则见 zrQuicknavDecode（新装 'off'；老存档无键保持 'three'）。
+          // hasStore 用「STORE 里有没有原文」：JSON.parse 不会产出 undefined 值，键不存在 ⟺ p.quicknav === undefined。
+          quicknav: zrQuicknavDecode(p.quicknav, !!raw),
           // 品牌位（左上角 deepseek HARNESS 徽标）：默认关 = 用宿主原生。
           // 开启且已有图时，客户端把 svg 内部置透明、在 <svg> 盒子上铺这张图。
           brandLogo: p.brandLogo === true,
@@ -419,6 +432,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 纯配色模式：关掉底纹 / 玻璃 / 品牌位，只留 token 配色（见 30-quicknav 的 apply）。
           // 偏好本身原样保留——关掉之后用户原来的底图与玻璃设置要能立刻回来。
           pureColor: p.pureColor === true,
+          // 首次引导条（评审 D4）：默认没看过 → 面板顶部给一条说明；用户关闭后写 true。
+          introSeen: p.introSeen === true,
         };
       } catch (e) {
         return defaultPref();

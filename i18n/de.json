@@ -21,7 +21,7 @@
   "panel.header.live": "Änderungen wirken sofort",
   "panel.theme.title": "Farbthema",
   "panel.theme.note": "Die Auswahl wirkt sofort; hell/dunkel entscheidet, welche der beiden Paletten gilt",
-  "panel.theme.modeRow": "Modus",
+  "panel.theme.modeRow": "Hell/dunkel",
   "panel.theme.modeAria": "Farbmodus",
   "panel.theme.optLight": "Hell",
   "panel.theme.optDark": "Dunkel",
@@ -519,5 +519,10 @@
   "pick.group.theme": "Eingebaute Themes",
   "pick.group.custom": "Eigene Themes",
   "pick.group.toggle": "Anzeige",
-  "pick.key": "{key} drücken zum Öffnen"
+  "pick.key": "{key} drücken zum Öffnen",
+  "panel.intro.note": "Zhuoer Theme hat die Farben übernommen; du bist bei 「{theme}」. Wähle unten eine andere Karte, oder nutze 「{reset}」, um alles abzuschalten.",
+  "panel.intro.close": "Verstanden",
+  "panel.tag.warm": "Warm",
+  "panel.tag.cool": "Kühl",
+  "panel.tag.neutral": "Neutral"
 }

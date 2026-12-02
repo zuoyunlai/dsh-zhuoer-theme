@@ -52,7 +52,12 @@ const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'cl
   ok('代码里不存在 bgFixed 开关', !/bgFixed/.test(code))
   ok('attach 写死为 fixed', /var attach = 'fixed'/.test(code))
   ok('没有 attachment:scroll 分支', !/attach\s*[:=]\s*'scroll'/.test(code))
-  ok('决定理由写在代码注释里', /收益不可感知、代价一眼可见/.test(src))
+  // 「决定理由写在代码注释里」这条断言查的是**决策记录**，那属于源码资产，不属于出货产物。
+  // 2026-12-02 起 client.js 的产物是剥过注释的（build.mjs 默认剥，见评审 D2），
+  // 所以这里读 src/ 而不是 client.js —— 判据不变，只是读对了地方。
+  const srcShards = ['src/20-tokens.js', 'src/22-editor.js']
+    .map((f) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', f), 'utf8')).join('\n')
+  ok('决定理由写在代码注释里', /收益不可感知、代价一眼可见/.test(srcShards))
 }
 
 // ---- ③ 玻璃关时不产生这些面（滑块 0 直接早返回）----

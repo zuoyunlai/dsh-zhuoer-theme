@@ -42,6 +42,34 @@
 
     /* ---- HSL 换算（强调色预设与锚点派生共用） ---- */
 
+    /**
+     * 主题色温标签（2026-12-02 评审 D5 / 修订 R-09）：给主题卡一句可读的「这套装大概什么感觉」。
+     * 从**这套主题自己的品牌色**现算，不维护任何手写元数据——
+     * 手写的标签迟早和实际颜色对不上，而 D5 的病根正是「只有诗意名、没有任何可检索的特征」。
+     *
+     * 为什么用品牌色而不是底色：12 套内置主题的 bg-base 全是近中性灰（实测 chroma < 0.03），
+     * 底色的色相没有信息量；这套配色的身份在强调色上。
+     * 判据：sat < 0.12 → 中性（neutral）；hue < 90 或 >= 300 → 暖（warm）；其余 → 冷（cool）。
+     *
+     * **为什么只有色温一个维度**：正文对比度那条实测 12 套全是 ≥ 8.91（自定义主题还被
+     * enforceTextFloor 兜在 7:1 以上），标签对谁都是「高对比」——不区分的标签是噪音。
+     * 形状档（SHAPES 的 radius 刻度）确实有区分度，但要额外接 SHAPES，且 12 套里有 3 套
+     * 没有条目（zhuoer / beacon 等走宿主默认），做出来一半是空的。两者都留给下一轮。
+     *
+     * 取不到颜色就返回空串——标签是锦上添花，绝不能因为算不出来就让卡片渲染失败。
+     * @param {object} tk - 一套主题在某个明暗下的 token 表。
+     * @returns {string} 标签 id（'warm' / 'cool' / 'neutral'），算不出返回 ''。
+     */
+    function zrTempTag(tk) {
+      if (!tk || typeof tk !== 'object') return '';
+      const hsl = hexHsl(String(tk['--dsw-alias-brand-primary'] || ''));
+      if (!hsl) return '';
+      const h = hsl[0], s = hsl[1];
+      if (s < 0.12) return 'neutral';
+      if (h < 90 || h >= 300) return 'warm';
+      return 'cool';
+    }
+
     /** hex → [h, s, l]；认不出返回 null。 */
     function hexHsl(hex) {
       const m = String(hex || '').match(/^#([0-9a-fA-F]{6})$/);

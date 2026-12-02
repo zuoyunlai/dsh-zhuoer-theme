@@ -21,7 +21,7 @@
   "panel.header.live": "Изменения применяются сразу",
   "panel.theme.title": "Цветовая тема",
   "panel.theme.note": "Выбор применяется сразу; светлая/тёмная решает, какая из двух палитр действует",
-  "panel.theme.modeRow": "Режим",
+  "panel.theme.modeRow": "Светлая/тёмная",
   "panel.theme.modeAria": "Цветовой режим",
   "panel.theme.optLight": "Светлая",
   "panel.theme.optDark": "Тёмная",
@@ -519,5 +519,10 @@
   "pick.group.theme": "Встроенные темы",
   "pick.group.custom": "Свои темы",
   "pick.group.toggle": "Отображение",
-  "pick.key": "Нажмите {key}, чтобы открыть"
+  "pick.key": "Нажмите {key}, чтобы открыть",
+  "panel.intro.note": "Zhuoer Theme взял на себя оформление; сейчас активна тема 「{theme}」. Выберите другую карточку ниже или нажмите 「{reset}」, чтобы отключить всё.",
+  "panel.intro.close": "Понятно",
+  "panel.tag.warm": "Тёплая",
+  "panel.tag.cool": "Холодная",
+  "panel.tag.neutral": "Нейтральная"
 }
