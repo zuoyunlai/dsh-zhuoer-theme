@@ -32,6 +32,8 @@ truth.bareChinese = typeof i18n.total === 'number' ? i18n.total
 const docs = {
   'README.md': read('README.md'),
   'README.en.md': read('README.en.md'),
+  'docs/engineering.md': read('docs/engineering.md'),
+  'docs/engineering.en.md': read('docs/engineering.en.md'),
   'package.json': read('package.json'),
   'locale/zh.json': read('locale/zh.json'),
   'locale/en.json': read('locale/en.json'),
@@ -57,12 +59,12 @@ expect('locale/zh.json', /"(\d+) 套内置配色/, truth.themes, 'locale zh 套�
 expect('locale/en.json', /"(\d+) built-in colour themes/, truth.themes, 'locale en built-in colour themes')
 expect('market/index.json', /"zh": "(\d+) 套内置配色/, truth.themes, 'market zh 套内置配色')
 expect('market/index.json', /"en": "(\d+) built-in/, truth.themes, 'market en built-in')
-expect('README.md', /(\d+) 张主题底图/, truth.backgrounds, '张主题底图')
-expect('README.en.md', /(\d+) theme backgrounds/, truth.backgrounds, 'theme backgrounds')
-expect('README.md', /把 (\d+) 条文案/, truth.strings, '条文案')
-expect('README.en.md', /compares (\d+) strings/, truth.strings, 'strings')
-expect('README.md', /当前合计 (\d+) 条/, truth.bareChinese, '当前合计 条')
-expect('README.en.md', /Currently (\d+) \|/, truth.bareChinese, 'Currently')
+expect('docs/engineering.md', /(\d+) 张主题底图/, truth.backgrounds, '张主题底图')
+expect('docs/engineering.en.md', /(\d+) theme backgrounds/, truth.backgrounds, 'theme backgrounds')
+expect('docs/engineering.md', /把 (\d+) 条文案/, truth.strings, '条文案')
+expect('docs/engineering.en.md', /compares (\d+) strings/, truth.strings, 'strings')
+expect('docs/engineering.md', /当前合计 (\d+) 条/, truth.bareChinese, '当前合计 条')
+expect('docs/engineering.en.md', /Currently (\d+) \|/, truth.bareChinese, 'Currently')
 
 // —— 2026-11-30 增补（审计 P2-3）：六处「用户会照着做决定」的数字 ——
 // 审计实测这六条全都失真过（分片数 18→21、快照字节 60,049→68,486/68,491、
@@ -80,8 +82,8 @@ const snapBytes = (name) => {
 const snapDark = snapBytes('dark')
 const snapLight = snapBytes('light')
 const snapStr = snapDark.toLocaleString('en-US') + ' / ' + snapLight.toLocaleString('en-US')
-expect('README.md', /当前两态各 ([\d,]+ \/ [\d,]+) B/, snapStr, 'CSS 快照字节')
-expect('README.en.md', /currently ([\d,]+ \/ [\d,]+) B per scheme/, snapStr, 'CSS snapshot bytes')
+expect('docs/engineering.md', /当前两态各 ([\d,]+ \/ [\d,]+) B/, snapStr, 'CSS 快照字节')
+expect('docs/engineering.en.md', /currently ([\d,]+ \/ [\d,]+) B per scheme/, snapStr, 'CSS snapshot bytes')
 
 const coreSrc = read('src/00-core.js')
 const edW = (coreSrc.match(/ZR_ED_W_DEFAULT\s*=\s*(\d+)/) || [])[1]
@@ -97,8 +99,8 @@ expect('README.md', /(\d+) 组正文\/提示\/语义色/, contrastCount, '对比
 expect('README.en.md', /(\d+) body\/hint\/semantic pairs/, contrastCount, 'contrast ledger count')
 
 const impMax = jread('contracts/important-baseline.json').max
-expect('README.md', /`!important`[^）]*当前 (\d+)/, impMax, 'important 基线')
-expect('README.en.md', /`!important`[^)]*currently (\d+)/, impMax, 'important baseline')
+expect('docs/engineering.md', /`!important`[^）]*当前 (\d+)/, impMax, 'important 基线')
+expect('docs/engineering.en.md', /`!important`[^)]*currently (\d+)/, impMax, 'important baseline')
 
 // 底图映射必须覆盖全部内置主题：加主题忘了挂底图不会让任何门变红，只会「新主题没图」。
 const panelSrc = read('src/20-tokens.js')

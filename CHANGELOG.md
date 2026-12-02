@@ -27,6 +27,11 @@
   两处试错：`gap:5px`/`font-size:10px` 被 `verify:cssgrid` 判红（改 6px/11px）；
   `align-items:baseline` 让卡片从 100 涨到 101（改 center + line-height:1.2，实测 99.59）。
   **视觉基线 card-* 因此变旧**，按发版流程真机重采。
+- **R-13 README 瘦身**：把门禁与验证 / 宿主契约 / 目录结构 / 发布四段（176 行）搬到
+  `docs/engineering.md` 与 `docs/engineering.en.md`，README 524 → 356 行（-32%）。
+  `verify-claims` 的 10 条锚点跟着迁移；顺带发现 **README 的链接检查历史上只查图片不查链接**，
+  于是「搬进 docs/ 后 docs/xxx.md 变成 docs/docs/xxx.md」这种断链能一路绿到底 —— 已修链接、
+  并把工程文档的检查改成图片与链接都查（负向自证过）。
 - **另（文档，非代码）**：新增 GitHub Wiki 使用手册（11 页：安装升级 / 第一次使用 / 面板导览 / 自定义主题 / AI 生成 / 底图与玻璃 / 字号与排版 / 常见问题 / 安全与隐私），中英 README 头部各加一行互链。
 
 ### 外部队列（2026-12-02 已执行）
