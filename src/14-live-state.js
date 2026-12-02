@@ -18,8 +18,11 @@
     var ZR_LIVE_SLOT = 'conversation.input.right';
     // @property 注册后自定义属性才可插值；不支持的浏览器退化成「无呼吸」而不是跳变，
     // 因为 initial-value 就是静止值 1。
+    // 振幅（low）不写死在这里，由 20-tokens 的 photoDecl 按**素材类型**给：
+    //   线稿纹理低到 0.62（近不可见的线需要更大的相对摆幅才看得出来——1.6 级的摆动等于没做）；
+    //   照片只到 0.90（照片本身有内容，10% 的明暗起伏已经够明显，再大就晃）。
     var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
-      + '@keyframes zr-live-breathe{from{--zr-live-amp:.92;}to{--zr-live-amp:1;}}';
+      + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}';
 
     /**
      * 纯函数：状态 → 写入物。null 表示删除该键（回到「没有任何联动」）。
