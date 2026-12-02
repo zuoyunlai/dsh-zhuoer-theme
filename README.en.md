@@ -303,7 +303,7 @@ To add a string: put it in both dictionaries, call `t('panel.xxx')`, then run `n
 
 ## Development
 
-Edit `src/` only: `client.js` is a build artifact (`npm run build` concatenates 21 shards, and `verify:build` byte-compares the result). The single source of truth for theme colours is `themes.mjs`; `THEMES` / `SHADOWS` in `src/10-themes.js` are generated from it — **change `themes.mjs`, not the copy**, and `npm run check:themes` will catch a copy that drifted.
+Edit `src/` only: `client.js` is a build artifact (`npm run build` concatenates 22 shards, and `verify:build` byte-compares the result). The single source of truth for theme colours is `themes.mjs`; `THEMES` / `SHADOWS` in `src/10-themes.js` are generated from it — **change `themes.mjs`, not the copy**, and `npm run check:themes` will catch a copy that drifted.
 
 ```sh
 npm run build                 # src/*.js -> client.js

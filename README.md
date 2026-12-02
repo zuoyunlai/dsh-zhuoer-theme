@@ -306,7 +306,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 开发
 
-改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 21 片并**剥掉注释**，`verify:build` 做字节比对）。剥注释时**行号不变**（注释换成等量空格、换行全保留），所以浏览器堆栈指向 `client.js:12345` 就等于 `src/` 里同一行；调试要带注释的产物用 `node build.mjs --keep-comments`。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
+改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 22 片并**剥掉注释**，`verify:build` 做字节比对）。剥注释时**行号不变**（注释换成等量空格、换行全保留），所以浏览器堆栈指向 `client.js:12345` 就等于 `src/` 里同一行；调试要带注释的产物用 `node build.mjs --keep-comments`。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
 
 ```sh
 npm run build                 # src/*.js → client.js

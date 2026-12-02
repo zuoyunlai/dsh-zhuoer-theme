@@ -1245,6 +1245,12 @@
           try {
             disposeQuickPick = zrMountQuickPick(ctx, React) || function () {};
           } catch (e) { /* 速选不可用不影响主题 */ }
+          // 状态联动 S1（2026-12-03）：会话运行态 → 底纹呼吸。
+          // 只挂一次（effect 只跑一次）；卸载时必须把 <html> 上改过的属性还原。
+          let disposeLiveState = function () {};
+          try {
+            disposeLiveState = zrMountLiveState(ctx, React) || function () {};
+          } catch (e) { /* 状态联动不可用不影响主题 */ }
           const onMedia = function () { apply(); };
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) { /* ignore */ }
@@ -1292,6 +1298,8 @@
             try { disposeLayer(); } catch (e) { /* ignore */ }
             try { disposeResizeHint(); } catch (e) { /* ignore */ }
             try { disposeQuickPick(); } catch (e) { /* ignore */ }
+            try { disposeLiveState(); } catch (e) { /* ignore */ }
+            try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) { /* ignore */ }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) { /* ignore */ }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) { /* ignore */ }
             // 插件卸载/HMR：观察器与去抖/合并定时器都要断开，否则会继续挂在 document.body 上。
