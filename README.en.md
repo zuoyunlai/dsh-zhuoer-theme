@@ -24,6 +24,7 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 - **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens, plus two **relationship multipliers** (layer separation / scrim strength) for what colour values cannot express; sample colours from a picture locally, or generate a theme from a chat message.
 - **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, and an optional 44px minimum hit target.
 - **Markdown refinement**: heading size (follow theme / compact / clear levels), code blocks (none / thin border / card), tables (default / bordered / zebra), quotes (default / strong).
+- **Plus 7 micro-typography rules that are always on** (no switch): heading sizes follow the host tokens, list markers track the body line height, nested ordered lists hang properly, paragraphs avoid short last lines, CJK punctuation is trimmed at line start, table numbers align on a fixed width, and task-list checkboxes take the brand colour.
 
 ## Contrast ledger
 
