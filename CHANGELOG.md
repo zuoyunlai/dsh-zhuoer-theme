@@ -2,6 +2,47 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 未发布（2026-12-02 晚）· 宿主组件「底和字同色」修复
+
+用户实测三处看不清（换模型的提示、对话里的选择确认框、插件市场的「使用中」标签），
+顺着查下去发现是**同一个根因**，且波及面远大于三处。
+
+**根因**：宿主的语义色是**三级阶梯**（`-primary` = 500 级实色、`-secondary` = 400 级、
+`-tertiary` = **100 级极淡底**），组件普遍写成 `background: var(…-tertiary); color: var(…-primary)`
+—— 一级当底、另一级当字。本插件原先把三级都算成同一个饱和色，于是「底和字同色」。
+
+全量扫了 61 个宿主 ui 包的 CSS 规则（同一规则内既有字色又有底色的配对），
+在 12 套主题 × 两态上算对比度，**13 个可见面坍成 1.00–2.21:1**：
+
+| 面 | 配对 | 最差 |
+|---|---|---|
+| 侧栏版本号徽标 | `label-primary-inverted` on `label-primary` | 1.00 (24/24 主题) |
+| 警告条（选择确认框 / 插件管理 / 市场 / 沙箱提示） | `state-warn-primary` on `state-warn-tertiary` | 1.00 (22/24) |
+| 轨迹上下文 / diff 新增行 | `state-success-primary` on `state-success-tertiary` | 1.00 |
+| 工具琥珀标记 | `state-warn-label` on `state-warn-tertiary` | 1.00 |
+| **「推荐」徽标** | `button-info-fill` on `specific-sidebar-nav-item-active-accent` | 1.00 |
+| 「预览版」徽标 | `label-primary-bluish` on `state-business-tertiary` | 1.01 |
+| 规划 chip / 用户气泡 | `state-business-primary` on `state-business-tertiary` | 1.17 |
+
+**修法**：注入前统一按宿主的本意重建阶梯（`src/08-color.js` 的 `zrNormalizeSemanticLadder`）：
+`tertiary` = 12% 淡底、`secondary` 仅在塌成与 `primary` 同值时重算、
+`active-accent` = 14% 淡底、`label-primary-inverted` = `bg-base`。
+
+**校准**：宿主自己的同一组配对是 **1.99 / 2.58 / 2.09 / 3.60:1**（amber-500 on amber-100 等），
+修后本插件为 **3.61–5.5:1**，处处不低于宿主。因此这道门的门槛定在 3.3，而不是正文的 4.5
+——比宿主更严，但不至于把徽标逼成一张白纸。
+
+**门禁**：`verify:contrast` 台账 681 → **897 组**（新增 9 组宿主组件面 × 24 个主题态）。
+**负向自证踩到一个真问题**：第一版检查是在脚本里自己调归一化函数再算，把调用从
+`src/20-tokens.js` 删掉后门**照样绿**——「函数存在 ≠ 被调用」。已补接线断言
+（client.js 里必须有 `zrNormalizeSemanticLadder(tokens)`），删调用当场变红。
+
+**一个证明改不了的**：「当前选择不明显」里的勾选框（`label-primary-foreground` on `label-primary`）
+在 2 个暗色主题是 1.63–1.89:1。这不是漏改——宿主这个 token 同时兼任「勾选框的勾」和
+「主按钮的文字」，而暗色主题要让正文 ≥4.5 就得让 `label-primary` 够亮，白勾就必然看不清
+（数学上无解：亮度 ≥0.19 的填充上白色最多 4.4）。宿主能成立是因为它暗色主题用**浅色 brand**。
+要修得改暗色主题的主按钮配色，属产品取舍，留给作者定。
+
 ## 0.7.11（2026-12-02）· 评审反哺修订 R-01…R-13 + 真机采样批
 
 依据 [`docs/review-2026-12-02.md`](docs/review-2026-12-02.md)（综合评审：市场坐标 + D1–D7 缺陷 + 三时间窗战略），

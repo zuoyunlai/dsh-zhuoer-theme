@@ -37,9 +37,9 @@ const start = src.indexOf('// #region derive');
 const end = src.indexOf('// #endregion derive');
 if (start < 0 || end < start) throw new Error('client.js 里找不到 #region derive 标记');
 const region = src.slice(start, end);
-const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
+const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('zrMixHex'), grabFn('zrNormalizeSemanticLadder'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
 const make = new Function('THEMES', 'THEME_IDS',
-  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast };');
+  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast, zrNormalizeSemanticLadder };');
 const api = make(THEMES, THEME_IDS);
 
 // 亮度与对比度不再在脚本里重算一遍：直接用产物里的唯一实现（08-color.js），
@@ -99,6 +99,55 @@ for (const id of THEME_IDS) {
       }
     }
   }
+}
+
+// 1d) 宿主组件的「语义色阶梯」配对（2026-12-02 用户实测三处看不清后补）。
+// 宿主的三级语义色是 500 / 400 / **100** 级，组件普遍写成
+// `background: var(…-tertiary); color: var(…-primary)` —— 一级当底、另一级当字。
+// 插件原先把三级算成同一个饱和色，实测 22/24 个主题坍成 1.00:1：
+// 警告条（user-questions / plugin-manager / plugin-market / sidebar-browser）、
+// 规划 chip、用户气泡、市场提示、侧栏版本号、「推荐」徽标，全部「底和字同色」。
+// 注入前由 zrNormalizeSemanticLadder 重建阶梯；这里钉住重建后的结果。
+// 这条线上不能套正文的 4.5：**宿主自己就没到**。实测宿主模板的同一组配对
+// （amber-500 on amber-100 / green-500 on green-100 / deepseek-500 on deepseek-100）
+// 分别是 1.99 / 2.09 / 3.60:1。钉 3.3 的含义是「任何主题下都不低于宿主的任何一处，
+// 且明显优于它的警告与成功淡底」——比宿主更严，但不至于把徽标逼成一张白纸。
+const HOST_SURFACE_MIN = 3.3;
+const HOST_SURFACE_PAIRS = [
+  ['warning-strip', '--dsw-alias-state-warn-primary', '--dsw-alias-state-warn-tertiary'],
+  ['warning-label-on-tint', '--dsw-alias-state-warn-label', '--dsw-alias-state-warn-tertiary'],
+  ['warning-secondary-on-tint', '--dsw-alias-label-secondary', '--dsw-alias-state-warn-tertiary'],
+  ['success-on-tint', '--dsw-alias-state-success-primary', '--dsw-alias-state-success-tertiary'],
+  ['business-chip', '--dsw-alias-state-business-primary', '--dsw-alias-state-business-tertiary'],
+  ['business-bluish-on-tint', '--dsw-alias-label-primary-bluish', '--dsw-alias-state-business-tertiary'],
+  ['recommend-badge', '--dsw-alias-button-info-fill', '--dsw-specific-sidebar-nav-item-active-accent'],
+  ['version-badge', '--dsw-alias-label-primary-inverted', '--dsw-alias-label-primary'],
+  ['remove-btn', '--dsw-alias-label-primary-inverted', '--dsw-alias-button-contrast-fill'],
+]
+for (const id of THEME_IDS) {
+  for (const scheme of ['light', 'dark']) {
+    const raw = THEMES[id] && THEMES[id][scheme];
+    if (!raw) continue;
+    // 复制一份再归一化：THEMES 是共享的模块级对象，就地改会污染后面的预设检查。
+    const t = api.zrNormalizeSemanticLadder(Object.assign({}, raw));
+    for (const [name, fgK, bgK] of HOST_SURFACE_PAIRS) {
+      if (!t[fgK] || !t[bgK]) continue;
+      const where = id + '/' + scheme + ' 宿主·' + name;
+      const r = ratio(t[fgK], t[bgK]);
+      if (r === null) { bad.push(where + ' 无法计算（' + t[fgK] + ' / ' + t[bgK] + '）'); continue; }
+      measurements.push({ key: where, fg: t[fgK], bg: t[bgK], ratio: Number(r.toFixed(3)),
+        lc: Math.round(api.apcaContrast(t[fgK], t[bgK]) * 100) / 100, decor: false });
+      if (r < HOST_SURFACE_MIN) bad.push(where + ' ' + r.toFixed(2) + ':1（' + t[fgK] + ' on ' + t[bgK] + '）');
+    }
+  }
+}
+
+// 1d-2) 接线断言（**这条是负向自证逼出来的**）。
+// 上面那组检查是在本脚本里自己调 zrNormalizeSemanticLadder 再算的 —— 它只能证明
+// 「这个函数算得对」，证明不了「注入路径真的用了它」。第一版就是这么写的，
+// 把调用从 src/20-tokens.js 删掉后门照样绿。所以必须单独钉住调用点。
+if (!/zrNormalizeSemanticLadder\(tokens\)/.test(src)) {
+  bad.push('语义色阶梯没接进注入路径：client.js 里找不到 zrNormalizeSemanticLadder(tokens) 调用（函数在但没人用）');
 }
 
 // 2) 12 套风格预设 × 深浅两态（走真实的 buildCustomTokens）

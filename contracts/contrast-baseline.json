@@ -1,7 +1,7 @@
 {
   "note": "由 npm run contrast:update 生成。ratio 是实测 WCAG 对比度；lc 是 APCA 副指标（Lc/100，只展示不设门槛）。门禁要求 ratio 与 lc 都不得退步。",
   "min": 4.5,
-  "count": 681,
+  "count": 897,
   "pairs": [
     {
       "key": "zhuoer/light 正文",
@@ -2689,6 +2689,1734 @@
       "bg": "#362f29",
       "ratio": 5.945,
       "lc": -53.59,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e8dcd1",
+      "ratio": 5.263,
+      "lc": 64.5,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e8dcd1",
+      "ratio": 5.263,
+      "lc": 64.5,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·warning-secondary-on-tint",
+      "fg": "#6e6960",
+      "bg": "#e8dcd1",
+      "ratio": 4.046,
+      "lc": 57.77,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dce3d6",
+      "ratio": 3.968,
+      "lc": 57.61,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·business-chip",
+      "fg": "#bd4531",
+      "bg": "#eddcd6",
+      "ratio": 3.895,
+      "lc": 56.13,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·business-bluish-on-tint",
+      "fg": "#403c35",
+      "bg": "#eddcd6",
+      "ratio": 8.252,
+      "lc": 76.8,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·recommend-badge",
+      "fg": "#bd4531",
+      "bg": "#ecd9d2",
+      "ratio": 3.799,
+      "lc": 54.64,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·version-badge",
+      "fg": "#f4f1ec",
+      "bg": "#403c35",
+      "ratio": 9.73,
+      "lc": -90.24,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 宿主·remove-btn",
+      "fg": "#f4f1ec",
+      "bg": "#5b5750",
+      "ratio": 6.375,
+      "lc": -80.85,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#2a2114",
+      "ratio": 7.374,
+      "lc": -57.94,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#2a2114",
+      "ratio": 7.374,
+      "lc": -57.94,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·warning-secondary-on-tint",
+      "fg": "#8b8b94",
+      "bg": "#2a2114",
+      "ratio": 4.689,
+      "lc": -37.92,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#14241c",
+      "ratio": 6.365,
+      "lc": -50.34,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·business-chip",
+      "fg": "#d13c3c",
+      "bg": "#25151a",
+      "ratio": 3.683,
+      "lc": -28.63,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·business-bluish-on-tint",
+      "fg": "#bcbcc0",
+      "bg": "#25151a",
+      "ratio": 9.237,
+      "lc": -65.15,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·recommend-badge",
+      "fg": "#d13c3c",
+      "bg": "#29161a",
+      "ratio": 3.613,
+      "lc": -28.4,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·version-badge",
+      "fg": "#0e1015",
+      "bg": "#bcbcc0",
+      "ratio": 10.051,
+      "lc": 67.29,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 宿主·remove-btn",
+      "fg": "#0e1015",
+      "bg": "#f4f4f5",
+      "ratio": 17.312,
+      "lc": 98.93,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#ebe0d9",
+      "ratio": 5.468,
+      "lc": 66.82,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#ebe0d9",
+      "ratio": 5.468,
+      "lc": 66.82,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·warning-secondary-on-tint",
+      "fg": "#5e5e58",
+      "bg": "#ebe0d9",
+      "ratio": 5.033,
+      "lc": 65.24,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dee7de",
+      "ratio": 4.114,
+      "lc": 59.84,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·business-chip",
+      "fg": "#a5654b",
+      "bg": "#ede5e1",
+      "ratio": 3.703,
+      "lc": 57.25,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·business-bluish-on-tint",
+      "fg": "#353531",
+      "bg": "#ede5e1",
+      "ratio": 9.91,
+      "lc": 83.6,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·recommend-badge",
+      "fg": "#a5654b",
+      "bg": "#ece2dd",
+      "ratio": 3.614,
+      "lc": 55.73,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·version-badge",
+      "fg": "#f7f6f5",
+      "bg": "#353531",
+      "ratio": 11.411,
+      "lc": -95.71,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 宿主·remove-btn",
+      "fg": "#f7f6f5",
+      "bg": "#52524e",
+      "ratio": 7.271,
+      "lc": -86.14,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#352b18",
+      "ratio": 6.475,
+      "lc": -56.12,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#352b18",
+      "ratio": 6.475,
+      "lc": -56.12,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·warning-secondary-on-tint",
+      "fg": "#a09f98",
+      "bg": "#352b18",
+      "ratio": 5.236,
+      "lc": -45.85,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#1f2e20",
+      "ratio": 5.624,
+      "lc": -48.66,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·business-chip",
+      "fg": "#d97757",
+      "bg": "#322621",
+      "ratio": 4.688,
+      "lc": -40.31,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·business-bluish-on-tint",
+      "fg": "#ddddd7",
+      "bg": "#322621",
+      "ratio": 10.732,
+      "lc": -82.18,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·recommend-badge",
+      "fg": "#d97757",
+      "bg": "#362823",
+      "ratio": 4.531,
+      "lc": -39.8,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·version-badge",
+      "fg": "#1b1b1a",
+      "bg": "#ddddd7",
+      "ratio": 12.639,
+      "lc": 83.94,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 宿主·remove-btn",
+      "fg": "#1b1b1a",
+      "bg": "#f3f3ee",
+      "ratio": 15.485,
+      "lc": 96.77,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·warning-strip",
+      "fg": "#613d00",
+      "bg": "#e6e2da",
+      "ratio": 7.471,
+      "lc": 75.18,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·warning-label-on-tint",
+      "fg": "#613d00",
+      "bg": "#e6e2da",
+      "ratio": 7.471,
+      "lc": 75.18,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·warning-secondary-on-tint",
+      "fg": "#3a3a3a",
+      "bg": "#e6e2da",
+      "ratio": 8.805,
+      "lc": 79.36,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dfe9e1",
+      "ratio": 4.186,
+      "lc": 60.92,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·business-chip",
+      "fg": "#6e4a00",
+      "bg": "#e7e3da",
+      "ratio": 6.205,
+      "lc": 70.93,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·business-bluish-on-tint",
+      "fg": "#000000",
+      "bg": "#e7e3da",
+      "ratio": 16.398,
+      "lc": 89.68,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·recommend-badge",
+      "fg": "#6e4a00",
+      "bg": "#e5e0d5",
+      "ratio": 6.038,
+      "lc": 69.25,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·version-badge",
+      "fg": "#f8f8f8",
+      "bg": "#000000",
+      "ratio": 19.774,
+      "lc": -103.26,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 宿主·remove-btn",
+      "fg": "#f8f8f8",
+      "bg": "#252525",
+      "ratio": 14.433,
+      "lc": -100.34,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·warning-strip",
+      "fg": "#ffc233",
+      "bg": "#1f1706",
+      "ratio": 10.999,
+      "lc": -74.5,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·warning-label-on-tint",
+      "fg": "#ffc233",
+      "bg": "#1f1706",
+      "ratio": 10.999,
+      "lc": -74.5,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·warning-secondary-on-tint",
+      "fg": "#c9c9c9",
+      "bg": "#1f1706",
+      "ratio": 10.716,
+      "lc": -72.73,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#08160a",
+      "ratio": 7.319,
+      "lc": -51.91,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·business-chip",
+      "fg": "#ffc233",
+      "bg": "#1f1706",
+      "ratio": 10.999,
+      "lc": -74.5,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·business-bluish-on-tint",
+      "fg": "#ffffff",
+      "bg": "#1f1706",
+      "ratio": 17.745,
+      "lc": -106.72,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·recommend-badge",
+      "fg": "#ffc233",
+      "bg": "#241b07",
+      "ratio": 10.541,
+      "lc": -74.02,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·version-badge",
+      "fg": "#000000",
+      "bg": "#ffffff",
+      "ratio": 21,
+      "lc": 106.04,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 宿主·remove-btn",
+      "fg": "#000000",
+      "bg": "#ffffff",
+      "ratio": 21,
+      "lc": 106.04,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e8ded8",
+      "ratio": 5.358,
+      "lc": 65.58,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e8ded8",
+      "ratio": 5.358,
+      "lc": 65.58,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·warning-secondary-on-tint",
+      "fg": "#5f5f5f",
+      "bg": "#e8ded8",
+      "ratio": 4.826,
+      "lc": 63.4,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dce6dd",
+      "ratio": 4.068,
+      "lc": 59.14,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·business-chip",
+      "fg": "#1f1f1f",
+      "bg": "#dadada",
+      "ratio": 11.791,
+      "lc": 81.79,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·business-bluish-on-tint",
+      "fg": "#373737",
+      "bg": "#dadada",
+      "ratio": 8.515,
+      "lc": 75.66,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·recommend-badge",
+      "fg": "#1f1f1f",
+      "bg": "#d6d6d6",
+      "ratio": 11.341,
+      "lc": 79.52,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·version-badge",
+      "fg": "#f4f4f4",
+      "bg": "#373737",
+      "ratio": 10.823,
+      "lc": -93.64,
+      "decor": false
+    },
+    {
+      "key": "crt/light 宿主·remove-btn",
+      "fg": "#f4f4f4",
+      "bg": "#535353",
+      "ratio": 6.994,
+      "lc": -84.27,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#251c09",
+      "ratio": 7.831,
+      "lc": -58.68,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#251c09",
+      "ratio": 7.831,
+      "lc": -58.68,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·warning-secondary-on-tint",
+      "fg": "#999999",
+      "bg": "#251c09",
+      "ratio": 5.903,
+      "lc": -45.42,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#0f1f12",
+      "ratio": 6.748,
+      "lc": -51.04,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·business-chip",
+      "fg": "#e8e8e8",
+      "bg": "#242524",
+      "ratio": 12.555,
+      "lc": -90.06,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·business-bluish-on-tint",
+      "fg": "#c6c6c6",
+      "bg": "#242524",
+      "ratio": 9.006,
+      "lc": -69.25,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·recommend-badge",
+      "fg": "#e8e8e8",
+      "bg": "#282928",
+      "ratio": 11.918,
+      "lc": -89.34,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·version-badge",
+      "fg": "#090a09",
+      "bg": "#c6c6c6",
+      "ratio": 11.61,
+      "lc": 73,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 宿主·remove-btn",
+      "fg": "#090a09",
+      "bg": "#ececec",
+      "ratio": 16.786,
+      "lc": 94.59,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e0d1c7",
+      "ratio": 4.765,
+      "lc": 58.68,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e0d1c7",
+      "ratio": 4.765,
+      "lc": 58.68,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·warning-secondary-on-tint",
+      "fg": "#725d4d",
+      "bg": "#e0d1c7",
+      "ratio": 4.166,
+      "lc": 55.63,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·success-on-tint",
+      "fg": "#287532",
+      "bg": "#d4d8cb",
+      "ratio": 3.935,
+      "lc": 54.42,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·business-chip",
+      "fg": "#8a512c",
+      "bg": "#dfd3ca",
+      "ratio": 4.344,
+      "lc": 56.94,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·business-bluish-on-tint",
+      "fg": "#4a3828",
+      "bg": "#dfd3ca",
+      "ratio": 7.581,
+      "lc": 71.2,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·recommend-badge",
+      "fg": "#8a512c",
+      "bg": "#ddd0c7",
+      "ratio": 4.226,
+      "lc": 55.38,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·version-badge",
+      "fg": "#ebe5e0",
+      "bg": "#4a3828",
+      "ratio": 8.91,
+      "lc": -83.22,
+      "decor": false
+    },
+    {
+      "key": "dash/light 宿主·remove-btn",
+      "fg": "#ebe5e0",
+      "bg": "#625244",
+      "ratio": 5.985,
+      "lc": -74.53,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#34230f",
+      "ratio": 7.018,
+      "lc": -57.24,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#34230f",
+      "ratio": 7.018,
+      "lc": -57.24,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·warning-secondary-on-tint",
+      "fg": "#a39182",
+      "bg": "#34230f",
+      "ratio": 4.974,
+      "lc": -41.46,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#1e2618",
+      "ratio": 6.143,
+      "lc": -49.9,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·business-chip",
+      "fg": "#cf8b4d",
+      "bg": "#302117",
+      "ratio": 5.498,
+      "lc": -45.07,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·business-bluish-on-tint",
+      "fg": "#d8c8b8",
+      "bg": "#302117",
+      "ratio": 9.497,
+      "lc": -71.95,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·recommend-badge",
+      "fg": "#cf8b4d",
+      "bg": "#332319",
+      "ratio": 5.342,
+      "lc": -44.68,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·version-badge",
+      "fg": "#1a1210",
+      "bg": "#d8c8b8",
+      "ratio": 11.313,
+      "lc": 74.68,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 宿主·remove-btn",
+      "fg": "#1a1210",
+      "bg": "#f0e4da",
+      "ratio": 14.777,
+      "lc": 90.26,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e8dedb",
+      "ratio": 5.369,
+      "lc": 65.7,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e8dedb",
+      "ratio": 5.369,
+      "lc": 65.7,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·warning-secondary-on-tint",
+      "fg": "#68676f",
+      "bg": "#e8dedb",
+      "ratio": 4.231,
+      "lc": 59.71,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dce6e0",
+      "ratio": 4.076,
+      "lc": 59.27,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·business-chip",
+      "fg": "#c41e30",
+      "bg": "#eedadf",
+      "ratio": 4.399,
+      "lc": 58.58,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·business-bluish-on-tint",
+      "fg": "#3a3a42",
+      "bg": "#eedadf",
+      "ratio": 8.439,
+      "lc": 77.14,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·recommend-badge",
+      "fg": "#c41e30",
+      "bg": "#edd6db",
+      "ratio": 4.263,
+      "lc": 56.7,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·version-badge",
+      "fg": "#f4f4f7",
+      "bg": "#3a3a42",
+      "ratio": 10.264,
+      "lc": -92.7,
+      "decor": false
+    },
+    {
+      "key": "knot/light 宿主·remove-btn",
+      "fg": "#f4f4f7",
+      "bg": "#56565d",
+      "ratio": 6.631,
+      "lc": -83.08,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#241a08",
+      "ratio": 7.974,
+      "lc": -58.89,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#241a08",
+      "ratio": 7.974,
+      "lc": -58.89,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·warning-secondary-on-tint",
+      "fg": "#8a8a94",
+      "bg": "#241a08",
+      "ratio": 5.01,
+      "lc": -38.41,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#0f1d11",
+      "ratio": 6.865,
+      "lc": -51.25,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·business-chip",
+      "fg": "#d92a3f",
+      "bg": "#210c0f",
+      "ratio": 3.873,
+      "lc": -29.26,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·business-bluish-on-tint",
+      "fg": "#c6c6cb",
+      "bg": "#210c0f",
+      "ratio": 10.978,
+      "lc": -71.63,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·recommend-badge",
+      "fg": "#d92a3f",
+      "bg": "#250d10",
+      "ratio": 3.806,
+      "lc": -29.06,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·version-badge",
+      "fg": "#080808",
+      "bg": "#c6c6cb",
+      "ratio": 11.77,
+      "lc": 73.27,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 宿主·remove-btn",
+      "fg": "#080808",
+      "bg": "#f5f5f7",
+      "ratio": 18.393,
+      "lc": 100.04,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e6dbd0",
+      "ratio": 5.202,
+      "lc": 63.8,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e6dbd0",
+      "ratio": 5.202,
+      "lc": 63.8,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·warning-secondary-on-tint",
+      "fg": "#6a604e",
+      "bg": "#e6dbd0",
+      "ratio": 4.537,
+      "lc": 60.71,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#d9e2d4",
+      "ratio": 3.913,
+      "lc": 56.76,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·business-chip",
+      "fg": "#31549b",
+      "bg": "#dadde1",
+      "ratio": 5.366,
+      "lc": 64.98,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·business-bluish-on-tint",
+      "fg": "#322d22",
+      "bg": "#dadde1",
+      "ratio": 10.046,
+      "lc": 80.1,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·recommend-badge",
+      "fg": "#31549b",
+      "bg": "#d6dadf",
+      "ratio": 5.207,
+      "lc": 63.19,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·version-badge",
+      "fg": "#f1f0ea",
+      "bg": "#322d22",
+      "ratio": 11.989,
+      "lc": -93.36,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 宿主·remove-btn",
+      "fg": "#f1f0ea",
+      "bg": "#4f4a40",
+      "ratio": 7.708,
+      "lc": -84.62,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#3a2d16",
+      "ratio": 6.241,
+      "lc": -55.53,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#3a2d16",
+      "ratio": 6.241,
+      "lc": -55.53,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·warning-secondary-on-tint",
+      "fg": "#ab9f84",
+      "bg": "#3a2d16",
+      "ratio": 5.121,
+      "lc": -45.91,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#25311f",
+      "ratio": 5.376,
+      "lc": -47.99,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·business-chip",
+      "fg": "#8fa8e0",
+      "bg": "#2e2f30",
+      "ratio": 5.65,
+      "lc": -50.43,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·business-bluish-on-tint",
+      "fg": "#d8d0bc",
+      "bg": "#2e2f30",
+      "ratio": 8.731,
+      "lc": -73.45,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·recommend-badge",
+      "fg": "#8fa8e0",
+      "bg": "#303134",
+      "ratio": 5.478,
+      "lc": -49.93,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·version-badge",
+      "fg": "#211e18",
+      "bg": "#d8d0bc",
+      "ratio": 10.817,
+      "lc": 76.49,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 宿主·remove-btn",
+      "fg": "#211e18",
+      "bg": "#efe8d6",
+      "ratio": 13.599,
+      "lc": 90.14,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#eaddd9",
+      "ratio": 5.349,
+      "lc": 65.47,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#eaddd9",
+      "ratio": 5.349,
+      "lc": 65.47,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·warning-secondary-on-tint",
+      "fg": "#6b5f74",
+      "bg": "#eaddd9",
+      "ratio": 4.508,
+      "lc": 61.41,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dee4de",
+      "ratio": 4.031,
+      "lc": 58.58,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·business-chip",
+      "fg": "#b0246f",
+      "bg": "#eed9e5",
+      "ratio": 4.715,
+      "lc": 60.93,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·business-bluish-on-tint",
+      "fg": "#3c3244",
+      "bg": "#eed9e5",
+      "ratio": 9.061,
+      "lc": 78.67,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·recommend-badge",
+      "fg": "#b0246f",
+      "bg": "#ecd5e2",
+      "ratio": 4.562,
+      "lc": 58.96,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·version-badge",
+      "fg": "#f6f2f5",
+      "bg": "#3c3244",
+      "ratio": 10.935,
+      "lc": -93.38,
+      "decor": false
+    },
+    {
+      "key": "miami/light 宿主·remove-btn",
+      "fg": "#f6f2f5",
+      "bg": "#584f5f",
+      "ratio": 7.018,
+      "lc": -83.93,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#2f201c",
+      "ratio": 7.274,
+      "lc": -57.75,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#2f201c",
+      "ratio": 7.274,
+      "lc": -57.75,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·warning-secondary-on-tint",
+      "fg": "#968bbd",
+      "bg": "#2f201c",
+      "ratio": 5.003,
+      "lc": -40.8,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#192324",
+      "ratio": 6.324,
+      "lc": -50.28,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·business-chip",
+      "fg": "#f472b6",
+      "bg": "#2f1b30",
+      "ratio": 6.005,
+      "lc": -48.38,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·business-bluish-on-tint",
+      "fg": "#cfc7e8",
+      "bg": "#2f1b30",
+      "ratio": 9.837,
+      "lc": -72.77,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·recommend-badge",
+      "fg": "#f472b6",
+      "bg": "#331d33",
+      "ratio": 5.812,
+      "lc": -47.94,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·version-badge",
+      "fg": "#140f1e",
+      "bg": "#cfc7e8",
+      "ratio": 11.629,
+      "lc": 75.38,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 宿主·remove-btn",
+      "fg": "#140f1e",
+      "bg": "#efeaf9",
+      "ratio": 15.945,
+      "lc": 94.13,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e6ded6",
+      "ratio": 5.329,
+      "lc": 65.25,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e6ded6",
+      "ratio": 5.329,
+      "lc": 65.25,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·warning-secondary-on-tint",
+      "fg": "#566b58",
+      "bg": "#e6ded6",
+      "ratio": 4.337,
+      "lc": 60.16,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#d9e6da",
+      "ratio": 4.037,
+      "lc": 58.68,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·business-chip",
+      "fg": "#10693a",
+      "bg": "#d6e3db",
+      "ratio": 5.113,
+      "lc": 64.52,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·business-bluish-on-tint",
+      "fg": "#2a352b",
+      "bg": "#d6e3db",
+      "ratio": 9.662,
+      "lc": 80.53,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·recommend-badge",
+      "fg": "#10693a",
+      "bg": "#d2e1d7",
+      "ratio": 4.991,
+      "lc": 63.07,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·version-badge",
+      "fg": "#f1f4f1",
+      "bg": "#2a352b",
+      "ratio": 11.537,
+      "lc": -94.42,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 宿主·remove-btn",
+      "fg": "#f1f4f1",
+      "bg": "#485249",
+      "ratio": 7.349,
+      "lc": -85.04,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#26200a",
+      "ratio": 7.56,
+      "lc": -58.25,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#26200a",
+      "ratio": 7.56,
+      "lc": -58.25,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·warning-secondary-on-tint",
+      "fg": "#93ac95",
+      "bg": "#26200a",
+      "ratio": 6.63,
+      "lc": -51.62,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#102312",
+      "ratio": 6.503,
+      "lc": -50.58,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·business-chip",
+      "fg": "#4ade80",
+      "bg": "#122818",
+      "ratio": 8.977,
+      "lc": -68.75,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·business-bluish-on-tint",
+      "fg": "#cfe0cf",
+      "bg": "#122818",
+      "ratio": 11.335,
+      "lc": -82.28,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·recommend-badge",
+      "fg": "#4ade80",
+      "bg": "#132c1b",
+      "ratio": 8.585,
+      "lc": -68.13,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·version-badge",
+      "fg": "#0a0f0a",
+      "bg": "#cfe0cf",
+      "ratio": 14.016,
+      "lc": 84.73,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 宿主·remove-btn",
+      "fg": "#0a0f0a",
+      "bg": "#e8f5e9",
+      "ratio": 17.196,
+      "lc": 97.56,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e6d9d0",
+      "ratio": 5.132,
+      "lc": 62.99,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e6d9d0",
+      "ratio": 5.132,
+      "lc": 62.99,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·warning-secondary-on-tint",
+      "fg": "#665d87",
+      "bg": "#e6d9d0",
+      "ratio": 4.367,
+      "lc": 59.17,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#d9e0d4",
+      "ratio": 3.859,
+      "lc": 55.93,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·business-chip",
+      "fg": "#9c4f66",
+      "bg": "#e7dbda",
+      "ratio": 4.174,
+      "lc": 58.22,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·business-bluish-on-tint",
+      "fg": "#3e3857",
+      "bg": "#e7dbda",
+      "ratio": 8.146,
+      "lc": 75.81,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·recommend-badge",
+      "fg": "#9c4f66",
+      "bg": "#e5d8d8",
+      "ratio": 4.067,
+      "lc": 56.68,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·version-badge",
+      "fg": "#f1eeea",
+      "bg": "#3e3857",
+      "ratio": 9.516,
+      "lc": -88.38,
+      "decor": false
+    },
+    {
+      "key": "rose/light 宿主·remove-btn",
+      "fg": "#f1eeea",
+      "bg": "#59536d",
+      "ratio": 6.299,
+      "lc": -79.28,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#332721",
+      "ratio": 6.73,
+      "lc": -56.7,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#332721",
+      "ratio": 6.73,
+      "lc": -56.7,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·warning-secondary-on-tint",
+      "fg": "#9b97b4",
+      "bg": "#332721",
+      "ratio": 5.148,
+      "lc": -44.06,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#1e2a29",
+      "ratio": 5.828,
+      "lc": -49.19,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·business-chip",
+      "fg": "#ebbcba",
+      "bg": "#322b36",
+      "ratio": 8.104,
+      "lc": -68.26,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·business-bluish-on-tint",
+      "fg": "#d5d2eb",
+      "bg": "#322b36",
+      "ratio": 9.285,
+      "lc": -76.29,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·recommend-badge",
+      "fg": "#ebbcba",
+      "bg": "#362e39",
+      "ratio": 7.739,
+      "lc": -67.53,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·version-badge",
+      "fg": "#191724",
+      "bg": "#d5d2eb",
+      "ratio": 11.979,
+      "lc": 79.73,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 宿主·remove-btn",
+      "fg": "#191724",
+      "bg": "#efedfa",
+      "ratio": 15.272,
+      "lc": 94.6,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e6ded9",
+      "ratio": 5.34,
+      "lc": 65.36,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e6ded9",
+      "ratio": 5.34,
+      "lc": 65.36,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·warning-secondary-on-tint",
+      "fg": "#5f6b76",
+      "bg": "#e6ded9",
+      "ratio": 4.106,
+      "lc": 58.64,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#d9e5de",
+      "ratio": 4.02,
+      "lc": 58.42,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·business-chip",
+      "fg": "#1f6f8f",
+      "bg": "#d8e3e9",
+      "ratio": 4.314,
+      "lc": 60.27,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·business-bluish-on-tint",
+      "fg": "#333c45",
+      "bg": "#d8e3e9",
+      "ratio": 8.587,
+      "lc": 78.36,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·recommend-badge",
+      "fg": "#1f6f8f",
+      "bg": "#d4e1e7",
+      "ratio": 4.217,
+      "lc": 58.89,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·version-badge",
+      "fg": "#f1f3f5",
+      "bg": "#333c45",
+      "ratio": 10.079,
+      "lc": -91.61,
+      "decor": false
+    },
+    {
+      "key": "tide/light 宿主·remove-btn",
+      "fg": "#f1f3f5",
+      "bg": "#50575f",
+      "ratio": 6.579,
+      "lc": -82.23,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·warning-strip",
+      "fg": "#f59e0b",
+      "bg": "#2b2519",
+      "ratio": 7.078,
+      "lc": -57.41,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·warning-label-on-tint",
+      "fg": "#f59e0b",
+      "bg": "#2b2519",
+      "ratio": 7.078,
+      "lc": -57.41,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·warning-secondary-on-tint",
+      "fg": "#9dabb9",
+      "bg": "#2b2519",
+      "ratio": 6.486,
+      "lc": -52.79,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·success-on-tint",
+      "fg": "#3fb950",
+      "bg": "#162921",
+      "ratio": 6.02,
+      "lc": -49.6,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·business-chip",
+      "fg": "#5ab6d8",
+      "bg": "#192832",
+      "ratio": 6.555,
+      "lc": -53.73,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·business-bluish-on-tint",
+      "fg": "#c9d2da",
+      "bg": "#192832",
+      "ratio": 9.86,
+      "lc": -75.35,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·recommend-badge",
+      "fg": "#5ab6d8",
+      "bg": "#1a2c35",
+      "ratio": 6.264,
+      "lc": -53.08,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·version-badge",
+      "fg": "#10151b",
+      "bg": "#c9d2da",
+      "ratio": 11.976,
+      "lc": 78.09,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 宿主·remove-btn",
+      "fg": "#10151b",
+      "bg": "#f2f6fa",
+      "ratio": 16.887,
+      "lc": 99.29,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·warning-strip",
+      "fg": "#92400e",
+      "bg": "#e9dccc",
+      "ratio": 5.258,
+      "lc": 64.44,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·warning-label-on-tint",
+      "fg": "#92400e",
+      "bg": "#e9dccc",
+      "ratio": 5.258,
+      "lc": 64.44,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·warning-secondary-on-tint",
+      "fg": "#7d6b56",
+      "bg": "#e9dccc",
+      "ratio": 3.79,
+      "lc": 55.74,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·success-on-tint",
+      "fg": "#2a7c35",
+      "bg": "#dde3d1",
+      "ratio": 3.963,
+      "lc": 57.54,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·business-chip",
+      "fg": "#7e5e3e",
+      "bg": "#e7dfd2",
+      "ratio": 4.464,
+      "lc": 61.13,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·business-bluish-on-tint",
+      "fg": "#5c4a38",
+      "bg": "#e7dfd2",
+      "ratio": 6.375,
+      "lc": 70.71,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·recommend-badge",
+      "fg": "#7e5e3e",
+      "bg": "#e4dcce",
+      "ratio": 4.336,
+      "lc": 59.37,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·version-badge",
+      "fg": "#f5f1e6",
+      "bg": "#4a3f35",
+      "ratio": 9.061,
+      "lc": -88.67,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 宿主·remove-btn",
+      "fg": "#f5f1e6",
+      "bg": "#4a3f35",
+      "ratio": 9.061,
+      "lc": -88.67,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·warning-strip",
+      "fg": "#e0a341",
+      "bg": "#423525",
+      "ratio": 5.366,
+      "lc": -51.68,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·warning-label-on-tint",
+      "fg": "#e0a341",
+      "bg": "#423525",
+      "ratio": 5.366,
+      "lc": -51.68,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·warning-secondary-on-tint",
+      "fg": "#c5bcac",
+      "bg": "#423525",
+      "ratio": 6.315,
+      "lc": -59.75,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·success-on-tint",
+      "fg": "#7fc98a",
+      "bg": "#373a2e",
+      "ratio": 5.879,
+      "lc": -56.88,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·business-chip",
+      "fg": "#c0a080",
+      "bg": "#3f352c",
+      "ratio": 4.884,
+      "lc": -46.94,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·business-bluish-on-tint",
+      "fg": "#ddcdb9",
+      "bg": "#3f352c",
+      "ratio": 7.688,
+      "lc": -70.67,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·recommend-badge",
+      "fg": "#c0a080",
+      "bg": "#42372e",
+      "ratio": 4.721,
+      "lc": -46.27,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·version-badge",
+      "fg": "#2d2621",
+      "bg": "#ece5d8",
+      "ratio": 11.884,
+      "lc": 86.77,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 宿主·remove-btn",
+      "fg": "#2d2621",
+      "bg": "#ece5d8",
+      "ratio": 11.884,
+      "lc": 86.77,
       "decor": false
     },
     {
