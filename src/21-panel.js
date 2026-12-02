@@ -41,6 +41,13 @@
       'border-bottom:1.5px solid var(--dsw-alias-label-primary-foreground);transform:rotate(45deg);}',
       '.zp-th:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;}',
       '.zp-th-n{display:flex;flex-direction:column;gap:1px;padding:0 2px;min-width:0;}',
+      // 名字 + 色温同排：.zp-th-n 本来就是 column，这里再加一层 row，行数不增。
+      // 数值受 verify:cssgrid 约束：字号只能取 11/12/13/15/18/20，≥4px 的间距必须是偶数。
+      // align-items 用 center 而不是 baseline：baseline 会把 11px 的标签行盒并进名字行盒，
+      // 实测卡片高度从 100 涨到 101；center 不参与基线对齐，高度回到 100。
+      '.zp-th-nr{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.2;}',
+      '.zp-th-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}',
+      '.zp-th-tag{flex:0 0 auto;font-size:11px;letter-spacing:.02em;opacity:.62;line-height:1.2;}',
       '.zp-th-nm{font-size:12px;font-weight:600;line-height:1.3;',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.zp-th-add{border-style:dashed;align-items:center;justify-content:center;min-height:96px;}',
@@ -486,8 +493,11 @@
       const label = themeLabelOf(def.label || props.id);
       const active = props.active;
       // 色温标签（2026-12-02 评审 D5）：从这套主题自己的品牌色现算「冷/暖/中性」。
-      // 只进 title / aria-label，**不占版面**——卡片高度不变，视觉基线不用重采；
-      // 想要可见副标题（带筛选器）要等下次真机重采基线时一起做。
+      // 2026-12-02 真机采样后从「只进 title」升级为**可见**：浅色模式下 12 张卡的缩略图背景
+      // 几乎是一色的奶油白，只有左侧强调条不同，光看名字仍然难分（真机截图取证）。
+      // 做法是**卡内一行**、与名字同排，所以卡片高度不变 —— 树里的行数没变，
+      // 视觉基线会因文字变化而旧，按发版流程在真机上重采（像素比对不在 verify:all 里）。
+      // 筛选器暂不做：会把「当前选中的卡」筛掉的边界情况需要单独设计。
       const tagId = (typeof zrTempTag === 'function') ? zrTempTag(tk) : '';
       const tagText = tagId ? t('panel.tag.' + tagId) : '';
       const title = label + ' (' + props.id + ')' + (tagText ? ' · ' + tagText : '');
@@ -498,8 +508,12 @@
         onClick: function () { props.onPick(props.id); },
       },
         h(Specimen, { className: 'zp-th-p', vars: specimenVars(tk) }),
+        // 名字与色温同排（一行），所以卡片高度与改动前一致。
         h('span', { className: 'zp-th-n' },
-          h('span', { className: 'zp-th-nm' }, label)
+          h('span', { className: 'zp-th-nr' },
+            h('span', { className: 'zp-th-nm' }, label),
+            tagText ? h('span', { className: 'zp-th-tag' }, tagText) : null
+          )
         )
       );
     }
