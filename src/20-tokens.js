@@ -708,9 +708,13 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 状态联动 S1（2026-12-03）：把不透明度拆成「基准值 × 呼吸系数」。
   // --zr-live-base 由本规则写入（每套主题/可见度不同），--zr-live-amp 由
   // html[data-zr-live="run"] 上的 keyframes 动画插值（见 14-live-state.js 的 @property）。
+  // --zr-live-amp-low 是**振幅下限**，按素材类型给：线稿纹理 0.62、照片 0.90。
+  // 为什么必须分档：纹理线条对底色只有 ~33 级，乘 0.595 不透明度后约 19 级；
+  // 0.92 的下限只摆 1.6 级，低于慢变化的感知阈值（真机反馈「感觉不到任何变化」）。
   // 这样呼吸只动自定义属性，不动 opacity 声明本身，因此**不需要**新增 !important
   // （!important 声明会压过动画，见 CSS Animations 规范）。
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1)) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  var liveLow = isTexture ? 0.62 : 0.9;
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1)) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
@@ -718,7 +722,8 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + zrSeatCss
       // 状态联动 S1：只在 html[data-zr-live="run"] 时挂动画。
       // 选择器必须由这里给（innerSel 是本函数知道的），keyframes 在 14-live-state.js。
-      + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 3.2s ease-in-out infinite alternate;}'
+      // 4.2s 一个来回：3.2s 在真机上显得忙，而振幅已经加大。
+      + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
       + hiddenInEmpty(sel);
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;

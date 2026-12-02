@@ -16,10 +16,12 @@
 `overrideTokens` 全量重注册，而 running 每轮才变两次。
 
 **效果**：非玻璃分支的底纹 `::before` 把不透明度拆成「基准 × 呼吸系数」
-（`opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1))`），运行中挂 3.2 s 呼吸
-（`--zr-live-amp` 在 0.92~1 之间，靠 `@property` 注册后才可插值）。呼吸**只动自定义属性**，
+（`opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1))`），运行中挂 4.2 s 呼吸。
+振幅**按素材类型分档**（`--zr-live-amp-low`）：线稿纹理 0.62、照片 0.90——第一版统一 0.92，
+真机上「感觉不到任何变化」：纹理线条对底色只有 ~33 级，乘 0.595 后约 19 级，0.92 只摆 1.6 级，
+低于慢变化的感知阈值。呼吸**只动自定义属性**（`@property` 注册后才会插值），
 所以不需要新增 `!important`（棘轮门不变）；`prefers-reduced-motion` 下全局兜底会把它压成静止。
-玻璃分支的图铺在 `_frame` 的 background 上而不是伪元素，**本版不接**，留到后续批次。
+玻璃分支的图铺在 `_frame` 与 16 个面上、不在伪元素上，**本版不接**，留到后续批次。
 
 **门**：新增 `scripts/test-live-state.mjs`（映射 8 例 / 幂等 3 例 / 还原 2 例 / 失效 1 例 /
 纯净 1 例），已进 `npm test`；负向验证做过一次——把 `'run'` 打成 `'runing'`，门红 exit 1。
