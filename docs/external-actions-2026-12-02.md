@@ -86,7 +86,11 @@ gh api repos/zuoyunlai/dsh-zhuoer-theme --jq '{description,homepage,has_discussi
 gh repo edit zuoyunlai/dsh-zhuoer-theme --description "卓尔主题（DSH Zhuoer Theme）：11 套内置配色 + 自定义主题编辑器（取色 / AI 生成 / 风格预设），纯本地 token 注入" --homepage ""
 ```
 
-**社交预览图（Open Graph）— 已生成**：`docs/images/social-preview.png`（1280×640，91 KB，≤ 1 MB 限制）。
+**社交预览图（Open Graph）— 已生成并已上传**：`docs/images/social-preview.png`（1280×640，91 KB，≤ 1 MB 限制）。
+
+> **上传已核**（2026-12-02 15:0x）：仓库页 `og:image` 指向 `repository-images.githubusercontent.com/…`
+> （GitHub 存放**自定义**仓库图的主机；未设时走 `opengraph.githubassets.com`），下载下来与
+> `docs/images/social-preview.png` 的 **sha256 完全相同**（`5d293030…6bf9`），尺寸 1280×640。
 
 - **怎么来的**：`npm run social:preview` 从 `themes.mjs` 读真实 token 生成 HTML（12 张色卡的底色/强调条/名字全部来自各主题自己的深色档，logo 用随包的 `assets/logo/zhuoer.svg`，中文字形用随包的 `noto-sans-sc-subset.woff2`），再用 headless Chrome 在 1280×640 下截成 PNG。**不是 AI 生图**——社交预览要求文字与色值都精确，AI 两条都控不住，而且改主题后无法复跑。
 - **上传**：GitHub → Settings → General → Social preview（无公开 API，只能手工）。
@@ -97,7 +101,10 @@ gh repo edit zuoyunlai/dsh-zhuoer-theme --description "卓尔主题（DSH Zhuoer
 
 内容：设置在哪（设置 → Zhuoer 主题 / Ctrl·Cmd+Shift+K）、出问题去哪（Issues 模板 / Q&A / Ideas / Show and tell 四行对照）、怎么晒配色（导出 JSON 或截图）、数据边界（不联网 / 同源端点 / SECURITY.md 链接）。
 
-**置顶待手工**：GitHub 的 GraphQL mutation 列表里**没有 `pinDiscussion`**（实测 `Mutation` 里只有 `pinEnvironment` / `pinIssue` / `pinIssueComment`，`Discussion` 类型也没有 `isPinned` 字段），置顶只能在网页上点。操作：打开帖子 → 右上 ⋯ → **Pin discussion**。
+**置顶已核**（2026-12-02 15:0x）：Discussions 搜索限定符 `?discussions_q=is:pinned` 命中该帖。
+（没有任何 GraphQL/REST 字段暴露 pin 状态，只能借这个查询语法判。）
+
+**原记录 · 为什么当初判它只能手工**：GitHub 的 GraphQL mutation 列表里**没有 `pinDiscussion`**（实测 `Mutation` 里只有 `pinEnvironment` / `pinIssue` / `pinIssueComment`，`Discussion` 类型也没有 `isPinned` 字段），置顶只能在网页上点。操作：打开帖子 → 右上 ⋯ → **Pin discussion**。
 
 > 为什么没让代理点：agent 浏览器是**匿名状态**（页面有 Sign in / Sign up），没有维护者权限；而发帖走的是 `gh` 的 token，两者不是同一个会话。
 
@@ -158,8 +165,9 @@ gh repo edit zuoyunlai/dsh-zhuoer-theme --description "卓尔主题（DSH Zhuoer
 |---|---|---|
 | E1 主榜 description（补同源说明，保留披露句） | ✅ 已开 PR | [PR #20462](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20462)，3 files +4 −4（条目 2 行 + 两份 README 各 1 行），mergeable |
 | E2 仓库卡片（描述 / homepage / Discussions） | ✅ 已执行 | 读回：`has_discussions:true`、homepage=npm 页、描述以「在聊天框里」开头 |
+| E2b 社交预览图上传 | ✅ 已上传 | 线上 `og:image` 与仓库那张 sha256 一致（1280×640） |
 | E3 `screenshots.json`（商店截图） | ✅ 文件已落盘 | 4 张位图，`npm test` exit 0；**需推送后生效** |
 | E3b 首屏 GIF | ⏳ 待作者出图 | |
 | E4 Discussions 引路帖 | ✅ 已发布 | [discussions/1](https://github.com/zuoyunlai/dsh-zhuoer-theme/discussions/1) |
-| E4b 置顶（无 API） | ⏳ 待手工 | 帖子右上 ⋯ → Pin discussion |
+| E4b 置顶（无 API） | ✅ 已置顶 | `is:pinned` 查询命中；无字段可查，只有这个判据 |
 | E5 GitHub Wiki 使用手册 | ✅ 已发布 | [wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki)，11 页 |
