@@ -92,7 +92,7 @@
 
 | 信号 | 读法（已核实） | 变化频率（估） | 层 | 具体写入物 | 默认 |
 |---|---|---|---|---|---|
-| 运行中 | `useSession(s => s.running)` | 每轮 2 次 | L3 | `data-zr-live="run"`；底纹 `::before` 的 `opacity` 在 0.72↔0.80 走 3.2s `ease-in-out` 交替；`prefers-reduced-motion` 下静止在 0.80 | 开 |
+| 运行中 | `useSession(s => s.running)` | 每轮 2 次 | L3 | `data-zr-live="run"`；底纹 `::before` 的 `opacity` = 基准 × `--zr-live-amp`，amp 在 **0.30↔1** 之间走 4.2s `ease-in-out` 交替（纹理档；照片档 0.90） | 开 |
 | 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-live="queued"`；输入框上沿 1px 渐变线（`color-mix(brand 40%, transparent)`），计数归零即移除 | 开 |
 | 上下文压力 | `useProjection('contextPressure')` | 每步 | L2 | 超过 70% 时底纹 `opacity −0.06×比例`（下限 0.62），颗粒 `+8%`；≥85% 时顶栏右缘 2px 刻度点 | 开 |
 | 权限危险档 | `useProjection('permissions').currentValue` ∈ {`auto`, `danger-*`} | 低频 | L2 | 顶栏下缘 2px 警示带：用 `--dsw-alias-state-business-warning`/`danger` 派生，`opacity 0.55`，**不改变正文任何颜色** | 开 |
@@ -257,6 +257,11 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 
 **本轮真值**：`verify:all` 43 步 exit 0；`npm test` 60 个脚本 exit 0；`verify:host` 结构锚点占比
 30%（16 属性 / 53 依赖，分母 +1 来自新增的 own 属性）；裸中文 46 条未增。
+
+**振幅标定（真机三档 A/B，2026-12-03 02:10）**：第一版统一 0.92 → 用户「感觉不到任何变化」。
+按线条灰度算：纹理线条对底色 ~33 级，乘 0.595 后 ~19 级，0.92 只摆 **1.6 级**；改 0.62（摆 **7.4 级**）
+仍偏弱；最后在真机上逐档看 8 秒（0.62 / 0.45 / 0.30），用户选定 **0.30（摆 ~13.7 级）**。
+这条是「数值预算」的反例教材：相对百分比在接近感知阈值的素材上不是可靠单位，必须换算成灰度级再定档。
 
 **真机验证（2026-12-03 01:52，影子 profile `zr-exp7` + 临时 `dsh web :3099`）**：
 
