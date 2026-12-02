@@ -5053,6 +5053,58 @@ window.__ModuleLoader__.load({
     }
 
 
+
+
+
+    function zrMixHex(a, b, w) {
+      const ca = parseHexColor(a);
+      const cb = parseHexColor(b);
+      if (!cb) return b;
+      if (!ca) return b;
+      const t = Math.max(0, Math.min(1, Number(w) || 0));
+      return toHexColor([0, 1, 2].map(function (i) { return ca[i] * t + cb[i] * (1 - t); }));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function zrNormalizeSemanticLadder(t) {
+      if (!t || typeof t !== 'object') return t;
+      const bg = t['--dsw-alias-bg-base'];
+      if (!bg) return t;
+      ['error', 'success', 'warn', 'idle', 'done', 'business'].forEach(function (fam) {
+        const p = t['--dsw-alias-state-' + fam + '-primary'];
+        if (!p) return;
+
+        t['--dsw-alias-state-' + fam + '-tertiary'] = zrMixHex(p, bg, 0.12);
+
+
+        const sec = t['--dsw-alias-state-' + fam + '-secondary'];
+        if (sec && sec.toLowerCase() === p.toLowerCase()) {
+          t['--dsw-alias-state-' + fam + '-secondary'] = zrMixHex(p, bg, 0.45);
+        }
+      });
+
+
+      const warnP = t['--dsw-alias-state-warn-primary'];
+      if (warnP) t['--dsw-alias-state-warn-label'] = warnP;
+      const info = t['--dsw-alias-button-info-fill'];
+      if (info) t['--dsw-specific-sidebar-nav-item-active-accent'] = zrMixHex(info, bg, 0.14);
+      t['--dsw-alias-label-primary-inverted'] = bg;
+      return t;
+    }
+
+
     function zrHexLum(hex) {
       const c = parseHexColor(hex);
       return c ? 0.2126 * zrLin(c[0]) + 0.7152 * zrLin(c[1]) + 0.0722 * zrLin(c[2]) : null;
@@ -10403,6 +10455,11 @@ function applyTokens(theme, prefIn) {
       const scheme = resolveScheme(pref.mode, theme);
       liveScheme = scheme;
       const tokens = Object.assign({}, tokensForPref(pref, scheme));
+
+
+
+
+      zrNormalizeSemanticLadder(tokens);
 
 
 

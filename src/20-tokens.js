@@ -1109,6 +1109,11 @@ function applyTokens(theme, prefIn) {
       const scheme = resolveScheme(pref.mode, theme);
       liveScheme = scheme;
       const tokens = Object.assign({}, tokensForPref(pref, scheme));
+      // 宿主语义色是「三级阶梯」（500/400/100 级），组件拿一级当字、另一级当底。
+      // themes.mjs 里手工写死的三级色有坍成同一个值的情况，注入前统一按宿主的本意重建。
+      // 2026-12-02 实测：不重建时 22/24 个主题的警告条 / 推荐徽标 / 规划 chip / 用户气泡
+      // 全是 1.00:1（底和字同色）。见 08-color.js 的 zrNormalizeSemanticLadder。
+      zrNormalizeSemanticLadder(tokens);
       // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
       // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
       // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色

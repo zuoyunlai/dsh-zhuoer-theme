@@ -24,6 +24,58 @@
       }).join('');
     }
 
+    /**
+     * 把 a 以 w 的权重混进 b（等价于 CSS `color-mix(in srgb, a w%, b)`）。
+     * w=0 得 b，w=1 得 a。认不出颜色返回 b（宁可不动，也别输出坏值）。
+     */
+    function zrMixHex(a, b, w) {
+      const ca = parseHexColor(a);
+      const cb = parseHexColor(b);
+      if (!cb) return b;
+      if (!ca) return b;
+      const t = Math.max(0, Math.min(1, Number(w) || 0));
+      return toHexColor([0, 1, 2].map(function (i) { return ca[i] * t + cb[i] * (1 - t); }));
+    }
+
+    /**
+     * 宿主语义色是**三级阶梯**，不是三个同义名。这一点是实测出来的（2026-12-02）：
+     * 宿主模板里 `state-warn-primary/-secondary/-tertiary` 分别绑到 amber 的
+     * 500 / 400 / **100**（最淡那级），而组件普遍写成
+     * `background: var(--…-tertiary); color: var(--…-primary)` —— 一级当底、另一级当字。
+     * 本插件原先把三级都算成同一个饱和色，于是「底和字同色」，实测 22/24 个主题坍成 1.00:1：
+     * 警告条、插件安装结果、规划 chip、用户气泡、市场提示、侧栏版本号全中。
+     *
+     * 这里按宿主的本意把阶梯重建出来（对内联 token 表**就地**写）：
+     *   tertiary = 12% 实色（极淡底）· secondary = 45% · primary 保持原样当字
+     *   specific-sidebar-nav-item-active-accent = 14% 实色（它是「推荐」徽标的底，字号用 primary）
+     *   label-primary-inverted = bg-base（它要压在 label-primary / button-contrast-fill 上）
+     */
+    function zrNormalizeSemanticLadder(t) {
+      if (!t || typeof t !== 'object') return t;
+      const bg = t['--dsw-alias-bg-base'];
+      if (!bg) return t;
+      ['error', 'success', 'warn', 'idle', 'done', 'business'].forEach(function (fam) {
+        const p = t['--dsw-alias-state-' + fam + '-primary'];
+        if (!p) return;
+        // tertiary 一律按淡底重建：它是宿主拿来当底的那一级，塌了就是「底和字同色」。
+        t['--dsw-alias-state-' + fam + '-tertiary'] = zrMixHex(p, bg, 0.12);
+        // secondary **只在它塌成与 primary 同值时**才重建 —— 有些主题本来就写了一张合格的
+        // 中间调（如 error 的 #f1d9d4），那些不该被我顺手改掉。
+        const sec = t['--dsw-alias-state-' + fam + '-secondary'];
+        if (sec && sec.toLowerCase() === p.toLowerCase()) {
+          t['--dsw-alias-state-' + fam + '-secondary'] = zrMixHex(p, bg, 0.45);
+        }
+      });
+      // warn-label 是「压在 warn 淡底上的字」，用 primary 原色即可；
+      // 但底已经是 12% 淡色，所以这里必须显式写回，别让它继续指向 tertiary。
+      const warnP = t['--dsw-alias-state-warn-primary'];
+      if (warnP) t['--dsw-alias-state-warn-label'] = warnP;
+      const info = t['--dsw-alias-button-info-fill'];
+      if (info) t['--dsw-specific-sidebar-nav-item-active-accent'] = zrMixHex(info, bg, 0.14);
+      t['--dsw-alias-label-primary-inverted'] = bg;
+      return t;
+    }
+
     /** hex → WCAG 相对亮度；认不出返回 null。 */
     function zrHexLum(hex) {
       const c = parseHexColor(hex);
