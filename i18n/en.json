@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "Compact",
   "panel.type.mdNormal": "Standard",
   "panel.type.mdRoomy": "Roomy",
-  "panel.type.mdNote": "Line height, paragraph spacing and heading scale only — font size stays with the row above",
+  "panel.type.mdNote": "Line height and paragraph spacing only — font size stays above; heading size is under Markdown refinement",
   "panel.a11y.hitOn": "Enlarge to 44×44",
   "panel.a11y.hitNote": "Icon buttons get a 44px floor for touch; layout widens slightly",
   "panel.type.pxHint": "≈{px}px body text",

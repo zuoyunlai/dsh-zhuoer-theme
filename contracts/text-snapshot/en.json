@@ -133,7 +133,7 @@
     "Compact",
     "Standard",
     "Roomy",
-    "Line height, paragraph spacing and heading scale only — font size stays with the row above",
+    "Line height and paragraph spacing only — font size stays above; heading size is under Markdown refinement",
     "Heading colour",
     "Follow body",
     "Brand (soft)",

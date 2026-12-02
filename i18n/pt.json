@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "Compacto",
   "panel.type.mdNormal": "Padrão",
   "panel.type.mdRoomy": "Espaço",
-  "panel.type.mdNote": "Apenas entrelinha, espaçamento de parágrafos e escala dos títulos — o tamanho da letra continua na linha acima",
+  "panel.type.mdNote": "Apenas entrelinha e espaçamento de parágrafos — o tamanho do texto fica acima; o dos títulos, em Refinamento de Markdown",
   "panel.a11y.hitOn": "Aumentar para 44×44",
   "panel.a11y.hitNote": "Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco",
   "panel.type.pxHint": "Texto ≈ {px} px",

@@ -191,7 +191,7 @@
   "panel.type.mdCompact": "紧凑",
   "panel.type.mdNormal": "标准",
   "panel.type.mdRoomy": "舒展",
-  "panel.type.mdNote": "只改行高/段距/标题尺度，字号仍由上一行控制",
+  "panel.type.mdNote": "只改行高与段距，字号仍由上一行控制；标题字号在下方「Markdown 精细化」",
   "panel.a11y.hitOn": "放大到 44×44",
   "panel.a11y.hitNote": "图标按钮最小 44px，触屏更稳；会略微撑开布局",
   "panel.type.pxHint": "正文约 {px}px",

@@ -879,7 +879,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': '紧凑',
         'panel.type.mdNormal': '标准',
         'panel.type.mdRoomy': '舒展',
-        'panel.type.mdNote': '只改行高/段距/标题尺度，字号仍由上一行控制',
+        'panel.type.mdNote': '只改行高与段距，字号仍由上一行控制；标题字号在下方「Markdown 精细化」',
         'panel.a11y.hitOn': '放大到 44×44',
         'panel.a11y.hitNote': '图标按钮最小 44px，触屏更稳；会略微撑开布局',
         'panel.type.pxHint': '正文约 {px}px',
@@ -1392,7 +1392,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Compact',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Roomy',
-        'panel.type.mdNote': 'Line height, paragraph spacing and heading scale only — font size stays with the row above',
+        'panel.type.mdNote': 'Line height and paragraph spacing only — font size stays above; heading size is under Markdown refinement',
         'panel.a11y.hitOn': 'Enlarge to 44×44',
         'panel.a11y.hitNote': 'Icon buttons get a 44px floor for touch; layout widens slightly',
         'panel.type.pxHint': '≈{px}px body text',
@@ -1912,7 +1912,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Kompakt',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Weitläufig',
-        'panel.type.mdNote': 'Nur Zeilenhöhe, Absatzabstand und Überschriftengröße – die Schriftgröße bleibt in der Zeile darüber',
+        'panel.type.mdNote': 'Nur Zeilenhöhe und Absatzabstand – Schriftgröße bleibt darüber; Überschriftengröße unter „Markdown-Verfeinerung“',
         'panel.a11y.hitOn': 'Auf 44×44 vergrößern',
         'panel.a11y.hitNote': 'Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter',
         'panel.type.pxHint': 'Text ≈ {px} px',
@@ -2432,7 +2432,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Compacto',
         'panel.type.mdNormal': 'Estándar',
         'panel.type.mdRoomy': 'Amplio',
-        'panel.type.mdNote': 'Solo interlineado, espacio entre párrafos y escala de títulos; el tamaño de letra lo sigue controlando la fila anterior',
+        'panel.type.mdNote': 'Solo interlineado y espacio entre párrafos; el tamaño de letra sigue arriba y el de títulos, en Refinado de Markdown',
         'panel.a11y.hitOn': 'Ampliar a 44×44',
         'panel.a11y.hitNote': 'Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco',
         'panel.type.pxHint': 'Texto ≈{px} px',
@@ -2952,7 +2952,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Compact',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Aéré',
-        'panel.type.mdNote': 'Interligne, espacement des paragraphes et échelle des titres seulement — la taille des caractères reste réglée ci-dessus',
+        'panel.type.mdNote': 'Interligne et espacement des paragraphes seulement — la taille du texte reste au-dessus, celle des titres dans Finitions Markdown',
         'panel.a11y.hitOn': 'Agrandir à 44×44',
         'panel.a11y.hitNote': 'Les boutons d\'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s\'élargit un peu',
         'panel.type.pxHint': 'Texte ≈ {px} px',
@@ -3472,7 +3472,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'コンパクト',
         'panel.type.mdNormal': '標準',
         'panel.type.mdRoomy': 'ゆったり',
-        'panel.type.mdNote': '行間・段落の間隔・見出しの大きさだけ。文字サイズは上の行のままです',
+        'panel.type.mdNote': '行間と段落の間隔だけ。文字サイズは上の行、見出しサイズは下の「Markdown の微調整」で設定します',
         'panel.a11y.hitOn': '44×44 に拡大',
         'panel.a11y.hitNote': 'アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります',
         'panel.type.pxHint': '本文 ≈{px}px',
@@ -3992,7 +3992,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Compacto',
         'panel.type.mdNormal': 'Padrão',
         'panel.type.mdRoomy': 'Espaço',
-        'panel.type.mdNote': 'Apenas entrelinha, espaçamento de parágrafos e escala dos títulos — o tamanho da letra continua na linha acima',
+        'panel.type.mdNote': 'Apenas entrelinha e espaçamento de parágrafos — o tamanho do texto fica acima; o dos títulos, em Refinamento de Markdown',
         'panel.a11y.hitOn': 'Aumentar para 44×44',
         'panel.a11y.hitNote': 'Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco',
         'panel.type.pxHint': 'Texto ≈ {px} px',
@@ -4512,7 +4512,7 @@ window.__ModuleLoader__.load({
         'panel.type.mdCompact': 'Плотный',
         'panel.type.mdNormal': 'Обычный',
         'panel.type.mdRoomy': 'Свободный',
-        'panel.type.mdNote': 'Только межстрочный интервал, отступы абзацев и масштаб заголовков — размер шрифта остаётся в строке выше',
+        'panel.type.mdNote': 'Только межстрочный интервал и отступы абзацев — размер шрифта задаётся выше, размер заголовков — в «Тонкой настройке Markdown»',
         'panel.a11y.hitOn': 'Увеличить до 44×44',
         'panel.a11y.hitNote': 'У кнопок-иконок появляется минимум 44 px для касания; вёрстка немного расширяется',
         'panel.type.pxHint': 'Текст ≈ {px} px',
@@ -10946,23 +10946,58 @@ function applyTokens(theme, prefIn) {
         // var(--dsw-font-markdown-*)（没有 px），所以它根本不会出现在那张表里 ——
         // 不能拿它当「哪个类名是正文容器」的依据。要判断得看宿主里
         // 「_markdown_xx h1{font:var(--dsw-font-markdown-h1)}」这样的规则。
+        //
+        // 标题字号**不在这里写**（0.7.11，2026-12-02 复核）：宿主给的是
+        //   ._markdown_x h1{font:var(--dsw-font-markdown-h1)}   特异性 (0,1,1)
+        // 而这里写成 `h1{font-size:1.5em}`（(0,1,2)）会把它整条压掉。后果不是「字号不对」
+        // 这么轻：16-font-scale.js 把 themes.mjs 的冻结副本解冻成
+        //   var(--dsh-content-font-delta)
+        // 的功夫，在 h1–h3 上**完全没生效**（em 跟的是父级 font-size，不是那个 token）。
+        // 实测三家取值（themes.mjs 12 主题一致）：h1 21/30、h2 19/28、h3 18/26，全部 700。
+        // 对照旧值 1.5/1.3/1.12em×14px = 21 / 18.2 / 15.68 —— h3 差了 2.3px，肉眼可见。
+        // 所以：字号交回宿主 token，这里只留行高与 margin（那是宿主管不到的部分）。
+        // 想要别的标题尺度走「Markdown 精细化 → 标题字号」，那是显式选择，不是默认覆盖。
         const MD = {
-          compact: { lh: 1.5, p: 0.45, h1: 1.32, h2: 1.18, h3: 1.06, gap: 0.2, pad: 10 },
-          normal: { lh: 1.7, p: 0.7, h1: 1.5, h2: 1.3, h3: 1.12, gap: 0.4, pad: 12 },
-          roomy: { lh: 1.9, p: 1.0, h1: 1.62, h2: 1.38, h3: 1.18, gap: 0.6, pad: 14 },
+          compact: { lh: 1.5, p: 0.45, gap: 0.2, pad: 10 },
+          normal: { lh: 1.7, p: 0.7, gap: 0.4, pad: 12 },
+          roomy: { lh: 1.9, p: 1.0, gap: 0.6, pad: 14 },
         };
         const md = MD[pref.mdDensity] || MD.normal;
         const mdCss = ''
           + 'html [class*="_markdown_"]{line-height:' + md.lh + ' !important;}'
           + 'html [class*="_markdown_"] p{margin-block:' + md.p + 'em;}'
-          + 'html [class*="_markdown_"] h1{font-size:' + md.h1 + 'em;line-height:1.25;margin:1.2em 0 .5em;}'
-          + 'html [class*="_markdown_"] h2{font-size:' + md.h2 + 'em;line-height:1.3;margin:1.1em 0 .45em;}'
-          + 'html [class*="_markdown_"] h3{font-size:' + md.h3 + 'em;line-height:1.35;margin:1em 0 .4em;}'
+          + 'html [class*="_markdown_"] h1{line-height:1.25;margin:1.2em 0 .5em;}'
+          + 'html [class*="_markdown_"] h2{line-height:1.3;margin:1.1em 0 .45em;}'
+          + 'html [class*="_markdown_"] h3{line-height:1.35;margin:1em 0 .4em;}'
           + 'html [class*="_markdown_"] ul,html [class*="_markdown_"] ol{margin-block:' + md.gap + 'em;padding-inline-start:1.4em;}'
           + 'html [class*="_markdown_"] li{margin-block:' + (md.gap / 2) + 'em;}'
           + 'html [class*="_markdown_"] blockquote{margin-block:' + md.gap + 'em;padding:' + (md.pad - 2) + 'px ' + md.pad + 'px;}'
           + 'html [class*="_markdown_"] pre{padding:' + md.pad + 'px;line-height:1.55;}'
-          + 'html [class*="_markdown_"] table{margin-block:' + md.gap + 'em;}';
+          + 'html [class*="_markdown_"] table{margin-block:' + md.gap + 'em;}'
+          // 列表标记的行高：宿主写死 24px（._markdown_x li::marker{line-height:24px}），
+          // 而上面把容器行高改成 1.5/1.7/1.9（21 / 23.8 / 26.6px）—— 紧凑档 marker 偏低、
+          // 舒展档偏高，序号与首行基线错开。inherit 让它跟容器走。
+          + 'html [class*="_markdown_"] li::marker{line-height:inherit;}'
+          // 嵌套有序列表：宿主用 `:where(ul,ol) ol{list-style-position:inside;padding-left:0}`
+          // 做紧凑处理，代价是**换行的第二行顶格**（编号不再悬挂）。中文列表项多是整句，
+          // 这个毛病在长条目上非常显眼。改回 outside 恢复悬挂缩进。
+          // 特异性：这里 (0,1,2) > 宿主 (0,1,1)。
+          + 'html body [class*="_markdown_"] :where(ul,ol) ol{list-style-position:outside;}'
+          // 断行：宿主完全没做。pretty 让浏览器避免末行孤字（中文段落末行只剩一个「的」很常见）；
+          // 标题用 balance 让多行标题两边长度均衡。不支持的旧内核自动忽略整条声明。
+          + 'html [class*="_markdown_"] :where(p,li,blockquote){text-wrap:pretty;}'
+          + 'html [class*="_markdown_"] :where(h1,h2,h3,h4,h5,h6){text-wrap:balance;}'
+          // 全角标点：宿主 body 已开 text-autospace（中英混排），但没开 text-spacing-trim。
+          // space-first = 行首的全角标点（「（《）挤掉多余空白，行尾保留（行尾标点不该被裁）。
+          // 只作用在文本块上，不碰 pre/code（等宽代码里的全角标点不该被挤）。
+          + 'html [class*="_markdown_"] :where(p,li,blockquote,th,td){text-spacing-trim:space-first;}'
+          // 表格数字列：宿主只给了字体 token，没开等宽数字。对比表里的数字经常上下不对齐，
+          // tabular-nums 让每个数字占同样宽度（对中文无影响，只影响数字字形）。
+          + 'html [class*="_markdown_"] :where(th,td){font-variant-numeric:tabular-nums;}'
+          // 任务列表的勾选框：宿主把它画成 label-secondary（灰），和正文里的强调完全没有关系。
+          // 勾上之后那块颜色本该是「已完成」的语义色，用主题品牌色才跟整套配色同源。
+          // 特异性 html(0,0,1)+attr(0,1,0)+input(0,0,1)+attr(0,1,0) = (0,2,2)，压过宿主 (0,2,1)。
+          + 'html [class*="_markdown_"] input[type=checkbox]{accent-color:var(--dsw-alias-brand-primary);}';
         // 标题配色：宿主只给了 h1/h2/h4 的字体 token，没有颜色 token。
         // 所以这层由我们从「品牌色 + 正文色」推：soft 用 55/45 混，brand 用 80/20 混（混正文能保住对比度）。
         // 用 color-mix 而不是预先算 hex：主题换色、强调色、明暗切换时它自动跟着走，不用重算。

@@ -48,6 +48,30 @@ if (!block) bad.push('找不到 Markdown 规则区（MD 常量 → nextCss 拼�
 if (block && !block.includes('[class*="_markdown_"]')) bad.push('Markdown 规则没有用 _markdown_ 容器')
 if (block && block.includes('[class*="_prose"]')) bad.push('Markdown 规则里还在用 _prose（那是工具详情 JSON 树组件，不是助手正文）')
 
+// 3) 微排版五条必须一直在（2026-12-02 R-01…R-06）。它们都只靠宿主没写的 CSS 属性生效，
+//    没有一条会在界面上「报错」，删掉只会静默少一半观感 —— 所以要有存在性断言。
+const NICE = [
+  ['li::marker', '列表标记行高跟随（li::marker{line-height:inherit}）'],
+  ['list-style-position:outside', '嵌套有序列表的悬挂缩进（list-style-position:outside）'],
+  ['text-wrap:pretty', '正文断行（text-wrap:pretty）'],
+  ['text-wrap:balance', '标题断行（text-wrap:balance）'],
+  ['text-spacing-trim:space-first', '行首全角标点挤压（text-spacing-trim:space-first）'],
+  ['font-variant-numeric:tabular-nums', '表格等宽数字（tabular-nums）'],
+  ['input[type=checkbox]{accent-color:var(--dsw-alias-brand-primary)', '任务列表勾选框跟随品牌色（accent-color）'],
+]
+if (block) {
+  for (const [needle, why] of NICE) {
+    if (!block.includes(needle)) bad.push('缺了' + why)
+  }
+  // 4) 反向断言：h1–h3 不许再写 font-size。
+  //    宿主用 `font:var(--dsw-font-markdown-hN)` 给标题字号（特异性 0,1,1），
+  //    我们再写一条 font-size（0,1,2）就把它整条压掉，16-font-scale 的解冻跟着失效。
+  //    0.7.11 修的就是这个；这条断言防它被写回来（2026-12-02，h3 曾差 2.3px）。
+  if (/\[class\*="_markdown_"\]\s*h[123]\{[^}]*font-size:/.test(block)) {
+    bad.push('h1/h2/h3 又写 font-size 了 —— 会压掉宿主的 --dsw-font-markdown-h* token')
+  }
+}
+
 // 2) 宿主侧：这个片段必须真的是正文容器
 const asar = process.argv[2] || 'D:/Programs/DeepSeek Harness/resources/app.asar'
 if (existsSync(asar)) {
