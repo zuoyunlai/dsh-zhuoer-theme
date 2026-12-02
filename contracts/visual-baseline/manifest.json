@@ -8,13 +8,13 @@
       "file": "card-dark.png",
       "w": 134,
       "h": 100,
-      "sha256": "1ac5e880d7c06432337b20ad8a37bee1f9cf35abe6f7d1a9f50464f7629f419c"
+      "sha256": "0397b2fa2698448e6a149527ebcd76c07e3cebfb190ae10384931c31fc09c332"
     },
     {
       "file": "card-light.png",
       "w": 134,
       "h": 100,
-      "sha256": "5584cd53198e8d2649eafde609addf063d202a1eeaf08b61591d2f67f5b1ba82"
+      "sha256": "70b30e571a2ae250d745804269f8850d92879aadba098b0ca055096a37a41da5"
     },
     {
       "file": "dialog-dark.png",
@@ -44,13 +44,13 @@
       "file": "settings-dark.png",
       "w": 559,
       "h": 693,
-      "sha256": "26bdc23ac1548bdf02660e35389bef844ec55ac4e404c70f8ae8efeccbd246df"
+      "sha256": "d982cd3dafe732e4f601dde21607ec4e4ef61efa634f4c2af87d352578ac5e69"
     },
     {
       "file": "settings-light.png",
       "w": 559,
       "h": 693,
-      "sha256": "16d2a15833d607c30bd6bbac5dbbb1de2953e3b50a5e3dc94b6f0c5c45d7c1fa"
+      "sha256": "c2183a6cfdaf25200d2dbd5673a417fe71361ae98f6cb115bf8278a6596d1171"
     },
     {
       "file": "settings-narrow.png",
