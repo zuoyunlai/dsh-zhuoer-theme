@@ -7956,6 +7956,157 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     const STYLE_ID = 'dsh-zhuoer-theme-tokens';
 
+    // #region live-state
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    var ZR_LIVE_SLOT = 'conversation.input.right';
+
+
+    var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
+      + '@keyframes zr-live-breathe{from{--zr-live-amp:.92;}to{--zr-live-amp:1;}}';
+
+
+
+
+
+
+
+    function zrLiveOutput(state) {
+      var running = !!(state && state.running === true);
+      return {
+        attrs: { 'data-zr-live': running ? 'run' : null },
+        vars: {},
+      };
+    }
+
+
+
+
+
+
+    function zrCreateLivePresenter() {
+      var root = document.documentElement;
+      var saved = Object.create(null);
+      var lastSig = '';
+      var disposed = false;
+      var remember = function (kind, name) {
+        if (saved[name]) return;
+        saved[name] = kind === 'attr'
+          ? { kind: kind, value: root.getAttribute(name) }
+          : { kind: kind, value: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name) };
+      };
+      var write = function (kind, name, value) {
+        remember(kind, name);
+        if (kind === 'attr') {
+          if (value === null) { if (root.hasAttribute(name)) root.removeAttribute(name); }
+          else if (root.getAttribute(name) !== value) root.setAttribute(name, value);
+          return;
+        }
+        if (value === null) { if (root.style.getPropertyValue(name) !== '') root.style.removeProperty(name); }
+        else if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+      };
+      return {
+
+        set: function (state) {
+          if (disposed) return;
+          var out = zrLiveOutput(state);
+          var sig = JSON.stringify([out.attrs, out.vars]);
+          if (sig === lastSig) return;
+          lastSig = sig;
+          var k;
+          for (k in out.attrs) if (Object.prototype.hasOwnProperty.call(out.attrs, k)) write('attr', k, out.attrs[k]);
+          for (k in out.vars) if (Object.prototype.hasOwnProperty.call(out.vars, k)) write('var', k, out.vars[k]);
+        },
+
+        dispose: function () {
+          if (disposed) return;
+          disposed = true;
+          Object.keys(saved).forEach(function (name) {
+            var s = saved[name];
+            if (s.kind === 'attr') {
+              if (s.value === null) root.removeAttribute(name); else root.setAttribute(name, s.value);
+            } else if (s.value === '') root.style.removeProperty(name);
+            else root.style.setProperty(name, s.value, s.priority || '');
+          });
+          saved = Object.create(null);
+          lastSig = '';
+        },
+      };
+    }
+
+
+
+
+
+
+
+    function zrMountLiveState(ctx, ReactLib) {
+      var presenter = zrCreateLivePresenter();
+      var h = ReactLib.createElement;
+      var useEffect = ReactLib.useEffect;
+
+
+      try {
+        var id = STYLE_ID + '-live';
+        var el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('style');
+          el.id = id;
+          document.head.appendChild(el);
+        }
+        if (el.textContent !== ZR_LIVE_CSS) el.textContent = ZR_LIVE_CSS;
+      } catch (e) {                        }
+
+      function LiveObserver(props) {
+        var hasHook = typeof props.useSession === 'function';
+        var running = false;
+        try {
+          running = hasHook
+            ? props.useSession(function (snap) { return !!(snap && snap.running === true); }) === true
+            : false;
+        } catch (e) { running = false; }
+
+
+        useEffect(function () {
+          try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) {              }
+        }, []);
+        useEffect(function () { presenter.set({ running: running }); });
+        useEffect(function () {
+          return function () { presenter.set(null); };
+        }, []);
+        return null;
+      }
+
+      try {
+        if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
+          return function () { presenter.dispose(); };
+        }
+        ctx.slots.inject(ZR_LIVE_SLOT, function () {
+          return ctx.slots.register({
+            name: ZR_LIVE_SLOT,
+            id: 'dsh-zhuoer-theme-live',
+            order: 900,
+          }, function (props) { return h(LiveObserver, props || {}); });
+        });
+      } catch (e) {
+        try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) {              }
+      }
+      return function () { presenter.dispose(); };
+    }
 
 
 
@@ -10051,12 +10202,20 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
   var innerSel = mainSel + ':not(:has(' + mainSel + '))';
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+
+
+
+
+
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1)) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
       + sel + ' [class*="_root"]{background-color:transparent !important;}'
       + zrSeatCss
+
+
+      + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 3.2s ease-in-out infinite alternate;}'
       + hiddenInEmpty(sel);
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
@@ -16344,6 +16503,12 @@ function applyTokens(theme, prefIn) {
           try {
             disposeQuickPick = zrMountQuickPick(ctx, React) || function () {};
           } catch (e) {                  }
+
+
+          let disposeLiveState = function () {};
+          try {
+            disposeLiveState = zrMountLiveState(ctx, React) || function () {};
+          } catch (e) {                    }
           const onMedia = function () { apply(); };
           let mq = null;
           try { mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', onMedia); } catch (e) {              }
@@ -16391,6 +16556,8 @@ function applyTokens(theme, prefIn) {
             try { disposeLayer(); } catch (e) {              }
             try { disposeResizeHint(); } catch (e) {              }
             try { disposeQuickPick(); } catch (e) {              }
+            try { disposeLiveState(); } catch (e) {              }
+            try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) {              }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) {              }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) {              }
 

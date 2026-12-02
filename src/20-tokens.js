@@ -705,12 +705,20 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    玻璃分支早就是这么分的（见下方「蒙层只能上在最外层那一栏」），非玻璃分支之前漏了。
   //    用 `:not(:has(mainSel))` 取「没有同类后代」的那个 = 最内层，宿主换层序也自洽。
   var innerSel = mainSel + ':not(:has(' + mainSel + '))';
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  // 状态联动 S1（2026-12-03）：把不透明度拆成「基准值 × 呼吸系数」。
+  // --zr-live-base 由本规则写入（每套主题/可见度不同），--zr-live-amp 由
+  // html[data-zr-live="run"] 上的 keyframes 动画插值（见 14-live-state.js 的 @property）。
+  // 这样呼吸只动自定义属性，不动 opacity 声明本身，因此**不需要**新增 !important
+  // （!important 声明会压过动画，见 CSS Animations 规范）。
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1)) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
       + sel + ' [class*="_root"]{background-color:transparent !important;}'
       + zrSeatCss
+      // 状态联动 S1：只在 html[data-zr-live="run"] 时挂动画。
+      // 选择器必须由这里给（innerSel 是本函数知道的），keyframes 在 14-live-state.js。
+      + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 3.2s ease-in-out infinite alternate;}'
       + hiddenInEmpty(sel);
   };
   var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;

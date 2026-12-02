@@ -2,6 +2,37 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 未发布（2026-12-03）· 状态联动 S1：会话运行态 → 底纹呼吸
+
+设计取证见 [docs/report-state-coupling-2026-12-03.md](docs/report-state-coupling-2026-12-03.md)。
+这是「主题与 DSH 状态联动」的第一刀，只接**一个**信号，目的是先把通道打通并立门。
+
+**读**：会话级插槽 `conversation.input.right` 里挂一个返回 `null` 的观察者，用插槽标准 props 的
+`useSession(s => s.running)`（`src/14-live-state.js`）。不注入任何宿主服务——服务缺席会让整个
+主题插件不激活，代价太大；也不用 MutationObserver 刮界面文案（官方 practices 明确说框架负责订阅）。
+
+**写**：presenter 只写 `<html data-zr-live="run">`，幂等、同值不重写、`dispose` 逐项还原旧值
+（纪律照抄 dsh-liang-skin 的 `motion.ts`）。**不调用 `applyTokens`**：那是整表重算 +
+`overrideTokens` 全量重注册，而 running 每轮才变两次。
+
+**效果**：非玻璃分支的底纹 `::before` 把不透明度拆成「基准 × 呼吸系数」
+（`opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1))`），运行中挂 3.2 s 呼吸
+（`--zr-live-amp` 在 0.92~1 之间，靠 `@property` 注册后才可插值）。呼吸**只动自定义属性**，
+所以不需要新增 `!important`（棘轮门不变）；`prefers-reduced-motion` 下全局兜底会把它压成静止。
+玻璃分支的图铺在 `_frame` 的 background 上而不是伪元素，**本版不接**，留到后续批次。
+
+**门**：新增 `scripts/test-live-state.mjs`（映射 8 例 / 幂等 3 例 / 还原 2 例 / 失效 1 例 /
+纯净 1 例），已进 `npm test`；负向验证做过一次——把 `'run'` 打成 `'runing'`，门红 exit 1。
+`contracts/host-contract.json` 的 `own.attributes` 补了 `data-zr-live` 与 `data-zr-live-hook`
+（后者供真机判断「挂载了但没有 useSession」这种半死状态）。
+
+**已验证（真机，2026-12-03 01:52）**：在 `zr-exp7` 影子 profile 上起了一个临时 `dsh web`（3099），
+浏览器实测 `html[data-zr-live-hook]="1"`（观察者确实挂上、槽确实给了 `useSession`）、
+空闲时 `data-zr-live` 不存在；再用一个同款探针元素验证 `@property` + keyframes + `calc` 在宿主
+Chromium 里真的在插值（900 ms 内 opacity 0.7361 → 0.7482，`--zr-live-amp` = 0.935）。
+**仍未验的**：真实会话 `running` 翻转（影子 profile 无凭据，跑不了模型），以及底纹本身的观感——
+新 profile 的 `bgSource` 默认是 `none`，所以呼吸规则那天根本没被生成；要在**装了底图**的环境里看。
+
 ## 0.7.12（2026-12-02）· 宿主组件「底和字同色」修复
 
 用户实测三处看不清（换模型的提示、对话里的选择确认框、插件市场的「使用中」标签），
