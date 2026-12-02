@@ -331,6 +331,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'off',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
+        // 状态联动：默认开（见 normalizeSpec 里的同名字段）。
+        liveState: true,
         // 首次引导条是否已看过（2026-12-02 评审 D4）：插件装完就静默接管了配色，
         // 用户第一次进面板时给一条说明并可关闭；关掉后写 true，不再出现。
         introSeen: false,
@@ -393,6 +395,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
           // 可访问性：放大点击区（44×44）。默认关——会撑动布局，属于显式选择。
           a11yHit: p.a11yHit === true,
+          // 状态联动 S1（2026-12-03）：会话运行中让底纹轻微呼吸。
+          // 默认 **开**：它是纯装饰、无副作用，关掉只是回到完全静态。
+          liveState: p.liveState !== false,
           // Markdown 排版：行高与段距是两条独立轴（0.7.11 解耦，解码见 20-tokens.js 的 zrMdRhythm）。
           // 标题字号已交回宿主 token，这两轴只管「松紧」，不碰字号体系。
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),

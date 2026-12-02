@@ -885,6 +885,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落/列表/引用/表格的间距与内边距',
         'panel.a11y.hitOn': '放大到 44×44',
         'panel.a11y.hitNote': '图标按钮最小 44px，触屏更稳；会略微撑开布局',
+        'panel.live.row': '运行态呼吸',
+        'panel.live.on': '底纹随运行起伏',
+        'panel.live.note': '生成时底纹轻微起伏；关掉后完全静态',
+        'panel.live.badgeDanger': '权限为自动/全放，模型可自行执行',
+        'panel.live.badgeCtx': '上下文接近上限',
         'panel.type.pxHint': '正文约 {px}px',
         'panel.type.scaleMiss': '界面文字缩放未生效：没从宿主样式表里读到可缩放的 font-size 规则（把这条告诉我，我来补通路）',
         'panel.type.widthRow': '对话宽度',
@@ -1408,6 +1413,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Spacing and padding for paragraphs, lists, quotes and tables',
         'panel.a11y.hitOn': 'Enlarge to 44×44',
         'panel.a11y.hitNote': 'Icon buttons get a 44px floor for touch; layout widens slightly',
+        'panel.live.row': 'Live breathing',
+        'panel.live.on': 'Breathe while running',
+        'panel.live.note': 'The texture gently pulses while the model runs; off = fully static',
+        'panel.live.badgeDanger': 'Permission is auto/full — the model may act without asking',
+        'panel.live.badgeCtx': 'Context is near its limit',
         'panel.type.pxHint': '≈{px}px body text',
         'panel.type.scaleMiss': 'UI text scaling did not take effect: no scalable font-size rule was found in the host stylesheets (please report this line)',
         'panel.type.widthRow': 'Transcript width',
@@ -1938,6 +1948,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Abstände und Innenabstände für Absätze, Listen, Zitate und Tabellen',
         'panel.a11y.hitOn': 'Auf 44×44 vergrößern',
         'panel.a11y.hitNote': 'Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter',
+        'panel.live.row': 'Atmung im Lauf',
+        'panel.live.on': 'Textur atmet beim Laufen',
+        'panel.live.note': 'Die Textur pulsiert leicht, während das Modell läuft; aus = völlig statisch',
+        'panel.live.badgeDanger': 'Berechtigung steht auf Auto/Voll — das Modell handelt ggf. ohne Nachfrage',
+        'panel.live.badgeCtx': 'Kontext nähert sich dem Limit',
         'panel.type.pxHint': 'Text ≈ {px} px',
         'panel.type.scaleMiss': 'Die Skalierung des Oberflächentexts hat nicht gegriffen: In den Stylesheets des Hosts wurde keine skalierbare font-size-Regel gefunden (bitte diese Zeile melden)',
         'panel.type.widthRow': 'Breite des Verlaufs',
@@ -2468,6 +2483,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaciado y relleno de párrafos, listas, citas y tablas',
         'panel.a11y.hitOn': 'Ampliar a 44×44',
         'panel.a11y.hitNote': 'Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco',
+        'panel.live.row': 'Respiración en ejecución',
+        'panel.live.on': 'La textura respira al ejecutar',
+        'panel.live.note': 'La textura pulsa suavemente mientras el modelo ejecuta; desactivado = totalmente estática',
+        'panel.live.badgeDanger': 'Permiso en automático/total: el modelo puede actuar sin preguntar',
+        'panel.live.badgeCtx': 'El contexto está cerca del límite',
         'panel.type.pxHint': 'Texto ≈{px} px',
         'panel.type.scaleMiss': 'El escalado del texto de la interfaz no ha tenido efecto: no se ha encontrado ninguna regla de font-size ampliable en las hojas de estilo del host (informa de esta línea)',
         'panel.type.widthRow': 'Ancho de la conversación',
@@ -2998,6 +3018,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espacements et marges internes des paragraphes, listes, citations et tableaux',
         'panel.a11y.hitOn': 'Agrandir à 44×44',
         'panel.a11y.hitNote': 'Les boutons d\'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s\'élargit un peu',
+        'panel.live.row': 'Respiration en cours',
+        'panel.live.on': 'La texture respire pendant l’exécution',
+        'panel.live.note': 'La texture pulse doucement pendant l’exécution ; désactivé = totalement statique',
+        'panel.live.badgeDanger': 'Permission auto/totale : le modèle peut agir sans demander',
+        'panel.live.badgeCtx': 'Le contexte approche de sa limite',
         'panel.type.pxHint': 'Texte ≈ {px} px',
         'panel.type.scaleMiss': 'La mise à l\'échelle du texte de l\'interface n\'a pas pris effet : aucune règle de font-size agrandissable n\'a été trouvée dans les feuilles de style de l\'hôte (merci de signaler cette ligne)',
         'panel.type.widthRow': 'Largeur de la discussion',
@@ -3528,6 +3553,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落・リスト・引用・表の余白と内側の余白',
         'panel.a11y.hitOn': '44×44 に拡大',
         'panel.a11y.hitNote': 'アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります',
+        'panel.live.row': '実行中の呼吸',
+        'panel.live.on': '実行中は背景が呼吸',
+        'panel.live.note': 'モデル実行中だけ背景がゆっくり明滅します。オフで完全に静止',
+        'panel.live.badgeDanger': '権限が自動/全許可：確認なしで実行される場合があります',
+        'panel.live.badgeCtx': 'コンテキストが上限に近づいています',
         'panel.type.pxHint': '本文 ≈{px}px',
         'panel.type.scaleMiss': 'UI の文字拡大が効いていません：ホストのスタイルシートに拡大可能な font-size ルールが見つかりません（この行を報告してください）',
         'panel.type.widthRow': '本文の幅',
@@ -4058,6 +4088,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaçamento e preenchimento de parágrafos, listas, citações e tabelas',
         'panel.a11y.hitOn': 'Aumentar para 44×44',
         'panel.a11y.hitNote': 'Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco',
+        'panel.live.row': 'Respiração em execução',
+        'panel.live.on': 'A textura respira ao executar',
+        'panel.live.note': 'A textura pulsa suavemente enquanto o modelo executa; desligado = totalmente estática',
+        'panel.live.badgeDanger': 'Permissão em automático/total: o modelo pode agir sem perguntar',
+        'panel.live.badgeCtx': 'O contexto está perto do limite',
         'panel.type.pxHint': 'Texto ≈ {px} px',
         'panel.type.scaleMiss': 'O dimensionamento do texto da interface não teve efeito: não foi encontrada nenhuma regra de font-size escalável nas folhas de estilo do host (envie esta linha, por favor)',
         'panel.type.widthRow': 'Largura da conversa',
@@ -4588,6 +4623,11 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Отступы и внутренние поля абзацев, списков, цитат и таблиц',
         'panel.a11y.hitOn': 'Увеличить до 44×44',
         'panel.a11y.hitNote': 'У кнопок-иконок появляется минимум 44 px для касания; вёрстка немного расширяется',
+        'panel.live.row': 'Дыхание при работе',
+        'panel.live.on': 'Текстура дышит при работе',
+        'panel.live.note': 'Пока модель работает, текстура плавно пульсирует; выкл. — полностью статична',
+        'panel.live.badgeDanger': 'Права: авто/полные — модель может действовать без запроса',
+        'panel.live.badgeCtx': 'Контекст близок к пределу',
         'panel.type.pxHint': 'Текст ≈ {px} px',
         'panel.type.scaleMiss': 'Масштабирование текста интерфейса не сработало: в таблицах стилей хоста не найдено масштабируемого правила font-size (сообщите, пожалуйста, эту строку)',
         'panel.type.widthRow': 'Ширина переписки',
@@ -5555,6 +5595,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
 
+        liveState: true,
+
 
         introSeen: false,
         specV: SPEC_V, droppedCustomIds: [], specFromNewer: false,
@@ -5616,6 +5658,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
 
           a11yHit: p.a11yHit === true,
+
+
+          liveState: p.liveState !== false,
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -7980,7 +8025,51 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
-      + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}';
+      + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}'
+
+
+      + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
+      + 'vertical-align:middle;pointer-events:none;background:var(--zr-live-dot,var(--dsw-alias-state-warn-primary));'
+      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}';
+
+
+
+
+
+
+
+    function zrPressureRatio(v) {
+      var clamp01 = function (n) { return Math.max(0, Math.min(1, n)); };
+      if (typeof v === 'number' && isFinite(v)) {
+        if (v >= 0 && v <= 1) return v;
+        if (v > 1 && v <= 100) return v / 100;
+        return null;
+      }
+      if (!v || typeof v !== 'object') return null;
+      if (typeof v.ratio === 'number' && isFinite(v.ratio)) return clamp01(v.ratio);
+      var t = v.pressureTokens;
+      var w = v.contextWindow;
+      if (typeof t === 'number' && typeof w === 'number' && w > 0) return clamp01(t / w);
+      return null;
+    }
+
+
+
+    let zrLiveApply = null;
+    let zrLiveLast = null;
+    function zrLiveEnabledNow() {
+      try {
+        const p = readPref();
+        return !p || p.liveState !== false;
+      } catch (e) { return true; }
+    }
+
+    function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
+
+
+
+
+
 
 
 
@@ -7990,9 +8079,24 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     function zrLiveOutput(state) {
       var running = !!(state && state.running === true);
+
+      var perm = String((state && state.permission) || '');
+      var danger = perm === 'auto' || perm.indexOf('danger') === 0;
+
+
+      var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
+      var dim = 0;
+      if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
+      if (state && state.offline === true) dim = Math.max(dim, 0.10);
+      var off = !!(state && state.offline === true);
       return {
-        attrs: { 'data-zr-live': running ? 'run' : null },
-        vars: {},
+        attrs: {
+          'data-zr-live': running ? 'run' : null,
+          'data-zr-perm': danger ? 'danger' : (perm ? 'ok' : null),
+          'data-zr-offline': off ? '1' : null,
+          'data-zr-ctx': p < 0 ? null : (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')),
+        },
+        vars: { '--zr-live-press': dim > 0 ? dim.toFixed(3) : null },
       };
     }
 
@@ -8059,6 +8163,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     function zrMountLiveState(ctx, ReactLib) {
       var presenter = zrCreateLivePresenter();
+
+      var apply = function (state) {
+        zrLiveLast = state;
+        presenter.set(zrLiveEnabledNow() ? state : null);
+      };
+      zrLiveApply = apply;
       var h = ReactLib.createElement;
       var useEffect = ReactLib.useEffect;
 
@@ -8084,19 +8194,43 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         } catch (e) { running = false; }
 
 
+        var hasProj = typeof props.useProjection === 'function';
+        var perm = null;
+        var pressure = null;
+        try {
+          if (hasProj) {
+            var pv = props.useProjection('permissions');
+            if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
+            pressure = zrPressureRatio(props.useProjection('contextPressure'));
+          }
+        } catch (e) {                           }
+        var danger = perm === 'auto' || (typeof perm === 'string' && perm.indexOf('danger') === 0);
+        var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
+
+
         useEffect(function () {
           try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) {              }
         }, []);
-        useEffect(function () { presenter.set({ running: running }); });
+        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure }); });
         useEffect(function () {
-          return function () { presenter.set(null); };
+          return function () { apply(null); };
         }, []);
-        return null;
+        if (!danger && !ctxHi) return null;
+
+        var dotColor = danger ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
+        var label = danger ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
+        return h('span', {
+          className: 'zp-live-dot',
+          role: 'img',
+          'aria-label': label,
+          title: label,
+          style: { '--zr-live-dot': dotColor },
+        });
       }
 
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
-          return function () { presenter.dispose(); };
+          return function () { zrLiveApply = null; presenter.dispose(); };
         }
         ctx.slots.inject(ZR_LIVE_SLOT, function () {
           return ctx.slots.register({
@@ -8108,7 +8242,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) {              }
       }
-      return function () { presenter.dispose(); };
+      return function () { zrLiveApply = null; presenter.dispose(); };
     }
 
 
@@ -10215,7 +10349,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
   var liveLow = isTexture ? 0.3 : 0.9;
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1)) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1) * (1 - var(--zr-live-press,0))) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
   var mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
@@ -14231,6 +14365,18 @@ function applyTokens(theme, prefIn) {
               ),
               h('span', { className: 'zp-hint' }, t('panel.a11y.hitNote'))
             ),
+
+
+            h(Row, { label: t('panel.live.row') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveState !== false,
+                  onChange: function (ev) { set({ liveState: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.on'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.note'))
+            ),
             h(Row, { label: t('panel.type.widthRow') },
 
 
@@ -16517,6 +16663,9 @@ function applyTokens(theme, prefIn) {
           let disposeLiveState = function () {};
           try {
             disposeLiveState = zrMountLiveState(ctx, React) || function () {};
+
+
+            listeners.add(zrLiveRefresh);
           } catch (e) {                    }
           const onMedia = function () { apply(); };
           let mq = null;
@@ -16566,6 +16715,7 @@ function applyTokens(theme, prefIn) {
             try { disposeResizeHint(); } catch (e) {              }
             try { disposeQuickPick(); } catch (e) {              }
             try { disposeLiveState(); } catch (e) {              }
+            try { listeners.delete(zrLiveRefresh); } catch (e) {              }
             try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) {              }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) {              }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) {              }

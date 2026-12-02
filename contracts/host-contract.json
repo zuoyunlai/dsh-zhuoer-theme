@@ -412,6 +412,9 @@
       "data-zr-font-taken",
       "data-zr-live",
       "data-zr-live-hook",
+      "data-zr-perm",
+      "data-zr-offline",
+      "data-zr-ctx",
       "data-shortcut-modal"
     ]
   },

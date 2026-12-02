@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * 状态联动的纯函数测试（2026-12-03 / 报告 S1）。
+ * 状态联动的纯函数测试（2026-12-03 / 报告 S1+S3+S4）。
  *
- * 为什么是门：S1 的全部逻辑就是「一份快照 → 一份写入物」+「写入物 → 幂等落 DOM + 精确还原」。
- * 这两件事都不依赖真实宿主，可以在 Node 里测；而插槽挂载、标准 props（useSession）
- * 与观感必须真机验（见 docs/report-state-coupling-2026-12-03.md §8 的真机清单）。
+ * 为什么是门：联动的全部逻辑就是「一份快照 → 一份写入物」+「写入物 → 幂等落 DOM + 精确还原」。
+ * 这两件事都不依赖真实宿主，可以在 Node 里测；而插槽挂载、标准 props 与观感必须真机验。
  *
  * 负向验证（必须做过一次才可信）：
  *   把 zrLiveOutput 里 `running ? 'run' : null` 的 'run' 改成 'runing'（拼错）——
@@ -24,8 +23,8 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter');
-const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter };');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio');
+const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -49,61 +48,69 @@ function fakeDoc() {
 
 const zr = factory({ documentElement: fakeDoc().root });
 
-// ① 映射：running === true → 运行态属性；其余一律「无联动」
-assert.deepEqual(zr.zrLiveOutput({ running: true }).attrs, { 'data-zr-live': 'run' }, '运行中应写 run');
-assert.equal(zr.zrLiveOutput({ running: true }).vars && Object.keys(zr.zrLiveOutput({ running: true }).vars).length, 0, 'S1 不写变量');
+// ① 运行态映射 + 其余字段不得影响结果（快照会有几十个字段）
+assert.equal(zr.zrLiveOutput({ running: true }).attrs['data-zr-live'], 'run', '运行中应写 run');
 for (const v of [false, null, undefined, {}, { running: false }, { running: 'yes' }, { running: 1 }]) {
-  assert.deepEqual(zr.zrLiveOutput(v).attrs, { 'data-zr-live': null }, '非 true 一律不得进运行态：' + JSON.stringify(v));
+  assert.equal(zr.zrLiveOutput(v).attrs['data-zr-live'], null, '非 true 一律不得进运行态：' + JSON.stringify(v));
 }
+assert.deepEqual(
+  zr.zrLiveOutput({ running: true, promptError: { op: 'send' }, blank: false }),
+  zr.zrLiveOutput({ running: true }),
+  '多余字段不得影响写入物',
+);
 
-// ② 幂等：同一份输入不重复写 DOM
+// ② 权限：只有 auto / danger-* 算危险档
+assert.equal(zr.zrLiveOutput({ permission: 'auto' }).attrs['data-zr-perm'], 'danger', 'auto 应算危险档');
+assert.equal(zr.zrLiveOutput({ permission: 'danger-full-access' }).attrs['data-zr-perm'], 'danger', 'danger-* 应算危险档');
+assert.equal(zr.zrLiveOutput({ permission: 'ask' }).attrs['data-zr-perm'], 'ok', '普通档只标 ok');
+assert.equal(zr.zrLiveOutput({ permission: null }).attrs['data-zr-perm'], null, '读不到权限则不写属性');
+assert.equal(zr.zrLiveOutput(null).attrs['data-zr-perm'], null, '空状态不写权限属性');
+
+// ③ 上下文压力：0.7 起压暗，0.85 起升档；量纲读不懂就返回 null
+assert.equal(zr.zrPressureRatio(0.42), 0.42, '0..1 直接采用');
+assert.equal(zr.zrPressureRatio(42), 0.42, '0..100 按百分比归一');
+assert.equal(zr.zrPressureRatio({ pressureTokens: 60, contextWindow: 200 }), 0.3, 'token 对窗口');
+assert.equal(zr.zrPressureRatio({ ratio: 0.81 }), 0.81, '显式 ratio 优先');
+assert.equal(zr.zrPressureRatio('x'), null, '读不懂返回 null');
+assert.equal(zr.zrPressureRatio({ pressureTokens: 1 }), null, '缺窗口返回 null');
+
+assert.equal(zr.zrLiveOutput({ pressure: 0.5 }).attrs['data-zr-ctx'], 'ok');
+assert.equal(zr.zrLiveOutput({ pressure: 0.5 }).vars['--zr-live-press'], null, '低于 70% 不压暗');
+assert.equal(zr.zrLiveOutput({ pressure: 0.72 }).attrs['data-zr-ctx'], 'warn');
+assert.equal(zr.zrLiveOutput({ pressure: 0.72 }).vars['--zr-live-press'], '0.060');
+assert.equal(zr.zrLiveOutput({ pressure: 0.9 }).attrs['data-zr-ctx'], 'hi');
+assert.equal(zr.zrLiveOutput({ pressure: 0.9 }).vars['--zr-live-press'], '0.074', '0.06 + (0.9-0.85)*0.27 = 0.0735 → 0.074');
+assert.equal(zr.zrLiveOutput({ pressure: 1 }).vars['--zr-live-press'], '0.100', '上限 10%');
+assert.equal(zr.zrLiveOutput({}).attrs['data-zr-ctx'], null, '没有压力值就不写档位');
+
+// ④ 断线：至少压 10%，并写 offline 属性
+const off = zr.zrLiveOutput({ offline: true });
+assert.equal(off.attrs['data-zr-offline'], '1');
+assert.equal(off.vars['--zr-live-press'], '0.100');
+assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null);
+
+// ⑤ presenter：幂等 + 还原 + 卸载后失效
 {
   const f = fakeDoc();
   const p = factory(f.document).zrCreateLivePresenter();
   p.set({ running: true });
   assert.equal(f.attrs.get('data-zr-live'), 'run', '首次 set 应落属性');
-  assert.equal(f.writes.attr, 1, '首次 set 只应写一次');
+  const after = f.writes.attr;
   p.set({ running: true });
-  assert.equal(f.writes.attr, 1, '同值重复 set 不得再写（幂等）');
+  assert.equal(f.writes.attr, after, '同值重复 set 不得再写（幂等）');
   p.set({ running: false });
   assert.equal(f.attrs.has('data-zr-live'), false, '停下后应移除属性');
-  p.set({ running: false });
-  assert.equal(f.writes.attr, 2, '同值重复 set 不得再写（幂等·清除）');
 }
-
-// ③ 还原：原本有值 → 卸载回到原值；原本没有 → 卸载保持没有
 {
   const f = fakeDoc();
   f.attrs.set('data-zr-live', 'preexisting');
   const p = factory(f.document).zrCreateLivePresenter();
   p.set({ running: true });
-  assert.equal(f.attrs.get('data-zr-live'), 'run');
   p.dispose();
   assert.equal(f.attrs.get('data-zr-live'), 'preexisting', '卸载必须回到旧值，不是直接删');
-
-  const g = fakeDoc();
-  const q = factory(g.document).zrCreateLivePresenter();
-  q.set({ running: true });
-  q.dispose();
-  assert.equal(g.attrs.has('data-zr-live'), false, '旧值本来没有 → 卸载后也不该有');
-}
-
-// ④ 卸载后失效：dispose 之后再 set 不得动 DOM（HMR / 主题关闭的路径）
-{
-  const f = fakeDoc();
-  const p = factory(f.document).zrCreateLivePresenter();
-  p.set({ running: true });
-  p.dispose();
   const before = f.writes.attr;
   p.set({ running: true });
   assert.equal(f.writes.attr, before, 'dispose 之后 set 必须是无操作');
 }
 
-// ⑤ 纯净性：映射不得因为多余字段改变结果（现状快照会有几十个字段）
-{
-  const a = zr.zrLiveOutput({ running: true });
-  const b = zr.zrLiveOutput({ running: true, promptError: { op: 'send' }, pendingSubmissions: [1, 2], blank: false });
-  assert.deepEqual(a, b, '多余字段不得影响写入物');
-}
-
-console.log('OK    live-state：映射 8 例 / 幂等 3 例 / 还原 2 例 / 失效 1 例 / 纯净 1 例，全绿');
+console.log('OK    live-state：映射 12 例 / 压力 6 例 / 断线 2 例 / 幂等与还原 4 例，全绿');

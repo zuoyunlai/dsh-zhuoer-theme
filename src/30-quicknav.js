@@ -1250,6 +1250,9 @@
           let disposeLiveState = function () {};
           try {
             disposeLiveState = zrMountLiveState(ctx, React) || function () {};
+            // 面板里的开关改了 → 偏好广播会走到 listeners；这里跟着重放一次状态。
+            // 不放进 applyTokens：那是全量重算，开关只管一层属性。
+            listeners.add(zrLiveRefresh);
           } catch (e) { /* 状态联动不可用不影响主题 */ }
           const onMedia = function () { apply(); };
           let mq = null;
@@ -1299,6 +1302,7 @@
             try { disposeResizeHint(); } catch (e) { /* ignore */ }
             try { disposeQuickPick(); } catch (e) { /* ignore */ }
             try { disposeLiveState(); } catch (e) { /* ignore */ }
+            try { listeners.delete(zrLiveRefresh); } catch (e) { /* ignore */ }
             try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) { /* ignore */ }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) { /* ignore */ }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) { /* ignore */ }
