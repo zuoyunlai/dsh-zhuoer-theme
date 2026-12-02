@@ -2,6 +2,31 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 未发布（2026-12-02）· Markdown 排版精细化：7 条纯 CSS，零新增设置项
+
+**这批里有什么**：把助手正文的排版从「宿主默认 + 三档密度」推进到「宿主 token 为真源 + 7 条微排版补位」。
+复核见 `docs/feedback-2026-12-02.md`（含上一轮讨论稿被推翻/降级的 3 条）。
+
+- **标题字号交回宿主 token**（这批唯一的结构修复）：此前 `h1{font-size:1.5em}`（特异性 (0,1,2)）把宿主的 `h1{font:var(--dsw-font-markdown-h1)}`（(0,1,1)）整条压掉，于是 16-font-scale 的解冻成果在 h1–h3 上**没生效**。实测三家 token（`dsh-client-ui-theme` + `themes.mjs` 冻结副本，12 主题一致）：h1 21/30、h2 19/28、h3 18/26，全部 700；旧的 em 折算 21 / 18.2 / **15.68** —— h3 差 2.3px。现在只保留 line-height 与 margin，标题字号随宿主字号设置一起走。
+- **列表标记行高跟随**：宿主把 `li::marker` 行高写死 24px，而密度档把容器行高设成 21 / 23.8 / 26.6px —— 紧凑档 marker 偏低、舒展档偏高。改 `line-height: inherit`。
+- **嵌套有序列表恢复悬挂缩进**：宿主用 `list-style-position: inside`（+ `padding-left:0`、`ol li p{display:inline}`）换紧凑，代价是长条目的换行第二行顶格。中文列表项多是整句，这个毛病很显眼。
+- **断行**：`text-wrap: pretty`（正文 p/li/blockquote）、`balance`（h1–h6）。宿主完全没设过；不支持的旧内核自动忽略。
+- **行首全角标点挤压**：`text-spacing-trim: space-first`，只作用于文本块（不碰 `pre`/`code`）。宿主 body 已开 `text-autospace`（中英混排），但没开这条。
+- **表格等宽数字**：`th/td{font-variant-numeric: tabular-nums}`。宿主只给了表格字体 token，对比表里的数字列上下不对齐。
+- **任务列表勾选框跟随品牌色**：宿主把 `input[type=checkbox]` 的 `accent-color` 写成 `label-secondary`（灰），勾上之后那块颜色与整套配色无关。改成 `--dsw-alias-brand-primary`。
+
+**门禁**：`scripts/verify-markdown-css.mjs` 增加 7 条**存在性断言** + 1 条**反向断言**（禁止再给 h1–h3 写 `font-size`），并做过一次真实负向自证：删掉 `text-wrap` 规则 → 门变红（`缺了正文断行（text-wrap:pretty）`）→ 还原 → 复绿（文件 sha256 前后一致）。基线与快照：CSS 文本基线（6 个 fixture）与文案快照（zh/en 各 277 条）按有意改动重采；CSS 快照只覆盖 token 与面板 CSS，重采后字节未变。
+
+**复核后撤回的 3 条**（原讨论稿的主张，本轮实测不成立）：
+
+| 主张 | 实测 | 处置 |
+|---|---|---|
+| 正文容器没有行宽上限，是最大杠杆 | 列宽由 `--dsh-chat-user-width` 控制，插件**默认写 920px**（= 宿主自身上限），面板可调 640–1600 | 撤回，不新增 measure |
+| `hr{height:.5px}` 在 1x 屏不稳，应改 1px | 未验证的推测；0.5px 在 DPR2 正好 1 设备像素，改 1px 反而变 2 设备像素 | 不改 |
+| 行内 code 被 `.875em!important` 压死，代码字号通路对行内代码失效 | `--dsh-code-font-delta` 宿主真有定义（`dsh-client-ui-theme/lib/client.js`）；`.875em` 是刻意让行内代码跟随正文（14px→12.25px），块级才是 11px | 不改，抢 `!important` 会引入「行内代码不再跟正文缩放」的回归 |
+
+**版本号**：这批**不升** `package.json` / `PVERSION`（0.7.10 仍是 npm 上的发布版本）；升版本与 `market/index.json` 留到真正发布那一刻。
+
 ## 0.7.10（2026-12-01）· 底图可见度成为全局乘数 + 右侧快捷导航同档
 
 **这批里有什么**（两条反馈、同一个根因：玻璃这条链上「谁乘谁」没定清）：
