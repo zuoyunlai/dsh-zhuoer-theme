@@ -25,6 +25,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { THEMES: THEME_VALUES } = await import(pathToFileURL(join(root, 'themes.mjs')).href)
+
+// 语义色阶梯的归一化是**产物里的唯一实现**（src/08-color.js），这里按同一手法抠出来跑，
+// 免得脚本自己再写一遍混色逻辑、与线上各走各的口径。
+function zrGrabFn(name) {
+  const src = readFileSync(join(root, 'client.js'), 'utf8')
+  const i = src.indexOf('function ' + name + '(')
+  if (i < 0) throw new Error('client.js 里找不到 function ' + name)
+  let j = src.indexOf('{', i), depth = 0
+  for (; j < src.length; j++) {
+    const c = src[j]
+    if (c === '{') depth++
+    else if (c === '}') { depth--; if (depth === 0) { j++; break } }
+  }
+  return src.slice(i, j)
+}
+const ZR_NORMALIZE = new Function(
+  zrGrabFn('parseHexColor') + '\n' + zrGrabFn('toHexColor') + '\n' + zrGrabFn('zrMixHex') + '\n' + zrGrabFn('zrNormalizeSemanticLadder')
+  + '\nreturn zrNormalizeSemanticLadder;')()
 const baselineDir = join(root, 'contracts', 'css-snapshot')
 const currentDir = join(root, 'visual', 'css-current')
 const manifestPath = join(baselineDir, 'manifest.json')
@@ -144,8 +162,24 @@ function verify() {
       if (!t || !want[scheme]) continue
       // 排除运行时会被改写的几族：字体（FONTS 换族）、阴影（SHADOW_STRENGTH 缩放）、
       // 侧栏填充（按标题栏色现算）——它们的值本来就不等于 themes.mjs 的字面量。
-      const runtimeOwned = (k) => /^--dsw-font-/.test(k) || /^--dsw-elevation-/.test(k) || k === '--dsw-specific-sidebar-fill'
+      //
+      // 2026-12-02 再补一族：**语义色三级阶梯**。宿主的 -primary/-secondary/-tertiary 是
+      // 500/400/100 级，而 themes.mjs 里手工写死的三级色存在「三级同值」的旧数据；
+      // 注入前由 08-color.js 的 zrNormalizeSemanticLadder 现算（与 sidebar-fill 同类）。
+      // 所以这里不能拿字面量比 —— 但**不是放行**：下面单独按归一化后的真值校验。
+      const NORMALIZED = (k) => k === '--dsw-alias-label-primary-inverted'
+        || k === '--dsw-specific-sidebar-nav-item-active-accent'
+        || /^--dsw-alias-state-(error|success|warn|idle|done|business)-(secondary|tertiary|label)$/.test(k)
+      const runtimeOwned = (k) => /^--dsw-font-/.test(k) || /^--dsw-elevation-/.test(k)
+        || k === '--dsw-specific-sidebar-fill' || NORMALIZED(k)
       const miss = Object.keys(t).filter((k) => !runtimeOwned(k) && !want[scheme].includes(k + ':' + t[k] + ' !important'))
+      // 归一化那批：基线里的值必须等于「归一化后的 themes.mjs」，否则说明阶梯没生效或被手改过。
+      const norm = ZR_NORMALIZE(Object.assign({}, t))
+      const normMiss = Object.keys(t).filter(NORMALIZED).filter((k) => norm[k] && !want[scheme].includes(k + ':' + norm[k] + ' !important'))
+      if (normMiss.length) {
+        console.error('FAIL  ' + scheme + ' 基线里有 ' + normMiss.length + ' 个语义色阶梯与归一化真值不一致（首个：' + normMiss[0] + '）')
+        failed++
+      }
       if (miss.length) {
         console.error('FAIL  ' + scheme + ' 基线里有 ' + miss.length + ' 个 token 与 themes.mjs 不一致（首个：' + miss[0] + '）')
         failed++

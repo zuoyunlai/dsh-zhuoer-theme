@@ -486,7 +486,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    const PVERSION = '0.7.11';
+    const PVERSION = '0.7.12';
 
 
 
