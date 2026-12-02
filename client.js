@@ -11568,6 +11568,13 @@ function applyTokens(theme, prefIn) {
       'border-bottom:1.5px solid var(--dsw-alias-label-primary-foreground);transform:rotate(45deg);}',
       '.zp-th:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;}',
       '.zp-th-n{display:flex;flex-direction:column;gap:1px;padding:0 2px;min-width:0;}',
+
+
+
+
+      '.zp-th-nr{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.2;}',
+      '.zp-th-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}',
+      '.zp-th-tag{flex:0 0 auto;font-size:11px;letter-spacing:.02em;opacity:.62;line-height:1.2;}',
       '.zp-th-nm{font-size:12px;font-weight:600;line-height:1.3;',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.zp-th-add{border-style:dashed;align-items:center;justify-content:center;min-height:96px;}',
@@ -12015,6 +12022,9 @@ function applyTokens(theme, prefIn) {
 
 
 
+
+
+
       const tagId = (typeof zrTempTag === 'function') ? zrTempTag(tk) : '';
       const tagText = tagId ? t('panel.tag.' + tagId) : '';
       const title = label + ' (' + props.id + ')' + (tagText ? ' · ' + tagText : '');
@@ -12025,8 +12035,12 @@ function applyTokens(theme, prefIn) {
         onClick: function () { props.onPick(props.id); },
       },
         h(Specimen, { className: 'zp-th-p', vars: specimenVars(tk) }),
+
         h('span', { className: 'zp-th-n' },
-          h('span', { className: 'zp-th-nm' }, label)
+          h('span', { className: 'zp-th-nr' },
+            h('span', { className: 'zp-th-nm' }, label),
+            tagText ? h('span', { className: 'zp-th-tag' }, tagText) : null
+          )
         )
       );
     }
