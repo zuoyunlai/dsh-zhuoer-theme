@@ -1,0 +1,45 @@
+name: ci
+
+# 为什么要有这条（2026-12-02 评审 D1）：
+# 此前唯一的工作流 publish.yml 只在推 tag 时跑，57 个测试 + 43 道门禁只在发版那一刻执行——
+# 「main 始终可发布」没有被任何东西证明，发版当天才发现红是最贵的发现时机。
+# 这里跑的是与 publish.yml 完全相同的 npm test（本机实测 98 s，CI 估 2–3 min），
+# 零依赖、零构建产物依赖，所以不需要 npm install。
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# 只读：这条流水线不发布、不写任何东西。
+permissions:
+  contents: read
+
+# 同一分支/PR 的旧跑次被新推送取代，省额度。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # verify:all 里的 git-doctor / git-guard 要读完整历史与 HEAD；浅克隆会让它们失去判据。
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Toolchain
+        run: node -v && npm -v
+
+      - name: Gates + tests
+        run: npm test
