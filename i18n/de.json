@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "Kompakt",
   "panel.type.mdNormal": "Standard",
   "panel.type.mdRoomy": "Weitläufig",
-  "panel.type.mdNote": "Nur Zeilenhöhe, Absatzabstand und Überschriftengröße – die Schriftgröße bleibt in der Zeile darüber",
+  "panel.type.mdNote": "Nur Zeilenhöhe und Absatzabstand – Schriftgröße bleibt darüber; Überschriftengröße unter „Markdown-Verfeinerung“",
   "panel.a11y.hitOn": "Auf 44×44 vergrößern",
   "panel.a11y.hitNote": "Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter",
   "panel.type.pxHint": "Text ≈ {px} px",

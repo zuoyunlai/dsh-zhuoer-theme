@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "コンパクト",
   "panel.type.mdNormal": "標準",
   "panel.type.mdRoomy": "ゆったり",
-  "panel.type.mdNote": "行間・段落の間隔・見出しの大きさだけ。文字サイズは上の行のままです",
+  "panel.type.mdNote": "行間と段落の間隔だけ。文字サイズは上の行、見出しサイズは下の「Markdown の微調整」で設定します",
   "panel.a11y.hitOn": "44×44 に拡大",
   "panel.a11y.hitNote": "アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります",
   "panel.type.pxHint": "本文 ≈{px}px",

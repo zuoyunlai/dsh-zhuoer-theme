@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "Compact",
   "panel.type.mdNormal": "Standard",
   "panel.type.mdRoomy": "Aéré",
-  "panel.type.mdNote": "Interligne, espacement des paragraphes et échelle des titres seulement — la taille des caractères reste réglée ci-dessus",
+  "panel.type.mdNote": "Interligne et espacement des paragraphes seulement — la taille du texte reste au-dessus, celle des titres dans Finitions Markdown",
   "panel.a11y.hitOn": "Agrandir à 44×44",
   "panel.a11y.hitNote": "Les boutons d'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s'élargit un peu",
   "panel.type.pxHint": "Texte ≈ {px} px",

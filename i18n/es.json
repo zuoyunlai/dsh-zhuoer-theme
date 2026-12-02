@@ -184,7 +184,7 @@
   "panel.type.mdCompact": "Compacto",
   "panel.type.mdNormal": "Estándar",
   "panel.type.mdRoomy": "Amplio",
-  "panel.type.mdNote": "Solo interlineado, espacio entre párrafos y escala de títulos; el tamaño de letra lo sigue controlando la fila anterior",
+  "panel.type.mdNote": "Solo interlineado y espacio entre párrafos; el tamaño de letra sigue arriba y el de títulos, en Refinado de Markdown",
   "panel.a11y.hitOn": "Ampliar a 44×44",
   "panel.a11y.hitNote": "Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco",
   "panel.type.pxHint": "Texto ≈{px} px",
