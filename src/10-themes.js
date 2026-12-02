@@ -498,12 +498,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           if (!p) return;
           try {
             var body = Object.assign({}, p, { savedAt: Date.now() });
+            var text = JSON.stringify(body);
+            var bytes = zrUtf8Bytes(text);
+            var plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
+            // 超限就不发这个必败请求：服务端只会回 413、盘上那份保持旧值，
+            // 而每敲一次设置就白发一次 512 KiB 请求。状态记下来给面板页脚看。
+            if (plan !== 'ok') { zrMirrorSetState(plan, bytes); return; }
             window.fetch('/dsh-zhuoer-theme/api/pref', {
               method: 'POST',
               headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-              body: JSON.stringify(body),
+              body: text,
               keepalive: true,
-            }).catch(function () { /* 旧宿主没这个端点 / 正在重启：本地照常工作 */ });
+            }).then(function (r) {
+              if (!r) return;
+              // 2026-12-02：这里原来没有 .then，只 .catch 网络错误 —— 服务端回的 413/400
+              // 于是被完全吞掉，「镜像没同步」永远看不见。
+              zrMirrorSetState(r.ok ? 'ok' : (r.status === 413 ? 'too-big' : 'failed'), bytes);
+            }).catch(function () {
+              // 旧宿主没这个端点 / 正在重启：本地照常工作，但状态记成 failed。
+              zrMirrorSetState('failed', bytes);
+            });
           } catch (e) { /* ignore */ }
         }, 400);
       } catch (e) { /* ignore */ }
@@ -512,6 +526,52 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 本次加载的偏好是不是「从宿主镜像接上来的」（只影响页脚那行提示）。
     let zrPrefFromMirror = false;
     function zrPrefSource() { return zrPrefFromMirror ? 'mirror' : 'local'; }
+
+    // ---- 偏好镜像的「同步状态」----
+    // 2026-12-02：`/api/pref` 有 512 KiB 硬上限，整个 pref（含全局底图 data URL）超了就拒收。
+    // 原来客户端只 .catch 网络错误、**不看响应码**，于是「镜像没同步上去」完全没有提示——
+    // 用户以为换机器能带走，实际只有本机那份。
+    // 现在：发之前先量字节（超了就不发这个必败请求），并把状态透给面板页脚。
+    // 写成字面量而不是 512 * 1024：test-pref-mirror 用 grabConst 按「字面量」抠常量，
+    // 表达式会让它抠不到（并静默拿不到值）。数值必须与服务端 PREF_MAX_BYTES 一致。
+    const ZR_PREF_MIRROR_MAX = 524288; // 512 KiB
+    let zrMirrorState = ''; // '' 未知 | 'ok' | 'too-big' | 'failed'
+    let zrMirrorBytes = 0;
+
+    /** UTF-8 字节数（服务端按字节判上限，客户端不能按字符数算差）。 */
+    function zrUtf8Bytes(s) {
+      try {
+        if (typeof TextEncoder === 'function') return new TextEncoder().encode(String(s == null ? '' : s)).length;
+      } catch (e) { /* fallthrough */ }
+      return String(s == null ? '' : s).length;
+    }
+
+    /**
+     * 镜像发送决策（纯函数，无头测试钉住）。
+     * @param {number} bytes - 载荷的 UTF-8 字节数。
+     * @param {number} max - 上限字节数。
+     * @returns {'ok'|'too-big'|'failed'} ok=该发；too-big=超限别发；failed=量不出。
+     */
+    function zrMirrorPlan(bytes, max) {
+      const n = typeof bytes === 'number' && isFinite(bytes) ? bytes : -1;
+      const limit = typeof max === 'number' && max > 0 ? max : ZR_PREF_MIRROR_MAX;
+      if (n <= 0) return 'failed';
+      return n > limit ? 'too-big' : 'ok';
+    }
+    /** 给面板读的镜像状态。 */
+    function zrPrefMirrorInfo() {
+      return { state: zrMirrorState, bytes: zrMirrorBytes, max: ZR_PREF_MIRROR_MAX };
+    }
+    /** 只在该变的时候触发重算，避免每次写偏好都刷一遍面板。 */
+    function zrMirrorSetState(next, bytes) {
+      const changed = next !== zrMirrorState;
+      zrMirrorState = next;
+      zrMirrorBytes = typeof bytes === 'number' ? bytes : zrMirrorBytes;
+      if (changed) { try { zrMirrorDirty(); } catch (e) { /* ignore */ } }
+    }
+    // 由 22-editor.js 覆盖成真的 emitChange（跨分片，避免在这里直接引用面板）。
+    let zrMirrorDirty = function () {};
+
     // 拉取时「要不要用镜像覆盖本地」的判定（抽成纯函数，好让无头测试钉住）。
     // 规则：镜像比本地新才覆盖。**前提是本地也记 savedAt** —— 原来本地从不记，
     // localSaved 恒为 0，于是「镜像只要存在就赢」，那句保护是死代码（真机 N2）。

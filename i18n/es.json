@@ -524,5 +524,7 @@
   "panel.intro.close": "Entendido",
   "panel.tag.warm": "Cálido",
   "panel.tag.cool": "Frío",
-  "panel.tag.neutral": "Neutro"
+  "panel.tag.neutral": "Neutro",
+  "panel.foot.mirrorTooBig": "El espejo de preferencias no se sincronizó: el contenido ocupa {n} KB y supera el límite de 512 KiB (normalmente un fondo global demasiado grande). Funciona en este equipo pero no viajará con usted.",
+  "panel.foot.mirrorFailed": "El espejo de preferencias no se sincronizó: el endpoint del host se está reiniciando o no está disponible. Funciona en local y se reintentará."
 }

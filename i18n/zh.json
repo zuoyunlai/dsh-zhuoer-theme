@@ -524,5 +524,7 @@
   "panel.intro.close": "知道了",
   "panel.tag.warm": "暖色",
   "panel.tag.cool": "冷色",
-  "panel.tag.neutral": "中性"
+  "panel.tag.neutral": "中性",
+  "panel.foot.mirrorTooBig": "偏好镜像没同步：当前内容 {n} KB、超过 512 KiB 上限（多半是全局底图太大）。本机照常生效，但换机器带不走。",
+  "panel.foot.mirrorFailed": "偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。"
 }

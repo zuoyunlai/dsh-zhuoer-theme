@@ -524,5 +524,7 @@
   "panel.intro.close": "C'est compris",
   "panel.tag.warm": "Chaud",
   "panel.tag.cool": "Froid",
-  "panel.tag.neutral": "Neutre"
+  "panel.tag.neutral": "Neutre",
+  "panel.foot.mirrorTooBig": "Miroir des préférences non synchronisé : le contenu fait {n} Ko, au-delà de la limite de 512 Kio (souvent un fond global trop lourd). Il fonctionne sur cette machine mais ne vous suivra pas ailleurs.",
+  "panel.foot.mirrorFailed": "Miroir des préférences non synchronisé : le point de terminaison de l'hôte redémarre ou est indisponible. Il fonctionne en local et réessaiera."
 }

@@ -524,5 +524,7 @@
   "panel.intro.close": "Verstanden",
   "panel.tag.warm": "Warm",
   "panel.tag.cool": "Kühl",
-  "panel.tag.neutral": "Neutral"
+  "panel.tag.neutral": "Neutral",
+  "panel.foot.mirrorTooBig": "Einstellungs-Spiegel nicht synchronisiert: der Inhalt ist {n} KB groß und überschreitet das Limit von 512 KiB (meist ein zu großes globales Hintergrundbild). Lokal wirkt es, wandert aber nicht mit.",
+  "panel.foot.mirrorFailed": "Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt."
 }

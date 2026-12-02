@@ -51,13 +51,22 @@ const bundle = new Function('window', [
   // 首拉闸门（2026-12-01 加的推送闸门）与「加载时本地有没有存档」
   'let zrPrefPullDone = false;',
   'const ZR_LOCAL_STORE_AT_BOOT = (function () { try { return !!window.localStorage.getItem(STORE); } catch (e) { return true; } })();',
+  // 2026-12-02：镜像超限（512 KiB）的判定与状态（服务端不再静默吞 413）
+  'const ZR_PREF_MIRROR_MAX = ' + grabConst('ZR_PREF_MIRROR_MAX') + ';',
+  'let zrMirrorState = \'\';',
+  'let zrMirrorBytes = 0;',
+  'let zrMirrorDirty = function () {};',
+  grabFn('zrUtf8Bytes'),
+  grabFn('zrMirrorPlan'),
+  grabFn('zrMirrorSetState'),
+  grabFn('zrPrefMirrorInfo'),
   grabFn('zrMergePref'),
   grabFn('zrPrefShouldTakeRemote'),
   grabFn('zrPrefSettlePull'),
   grabFn('zrPushPrefMirror'),
   grabFn('zrClearPrefMirror'),
   grabFn('writePref'),
-  'return { writePref, zrClearPrefMirror, zrPrefShouldTakeRemote, STORE, CUSTOM_MAX, settle: (adopted) => zrPrefSettlePull(adopted) };',
+  'return { writePref, zrClearPrefMirror, zrPrefShouldTakeRemote, zrPrefMirrorInfo, zrMirrorPlan, zrUtf8Bytes, STORE, CUSTOM_MAX, settle: (adopted) => zrPrefSettlePull(adopted) };',
 ].join('\n'))
 
 function makeWindow(seed) {
@@ -192,9 +201,37 @@ const ctx = (seed) => {
   cases.push(['DELETE 带同源标识头由调用方保证（此处只验方法/路径）', del && del.method, 'DELETE'])
 }
 
+// ---- 6) 超 512 KiB：不发这个必败请求，状态记成 too-big（2026-12-02）----
+// 现场：/api/pref 有 512 KiB 上限，整个 pref 含全局底图 data URL 超了就 413；
+// 而客户端原来只有 .catch（只吃网络错误），于是「镜像没同步」永远看不见。
+{
+  const api0 = bundle(makeWindow({}).win)
+  const pure = [
+    ['字节数为 0 → failed', api0.zrMirrorPlan(0, 524288), 'failed'],
+    ['字节数为负 → failed', api0.zrMirrorPlan(-5, 524288), 'failed'],
+    ['字节数非数字 → failed', api0.zrMirrorPlan('x', 524288), 'failed'],
+    ['恰好等于上限 → ok（边界不含糊）', api0.zrMirrorPlan(524288, 524288), 'ok'],
+    ['超过上限 1 字节 → too-big', api0.zrMirrorPlan(524289, 524288), 'too-big'],
+    ['上限非法时回落到 512 KiB', api0.zrMirrorPlan(600000, 0), 'too-big'],
+  ]
+  for (const [n, got, want] of pure) cases.push([n, got, want])
+
+  const w = makeWindow({ 'dsh-zhuoer-theme:v1': JSON.stringify({ theme: 'old', savedAt: 1 }) })
+  const api = bundle(w.win)
+  const posts = () => w.calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST').length
+  // 600 KiB 的 data URL（模拟一张过大的全局底图）
+  api.writePref({ bgImage: 'data:image/jpeg;base64,' + 'A'.repeat(600 * 1024), bgSource: 'image' })
+  api.settle(false)
+  await new Promise((r) => setTimeout(r, 620))
+  cases.push(['超限时不发 POST（不发必败请求）', posts(), 0])
+  cases.push(['超限时状态是 too-big', api.zrPrefMirrorInfo().state, 'too-big'])
+  cases.push(['记录的字节数确实超 512 KiB', api.zrPrefMirrorInfo().bytes > 524288, true])
+  cases.push(['上限值对外可见', api.zrPrefMirrorInfo().max, 524288])
+}
+
 let pass = 0
 for (const [name, got, want] of cases) {
   assert.equal(got, want, name)
   pass++
 }
-console.log('OK    偏好镜像：覆盖判定 10 例 + 落盘/推送/重置 ' + (pass - 10) + ' 例，共 ' + pass + ' 例通过')
+console.log('OK    偏好镜像：覆盖判定 10 例 + 落盘/推送/重置/超限判定 ' + (pass - 10) + ' 例，共 ' + pass + ' 例通过')

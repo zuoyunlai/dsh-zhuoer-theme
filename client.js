@@ -1213,6 +1213,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': '暖色',
         'panel.tag.cool': '冷色',
         'panel.tag.neutral': '中性',
+        'panel.foot.mirrorTooBig': '偏好镜像没同步：当前内容 {n} KB、超过 512 KiB 上限（多半是全局底图太大）。本机照常生效，但换机器带不走。',
+        'panel.foot.mirrorFailed': '偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。',
       },
       en: {
         'rail.ariaLabel': 'Right sidebar quick nav',
@@ -1741,6 +1743,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Warm',
         'panel.tag.cool': 'Cool',
         'panel.tag.neutral': 'Neutral',
+        'panel.foot.mirrorTooBig': 'Preference mirror not synced: the payload is {n} KB, over the 512 KiB limit (usually a large global background). It still works on this machine but will not travel with you.',
+        'panel.foot.mirrorFailed': 'Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later.',
       },
       de: {
         'rail.ariaLabel': 'Schnellnavigation in der rechten Seitenleiste',
@@ -2269,6 +2273,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Warm',
         'panel.tag.cool': 'Kühl',
         'panel.tag.neutral': 'Neutral',
+        'panel.foot.mirrorTooBig': 'Einstellungs-Spiegel nicht synchronisiert: der Inhalt ist {n} KB groß und überschreitet das Limit von 512 KiB (meist ein zu großes globales Hintergrundbild). Lokal wirkt es, wandert aber nicht mit.',
+        'panel.foot.mirrorFailed': 'Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt.',
       },
       es: {
         'rail.ariaLabel': 'Navegación rápida de la barra lateral derecha',
@@ -2797,6 +2803,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Cálido',
         'panel.tag.cool': 'Frío',
         'panel.tag.neutral': 'Neutro',
+        'panel.foot.mirrorTooBig': 'El espejo de preferencias no se sincronizó: el contenido ocupa {n} KB y supera el límite de 512 KiB (normalmente un fondo global demasiado grande). Funciona en este equipo pero no viajará con usted.',
+        'panel.foot.mirrorFailed': 'El espejo de preferencias no se sincronizó: el endpoint del host se está reiniciando o no está disponible. Funciona en local y se reintentará.',
       },
       fr: {
         'rail.ariaLabel': 'Navigation rapide de la barre latérale droite',
@@ -3325,6 +3333,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Chaud',
         'panel.tag.cool': 'Froid',
         'panel.tag.neutral': 'Neutre',
+        'panel.foot.mirrorTooBig': 'Miroir des préférences non synchronisé : le contenu fait {n} Ko, au-delà de la limite de 512 Kio (souvent un fond global trop lourd). Il fonctionne sur cette machine mais ne vous suivra pas ailleurs.',
+        'panel.foot.mirrorFailed': 'Miroir des préférences non synchronisé : le point de terminaison de l\'hôte redémarre ou est indisponible. Il fonctionne en local et réessaiera.',
       },
       ja: {
         'rail.ariaLabel': '右サイドバーのクイックナビ',
@@ -3853,6 +3863,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': '暖色',
         'panel.tag.cool': '寒色',
         'panel.tag.neutral': 'ニュートラル',
+        'panel.foot.mirrorTooBig': '設定ミラーの同期に失敗：内容が {n} KB で上限 512 KiB を超えています（多くは全体背景画像が大きすぎるため）。この端末では有効ですが、別の端末には引き継がれません。',
+        'panel.foot.mirrorFailed': '設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。',
       },
       pt: {
         'rail.ariaLabel': 'Navegação rápida da barra lateral direita',
@@ -4381,6 +4393,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Quente',
         'panel.tag.cool': 'Fria',
         'panel.tag.neutral': 'Neutra',
+        'panel.foot.mirrorTooBig': 'Espelho de preferências não sincronizado: o conteúdo tem {n} KB e excede o limite de 512 KiB (normalmente um fundo global grande demais). Funciona nesta máquina mas não viaja consigo.',
+        'panel.foot.mirrorFailed': 'Espelho de preferências não sincronizado: o endpoint do host está a reiniciar ou indisponível. Funciona localmente e volta a tentar.',
       },
       ru: {
         'rail.ariaLabel': 'Быстрая навигация по правой боковой панели',
@@ -4909,6 +4923,8 @@ window.__ModuleLoader__.load({
         'panel.tag.warm': 'Тёплая',
         'panel.tag.cool': 'Холодная',
         'panel.tag.neutral': 'Нейтральная',
+        'panel.foot.mirrorTooBig': 'Зеркало настроек не синхронизировано: размер {n} КБ превышает лимит 512 КиБ (обычно из-за слишком большого общего фона). Здесь работает, но на другое устройство не переедет.',
+        'panel.foot.mirrorFailed': 'Зеркало настроек не синхронизировано: эндпоинт хоста перезапускается или недоступен. Локально работает, повторная попытка позже.',
       },
     }
 
@@ -5653,12 +5669,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           if (!p) return;
           try {
             var body = Object.assign({}, p, { savedAt: Date.now() });
+            var text = JSON.stringify(body);
+            var bytes = zrUtf8Bytes(text);
+            var plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
+
+
+            if (plan !== 'ok') { zrMirrorSetState(plan, bytes); return; }
             window.fetch('/dsh-zhuoer-theme/api/pref', {
               method: 'POST',
               headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-              body: JSON.stringify(body),
+              body: text,
               keepalive: true,
-            }).catch(function () {                              });
+            }).then(function (r) {
+              if (!r) return;
+
+
+              zrMirrorSetState(r.ok ? 'ok' : (r.status === 413 ? 'too-big' : 'failed'), bytes);
+            }).catch(function () {
+
+              zrMirrorSetState('failed', bytes);
+            });
           } catch (e) {              }
         }, 400);
       } catch (e) {              }
@@ -5667,6 +5697,52 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     let zrPrefFromMirror = false;
     function zrPrefSource() { return zrPrefFromMirror ? 'mirror' : 'local'; }
+
+
+
+
+
+
+
+
+    const ZR_PREF_MIRROR_MAX = 524288;
+    let zrMirrorState = '';
+    let zrMirrorBytes = 0;
+
+
+    function zrUtf8Bytes(s) {
+      try {
+        if (typeof TextEncoder === 'function') return new TextEncoder().encode(String(s == null ? '' : s)).length;
+      } catch (e) {                   }
+      return String(s == null ? '' : s).length;
+    }
+
+
+
+
+
+
+
+    function zrMirrorPlan(bytes, max) {
+      const n = typeof bytes === 'number' && isFinite(bytes) ? bytes : -1;
+      const limit = typeof max === 'number' && max > 0 ? max : ZR_PREF_MIRROR_MAX;
+      if (n <= 0) return 'failed';
+      return n > limit ? 'too-big' : 'ok';
+    }
+
+    function zrPrefMirrorInfo() {
+      return { state: zrMirrorState, bytes: zrMirrorBytes, max: ZR_PREF_MIRROR_MAX };
+    }
+
+    function zrMirrorSetState(next, bytes) {
+      const changed = next !== zrMirrorState;
+      zrMirrorState = next;
+      zrMirrorBytes = typeof bytes === 'number' ? bytes : zrMirrorBytes;
+      if (changed) { try { zrMirrorDirty(); } catch (e) {              } }
+    }
+
+    let zrMirrorDirty = function () {};
+
 
 
 
@@ -13079,7 +13155,14 @@ function applyTokens(theme, prefIn) {
       useEffect(function () {
         const fn = function () { setPref(readPref()); };
         listeners.add(fn);
-        return function () { listeners.delete(fn); };
+
+
+        const prevDirty = zrMirrorDirty;
+        zrMirrorDirty = fn;
+        return function () {
+          listeners.delete(fn);
+          zrMirrorDirty = prevDirty;
+        };
       }, []);
       useEffect(function () {
         if (!resetArmed) return undefined;
@@ -14051,6 +14134,16 @@ function applyTokens(theme, prefIn) {
 
           zrPrefSource() === 'mirror'
             ? h('div', { className: 'zp-hint' }, t('panel.foot.fromMirror'))
+            : null,
+
+
+          zrPrefMirrorInfo().state === 'too-big'
+            ? h('div', { className: 'zp-hint is-warn', role: 'status' },
+                t('panel.foot.mirrorTooBig', { n: Math.round(zrPrefMirrorInfo().bytes / 1024) }))
+            : null,
+          zrPrefMirrorInfo().state === 'failed'
+            ? h('div', { className: 'zp-hint is-warn', role: 'status' },
+                t('panel.foot.mirrorFailed'))
             : null
         )
       );

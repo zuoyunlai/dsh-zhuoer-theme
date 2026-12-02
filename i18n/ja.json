@@ -524,5 +524,7 @@
   "panel.intro.close": "了解",
   "panel.tag.warm": "暖色",
   "panel.tag.cool": "寒色",
-  "panel.tag.neutral": "ニュートラル"
+  "panel.tag.neutral": "ニュートラル",
+  "panel.foot.mirrorTooBig": "設定ミラーの同期に失敗：内容が {n} KB で上限 512 KiB を超えています（多くは全体背景画像が大きすぎるため）。この端末では有効ですが、別の端末には引き継がれません。",
+  "panel.foot.mirrorFailed": "設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。"
 }
