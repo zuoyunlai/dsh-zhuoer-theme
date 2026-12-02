@@ -30,6 +30,19 @@
 `contracts/host-contract.json` 的 `own.attributes` 补了 `data-zr-live` 与 `data-zr-live-hook`
 （后者供真机判断「挂载了但没有 useSession」这种半死状态）。
 
+**设置开关**：面板「类型 → 运行态呼吸」一行（默认开）。关掉时 presenter 写 `null`
+（底纹回到完全静态），观察者**不卸载**——再打开不需要重挂插槽。偏好走既有的广播，
+不触发 `applyTokens`。
+
+**S3 状态点**：权限为 `auto` / `danger-*`、或上下文压力 ≥70% 时，`conversation.input.right`
+的工具行出现一个 6px 圆点（琥珀=权限、红=上下文），`title`/`aria-label` 即原因（8 语言）。
+只读 `useProjection('permissions').currentValue` 与 `useProjection('contextPressure')`；
+投影读不到就不显示——不是错误，是「这个信号不存在」。
+
+**S4 上下文压力**：压力 ≥70% 起把底纹再压暗（`--zr-live-press`，0.06→上限 0.10，
+线性进 `photoDecl` 的 `opacity:calc(base * amp * (1 - press))`）。压力归一支持
+`0..1` / `0..100` / `{ratio}` / `{pressureTokens, contextWindow}` 四种形态，读不懂返回 null 不猜。
+
 **已验证（真机，2026-12-03 01:52）**：在 `zr-exp7` 影子 profile 上起了一个临时 `dsh web`（3099），
 浏览器实测 `html[data-zr-live-hook]="1"`（观察者确实挂上、槽确实给了 `useSession`）、
 空闲时 `data-zr-live` 不存在；再用一个同款探针元素验证 `@property` + keyframes + `calc` 在宿主

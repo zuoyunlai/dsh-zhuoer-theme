@@ -1,18 +1,27 @@
 {
-  "$comment": "i18n 棘轮基线：每个文件的裸中文字面量条数。只许减少；改完跑 node scripts/verify-i18n.mjs --update 收紧。注意：剩下的 46 条不是欠账——按 docs/i18n-plan.md 的决策 A1，运行期 console 日志与 10-themes.js 的主题名/预设名数据表属于「有意不译」的终态；这道棘轮的作用是防新增裸中文，不是催债。",
+  "$comment": "i18n 棘轮基线：每个文件的裸中文字面量条数。只许减少；改完跑 node scripts/verify-i18n.mjs --update 收紧。",
   "files": {
     "src/00-core.js": 0,
+    "src/02-boot-probe.js": 0,
     "src/05-i18n.js": 0,
     "src/08-color.js": 0,
+    "src/09-assets.js": 0,
     "src/10-themes.js": 7,
     "src/11-palette.js": 5,
     "src/12-theme-derive.js": 21,
     "src/13-mode-sync.js": 0,
+    "src/14-live-state.js": 0,
     "src/15-host-text.js": 0,
+    "src/16-font-scale.js": 0,
+    "src/17-quick-pick.js": 0,
+    "src/17a-shortcut.js": 0,
+    "src/18-quick-pick-ui.js": 0,
+    "src/19-quick-pick-mount.js": 0,
     "src/20-tokens.js": 1,
     "src/21-panel.js": 0,
     "src/22-editor.js": 2,
     "src/25-chat-card.js": 0,
+    "src/26-settings-entries.js": 0,
     "src/30-quicknav.js": 10
   },
   "total": 46

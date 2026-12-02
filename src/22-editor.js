@@ -1883,6 +1883,18 @@
               ),
               h('span', { className: 'zp-hint' }, t('panel.a11y.hitNote'))
             ),
+            // 状态联动（S1）：默认开。关掉不是卸载插件，只是让 presenter 写 null —— 
+            // 底纹回到完全静态，观察者仍然挂着（下次打开开关不需要重挂插槽）。
+            h(Row, { label: t('panel.live.row') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveState !== false,
+                  onChange: function (ev) { set({ liveState: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.on'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.note'))
+            ),
             h(Row, { label: t('panel.type.widthRow') },
               // 非受控输入：边打字边裁剪会把「8」立刻变成「640」，用户只会觉得输不进去。
               // 失焦或回车才提交，清空即恢复自适应。

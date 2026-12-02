@@ -191,6 +191,12 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | 8 | 推理等级联动 | L | **高**：写回 + 身份冲突 | 不做（见 §10） |
 | 9 | 状态 → zt 主题元数据（tweakcn 侧声明每套主题的 running/danger 锚点） | M | 中：跨仓 | 远期，两边都能改时再做 |
 
+**已落地（2026-12-03 02:30）**：1 运行态、2 权限警示点、3 上下文压力、7 断线（映射与纯函数就位，
+信号源尚缺——客户端没有公开的「连接是否断开」快照，`connection/reset` 只报**重连成功**，不报断开）。
+面板开关（默认开）已上线。**延后**：4 项目色（hue 与 12 套主题的色相会撞，见 §5.2，需要先定一种
+不靠 hue 的项目身份表达）、5 计划/目标/团队状态点（需要更多可见控件，先不做，避免把工具行塞满）、
+6 模型角标（默认关才合理，价值低于成本）。三项已记入 `docs/backlog.md`。
+
 ## 10. 不抄（含理由）
 
 | 内容 | 理由 |
@@ -250,7 +256,10 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | 挂载与卸载 | [src/30-quicknav.js:1252](../src/30-quicknav.js#L1252)（mount）、[:1301](../src/30-quicknav.js#L1301)（dispose + 移除 `<style>`） | 只在主题 effect 里挂一次；卸载逐项还原 `<html>` |
 | 呼吸效果 | [src/20-tokens.js:713](../src/20-tokens.js#L713)（`--zr-live-base` + `calc`）、[:721](../src/20-tokens.js#L721)（`html[data-zr-live="run"] …::before` 动画） | keyframes 与 `@property` 在 14 号分片；玻璃分支未接 |
 | 单测 | 新增 [scripts/test-live-state.mjs](../scripts/test-live-state.mjs)，已进 `npm test` | 15 例全绿 |
-| 契约 | [contracts/host-contract.json](../contracts/host-contract.json) `own.attributes` += `data-zr-live`、`data-zr-live-hook` | `verify:host` PASS |
+| 合同 | [contracts/host-contract.json](../contracts/host-contract.json) `own.attributes` += `data-zr-live`、`data-zr-live-hook`、`data-zr-perm`、`data-zr-offline`、`data-zr-ctx` | `verify:host` PASS |
+| 设置开关 | [src/10-themes.js](../src/10-themes.js)（`liveState` 默认 true）、[src/22-editor.js](../src/22-editor.js)（面板行）、[src/14-live-state.js](../src/14-live-state.js)（`zrLiveEnabledNow`）、[src/30-quicknav.js](../src/30-quicknav.js)（`listeners.add(zrLiveRefresh)`） | 关掉写 null、观察者不卸载；改开关只走广播，不跑 `applyTokens` |
+| S3 状态点 | 同上观察者组件（权限 `auto`/`danger-*`、上下文 ≥70% 时渲染 6px 圆点） | 琥珀=权限、红=上下文；`title`/`aria-label` 8 语言 |
+| S4 上下文压力 | `zrPressureRatio`（4 种量纲）+ `--zr-live-press` 进 `photoDecl` 的 `calc` | 70% 起压暗，上限 10%；读不懂量纲返回 null |
 | 基线 | `verify-css-text.mjs --update`（2 个 fixture 的底纹声明按预期变化） | 改动点只落在 `--zr-live-base`/`calc` 与动画规则，glass 三个 fixture 未动 |
 | 门禁 | `npm run build` → `npm run verify:all` exit 0 → `npm test` exit 0 | 见下方「本轮真值」 |
 | 负向验证 | 把 `'run'` 写成 `'runing'` | 单测 exit **1**，已还原 |

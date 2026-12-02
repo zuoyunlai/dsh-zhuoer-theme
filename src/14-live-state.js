@@ -22,19 +22,78 @@
     //   线稿纹理低到 0.62（近不可见的线需要更大的相对摆幅才看得出来——1.6 级的摆动等于没做）；
     //   照片只到 0.90（照片本身有内容，10% 的明暗起伏已经够明显，再大就晃）。
     var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
-      + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}';
+      + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}'
+      // 状态点（S3）：权限危险档 / 上下文将满时进工具行。
+      // 6px、不参与布局（pointer-events:none），颜色跟随宿主语义色。
+      + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
+      + 'vertical-align:middle;pointer-events:none;background:var(--zr-live-dot,var(--dsw-alias-state-warn-primary));'
+      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}';
+
+    /**
+     * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
+     * 读不懂就返回 null —— 宁可没效果，也不猜量纲把提示打错。
+     * @param {unknown} v - `contextPressure` 投影值。
+     * @returns {number|null} 0..1，或 null。
+     */
+    function zrPressureRatio(v) {
+      var clamp01 = function (n) { return Math.max(0, Math.min(1, n)); };
+      if (typeof v === 'number' && isFinite(v)) {
+        if (v >= 0 && v <= 1) return v;
+        if (v > 1 && v <= 100) return v / 100;
+        return null;
+      }
+      if (!v || typeof v !== 'object') return null;
+      if (typeof v.ratio === 'number' && isFinite(v.ratio)) return clamp01(v.ratio);
+      var t = v.pressureTokens;
+      var w = v.contextWindow;
+      if (typeof t === 'number' && typeof w === 'number' && w > 0) return clamp01(t / w);
+      return null;
+    }
+
+    // 偏好开关（面板「运行态呼吸」，默认开）：presenter 每次落状态都读一次 pref。
+    // 关掉时写 null = 底纹完全静态；观察者**不卸载**，下次打开开关不需要重挂插槽。
+    let zrLiveApply = null;
+    let zrLiveLast = null;
+    function zrLiveEnabledNow() {
+      try {
+        const p = readPref();
+        return !p || p.liveState !== false;
+      } catch (e) { return true; }
+    }
+    /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
+    function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
 
     /**
      * 纯函数：状态 → 写入物。null 表示删除该键（回到「没有任何联动」）。
      * 单测直接抽这个函数（scripts/test-live-state.mjs），别在别处重算同一套映射。
-     * @param {{running?: boolean}|null} state - 只认识 running，其余字段一律忽略。
+     * 只认识白名单字段，其余一律忽略——快照会有几十个字段，多一个不该改变结果。
+     * @param {Object|null} state
+     * @param {boolean} [state.running] - 会话是否在跑。
+     * @param {string} [state.permission] - 权限预设 id（`permissions` 投影的 currentValue）。
+     * @param {boolean} [state.offline] - 连接是否断开。
+     * @param {number} [state.pressure] - 上下文压力 0..1（已归一）。
      * @returns {{attrs: Object, vars: Object}} 属性与自定义变量的写入物。
      */
     function zrLiveOutput(state) {
       var running = !!(state && state.running === true);
+      // 权限：只有整窗级的危险档才提示。`auto` 也算——它的语义就是「不问就动手」。
+      var perm = String((state && state.permission) || '');
+      var danger = perm === 'auto' || perm.indexOf('danger') === 0;
+      // 上下文压力：70% 起线性压暗底纹，最多压 6%；0.85 以上再加深到 10%。
+      // 只吃 0..1；读不到或不是数字就不写，宁可没效果也不猜量纲。
+      var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
+      var dim = 0;
+      if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
+      if (state && state.offline === true) dim = Math.max(dim, 0.10);
+      var off = !!(state && state.offline === true);
       return {
-        attrs: { 'data-zr-live': running ? 'run' : null },
-        vars: {},
+        attrs: {
+          'data-zr-live': running ? 'run' : null,
+          'data-zr-perm': danger ? 'danger' : (perm ? 'ok' : null),
+          'data-zr-offline': off ? '1' : null,
+          'data-zr-ctx': p < 0 ? null : (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')),
+        },
+        vars: { '--zr-live-press': dim > 0 ? dim.toFixed(3) : null },
       };
     }
 
@@ -101,6 +160,12 @@
      */
     function zrMountLiveState(ctx, ReactLib) {
       var presenter = zrCreateLivePresenter();
+      // 统一入口：所有状态写入都过这里，顺带把「偏好是否允许」折进来。
+      var apply = function (state) {
+        zrLiveLast = state;
+        presenter.set(zrLiveEnabledNow() ? state : null);
+      };
+      zrLiveApply = apply;
       var h = ReactLib.createElement;
       var useEffect = ReactLib.useEffect;
       // keyframes 是全局的、与选择器无关；绑定选择器的那条规则在 20-tokens 的 bgCssFor 里
@@ -124,21 +189,45 @@
             ? props.useSession(function (snap) { return !!(snap && snap.running === true); }) === true
             : false;
         } catch (e) { running = false; }
+        // 投影在插槽标准 props 里；缺失就当作「这个信号不存在」，不是错误。
+        // 钩子必须无条件、同序调用，所以先判 存在性（挂载期恒定）再调用。
+        var hasProj = typeof props.useProjection === 'function';
+        var perm = null;
+        var pressure = null;
+        try {
+          if (hasProj) {
+            var pv = props.useProjection('permissions');
+            if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
+            pressure = zrPressureRatio(props.useProjection('contextPressure'));
+          }
+        } catch (e) { /* 投影不可用 → 只留下 running */ }
+        var danger = perm === 'auto' || (typeof perm === 'string' && perm.indexOf('danger') === 0);
+        var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
         // 诊断：真机上要能分清「没挂载 / 挂载了但没有 hook / 挂载且有 hook」三种情形。
         // 没这条属性时，界面没变化到底是哪一步断的，只能靠猜。
         useEffect(function () {
           try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) { /* ignore */ }
         }, []);
-        useEffect(function () { presenter.set({ running: running }); });
+        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure }); });
         useEffect(function () {
-          return function () { presenter.set(null); };
+          return function () { apply(null); };
         }, []);
-        return null;
+        if (!danger && !ctxHi) return null;
+        // 状态点（S3）：两件事共用同一个点，危险权限优先。
+        var dotColor = danger ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
+        var label = danger ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
+        return h('span', {
+          className: 'zp-live-dot',
+          role: 'img',
+          'aria-label': label,
+          title: label,
+          style: { '--zr-live-dot': dotColor },
+        });
       }
 
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
-          return function () { presenter.dispose(); };
+          return function () { zrLiveApply = null; presenter.dispose(); };
         }
         ctx.slots.inject(ZR_LIVE_SLOT, function () {
           return ctx.slots.register({
@@ -150,5 +239,5 @@
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) { /* ignore */ }
       }
-      return function () { presenter.dispose(); };
+      return function () { zrLiveApply = null; presenter.dispose(); };
     }
