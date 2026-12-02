@@ -21,9 +21,21 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 | 端点 | 方法 | 作用 | 防护 |
 |---|---|---|---|
 | `/dsh-zhuoer-theme/assets/{bg,fonts,logo}/*` | GET | 静态资源 | 无（只读，内容是公开素材） |
-| `/dsh-zhuoer-theme/api/nonce` | GET | 下发本次实例的会话随机数 | 必须带 `x-zhuoer-client: 1`；跨站请求会先触发预检，宿主不应答 |
-| `/dsh-zhuoer-theme/api/gen-theme` | GET | 调宿主模型生成主题 JSON | 自定义头 **且** 必须带匹配的 `x-zhuoer-nonce`（本次实例随机生成） |
-| `/dsh-zhuoer-theme/api/report` | POST | 客户端自检回传，写本机日志 | 自定义头，或同源 Referer/Origin 匹配 |
+| `/dsh-zhuoer-theme/api/nonce` | GET | 下发本次实例的会话随机数 | **同源校验**（`isOwnClient`） |
+| `/dsh-zhuoer-theme/api/gen-theme` | GET | 调宿主模型生成主题 JSON | 同源校验 **且** 必须带匹配的 `x-zhuoer-nonce`（本次实例随机生成） |
+| `/dsh-zhuoer-theme/api/texture` | GET | 回传对话里生成的底纹 | 同源校验；文件名限 `^[a-f0-9]{16}\.(jpg\|png\|webp\|svg)$`，无路径拼接余地；`nosniff` |
+| `/dsh-zhuoer-theme/api/user-image` | GET/POST/DELETE | 用户上传底图的本机副本 | 同源校验；key 限 `^img_[a-z0-9]{4,32}$`；文件按内容指纹命名（`^[a-f0-9]{16}\.(jpg\|png\|webp\|svg)$`）；`nosniff`；请求留痕 |
+| `/dsh-zhuoer-theme/api/last-theme` | GET/POST | 上次生效的配色 | 同源校验 |
+| `/dsh-zhuoer-theme/api/pref` | GET/POST/DELETE | 主题偏好镜像（不含图片字节） | 同源校验 |
+| `/dsh-zhuoer-theme/api/boot-colors` | GET/POST | 首屏实际生效的配色 | 同源校验 |
+| `/dsh-zhuoer-theme/api/report` | POST | 客户端自检回传，写本机日志 | 同源校验 |
+
+「同源校验」= `index.js` 的 `isOwnClient(req)`，**8 个 API 端点在进入任何业务逻辑之前都先过它**，两个条件满足其一即放行：
+
+1. 请求带自定义头 `x-zhuoer-client: 1`。浏览器发起的**跨站**请求若带自定义头会先触发 CORS 预检，宿主不应答，请求根本到不了 handler。
+2. 否则比对 `Referer` / `Origin` 的 host 与请求的 `Host` 头，一致才放行；两者都缺（如 `Referrer-Policy: no-referrer`）直接拒绝。
+
+**这为什么不等于「DSH 访问检查」，以及为什么够用**：DSH web 的 `?token=` 是**实例级**鉴权，管的是「谁能打开这个页面」；端点一旦被页面里的脚本调用，请求已经带着同源上下文。本插件没有再校验宿主 token，是因为端点的威胁模型是「**别的网站**借用户浏览器打本机」（CSRF / 跨站探测），而上面两条恰好各封一条路；对「同一页面里的恶意脚本」它本来就挡不住，那是 Web 平台的固有限制（见下节）。
 
 ### 诚实的能力边界
 

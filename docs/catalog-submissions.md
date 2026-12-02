@@ -24,7 +24,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 | 榜单 | 收录方式 | 改动 | 状态 |
 |---|---|---|---|
-| [awesome-dsh-plugin/awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)（25.6k★，主榜） | PR 加 `data/plugins/<owner>__<repo>.yml` | `zuoyunlai__dsh-zhuoer-theme.yml`（+6） | ⏳ [#18583](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18583) OPEN |
+| [awesome-dsh-plugin/awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)（25.6k★，主榜） | PR 加 `data/plugins/<owner>__<repo>.yml` | `zuoyunlai__dsh-zhuoer-theme.yml`（+6） | ✅ [#18583](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18583) **已合并 2026-11-26 03:42 CST**（见 §六） |
 | [beancookie/awesome-dsh-plugin](https://github.com/beancookie/awesome-dsh-plugin) | PR：`README.md` + `README.en.md` 各一行 | 各 +1 | ⏳ [#310](https://github.com/beancookie/awesome-dsh-plugin/pull/310) OPEN |
 | [kejixiaoliang/awesome-dsh-plugins](https://github.com/kejixiaoliang/awesome-dsh-plugins) | PR：`plugins/ui-themes.md` + `data/descriptions-en.json` | `ui-themes.md`(+1)、`descriptions-en.json`(+2/−1) | ⏳ [#234](https://github.com/kejixiaoliang/awesome-dsh-plugins/pull/234) OPEN |
 | [Alex-Yanggg/awesome-DSH-plugin](https://github.com/Alex-Yanggg/awesome-DSH-plugin) | PR：`catalog/plugins.json` + `README.md` | `plugins.json`(+6)、`README.md`(+1) | ⏳ [#201](https://github.com/Alex-Yanggg/awesome-DSH-plugin/pull/201) OPEN —— ⚠️ 该仓库最后推送 2026-08-15，已停更约 3 个月，被 review 概率低 |
@@ -83,13 +83,42 @@ fork（`zuoyunlai/awesome-dsh-plugins`）。按「fork 名 = 上游名」的规�
 - `descriptions-en.json` 与 `catalog/plugins.json` 都是**文本级插入**，没有 `JSON.stringify`
   重新序列化 —— 本轮三个数据文件的实际 diff 分别是 +2/−1、+6、+2/−1，没有格式噪音。
 - keji 那份我**没有写 star 数**（拿不到可靠数字，不编），PR 里已说明留给维护者整理。
-\n\n## 四、0.6.19 发版后的收录状态（2026-11-26）\n\n| 榜单 | 状态 | 证据 |\n|---|---|---|\n| awesome-dsh-plugin（主榜） | **PR 仍开着，未收录** | [#18583](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18583) 、； 在主榜 main 上仍是 404，README 里也搜不到本插件 |\n\n- 提交时踩的是仓库年龄门（，仓库建于 2026-11-24T13:21Z）；2026-11-26 已过门槛， 由  重跑后转绿。\n- 本轮同时修了条目内容：原描述写「Eleven built-in color themes / 11 套」，实际 12 套；已改为「Twelve / 12 套 + 十二套风格预设」并推送分支 （commit ）。\n- PR 正文的校验清单也同步到 0.6.19（12 套主题、224 个 token、npm latest 0.6.19、已满 1 天）。\n
 ## 五、0.6.19 发版后的收录状态（2026-11-26）
 
 | 榜单 | 状态 | 证据 |
 |---|---|---|
-| awesome-dsh-plugin（主榜） | **PR 仍开着，未收录** | [#18583](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18583) state=OPEN、mergeable=MERGEABLE；条目文件 `data/plugins/zuoyunlai__dsh-zhuoer-theme.yml` 在主榜 main 上仍是 404，README 里也搜不到本插件 |
+| awesome-dsh-plugin（主榜） | **PR 仍开着，未收录**（← 本行已过期，2026-12-02 复核发现实际早已合并，见 §六） | [#18583](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18583) state=OPEN、mergeable=MERGEABLE；条目文件 `data/plugins/zuoyunlai__dsh-zhuoer-theme.yml` 在主榜 main 上仍是 404，README 里也搜不到本插件 |
 
 - 提交时踩的是仓库年龄门（`MIN_AGE_DAYS = 1`，仓库建于 2026-11-24T13:21Z）；2026-11-26 已过门槛，`Submission gate` 由 `regate.yml` 重跑后转绿。
 - 本轮同时修了条目内容：原描述写「Eleven built-in color themes / 11 套」，实际 12 套；已改为「Twelve / 12 套 + 十二套风格预设」，推送到分支 `zuoyunlai:add-dsh-zhuoer-theme`（commit `e214a99`）。
 - PR 正文的校验清单同步到 0.6.19：12 套主题、224 个 token、npm latest 0.6.19、已满 1 天。
+
+## 六、复核更正（2026-12-02）：主榜其实早已合并，条目带一条安全备注
+
+**起因**：综合评审（[`docs/review-2026-12-02.md`](review-2026-12-02.md) §2.1）用 GitHub REST API 重查时发现
+PR #18583 的 `state=closed, merged=true, merged_at=2026-11-25T19:42Z`（= 北京时间 **11-26 03:42**），
+merge commit `2241fc1`；`data/plugins/zuoyunlai__dsh-zhuoer-theme.yml` 在主榜 main 上 HTTP 200。
+上面 §五 写「仍开着」是当时的状态，之后**没有人回来对账**——这正是本文件开头「当次记录、不事后补写」
+反过来要付的代价：记录是真的，但不随事实变。下载量从 11-25 周口径 2,816 → 12-02 周口径 8,217 的跳升，
+时间上与合并吻合。
+
+**榜单条目原文**（中英双语，reviewer 在合并时改写）：
+
+> 12 套内置配色，以及带八个颜色锚点、十二套风格预设和截图取色的自定义主题编辑器；通过宿主主题 API 在本地注入设计 token。
+> **它的 HTTP 路由没有 DSH 的访问检查，浏览器里打开的网页可以调用它们。**
+
+**对这条备注的判断**：提交时是 0.6.19，reviewer 看的是旧版。0.7.x 的 8 个端点全部先过 `isOwnClient()`
+（`index.js:57-67`）：要求 `x-zhuoer-client: 1` 自定义头（跨站请求会先触发预检，宿主不答），或
+Referer/Origin 的 host 与 Host 头一致。正面回应写在 `SECURITY.md §本机端点`。
+
+**已执行（2026-12-02）**：[PR #20462](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20462)。
+
+> **原计划「换成 0.7.x 的实际口径」被核实推翻。** 入库读 `data/plugins/` 才发现那句披露是**平台策略**：
+> **791 个条目**都带同一句 `Its HTTP routes have no DSH access check…`，主榜 HEAD 的提交名为
+> `chore: post-merge route access disclosure for #20440 (2026-12-02 round 3)`——维护者在逐批给带路由的插件补这句。
+> 删掉会被重新加回，且看起来像在藏披露。
+> 平台接受的写法（先例 `lalalawang__dsh-quit-restart.yml`）是**保留披露句、在它前面写自己的防护**。
+> 所以 PR 改成「补一句同源校验事实」，披露句原样不动。
+
+**教训**：榜单 PR 提交后要在 **7 天内**回查一次 state；`docs/` 里凡是写了「⏳ OPEN」的行都是待对账项。
+**另一条**：改别人的条目之前先去 `data/plugins/` 里 grep 同类写法——平台策略只能从数据里读出来，不能从自己那一条推断。

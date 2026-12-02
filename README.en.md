@@ -5,6 +5,8 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 > **English** ｜ [中文](README.md)
 >
 > This README is maintained in Chinese and English only (the UI itself ships 8 languages); the localised market-card title and description live in `locale/*.json`.
+>
+> **User manual**: [wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki) — install & upgrade, a tour of the settings panel, custom themes, AI generation, backgrounds & glass, font size & typography, FAQ, and the security/privacy model.
 
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
@@ -136,10 +138,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.6.17
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.10
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.6.17
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.10
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -290,7 +292,7 @@ Source: follow global / theme built-in / custom image / none.
 
 ## Multilingual (Chinese / English)
 
-All UI copy comes from a shared dictionary in `src/05-i18n.js` (`I18N.zh` / `I18N.en`, 521 keys × 8 languages), read through `t('key', { vars })`:
+All UI copy comes from a shared dictionary in `src/05-i18n.js` (`I18N.zh` / `I18N.en`, 526 keys × 8 languages), read through `t('key', { vars })`:
 
 - The language comes from the host locale service; **anything not `zh*` falls back to English**.
 - Changing the language in the host switches the UI live, no reload.
@@ -338,7 +340,7 @@ npm run coverage      # token coverage and the "deliberately not derived" allowl
 | `verify:market` | **Market index gate**: validates `market/index.json` against the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it with this package’s `package.json` |
 | `verify:locale` | **Display metadata gate**: every `locale/*.json` has a non-empty `meta.title`, `en` exists, `exports`/`files` are complete, `./icon` is ≤256 KiB and matches the `icon` field |
 | `verify:keys` | **Dictionary gate** (static): every key used by `t('…')` exists in both zh and en, with identical placeholder sets; a missing key or `{n}` vs `{count}` mismatch is red. Covers copy that never renders (drawer, errors, ARIA) |
-| `verify:text` | **Copy gate** (deterministic): renders the panel in Node and compares 283 strings and attributes (`title`/`aria-label`/`placeholder`/`alt`) against `contracts/text-snapshot/{zh,en}.json`, versions normalised. Change copy ⇒ run `--update` |
+| `verify:text` | **Copy gate** (deterministic): renders the panel in Node and compares 297 strings and attributes (`title`/`aria-label`/`placeholder`/`alt`) against `contracts/text-snapshot/{zh,en}.json`, versions normalised. Change copy ⇒ run `--update` |
 | `verify:visual` | Pixel comparison of the panel (**still out of `verify:all`**): two consecutive captures of the same state differ by 2.3% in light mode, and a gate that cannot reproduce itself is a false sense of safety. Since 0.6.43 it carries **real-device baselines** (`contracts/visual-baseline/`: dark/light 559×2757, narrow 323×666) used for before/after review and for cropping docs images — not an automatic gate |
 | `verify:csssnap` | Compares the **injected** CSS text byte for byte against `contracts/css-snapshot/`, reporting the first offset and context. SKIPs when `visual/css-current/` is absent; `--strict` makes it hard-fail. **Note: this is a runtime snapshot — the baseline also captures the preference state at capture time (background source theme↔none alone changes 4 rules), so it is a manual comparison aid, not a CI gate** |
 | `verify:css-text` | **Injected-CSS gate** (offline, deterministic, **part of `verify:all`**): loads `client.js` in a minimal host stand-in, feeds a fixed fixture, lets the real `applyTokens` run, and compares the text written into `dsh-zhuoer-theme-tokens` byte for byte against `contracts/css-text-baseline.json`. Two fixtures: normal (~52 KB) and “colour-only + theme-owned background” (~51 KB). Re-capture with `--update` after changing CSS or `themes.mjs`; `--mutate` is the self-destruct mode that proves the gate can go red |
@@ -447,6 +449,13 @@ llms.txt             agent-facing summary (theme/texture/persistence facts an AI
 ## Release
 
 Releases are tag-triggered in CI; never `npm publish` locally.
+
+Two standing workflows live in `.github/workflows/`:
+
+| Workflow | Trigger | What it runs |
+|---|---|---|
+| `ci.yml` | push to `main`, PRs targeting `main`, manual | `npm test` (43 gates + 61 test files). Zero dependencies, nothing to install. **Why**: until now only the tag-triggered `publish.yml` existed, so the 57 tests ran only at release time and nothing proved "main is always releasable" |
+| `publish.yml` | `v*` tags, manual (`dry_run`) | tag/version check + `npm test` + OIDC publish + GitHub Release |
 
 **Batch releases: bump the version once, at release time.** While working — code, copy, gates — do **not** touch `package.json` or `PVERSION`; append CHANGELOG entries per batch instead (e.g. 0.6.15 and 0.6.16 were accumulated batches, released together). Bumping for every change produces version numbers that were never published, and users cannot tell which one is current.
 

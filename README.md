@@ -3,6 +3,8 @@
 > **中文** ｜ [English](README.en.md)
 >
 > README 只维护中英两版（界面本身支持 8 种语言）；市场卡片的多语言标题与描述见 `locale/*.json`。
+>
+> **使用手册**：[wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki)（安装升级 / 设置面板导览 / 自定义主题 / AI 生成 / 底图与玻璃 / 字号与排版 / 常见问题 / 安全与隐私）
 
 给 DSH 换整套配色的皮肤插件：**12 套内置主题 + 12 套风格预设 + 自定义主题编辑器（AI 生成 / 图片取色 / 逐色微调）**，还能**直接在对话框里用一句话生成整套主题**。
 
@@ -133,10 +135,10 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # 需要可复现的固定版本时（把 x.y.z 换成你要的版本）
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.6.17
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.10
 
 # 从 GitHub 安装（锁定带 provenance 的发布 tag）
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.6.17
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.10
 ```
 
 `<profile>` 换成你在用的那个，例如 `desktop` 或 `web`（对应 `~/.dsh/profiles/<profile>`）。装完**重启 DSH** 生效。
@@ -289,7 +291,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 多语言（中文 / English）
 
-界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 521 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
+界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 526 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
 
 - 语言来源是宿主 locale 服务；**非 `zh*` 一律回落英文**（面向国际用户）；
 - 宿主里改语言会实时切换，不需要刷新页面；
@@ -302,7 +304,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 开发
 
-改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 21 片，`verify:build` 做字节比对）。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
+改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 21 片并**剥掉注释**，`verify:build` 做字节比对）。剥注释时**行号不变**（注释换成等量空格、换行全保留），所以浏览器堆栈指向 `client.js:12345` 就等于 `src/` 里同一行；调试要带注释的产物用 `node build.mjs --keep-comments`。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
 
 ```sh
 npm run build                 # src/*.js → client.js
@@ -324,7 +326,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 
 | 门 | 检查什么 |
 |---|---|
-| `verify:build` | `client.js` 与 `src/` 分片重新拼接的结果逐字节相等 |
+| `verify:build` | `client.js` 与 `src/` 分片按 `build.mjs` 同一管道（拼接 + 剥注释 + 裁字符串外的行尾空白）重新生成的结果**逐字节相等** |
 | `verify:version` | `PVERSION`、`package.json`、带引号的三段式版本字符串一致（先剥块注释，避免把 SVG path 里的 `s5.4.7` 当版本号） |
 | `verify:contrast` | 内置 12 套 × 两态的正文/提示/success/错误色 × 两档底与按钮前景色 ≥ 4.5:1，另含设置面板文字面；12 套预设走真实 `buildCustomTokens` 复算；台账 681 组只升不降 |
 | `verify:texture` | **纹理对比度门**：底纹按真实规则（可见度 × 0.7、线稿 `lighten`）叠到每套主题底色上逐像素合成，取最不利分位，判「底色本已达标却被纹理压破 4.5:1」（绝对地板）与「相对侵蚀 > 40%」（兜底，0.6.44 从 10% 放宽：纹理可见本身必然侵蚀，原预算成立只因纹理根本没画上去）；换图或改底色未重测（sha256 / 底色不符）即红。合成在 `scripts/measure-texture.mjs`（浏览器 canvas，仓库零依赖解不了 WebP），门禁只读 `contracts/texture-luminance.json` 复算 |
@@ -339,7 +341,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |
 | `verify:keys` | **词典门**（静态）：源码里 `t('…')` 用到的键必须在 zh/en 都存在，且同名键占位符集合一致；缺键或 `{n}`/`{count}` 不一致即红。审的是「渲染不到」的文案（抽屉、错误、ARIA） |
-| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 283 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
+| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 297 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
 | `verify:visual` | 面板截图像素比对（**仍不在 `verify:all`**）：同状态连续两次截 `.zp-root` 在光态下互差 2.3%，无法复现的像素门等于安全错觉。0.6.43 起改成**真机基线**（`contracts/visual-baseline/`，深/浅 559×2757、窄 323×666），用途是「改版前后对照」与裁 docs 图，不是自动门 |
 | `verify:csssnap` | 把插件**实际注入**的 CSS 文本与 `contracts/css-snapshot/` 逐字节比对；差异会报出首个偏移与上下文。没有 `visual/css-current/` 时 SKIP，`--strict` 才硬判。**注意：这是运行时快照，基线里混着采集当时的偏好状态（来源 theme↔none 就差 4 条规则），所以它只当「人工采集的对照」，不做 CI 判据** |
 | `verify:css-text` | **注入 CSS 文本门**（离线、确定性，**在 `verify:all`**）：Node 端最小宿主替身加载 `client.js`、喂固定 fixture、让真实 `applyTokens` 跑一遍，把写进 `dsh-zhuoer-theme-tokens` 的文本与 `contracts/css-text-baseline.json` 逐字节比。两个 fixture：常规（~52 KB）与「纯配色 + 主题自带底图」（~51 KB）。改 CSS 或改 `themes.mjs` 都要 `--update` 重采；`--mutate` 是自毁模式，用来证明门会红 |
@@ -459,6 +461,13 @@ llms.txt             给 AI agent 读的摘要（选主题/底图/持久化的�
 ## 发布
 
 发版走标签触发的 CI，不在本地 `npm publish`。
+
+另有两条常驻工作流（`.github/workflows/`）：
+
+| 工作流 | 触发 | 跑什么 |
+|---|---|---|
+| `ci.yml` | 推送 `main`、指向 `main` 的 PR、手动 | `npm test`（43 步门禁 + 61 个测试文件）。零依赖，不装包。**为什么要有**：此前只有 tag 触发的 `publish.yml`，57 个测试只在发版那一刻跑，「main 始终可发布」没有任何东西证明 |
+| `publish.yml` | 推 `v*` 标签、手动（`dry_run`） | 校验 tag 与版本一致 + `npm test` + OIDC 发布 + 生成 Release |
 
 **攒批发版：版本号只在发布那一刻升一次。** 平时改代码、抽文案、加门禁都**不动**
 `package.json` 与 `PVERSION`，CHANGELOG 里按批次累加条目即可（例如 0.6.15、0.6.16 是一起攒着、
