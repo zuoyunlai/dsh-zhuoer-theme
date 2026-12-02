@@ -67,7 +67,23 @@ for (const [lang, file] of Object.entries(files)) {
     }
   }
 
-  // 2) 版本串：README 必须与 package.json 一致
+  // 1b) 工程文档（2026-12-02 从 README 搬出去的）：它们的相对链接同样要可达，
+//     否则「搬走」等于让这些链接掉出门禁覆盖。只查链接，不查版本与结构。
+for (const file of ['docs/engineering.md', 'docs/engineering.en.md']) {
+  const path = join(root, file)
+  if (!existsSync(path)) { problems.push(file + ' 不存在'); continue }
+  const text = readFileSync(path, 'utf8')
+  // 图片与**链接**都查（README 那一路历史上只查图片，于是「搬进 docs/ 后
+  // 原来的 docs/xxx.md 变成 docs/docs/xxx.md」这类断链能一路绿到底 —— 2026-12-02 实测踩到）。
+  for (const m of text.matchAll(/!?\[[^\]]*\]\(([^)\s]+)/g)) {
+    const ref = m[1]
+    if (/^https?:/.test(ref) || /^[a-z]+:/i.test(ref) || ref.startsWith('#')) continue
+    const target = join(root, 'docs', ref)
+    if (!existsSync(target)) problems.push(file + ' 指向的相对资源不存在：' + ref)
+  }
+}
+
+// 2) 版本串：README 必须与 package.json 一致
   const m = text.match(VERSION_LINE[lang])
   if (!m) problems.push(file + ' 找不到版本行（应为「当前版本 **x.y.z**」/「Current version **x.y.z**」）')
   else if (m[1] !== VERSION) problems.push(file + ' 版本写成 ' + m[1] + '，package.json 是 ' + VERSION)
