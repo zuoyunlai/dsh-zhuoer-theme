@@ -874,12 +874,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': '品牌色·淡',
         'panel.type.mdHeadBrand': '品牌色',
         'panel.type.mdHeadNote': '从主题的品牌色与正文色推导，换主题/换强调色会自动跟着变',
-        'panel.type.mdRow': '排版节奏',
-        'panel.type.mdAria': 'Markdown 排版节奏',
+        'panel.type.lhRow': '行高',
+        'panel.type.lhAria': 'Markdown 正文行高',
         'panel.type.mdCompact': '紧凑',
         'panel.type.mdNormal': '标准',
         'panel.type.mdRoomy': '舒展',
-        'panel.type.mdNote': '只改行高与段距，字号仍由上一行控制；标题字号在下方「Markdown 精细化」',
+        'panel.type.lhNote': '只改正文行距，与段距互不影响',
+        'panel.type.gapRow': '段距',
+        'panel.type.gapAria': 'Markdown 段落间距',
+        'panel.type.gapNote': '段落/列表/引用/表格的间距与内边距',
         'panel.a11y.hitOn': '放大到 44×44',
         'panel.a11y.hitNote': '图标按钮最小 44px，触屏更稳；会略微撑开布局',
         'panel.type.pxHint': '正文约 {px}px',
@@ -1387,12 +1390,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Brand (soft)',
         'panel.type.mdHeadBrand': 'Brand',
         'panel.type.mdHeadNote': 'Derived from the theme brand and body colours — follows theme/accent changes',
-        'panel.type.mdRow': 'Reading rhythm',
-        'panel.type.mdAria': 'Markdown reading rhythm',
+        'panel.type.lhRow': 'Line height',
+        'panel.type.lhAria': 'Markdown line height',
         'panel.type.mdCompact': 'Compact',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Roomy',
-        'panel.type.mdNote': 'Line height and paragraph spacing only — font size stays above; heading size is under Markdown refinement',
+        'panel.type.lhNote': 'Line spacing only — independent of paragraph spacing',
+        'panel.type.gapRow': 'Paragraph spacing',
+        'panel.type.gapAria': 'Markdown paragraph spacing',
+        'panel.type.gapNote': 'Spacing and padding for paragraphs, lists, quotes and tables',
         'panel.a11y.hitOn': 'Enlarge to 44×44',
         'panel.a11y.hitNote': 'Icon buttons get a 44px floor for touch; layout widens slightly',
         'panel.type.pxHint': '≈{px}px body text',
@@ -1907,12 +1913,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Marke (weich)',
         'panel.type.mdHeadBrand': 'Marke',
         'panel.type.mdHeadNote': 'Aus Marken- und Textfarbe des Themas abgeleitet – folgt Themen- und Akzentänderungen',
-        'panel.type.mdRow': 'Lese-Rhythmus',
-        'panel.type.mdAria': 'Lese-Rhythmus von Markdown',
+        'panel.type.lhRow': 'Zeilenhöhe',
+        'panel.type.lhAria': 'Zeilenhöhe des Markdown-Texts',
         'panel.type.mdCompact': 'Kompakt',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Weitläufig',
-        'panel.type.mdNote': 'Nur Zeilenhöhe und Absatzabstand – Schriftgröße bleibt darüber; Überschriftengröße unter „Markdown-Verfeinerung“',
+        'panel.type.lhNote': 'Nur der Zeilenabstand – unabhängig vom Absatzabstand',
+        'panel.type.gapRow': 'Absatzabstand',
+        'panel.type.gapAria': 'Absatzabstand im Markdown',
+        'panel.type.gapNote': 'Abstände und Innenabstände für Absätze, Listen, Zitate und Tabellen',
         'panel.a11y.hitOn': 'Auf 44×44 vergrößern',
         'panel.a11y.hitNote': 'Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter',
         'panel.type.pxHint': 'Text ≈ {px} px',
@@ -2427,12 +2436,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Marca (suave)',
         'panel.type.mdHeadBrand': 'Marca',
         'panel.type.mdHeadNote': 'Se deriva de los colores de marca y de texto del tema: sigue los cambios de tema y de acento',
-        'panel.type.mdRow': 'Ritmo de lectura',
-        'panel.type.mdAria': 'Ritmo de lectura de Markdown',
+        'panel.type.lhRow': 'Interlineado',
+        'panel.type.lhAria': 'Interlineado del texto Markdown',
         'panel.type.mdCompact': 'Compacto',
         'panel.type.mdNormal': 'Estándar',
         'panel.type.mdRoomy': 'Amplio',
-        'panel.type.mdNote': 'Solo interlineado y espacio entre párrafos; el tamaño de letra sigue arriba y el de títulos, en Refinado de Markdown',
+        'panel.type.lhNote': 'Solo el interlineado, independiente del espacio entre párrafos',
+        'panel.type.gapRow': 'Espacio entre párrafos',
+        'panel.type.gapAria': 'Espacio entre párrafos Markdown',
+        'panel.type.gapNote': 'Espaciado y relleno de párrafos, listas, citas y tablas',
         'panel.a11y.hitOn': 'Ampliar a 44×44',
         'panel.a11y.hitNote': 'Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco',
         'panel.type.pxHint': 'Texto ≈{px} px',
@@ -2947,12 +2959,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Marque (douce)',
         'panel.type.mdHeadBrand': 'Marque',
         'panel.type.mdHeadNote': 'Dérivée des couleurs de marque et de texte du thème — suit les changements de thème et d\'accent',
-        'panel.type.mdRow': 'Rythme de lecture',
-        'panel.type.mdAria': 'Rythme de lecture Markdown',
+        'panel.type.lhRow': 'Interligne',
+        'panel.type.lhAria': 'Interligne du texte Markdown',
         'panel.type.mdCompact': 'Compact',
         'panel.type.mdNormal': 'Standard',
         'panel.type.mdRoomy': 'Aéré',
-        'panel.type.mdNote': 'Interligne et espacement des paragraphes seulement — la taille du texte reste au-dessus, celle des titres dans Finitions Markdown',
+        'panel.type.lhNote': 'Seul l\'interligne, indépendant de l\'espacement des paragraphes',
+        'panel.type.gapRow': 'Espacement des paragraphes',
+        'panel.type.gapAria': 'Espacement des paragraphes Markdown',
+        'panel.type.gapNote': 'Espacements et marges internes des paragraphes, listes, citations et tableaux',
         'panel.a11y.hitOn': 'Agrandir à 44×44',
         'panel.a11y.hitNote': 'Les boutons d\'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s\'élargit un peu',
         'panel.type.pxHint': 'Texte ≈ {px} px',
@@ -3467,12 +3482,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'ブランド（淡）',
         'panel.type.mdHeadBrand': 'ブランド',
         'panel.type.mdHeadNote': 'テーマのブランド色と本文色から導出。テーマやアクセント色の変更に追従します',
-        'panel.type.mdRow': '読みやすさの調整',
-        'panel.type.mdAria': 'Markdown の読みやすさの調整',
+        'panel.type.lhRow': '行間',
+        'panel.type.lhAria': 'Markdown 本文の行間',
         'panel.type.mdCompact': 'コンパクト',
         'panel.type.mdNormal': '標準',
         'panel.type.mdRoomy': 'ゆったり',
-        'panel.type.mdNote': '行間と段落の間隔だけ。文字サイズは上の行、見出しサイズは下の「Markdown の微調整」で設定します',
+        'panel.type.lhNote': '行間だけ。段落の間隔とは独立です',
+        'panel.type.gapRow': '段落の間隔',
+        'panel.type.gapAria': 'Markdown の段落間隔',
+        'panel.type.gapNote': '段落・リスト・引用・表の余白と内側の余白',
         'panel.a11y.hitOn': '44×44 に拡大',
         'panel.a11y.hitNote': 'アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります',
         'panel.type.pxHint': '本文 ≈{px}px',
@@ -3987,12 +4005,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Marca (suave)',
         'panel.type.mdHeadBrand': 'Marca',
         'panel.type.mdHeadNote': 'Derivada das cores de marca e de texto do tema — segue as mudanças de tema e de destaque',
-        'panel.type.mdRow': 'Ritmo de leitura',
-        'panel.type.mdAria': 'Ritmo de leitura do Markdown',
+        'panel.type.lhRow': 'Entrelinha',
+        'panel.type.lhAria': 'Entrelinha do texto Markdown',
         'panel.type.mdCompact': 'Compacto',
         'panel.type.mdNormal': 'Padrão',
         'panel.type.mdRoomy': 'Espaço',
-        'panel.type.mdNote': 'Apenas entrelinha e espaçamento de parágrafos — o tamanho do texto fica acima; o dos títulos, em Refinamento de Markdown',
+        'panel.type.lhNote': 'Só a entrelinha, independente do espaço entre parágrafos',
+        'panel.type.gapRow': 'Espaço entre parágrafos',
+        'panel.type.gapAria': 'Espaço entre parágrafos no Markdown',
+        'panel.type.gapNote': 'Espaçamento e preenchimento de parágrafos, listas, citações e tabelas',
         'panel.a11y.hitOn': 'Aumentar para 44×44',
         'panel.a11y.hitNote': 'Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco',
         'panel.type.pxHint': 'Texto ≈ {px} px',
@@ -4507,12 +4528,15 @@ window.__ModuleLoader__.load({
         'panel.type.mdHeadSoft': 'Фирменный (мягко)',
         'panel.type.mdHeadBrand': 'Фирменный',
         'panel.type.mdHeadNote': 'Вычисляется из фирменного и текстового цветов темы — следует за сменой темы и акцента',
-        'panel.type.mdRow': 'Ритм чтения',
-        'panel.type.mdAria': 'Ритм чтения Markdown',
+        'panel.type.lhRow': 'Межстрочный интервал',
+        'panel.type.lhAria': 'Межстрочный интервал текста Markdown',
         'panel.type.mdCompact': 'Плотный',
         'panel.type.mdNormal': 'Обычный',
         'panel.type.mdRoomy': 'Свободный',
-        'panel.type.mdNote': 'Только межстрочный интервал и отступы абзацев — размер шрифта задаётся выше, размер заголовков — в «Тонкой настройке Markdown»',
+        'panel.type.lhNote': 'Только междустрочный интервал, независимо от отступов абзацев',
+        'panel.type.gapRow': 'Отступы абзацев',
+        'panel.type.gapAria': 'Отступы абзацев в Markdown',
+        'panel.type.gapNote': 'Отступы и внутренние поля абзацев, списков, цитат и таблиц',
         'panel.a11y.hitOn': 'Увеличить до 44×44',
         'panel.a11y.hitNote': 'У кнопок-иконок появляется минимум 44 px для касания; вёрстка немного расширяется',
         'panel.type.pxHint': 'Текст ≈ {px} px',
@@ -5369,11 +5393,19 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
     // 而 writePref 又把 readPref() 的结果写回 localStorage —— 于是「一次 JSON 解析失败
     // + 任意一次设置写入」= 全部偏好被默认值覆盖（实测）。
+    // Markdown 节奏的单轴收敛：合法值原样留，normal 显式留，
+    // 缺省才继承旧档 mdDensity，其余（脏值）退回 normal。
+    // 为什么把「缺省」和「脏值」分开：脏值当迁移信号等于替用户解释他没表达过的意图。
+    function mdAxisOf(v, legacy) {
+      if (v === 'compact' || v === 'roomy') return v;
+      if (v === 'normal') return 'normal';
+      return v === undefined || v === null ? legacy : 'normal';
+    }
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
         bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
-        a11yHit: false, mdDensity: 'normal', mdHeadSize: 'theme', mdCode: 'none',
+        a11yHit: false, mdLineHeight: 'normal', mdParaGap: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
@@ -5411,6 +5443,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         const dropped = rawCustoms.slice(CUSTOM_MAX).map(function (c) { return c && typeof c.id === 'string' ? c.id : ''; }).filter(Boolean);
         const themeKnown = THEME_IDS.indexOf(p.theme) !== -1
           || customs.some(function (c) { return c.id === p.theme; });
+        // 旧档迁移：0.7.10 及以前只有一个 mdDensity 管全部节奏，两轴都按它落地。
+        const zrLegacyMd = p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal';
         return {
           theme: themeKnown ? p.theme : 'zhuoer',
           customThemes: customs,
@@ -5435,8 +5469,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
           // 可访问性：放大点击区（44×44）。默认关——会撑动布局，属于显式选择。
           a11yHit: p.a11yHit === true,
-          // Markdown 排版密度：只调节奏（行高/段距/标题尺度），不动字号体系。
-          mdDensity: p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal',          // Markdown 精细化（0.6.41）：标题字号策略 / 代码块 / 表格 / 引用块。
+          // Markdown 排版：行高与段距是两条独立轴（0.7.11 解耦，解码见 20-tokens.js 的 zrMdRhythm）。
+          // 标题字号已交回宿主 token，这两轴只管「松紧」，不碰字号体系。
+          mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
+          mdParaGap: mdAxisOf(p.mdParaGap, zrLegacyMd),
+          // Markdown 精细化（0.6.41）：标题字号策略 / 代码块 / 表格 / 引用块。
           mdHeadSize: p.mdHeadSize === 'compact' || p.mdHeadSize === 'clear' ? p.mdHeadSize : 'theme',
           mdCode: p.mdCode === 'line' || p.mdCode === 'card' ? p.mdCode : 'none',
           mdTable: p.mdTable === 'line' || p.mdTable === 'zebra' ? p.mdTable : 'plain',
@@ -10169,6 +10206,32 @@ function zrTableFineCss(prefix, mode) {
   }
   return css;
 }
+// Markdown 排版节奏：两条独立轴的解码（0.7.11 / 2026-12-02 解耦）。
+//
+// 轴一 mdLineHeight：正文行高 1.5 / 1.7 / 1.9。
+// 轴二 mdParaGap  ：段落、列表、表格、引用块的间距与内边距 —— 它们本来是同一套尺度，
+//   拆成三个互相独立的数字只会让「松紧」自相矛盾，所以跟段距一起走。
+//
+// 三条对角组合必须与解耦前**逐字节一致**（旧存档迁移不允许有视觉回归）：
+//   compact → 1.5 / 0.45 / 0.2 / 10 · normal → 1.7 / 0.7 / 0.4 / 12 · roomy → 1.9 / 1.0 / 0.6 / 14
+//
+// 旧存档只有一个 mdDensity：两轴都缺失时按它迁移（10-themes.js 的 readPref 也做同一件事，
+// 这里再兜一次，是为了让「pref 直接灌进来的路径」也有确定行为）。脏值一律退回 normal。
+function zrMdRhythm(pref) {
+  const LH = { compact: 1.5, normal: 1.7, roomy: 1.9 };
+  const PARA = {
+    compact: { p: 0.45, gap: 0.2, pad: 10 },
+    normal: { p: 0.7, gap: 0.4, pad: 12 },
+    roomy: { p: 1.0, gap: 0.6, pad: 14 },
+  };
+  const own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  const pb = pref && typeof pref === 'object' ? pref : {};
+  const legacy = (pb.mdDensity === 'compact' || pb.mdDensity === 'roomy') ? pb.mdDensity : 'normal';
+  const lhKey = own(LH, pb.mdLineHeight) ? pb.mdLineHeight : (pb.mdLineHeight === undefined ? legacy : 'normal');
+  const gapKey = own(PARA, pb.mdParaGap) ? pb.mdParaGap : (pb.mdParaGap === undefined ? legacy : 'normal');
+  const g = PARA[gapKey];
+  return { lh: LH[lhKey], p: g.p, gap: g.gap, pad: g.pad, lhKey: lhKey, gapKey: gapKey };
+}
 function applyTokens(theme, prefIn) {
       // 纯配色模式在**入口**统一收敛：原来只有主路径（30-quicknav）做这个覆盖，
       // 其余四条调用点（宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）
@@ -10957,12 +11020,8 @@ function applyTokens(theme, prefIn) {
         // 对照旧值 1.5/1.3/1.12em×14px = 21 / 18.2 / 15.68 —— h3 差了 2.3px，肉眼可见。
         // 所以：字号交回宿主 token，这里只留行高与 margin（那是宿主管不到的部分）。
         // 想要别的标题尺度走「Markdown 精细化 → 标题字号」，那是显式选择，不是默认覆盖。
-        const MD = {
-          compact: { lh: 1.5, p: 0.45, gap: 0.2, pad: 10 },
-          normal: { lh: 1.7, p: 0.7, gap: 0.4, pad: 12 },
-          roomy: { lh: 1.9, p: 1.0, gap: 0.6, pad: 14 },
-        };
-        const md = MD[pref.mdDensity] || MD.normal;
+        // 行高与段距两条轴，解码见 zrMdRhythm（纯函数，有无头断言）。
+        const md = zrMdRhythm(pref);
         const mdCss = ''
           + 'html [class*="_markdown_"]{line-height:' + md.lh + ' !important;}'
           + 'html [class*="_markdown_"] p{margin-block:' + md.p + 'em;}'
@@ -13697,14 +13756,24 @@ function applyTokens(theme, prefIn) {
                 ? h('span', { className: 'zp-hint is-warn' }, t('panel.type.scaleMiss'))
                 : null
             ),
-            h(Row, { label: t('panel.type.mdRow') },
+            // 行高与段距分成两行（0.7.11）：原来合成一档，「行高舒展 + 段距标准」表达不出来。
+            h(Row, { label: t('panel.type.lhRow') },
               h(Pills, {
-                label: t('panel.type.mdAria'),
+                label: t('panel.type.lhAria'),
                 opts: [['compact', t('panel.type.mdCompact')], ['normal', t('panel.type.mdNormal')], ['roomy', t('panel.type.mdRoomy')]],
-                value: pref.mdDensity || 'normal',
-                onChange: function (v) { set({ mdDensity: v }); },
+                value: pref.mdLineHeight || 'normal',
+                onChange: function (v) { set({ mdLineHeight: v }); },
               }),
-              h('span', { className: 'zp-hint' }, t('panel.type.mdNote'))
+              h('span', { className: 'zp-hint' }, t('panel.type.lhNote'))
+            ),
+            h(Row, { label: t('panel.type.gapRow') },
+              h(Pills, {
+                label: t('panel.type.gapAria'),
+                opts: [['compact', t('panel.type.mdCompact')], ['normal', t('panel.type.mdNormal')], ['roomy', t('panel.type.mdRoomy')]],
+                value: pref.mdParaGap || 'normal',
+                onChange: function (v) { set({ mdParaGap: v }); },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.gapNote'))
             ),
             h(Row, { label: t('panel.type.mdHeadRow') },
               h(Pills, {
