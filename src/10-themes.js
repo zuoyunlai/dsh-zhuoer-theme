@@ -306,11 +306,19 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 默认偏好：唯一真源。readPref 的兜底分支原来手写了一份**少一半字段**的对象，
     // 而 writePref 又把 readPref() 的结果写回 localStorage —— 于是「一次 JSON 解析失败
     // + 任意一次设置写入」= 全部偏好被默认值覆盖（实测）。
+    // Markdown 节奏的单轴收敛：合法值原样留，normal 显式留，
+    // 缺省才继承旧档 mdDensity，其余（脏值）退回 normal。
+    // 为什么把「缺省」和「脏值」分开：脏值当迁移信号等于替用户解释他没表达过的意图。
+    function mdAxisOf(v, legacy) {
+      if (v === 'compact' || v === 'roomy') return v;
+      if (v === 'normal') return 'normal';
+      return v === undefined || v === null ? legacy : 'normal';
+    }
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
         bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
-        a11yHit: false, mdDensity: 'normal', mdHeadSize: 'theme', mdCode: 'none',
+        a11yHit: false, mdLineHeight: 'normal', mdParaGap: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
         fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'three',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
@@ -348,6 +356,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         const dropped = rawCustoms.slice(CUSTOM_MAX).map(function (c) { return c && typeof c.id === 'string' ? c.id : ''; }).filter(Boolean);
         const themeKnown = THEME_IDS.indexOf(p.theme) !== -1
           || customs.some(function (c) { return c.id === p.theme; });
+        // 旧档迁移：0.7.10 及以前只有一个 mdDensity 管全部节奏，两轴都按它落地。
+        const zrLegacyMd = p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal';
         return {
           theme: themeKnown ? p.theme : 'zhuoer',
           customThemes: customs,
@@ -372,8 +382,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
           // 可访问性：放大点击区（44×44）。默认关——会撑动布局，属于显式选择。
           a11yHit: p.a11yHit === true,
-          // Markdown 排版密度：只调节奏（行高/段距/标题尺度），不动字号体系。
-          mdDensity: p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal',          // Markdown 精细化（0.6.41）：标题字号策略 / 代码块 / 表格 / 引用块。
+          // Markdown 排版：行高与段距是两条独立轴（0.7.11 解耦，解码见 20-tokens.js 的 zrMdRhythm）。
+          // 标题字号已交回宿主 token，这两轴只管「松紧」，不碰字号体系。
+          mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
+          mdParaGap: mdAxisOf(p.mdParaGap, zrLegacyMd),
+          // Markdown 精细化（0.6.41）：标题字号策略 / 代码块 / 表格 / 引用块。
           mdHeadSize: p.mdHeadSize === 'compact' || p.mdHeadSize === 'clear' ? p.mdHeadSize : 'theme',
           mdCode: p.mdCode === 'line' || p.mdCode === 'card' ? p.mdCode : 'none',
           mdTable: p.mdTable === 'line' || p.mdTable === 'zebra' ? p.mdTable : 'plain',

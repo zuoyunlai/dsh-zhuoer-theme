@@ -1813,14 +1813,24 @@
                 ? h('span', { className: 'zp-hint is-warn' }, t('panel.type.scaleMiss'))
                 : null
             ),
-            h(Row, { label: t('panel.type.mdRow') },
+            // 行高与段距分成两行（0.7.11）：原来合成一档，「行高舒展 + 段距标准」表达不出来。
+            h(Row, { label: t('panel.type.lhRow') },
               h(Pills, {
-                label: t('panel.type.mdAria'),
+                label: t('panel.type.lhAria'),
                 opts: [['compact', t('panel.type.mdCompact')], ['normal', t('panel.type.mdNormal')], ['roomy', t('panel.type.mdRoomy')]],
-                value: pref.mdDensity || 'normal',
-                onChange: function (v) { set({ mdDensity: v }); },
+                value: pref.mdLineHeight || 'normal',
+                onChange: function (v) { set({ mdLineHeight: v }); },
               }),
-              h('span', { className: 'zp-hint' }, t('panel.type.mdNote'))
+              h('span', { className: 'zp-hint' }, t('panel.type.lhNote'))
+            ),
+            h(Row, { label: t('panel.type.gapRow') },
+              h(Pills, {
+                label: t('panel.type.gapAria'),
+                opts: [['compact', t('panel.type.mdCompact')], ['normal', t('panel.type.mdNormal')], ['roomy', t('panel.type.mdRoomy')]],
+                value: pref.mdParaGap || 'normal',
+                onChange: function (v) { set({ mdParaGap: v }); },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.gapNote'))
             ),
             h(Row, { label: t('panel.type.mdHeadRow') },
               h(Pills, {

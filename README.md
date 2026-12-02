@@ -97,6 +97,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | 品牌位 | 替换左上角 deepseek HARNESS 徽标；默认关闭。开启后默认用主题自带 logo（红色 Z 方形标），上传图片则覆盖它（压到最长边 512px） |
 | 字号 | 90 / 100 / 110 / 125 / 140 五档。**宿主的三角色字号模型（正文 / 代码 / 终端）是唯一真源**：插件读宿主当前值、按档位比例缩放、夹在宿主允许范围内，再写回 body 行内变量（`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`）—— 所以两个方向都通：改插件档位，气泡与代码块跟着变；在 DSH 设置里改字号，插件的 markdown 也跟着变。**100% 档是「不接管」**：从未写过就一个字节都不动，写过才还原成宿主原值；万一读不到宿主原值，改为摘掉行内声明而不是写一个可能错的默认值（那会静默覆盖用户设置）。**已知边界：终端里的字号不受本档位影响** —— 宿主终端（xterm）的字号是在创建实例时由 JS 值 `theme.fontSizes.terminal` 决定的（`new Terminal({ fontSize })`，依赖数组 `[fontFamily, fontSize, model]`），不读 CSS 变量；本插件只写 CSS 变量，所以终端只跟随 DSH 设置里的「终端字号」，不跟随本档位。这是刻意的：正文档位不该越权改终端。不注入任何几何缩放——`body{zoom}` 会让宿主侧栏拖拽的坐标对账失效（实测「点不中把手、拖的却是中栏」），该写法已被门禁禁止 |
 | 主题速选 | **Cmd / Ctrl + Shift + K** 唤起浮层：12 套内置主题 + 自定义主题 + 明暗三态 + 纯配色 + 五档字号，支持搜索（子序列匹配，对中文友好）、上下键移动、Enter 选中、Esc 关闭。挂在宿主的 `shell.overlay`，**快捷键注册进宿主的官方服务 `ctx.shortcuts`**（命令 id `zhuoer-theme.quickPick`）：因此它会出现在「设置 → 通用 → 键盘快捷键」里、**可以被你重绑**、并参与宿主的键位冲突校验。0.7.5 及之前用的是裸 `document` 监听，会抢走宿主的 `Cmd/Ctrl+K`（会话搜索）——0.7.6 起换键并把 `Cmd/Ctrl+K` 还给宿主 |
+| Markdown 节奏 | 行高与段距拆成**两条独立轴**（各自 紧凑 / 标准 / 舒展）：行高只改正文行距；段距同时管段落、列表、引用、表格的间距与内边距。旧存档里那个单一「排版节奏」会自动迁移成两轴同档（对角三条与解耦前逐字段相等） |
 | 对话宽度 | 默认 920px（宿主的宽度上限），窗口放不下时按视口自动收窄；填 640–1600 覆盖它。只写宿主的 `--dsh-chat-user-width`，不改任何布局尺寸；宿主自己那套「按中栏宽度自我测量」的公式会把正文锁在 680 下限附近，这个输入框就是绕开它的入口 |
 | 强调色 | 每套主题给一组候选色，也可自由取色；写入后会派生按钮前景色保证可读 |
 | 界面字体 | 可覆盖 UI 字体族；中文字形由随包子集兜底 |
@@ -288,7 +289,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 多语言（中文 / English）
 
-界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 504 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
+界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 521 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
 
 - 语言来源是宿主 locale 服务；**非 `zh*` 一律回落英文**（面向国际用户）；
 - 宿主里改语言会实时切换，不需要刷新页面；
@@ -338,7 +339,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |
 | `verify:keys` | **词典门**（静态）：源码里 `t('…')` 用到的键必须在 zh/en 都存在，且同名键占位符集合一致；缺键或 `{n}`/`{count}` 不一致即红。审的是「渲染不到」的文案（抽屉、错误、ARIA） |
-| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 277 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
+| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 283 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
 | `verify:visual` | 面板截图像素比对（**仍不在 `verify:all`**）：同状态连续两次截 `.zp-root` 在光态下互差 2.3%，无法复现的像素门等于安全错觉。0.6.43 起改成**真机基线**（`contracts/visual-baseline/`，深/浅 559×2757、窄 323×666），用途是「改版前后对照」与裁 docs 图，不是自动门 |
 | `verify:csssnap` | 把插件**实际注入**的 CSS 文本与 `contracts/css-snapshot/` 逐字节比对；差异会报出首个偏移与上下文。没有 `visual/css-current/` 时 SKIP，`--strict` 才硬判。**注意：这是运行时快照，基线里混着采集当时的偏好状态（来源 theme↔none 就差 4 条规则），所以它只当「人工采集的对照」，不做 CI 判据** |
 | `verify:css-text` | **注入 CSS 文本门**（离线、确定性，**在 `verify:all`**）：Node 端最小宿主替身加载 `client.js`、喂固定 fixture、让真实 `applyTokens` 跑一遍，把写进 `dsh-zhuoer-theme-tokens` 的文本与 `contracts/css-text-baseline.json` 逐字节比。两个 fixture：常规（~52 KB）与「纯配色 + 主题自带底图」（~51 KB）。改 CSS 或改 `themes.mjs` 都要 `--update` 重采；`--mutate` 是自毁模式，用来证明门会红 |

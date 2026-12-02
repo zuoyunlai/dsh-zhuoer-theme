@@ -41,10 +41,14 @@ if (!fineAll.includes('border-collapse')) bad.push('精细化规则里没有表�
 if (tableFn && !tableFn.includes(':first-child{padding-left:10px;}')) {
   bad.push('表格画边框时没有把首列左内边距补回来（首列内容会贴着竖线）')
 }
-const from = src.indexOf('const MD = {')
+// 规则区的起点在 0.7.11 换过：原来是内联的 `const MD = {…}`，排版节奏解耦后
+// 改成解码函数 zrMdRhythm（两条轴）。起点跟着改，但终点仍是同一块拼接。
+const from = src.indexOf('const md = zrMdRhythm(pref);')
 const to = src.indexOf('const nextCss = css + extra')
 const block = from >= 0 && to > from ? src.slice(from, to) : ''
-if (!block) bad.push('找不到 Markdown 规则区（MD 常量 → nextCss 拼接）')
+if (!block) bad.push('找不到 Markdown 规则区（zrMdRhythm 解码 → nextCss 拼接）')
+// 节奏必须走解码函数，不许再回到内联常量表（那正是解耦要消灭的「三处各算一遍」）。
+if (src.indexOf('function zrMdRhythm(') < 0) bad.push('缺少 function zrMdRhythm（排版节奏解码函数）')
 if (block && !block.includes('[class*="_markdown_"]')) bad.push('Markdown 规则没有用 _markdown_ 容器')
 if (block && block.includes('[class*="_prose"]')) bad.push('Markdown 规则里还在用 _prose（那是工具详情 JSON 树组件，不是助手正文）')
 

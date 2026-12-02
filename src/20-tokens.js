@@ -1071,6 +1071,32 @@ function zrTableFineCss(prefix, mode) {
   }
   return css;
 }
+// Markdown 排版节奏：两条独立轴的解码（0.7.11 / 2026-12-02 解耦）。
+//
+// 轴一 mdLineHeight：正文行高 1.5 / 1.7 / 1.9。
+// 轴二 mdParaGap  ：段落、列表、表格、引用块的间距与内边距 —— 它们本来是同一套尺度，
+//   拆成三个互相独立的数字只会让「松紧」自相矛盾，所以跟段距一起走。
+//
+// 三条对角组合必须与解耦前**逐字节一致**（旧存档迁移不允许有视觉回归）：
+//   compact → 1.5 / 0.45 / 0.2 / 10 · normal → 1.7 / 0.7 / 0.4 / 12 · roomy → 1.9 / 1.0 / 0.6 / 14
+//
+// 旧存档只有一个 mdDensity：两轴都缺失时按它迁移（10-themes.js 的 readPref 也做同一件事，
+// 这里再兜一次，是为了让「pref 直接灌进来的路径」也有确定行为）。脏值一律退回 normal。
+function zrMdRhythm(pref) {
+  const LH = { compact: 1.5, normal: 1.7, roomy: 1.9 };
+  const PARA = {
+    compact: { p: 0.45, gap: 0.2, pad: 10 },
+    normal: { p: 0.7, gap: 0.4, pad: 12 },
+    roomy: { p: 1.0, gap: 0.6, pad: 14 },
+  };
+  const own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  const pb = pref && typeof pref === 'object' ? pref : {};
+  const legacy = (pb.mdDensity === 'compact' || pb.mdDensity === 'roomy') ? pb.mdDensity : 'normal';
+  const lhKey = own(LH, pb.mdLineHeight) ? pb.mdLineHeight : (pb.mdLineHeight === undefined ? legacy : 'normal');
+  const gapKey = own(PARA, pb.mdParaGap) ? pb.mdParaGap : (pb.mdParaGap === undefined ? legacy : 'normal');
+  const g = PARA[gapKey];
+  return { lh: LH[lhKey], p: g.p, gap: g.gap, pad: g.pad, lhKey: lhKey, gapKey: gapKey };
+}
 function applyTokens(theme, prefIn) {
       // 纯配色模式在**入口**统一收敛：原来只有主路径（30-quicknav）做这个覆盖，
       // 其余四条调用点（宿主模式变化 / 编辑器预览 / 导入 JSON / 对话生成主题）
@@ -1859,12 +1885,8 @@ function applyTokens(theme, prefIn) {
         // 对照旧值 1.5/1.3/1.12em×14px = 21 / 18.2 / 15.68 —— h3 差了 2.3px，肉眼可见。
         // 所以：字号交回宿主 token，这里只留行高与 margin（那是宿主管不到的部分）。
         // 想要别的标题尺度走「Markdown 精细化 → 标题字号」，那是显式选择，不是默认覆盖。
-        const MD = {
-          compact: { lh: 1.5, p: 0.45, gap: 0.2, pad: 10 },
-          normal: { lh: 1.7, p: 0.7, gap: 0.4, pad: 12 },
-          roomy: { lh: 1.9, p: 1.0, gap: 0.6, pad: 14 },
-        };
-        const md = MD[pref.mdDensity] || MD.normal;
+        // 行高与段距两条轴，解码见 zrMdRhythm（纯函数，有无头断言）。
+        const md = zrMdRhythm(pref);
         const mdCss = ''
           + 'html [class*="_markdown_"]{line-height:' + md.lh + ' !important;}'
           + 'html [class*="_markdown_"] p{margin-block:' + md.p + 'em;}'
