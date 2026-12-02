@@ -10,7 +10,7 @@
  * 字符串比较下 '0.7.10' < '0.7.9'，正是原来漏判的那个。
  */
 import assert from 'node:assert/strict';
-import { cmpSemver, zrMarketConsistency } from './verify-market-index.mjs';
+import { cmpSemver, zrMarketConsistency, zrMarketEnginesDrift } from './verify-market-index.mjs';
 
 const pkg = { name: 'dsh-zhuoer-theme', version: '0.7.3', engines: { dsh: '>=0.2.2-0 <0.3.0' } };
 const v = (version) => ({ version, publishTimestamp: 1795947713, source: { type: 'npm' }, engines: { dsh: pkg.engines.dsh } });
@@ -52,8 +52,17 @@ const p4 = zrMarketConsistency({ plugins: [{ name: 'other-plugin', versions: [v(
 assert.equal(p4.length, 1, '缺本仓插件必须报 1 条');
 
 // ---- 负向 5：engines.dsh 与 package.json 不一致 ----
-const p5 = zrMarketConsistency(
-  { plugins: [{ name: 'dsh-zhuoer-theme', versions: [{ ...v('0.7.3'), engines: { dsh: '>=0.9.0' } }] }] }, pkg);
-assert.equal(p5.length, 1, 'engines.dsh 不一致必须报 1 条');
+// 2026-12-02 语义修正（评审 D7）：漂移只在 --strict 下判红；默认走 zrMarketEnginesDrift 给 WARN。
+// 理由：索引条目记的是发版当时的走廊，工作区改了走廊而版本号未升是合法中间态，不该把门堵死。
+const driftIdx = { plugins: [{ name: 'dsh-zhuoer-theme', versions: [
+  { ...v('0.7.1'), engines: { dsh: '>=0.1.0' } },            // 历史条目：走廊不同是对的，必须被忽略
+  { ...v('0.7.3'), engines: { dsh: '>=0.9.0' } },            // 当前版本：漂移
+] }] };
+const p5 = zrMarketConsistency(driftIdx, pkg, { strict: true });
+assert.equal(p5.length, 1, 'strict 下 engines.dsh 不一致必须报 1 条');
+assert.ok(/0\.7\.3/.test(p5[0]) && !/0\.7\.1/.test(p5[0]), '只报当前版本那条，历史条目不报：' + p5[0]);
+assert.deepEqual(zrMarketConsistency(driftIdx, pkg), [], '默认（非 strict）漂移不判红');
+assert.ok(/>=0\.9\.0/.test(zrMarketEnginesDrift(driftIdx, pkg)), 'drift 文案要带索引里的旧走廊');
+assert.equal(zrMarketEnginesDrift(good, pkg), '', '无漂移返回空串');
 
-console.log('OK    市场索引一致性：semver 比较 7 项 + 一致性判定 7 项（含 5 条负向）');
+console.log('OK    市场索引一致性：semver 比较 7 项 + 一致性判定 11 项（含 5 条负向）');

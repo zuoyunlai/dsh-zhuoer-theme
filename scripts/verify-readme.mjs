@@ -72,6 +72,15 @@ for (const [lang, file] of Object.entries(files)) {
   if (!m) problems.push(file + ' 找不到版本行（应为「当前版本 **x.y.z**」/「Current version **x.y.z**」）')
   else if (m[1] !== VERSION) problems.push(file + ' 版本写成 ' + m[1] + '，package.json 是 ' + VERSION)
 
+  // 2b) 安装示例里的固定版本也必须等于 package.json（2026-12-02 评审 D6：示例停在 @0.6.17，
+  //     与 0.7.10 隔了约 25 个版本，2) 只盯「当前版本」那一行，抓不到这里）
+  for (const ex of text.matchAll(/dsh-zhuoer-theme@(?!latest)([0-9]+\.[0-9]+\.[0-9]+)/g)) {
+    if (ex[1] !== VERSION) problems.push(file + ' 安装示例写 @' + ex[1] + '，package.json 是 ' + VERSION + '（示例要么等于当前版本，要么用 @latest）')
+  }
+  for (const ex of text.matchAll(/dsh-zhuoer-theme#v([0-9]+\.[0-9]+\.[0-9]+)/g)) {
+    if (ex[1] !== VERSION) problems.push(file + ' GitHub 安装示例写 #v' + ex[1] + '，package.json 是 ' + VERSION)
+  }
+
   // 3) 过期措辞（剥掉引用态后再判）
   const bare = stripQuoted(text)
   for (const [label, re, why, instead] of BANNED) {

@@ -1443,6 +1443,21 @@
         ),
         // 视觉隐藏的播报区：只在内容变化时被屏读读出。
         h('div', { className: 'zp-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, liveMsg),
+        // 首次引导条（2026-12-02 评审 D4）：插件装完就静默接管了配色，用户第一次进面板时
+        // 给一条人话说明 + 关闭动作；关闭写 pref.introSeen，之后不再出现。
+        // 位置：紧跟标题下方、其余提示条之前——它是「这是什么 / 我该怎么办」的第一句话。
+        (!pref.introSeen)
+          ? h('div', { className: 'zp-note', role: 'status' },
+              t('panel.intro.note', { theme: themeName, reset: t('panel.reset.label') }),
+              h('button', {
+                type: 'button', className: 'zp-btn',
+                onClick: function () {
+                  try { writePref({ introSeen: true }); } catch (e) { /* ignore */ }
+                  setPref(readPref());
+                },
+              }, t('panel.intro.close'))
+            )
+          : null,
         (!droppedDismissed && pref.droppedCustomIds && pref.droppedCustomIds.length)
           ? h('div', { className: 'zp-note', role: 'status' },
               t('panel.custom.dropped', {
@@ -1961,7 +1976,7 @@
             h(Row, { label: t('panel.qn.row') },
               h(Pills, {
                 label: t('panel.qn.aria'),
-                value: pref.quicknav || 'three',
+                value: pref.quicknav || 'off',
                 opts: [['three', t('panel.qn.optThree')], ['all', t('panel.qn.optAll')], ['off', t('panel.qn.optOff')]],
                 onChange: function (v) { set({ quicknav: v }); },
               })

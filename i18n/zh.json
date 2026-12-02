@@ -21,7 +21,7 @@
   "panel.header.live": "改动即时生效",
   "panel.theme.title": "配色主题",
   "panel.theme.note": "选中即应用；深浅模式决定这组配色的哪一套生效",
-  "panel.theme.modeRow": "模式",
+  "panel.theme.modeRow": "明暗",
   "panel.theme.modeAria": "明暗模式",
   "panel.theme.optLight": "浅色",
   "panel.theme.optDark": "深色",
@@ -519,5 +519,10 @@
   "pick.group.theme": "内置主题",
   "pick.group.custom": "自定义主题",
   "pick.group.toggle": "显示",
-  "pick.key": "按 {key} 打开"
+  "pick.key": "按 {key} 打开",
+  "panel.intro.note": "卓尔主题已经接管了配色，当前是「{theme}」。想换别的，点下面的主题卡；要整个关掉，用「{reset}」。",
+  "panel.intro.close": "知道了",
+  "panel.tag.warm": "暖色",
+  "panel.tag.cool": "冷色",
+  "panel.tag.neutral": "中性"
 }

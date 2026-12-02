@@ -21,7 +21,7 @@
   "panel.header.live": "As alterações aplicam-se de imediato",
   "panel.theme.title": "Tema de cor",
   "panel.theme.note": "A escolha aplica-se logo; claro/escuro decide qual das duas paletas fica em uso",
-  "panel.theme.modeRow": "Modo",
+  "panel.theme.modeRow": "Claro/escuro",
   "panel.theme.modeAria": "Modo de cor",
   "panel.theme.optLight": "Claro",
   "panel.theme.optDark": "Escuro",
@@ -519,5 +519,10 @@
   "pick.group.theme": "Temas integrados",
   "pick.group.custom": "Temas personalizados",
   "pick.group.toggle": "Exibição",
-  "pick.key": "Pressione {key} para abrir"
+  "pick.key": "Pressione {key} para abrir",
+  "panel.intro.note": "O Zhuoer Theme assumiu as cores; está a usar 「{theme}」. Escolha outro cartão abaixo ou use 「{reset}」 para desativar tudo.",
+  "panel.intro.close": "Entendido",
+  "panel.tag.warm": "Quente",
+  "panel.tag.cool": "Fria",
+  "panel.tag.neutral": "Neutra"
 }

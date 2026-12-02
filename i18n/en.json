@@ -21,7 +21,7 @@
   "panel.header.live": "Changes apply instantly",
   "panel.theme.title": "Color theme",
   "panel.theme.note": "Picking applies immediately; light/dark decides which of the two palettes applies",
-  "panel.theme.modeRow": "Mode",
+  "panel.theme.modeRow": "Light/dark",
   "panel.theme.modeAria": "Color mode",
   "panel.theme.optLight": "Light",
   "panel.theme.optDark": "Dark",
@@ -519,5 +519,10 @@
   "pick.group.theme": "Built-in themes",
   "pick.group.custom": "Custom themes",
   "pick.group.toggle": "Display",
-  "pick.key": "Press {key} to open"
+  "pick.key": "Press {key} to open",
+  "panel.intro.note": "Zhuoer Theme has taken over the colours; you are on 「{theme}」. Pick another card below to switch, or use 「{reset}」 to turn it off entirely.",
+  "panel.intro.close": "Got it",
+  "panel.tag.warm": "Warm",
+  "panel.tag.cool": "Cool",
+  "panel.tag.neutral": "Neutral"
 }

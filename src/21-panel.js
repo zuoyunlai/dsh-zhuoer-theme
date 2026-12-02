@@ -485,9 +485,16 @@
       const tk = def[props.scheme] || def.dark || {};
       const label = themeLabelOf(def.label || props.id);
       const active = props.active;
+      // 色温标签（2026-12-02 评审 D5）：从这套主题自己的品牌色现算「冷/暖/中性」。
+      // 只进 title / aria-label，**不占版面**——卡片高度不变，视觉基线不用重采；
+      // 想要可见副标题（带筛选器）要等下次真机重采基线时一起做。
+      const tagId = (typeof zrTempTag === 'function') ? zrTempTag(tk) : '';
+      const tagText = tagId ? t('panel.tag.' + tagId) : '';
+      const title = label + ' (' + props.id + ')' + (tagText ? ' · ' + tagText : '');
       return h('button', {
         type: 'button', className: 'zp-th', 'data-on': active ? '1' : '0', role: 'radio',
-        'aria-checked': active, 'aria-pressed': active, title: label + ' (' + props.id + ')',
+        'aria-checked': active, 'aria-pressed': active, title: title,
+        'aria-label': title,
         onClick: function () { props.onPick(props.id); },
       },
         h(Specimen, { className: 'zp-th-p', vars: specimenVars(tk) }),
