@@ -35,7 +35,14 @@
       // 颜色取语义 token：read=绿 / auto=琥珀 / full=红。
       + 'html[data-zr-perm="read"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary) 70%,transparent);outline-offset:-1px;}'
       + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 70%,transparent);outline-offset:-1px;}'
-      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}';
+      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}'
+      // 队列：输入框上沿 1px 品牌色发丝线（只画在顶部 1px，不影响底色与布局）。
+      + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{'
+      + 'background-image:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent) 0 1px,transparent 1px);'
+      + 'background-repeat:no-repeat;}'
+      // 断线：虚线描边（与权限的实线区分）。放最后，断线优先于权限色。
+      + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
+      + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -80,6 +87,26 @@
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
 
     /**
+     * 队列条数：`inbox` 投影按 placement 分组（next-step / queued / steering…），
+     * 每组可能是数组也可能是单条。读不懂就返回 0 —— 没提示好过乱提示。
+     * @param {unknown} v - `inbox` 投影值。
+     * @returns {number} 非负整数。
+     */
+    function zrInboxCount(v) {
+      if (!v) return 0;
+      if (Array.isArray(v)) return v.length;
+      if (typeof v !== 'object') return 0;
+      var n = 0;
+      for (var k in v) {
+        if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+        var a = v[k];
+        if (Array.isArray(a)) n += a.length;
+        else if (a) n += 1;
+      }
+      return n;
+    }
+
+    /**
      * 纯函数：状态 → 写入物。null 表示删除该键（回到「没有任何联动」）。
      * 单测直接抽这个函数（scripts/test-live-state.mjs），别在别处重算同一套映射。
      * 只认识白名单字段，其余一律忽略——快照会有几十个字段，多一个不该改变结果。
@@ -112,9 +139,13 @@
       if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
       if (state && state.offline === true) dim = Math.max(dim, 0.10);
       var off = !!(state && state.offline === true);
+      // 队列：有排队/转向中的消息时给输入框上沿一条 1px 品牌色发丝线。
+      // 归在「运行态呼吸」那个开关下——两者是同一类「有活动」信号，不为它单独加一个开关。
+      var queued = !!(state && zrInboxCount(state.inbox) > 0);
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
+          'data-zr-queue': (f.breath !== false && queued) ? '1' : null,
           'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
@@ -186,12 +217,30 @@
      */
     function zrMountLiveState(ctx, ReactLib) {
       var presenter = zrCreateLivePresenter();
-      // 统一入口：所有状态写入都过这里，顺带把「逐项开关」折进来。
+      // 统一入口：所有状态写入都过这里，顺带把「逐项开关」与「断线」折进来。
+      // 断线不是 React state（它来自连接层），所以在这里合并，不参与组件渲染。
+      var zrLiveOffline = false;
       var apply = function (state) {
         zrLiveLast = state;
-        presenter.set(state, zrLiveFlags());
+        var merged = state ? Object.assign({}, state, { offline: zrLiveOffline })
+          : (zrLiveOffline ? { offline: true } : null);
+        presenter.set(merged, zrLiveFlags());
       };
       zrLiveApply = apply;
+      // 断线：`ctx.connection.state` 是客户端**非 Remote** 的公开面（宿主文档：只有负责恢复的
+      // 消费方才直接读它）。拿不到就静默跳过——不影响其余信号。
+      var disposeConn = function () {};
+      try {
+        var conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
+        var st = conn && conn.state;
+        if (st && typeof st.getSnapshot === 'function' && typeof st.subscribe === 'function') {
+          var readConn = function () {
+            try { zrLiveOffline = st.getSnapshot() !== 'connected'; } catch (e) { zrLiveOffline = false; }
+          };
+          readConn();
+          disposeConn = st.subscribe(function () { readConn(); apply(zrLiveLast); }) || function () {};
+        }
+      } catch (e) { /* 没有 connection 面 → 断线不联动 */ }
       var h = ReactLib.createElement;
       var useEffect = ReactLib.useEffect;
       var useState = ReactLib.useState;
@@ -221,11 +270,13 @@
         var hasProj = typeof props.useProjection === 'function';
         var perm = null;
         var pressure = null;
+        var inbox = null;
         try {
           if (hasProj) {
             var pv = props.useProjection('permissions');
             if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
+            inbox = props.useProjection('inbox');
           }
         } catch (e) { /* 投影不可用 → 只留下 running */ }
         var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
@@ -243,7 +294,7 @@
         useEffect(function () {
           try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) { /* ignore */ }
         }, []);
-        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure }); });
+        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure, inbox: inbox }); });
         useEffect(function () {
           return function () { apply(null); };
         }, []);
@@ -263,7 +314,7 @@
 
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
-          return function () { zrLiveApply = null; presenter.dispose(); };
+          return function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
         }
         ctx.slots.inject(ZR_LIVE_SLOT, function () {
           return ctx.slots.register({
@@ -275,5 +326,5 @@
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) { /* ignore */ }
       }
-      return function () { zrLiveApply = null; presenter.dispose(); };
+      return function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
     }

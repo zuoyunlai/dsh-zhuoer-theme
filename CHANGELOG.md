@@ -46,6 +46,14 @@
 线性进 `photoDecl` 的 `opacity:calc(base * amp * (1 - press))`）。压力归一支持
 `0..1` / `0..100` / `{ratio}` / `{pressureTokens, contextWindow}` 四种形态，读不懂返回 null 不猜。
 
+**S3b 队列 / 断线**：
+- 队列：`useProjection('inbox')` 非空时输入框上沿画一条 1px 品牌色发丝线（只画 0–1px，不动底色），
+  计数归零即撤。归在「运行态呼吸」开关下——两者同属「有活动」，不为它再单开一个开关。
+- 断线：读 `ctx.connection.state`（客户端公开但非 Remote 的面，宿主文档说只有负责恢复的消费方才直接读），
+  `subscribe` 后把 `offline` 合进状态；断线时输入框转 1px 红色虚线 + 底纹再压暗 10%。
+  拿不到 connection 面时静默跳过，不影响其余信号。
+  真机实测：启动时连接正常 → 无 `data-zr-offline`；强制置位 → 虚线；撤掉即还原。
+
 **S2 契约对账**：`contracts/host-contract.json` 新增 `liveSignals` 段（2 个投影键 +
 1 个插槽名 + 2 个标准 props），`verify:host-drift` 把它们和类名片段一起对**本机 app.asar**
 做子串匹配（契约条目 38 → 43）。投影键必须按**调用形态**匹配（`useProjection(`permissions`)`，
