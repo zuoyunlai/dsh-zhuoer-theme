@@ -418,5 +418,39 @@
       "data-shortcut-modal"
     ]
   },
-  "$todoPlaceholders": 0
+  "$todoPlaceholders": 0,
+  "liveSignals": {
+    "$comment": "状态联动依赖的客户端契约（2026-12-03）。verify:host-drift 逐个在本机 app.asar 里找；找不到 = 该联动静默失效（不报错，只是提示不再出现）。宿主改名前先改这里。",
+    "projections": [
+      {
+        "key": "permissions",
+        "usedFor": "S3 权限危险档警示点",
+        "breaksIfMissing": "权限点不再出现（投影返回 undefined）"
+      },
+      {
+        "key": "contextPressure",
+        "usedFor": "S4 上下文压力：70% 起压暗 + 红点",
+        "breaksIfMissing": "压力提示与压暗同时消失"
+      }
+    ],
+    "slots": [
+      {
+        "name": "conversation.input.right",
+        "usedFor": "状态观察者的挂载点",
+        "breaksIfMissing": "整套状态联动不生效（html 上没有 data-zr-live-hook）"
+      }
+    ],
+    "props": [
+      {
+        "name": "useSession",
+        "usedFor": "会话快照（running）",
+        "breaksIfMissing": "呼吸不出现，hook 属性写 0"
+      },
+      {
+        "name": "useProjection",
+        "usedFor": "读会话投影（权限 / 压力）",
+        "breaksIfMissing": "S3/S4 信号全部消失"
+      }
+    ]
+  }
 }

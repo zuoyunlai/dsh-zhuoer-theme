@@ -43,6 +43,12 @@
 线性进 `photoDecl` 的 `opacity:calc(base * amp * (1 - press))`）。压力归一支持
 `0..1` / `0..100` / `{ratio}` / `{pressureTokens, contextWindow}` 四种形态，读不懂返回 null 不猜。
 
+**S2 契约对账**：`contracts/host-contract.json` 新增 `liveSignals` 段（2 个投影键 +
+1 个插槽名 + 2 个标准 props），`verify:host-drift` 把它们和类名片段一起对**本机 app.asar**
+做子串匹配（契约条目 38 → 43）。投影键必须按**调用形态**匹配（`useProjection(`permissions`)`，
+三种引号都试）——裸键名在宿主里到处都有，等于没检查。负向验证：把键改成 `permissionsBogus`，
+门立刻红「新缺失 → 权限点不再出现」。
+
 **已验证（真机，2026-12-03 01:52）**：在 `zr-exp7` 影子 profile 上起了一个临时 `dsh web`（3099），
 浏览器实测 `html[data-zr-live-hook]="1"`（观察者确实挂上、槽确实给了 `useSession`）、
 空闲时 `data-zr-live` 不存在；再用一个同款探针元素验证 `@property` + keyframes + `calc` 在宿主
