@@ -10260,6 +10260,36 @@ function extraCssFor() {
 
 
 
+
+
+
+
+
+function zrBrandSizeFor(ratio) {
+  return (typeof ratio === 'number' && isFinite(ratio) && ratio >= 4) ? '100% auto' : 'contain';
+}
+
+
+let zrBrandMeasuredSrc = '';
+function zrMeasureBrandSize(pref) {
+  try {
+    if (!pref || !pref.brandLogo) return;
+    const src = pref.brandImage || BRAND_LOGO;
+    if (!src || src === zrBrandMeasuredSrc) return;
+    zrBrandMeasuredSrc = src;
+    const img = new Image();
+    img.onload = function () {
+      try {
+        document.documentElement.style.setProperty(
+          '--zr-brand-size',
+          zrBrandSizeFor(img.naturalWidth / Math.max(1, img.naturalHeight)),
+        );
+      } catch (e) {              }
+    };
+    img.src = src;
+  } catch (e) {              }
+}
+
 function brandCssFor(pref) {
   var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
@@ -10272,7 +10302,7 @@ function brandCssFor(pref) {
   return 'html [data-slot="sidebar.brand.mark"] svg{display:none;}'
     + 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
     + 'html svg:has(#dsh-wordmark-badge-clip){background-image:url("' + cssUrl(src) + '") !important;'
-    + 'background-size:contain !important;background-position:left center !important;'
+    + 'background-size:var(--zr-brand-size,contain) !important;background-position:left center !important;'
     + 'background-repeat:no-repeat !important;}';
 }
 
@@ -11556,6 +11586,7 @@ function applyTokens(theme, prefIn) {
 
 
         const brandCss = brandCssFor(pref);
+        try { zrMeasureBrandSize(pref); } catch (e) {              }
 
         const photoCap = zrPhotoCapFor(bgUrl, tokens['--dsw-alias-label-primary'], tokens['--dsw-alias-bg-base'], bgKind);
         currentPhotoCap = photoCap;
