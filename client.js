@@ -899,6 +899,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': '项目标记',
         'panel.live.projOn': '标题旁显示',
         'panel.live.projNote': '在会话标题旁显示当前项目的形状徽标与 2 字缩略；默认开，关掉即隐藏',
+        'panel.live.chipPlan': '计划',
+        'panel.live.chipGoal': '目标',
+        'panel.live.chipTeam': '团队',
+        'panel.live.badgesRow': '计划 / 目标 / 团队',
+        'panel.live.badgesOn': '标题旁显示',
+        'panel.live.badgesNote': '会话处于计划模式、有活动目标、或启用了团队时，标题旁出现对应小标签',
         'panel.type.pxHint': '正文约 {px}px',
         'panel.type.scaleMiss': '界面文字缩放未生效：没从宿主样式表里读到可缩放的 font-size 规则（把这条告诉我，我来补通路）',
         'panel.type.widthRow': '对话宽度',
@@ -1436,6 +1442,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Project badge',
         'panel.live.projOn': 'Show beside the title',
         'panel.live.projNote': 'Shows a shape badge and 2-character monogram for the current project beside the session title; on by default',
+        'panel.live.chipPlan': 'Plan',
+        'panel.live.chipGoal': 'Goal',
+        'panel.live.chipTeam': 'Team',
+        'panel.live.badgesRow': 'Plan / goal / team',
+        'panel.live.badgesOn': 'Show beside the title',
+        'panel.live.badgesNote': 'When the session is in plan mode, has an active goal, or has teams enabled, a small chip appears beside the title',
         'panel.type.pxHint': '≈{px}px body text',
         'panel.type.scaleMiss': 'UI text scaling did not take effect: no scalable font-size rule was found in the host stylesheets (please report this line)',
         'panel.type.widthRow': 'Transcript width',
@@ -1980,6 +1992,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Projekt-Marke',
         'panel.live.projOn': 'Neben dem Titel zeigen',
         'panel.live.projNote': 'Zeigt neben dem Sitzungstitel eine Form-Marke und zwei Zeichen für das aktuelle Projekt; standardmäßig an',
+        'panel.live.chipPlan': 'Plan',
+        'panel.live.chipGoal': 'Ziel',
+        'panel.live.chipTeam': 'Team',
+        'panel.live.badgesRow': 'Plan / Ziel / Team',
+        'panel.live.badgesOn': 'Neben dem Titel zeigen',
+        'panel.live.badgesNote': 'Im Planmodus, bei aktivem Ziel oder aktiviertem Team erscheint ein kleiner Chip neben dem Titel',
         'panel.type.pxHint': 'Text ≈ {px} px',
         'panel.type.scaleMiss': 'Die Skalierung des Oberflächentexts hat nicht gegriffen: In den Stylesheets des Hosts wurde keine skalierbare font-size-Regel gefunden (bitte diese Zeile melden)',
         'panel.type.widthRow': 'Breite des Verlaufs',
@@ -2524,6 +2542,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Marca de proyecto',
         'panel.live.projOn': 'Mostrar junto al título',
         'panel.live.projNote': 'Muestra una marca de forma y dos caracteres del proyecto actual junto al título de la sesión; activado por defecto',
+        'panel.live.chipPlan': 'Plan',
+        'panel.live.chipGoal': 'Objetivo',
+        'panel.live.chipTeam': 'Equipo',
+        'panel.live.badgesRow': 'Plan / objetivo / equipo',
+        'panel.live.badgesOn': 'Mostrar junto al título',
+        'panel.live.badgesNote': 'Con modo plan, objetivo activo o equipo activado aparece una pequeña etiqueta junto al título',
         'panel.type.pxHint': 'Texto ≈{px} px',
         'panel.type.scaleMiss': 'El escalado del texto de la interfaz no ha tenido efecto: no se ha encontrado ninguna regla de font-size ampliable en las hojas de estilo del host (informa de esta línea)',
         'panel.type.widthRow': 'Ancho de la conversación',
@@ -3068,6 +3092,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Badge de projet',
         'panel.live.projOn': 'Afficher près du titre',
         'panel.live.projNote': 'Affiche une marque de forme et deux caractères du projet courant à côté du titre de la session ; activé par défaut',
+        'panel.live.chipPlan': 'Plan',
+        'panel.live.chipGoal': 'Objectif',
+        'panel.live.chipTeam': 'Équipe',
+        'panel.live.badgesRow': 'Plan / objectif / équipe',
+        'panel.live.badgesOn': 'Afficher près du titre',
+        'panel.live.badgesNote': 'En mode plan, avec un objectif actif ou une équipe activée, une petite étiquette apparaît près du titre',
         'panel.type.pxHint': 'Texte ≈ {px} px',
         'panel.type.scaleMiss': 'La mise à l\'échelle du texte de l\'interface n\'a pas pris effet : aucune règle de font-size agrandissable n\'a été trouvée dans les feuilles de style de l\'hôte (merci de signaler cette ligne)',
         'panel.type.widthRow': 'Largeur de la discussion',
@@ -3612,6 +3642,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'プロジェクト印',
         'panel.live.projOn': 'タイトル横に表示',
         'panel.live.projNote': 'セッションタイトルの横に、現在のプロジェクトの図形マークと 2 文字を表示します（既定でオン）',
+        'panel.live.chipPlan': '計画',
+        'panel.live.chipGoal': '目標',
+        'panel.live.chipTeam': 'チーム',
+        'panel.live.badgesRow': '計画 / 目標 / チーム',
+        'panel.live.badgesOn': 'タイトル横に表示',
+        'panel.live.badgesNote': '計画モード・目標あり・チーム有効のとき、タイトル横に小さなラベルが出ます',
         'panel.type.pxHint': '本文 ≈{px}px',
         'panel.type.scaleMiss': 'UI の文字拡大が効いていません：ホストのスタイルシートに拡大可能な font-size ルールが見つかりません（この行を報告してください）',
         'panel.type.widthRow': '本文の幅',
@@ -4156,6 +4192,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Marca de projeto',
         'panel.live.projOn': 'Mostrar ao lado do título',
         'panel.live.projNote': 'Mostra uma marca de forma e dois caracteres do projeto atual ao lado do título da sessão; ligado por padrão',
+        'panel.live.chipPlan': 'Plano',
+        'panel.live.chipGoal': 'Objetivo',
+        'panel.live.chipTeam': 'Equipa',
+        'panel.live.badgesRow': 'Plano / objetivo / equipa',
+        'panel.live.badgesOn': 'Mostrar ao lado do título',
+        'panel.live.badgesNote': 'Em modo plano, com objetivo ativo ou equipa ativada, surge uma pequena etiqueta ao lado do título',
         'panel.type.pxHint': 'Texto ≈ {px} px',
         'panel.type.scaleMiss': 'O dimensionamento do texto da interface não teve efeito: não foi encontrada nenhuma regra de font-size escalável nas folhas de estilo do host (envie esta linha, por favor)',
         'panel.type.widthRow': 'Largura da conversa',
@@ -4700,6 +4742,12 @@ window.__ModuleLoader__.load({
         'panel.live.projRow': 'Метка проекта',
         'panel.live.projOn': 'Показывать у заголовка',
         'panel.live.projNote': 'Показывает рядом с заголовком сеанса фигуру и два символа текущего проекта; включено по умолчанию',
+        'panel.live.chipPlan': 'План',
+        'panel.live.chipGoal': 'Цель',
+        'panel.live.chipTeam': 'Команда',
+        'panel.live.badgesRow': 'План / цель / команда',
+        'panel.live.badgesOn': 'Показывать у заголовка',
+        'panel.live.badgesNote': 'В режиме плана, при активной цели или включённой команде рядом с заголовком появляется метка',
         'panel.type.pxHint': 'Текст ≈ {px} px',
         'panel.type.scaleMiss': 'Масштабирование текста интерфейса не сработало: в таблицах стилей хоста не найдено масштабируемого правила font-size (сообщите, пожалуйста, эту строку)',
         'panel.type.widthRow': 'Ширина переписки',
@@ -5667,7 +5715,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
 
-        liveBreath: true, livePermDot: true, livePress: true, liveProject: true,
+        liveBreath: true, livePermDot: true, livePress: true, liveProject: true, liveBadges: true,
 
 
         introSeen: false,
@@ -5737,6 +5785,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
           livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
           liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
+          liveBadges: p.liveBadges !== undefined ? p.liveBadges === true : p.liveState !== false,
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -8124,6 +8173,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
 
 
+      + '.zp-proj-cluster{display:inline-flex;align-items:center;gap:6px;}'
+      + '.zp-live-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
+      + 'border:1px solid color-mix(in srgb,var(--dsw-alias-label-tertiary) 45%,transparent);'
+      + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;user-select:none;}'
       + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
       + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
       + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
@@ -8162,11 +8215,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true }; }
     }
 
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -8299,6 +8352,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
+          'data-zr-plan': (f.badges !== false && state && state.plan === true) ? '1' : null,
+          'data-zr-goal': (f.badges !== false && state && state.goal === true) ? '1' : null,
+          'data-zr-team': (f.badges !== false && state && state.team === true) ? '1' : null,
         },
         vars: { '--zr-live-press': (f.press !== false && dim > 0) ? dim.toFixed(3) : null },
       };
@@ -8464,53 +8520,65 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-      function ProjectBadge(props) {
-        var flags2Tick = useState(0)[1];
+      function HeaderCluster(props) {
+        var tick = useState(0)[1];
         useEffect(function () {
-          var fn = function () { flags2Tick(function (v) { return v + 1; }); };
+          var fn = function () { tick(function (v) { return v + 1; }); };
           listeners.add(fn);
           return function () { listeners.delete(fn); };
         }, []);
-        if (!zrLiveFlags().project) return null;
-
-
-
+        var flags = zrLiveFlags();
 
         var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
         var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
-        var cwd = '';
-        var wsTitle = '';
-        try {
-          var row = useSessionsFn && props.sessionId
-            ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
-            : undefined;
-          cwd = (row && row.cwd) || '';
+        var useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
+        var useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
+        var row = useSessionsFn && props.sessionId
+          ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
+          : undefined;
+        var items = useWorkspacesFn && props.sessionId
+          ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
+          : [];
+        var planV = useProjectionFn ? useProjectionFn('plan') : undefined;
+        var goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
+        var teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
+        var subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
 
-          var items2 = useWorkspacesFn && props.sessionId
-            ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
-            : [];
-          for (var wi = 0; wi < items2.length; wi++) {
-            var w = items2[wi];
+        var project = null;
+        if (flags.project !== false) {
+          var cwd = (row && row.cwd) || '';
+          var wsTitle = '';
+          for (var wi = 0; wi < items.length; wi++) {
+            var w = items[wi];
             if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
               wsTitle = w.title || '';
               if (!cwd) cwd = w.path || '';
               break;
             }
           }
-        } catch (e) { cwd = ''; wsTitle = ''; }
-        if (!cwd) return null;
-        var hsh = zrProjectHash(cwd);
-        var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
-        var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
-        if (!name) return null;
+          var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+          if (name) {
+            project = h('span', {
+              className: 'zp-proj-badge',
+              title: name,
+              'aria-label': name,
+              role: 'img',
+              style: { '--zp-hue': ZR_PROJ_HUES[zrProjectHueIndex(zrProjectHash(cwd))] },
+            }, h('span', { className: 'zp-proj-mono' }, name));
+          }
+        }
+        var chips = [];
+        if (flags.badges !== false) {
 
-        return h('span', {
-          className: 'zp-proj-badge',
-          title: name,
-          'aria-label': name,
-          role: 'img',
-          style: { '--zp-hue': hue },
-        }, h('span', { className: 'zp-proj-mono' }, name));
+          if (planV !== undefined && planV !== null) chips.push([t('panel.live.chipPlan'), 'plan']);
+          if (goalV !== undefined && goalV !== null) chips.push([t('panel.live.chipGoal'), 'goal']);
+          if ((teamV && teamV.enabled === true) || subOn) chips.push([t('panel.live.chipTeam'), 'team']);
+        }
+        if (project === null && chips.length === 0) return null;
+        return h('span', { className: 'zp-proj-cluster' }, project,
+          chips.map(function (c, idx) {
+            return h('span', { key: 'zpchip' + idx, className: 'zp-live-chip', 'data-kind': c[1], title: c[0] }, c[0]);
+          }));
       }
 
       try {
@@ -8531,7 +8599,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             name: 'conversation.session.header.actions',
             id: 'dsh-zhuoer-theme-proj',
             order: 20,
-          }, function (props) { return h(ProjectBadge, props || {}); });
+          }, function (props) { return h(HeaderCluster, props || {}); });
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) {              }
@@ -14701,6 +14769,16 @@ function applyTokens(theme, prefIn) {
                 h('span', null, t('panel.live.projOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.projNote'))
+            ),
+            h(Row, { label: t('panel.live.badgesRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveBadges !== false,
+                  onChange: function (ev) { set({ liveBadges: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.badgesOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.badgesNote'))
             )
           ),
             h(Row, { label: t('panel.type.widthRow') },

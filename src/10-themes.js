@@ -332,7 +332,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
         // 状态联动：三项默认全开（见 normalizeSpec 的迁移逻辑）。
-        liveBreath: true, livePermDot: true, livePress: true, liveProject: true,
+        liveBreath: true, livePermDot: true, livePress: true, liveProject: true, liveBadges: true,
         // 首次引导条是否已看过（2026-12-02 评审 D4）：插件装完就静默接管了配色，
         // 用户第一次进面板时给一条说明并可关闭；关掉后写 true，不再出现。
         introSeen: false,
@@ -402,6 +402,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
           livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
           liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
+          liveBadges: p.liveBadges !== undefined ? p.liveBadges === true : p.liveState !== false,
           // Markdown 排版：行高与段距是两条独立轴（0.7.11 解耦，解码见 20-tokens.js 的 zrMdRhythm）。
           // 标题字号已交回宿主 token，这两轴只管「松紧」，不碰字号体系。
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),

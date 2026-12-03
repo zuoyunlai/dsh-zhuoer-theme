@@ -175,4 +175,17 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(zr.zrProjectHueIndex(9), 0, '9 回绕到第一槽');
 }
 
-console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 例，全绿');
+// ⑨ 状态簇：计划 / 目标 / 团队 三路属性 + 开关屏蔽
+{
+  const all = zr.zrLiveOutput({ plan: true, goal: true, team: true });
+  assert.equal(all.attrs['data-zr-plan'], '1', '计划');
+  assert.equal(all.attrs['data-zr-goal'], '1', '目标');
+  assert.equal(all.attrs['data-zr-team'], '1', '团队');
+  assert.equal(zr.zrLiveOutput({ plan: false }).attrs['data-zr-plan'], null, '未激活不写');
+  const off = zr.zrLiveOutput({ plan: true, goal: true, team: true }, { badges: false });
+  assert.equal(off.attrs['data-zr-plan'], null, '关状态簇 → 三路都不写');
+  assert.equal(off.attrs['data-zr-goal'], null);
+  assert.equal(off.attrs['data-zr-team'], null);
+}
+
+console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 / 状态簇 6 例，全绿');

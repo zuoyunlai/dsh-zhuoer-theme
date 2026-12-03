@@ -416,7 +416,11 @@
       "data-zr-offline",
       "data-zr-ctx",
       "data-shortcut-modal",
-      "data-zr-queue"
+      "data-zr-queue",
+      "data-zr-plan",
+      "data-zr-goal",
+      "data-zr-team",
+      "data-kind"
     ]
   },
   "$todoPlaceholders": 0,
