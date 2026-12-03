@@ -8124,15 +8124,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
 
 
-      + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
-      + 'font-size:11px;line-height:1;opacity:.9;letter-spacing:.02em;user-select:none;pointer-events:none;}'
-      + '.zp-proj-mark{display:inline-block;width:9px;height:9px;flex:0 0 auto;background:currentColor;}'
-      + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
-      + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
-      + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
-      + '.zp-proj-badge[data-shape="3"] .zp-proj-mark{clip-path:polygon(50% 0,100% 100%,0 100%);}'
-      + '.zp-proj-badge[data-shape="4"] .zp-proj-mark{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);}'
-      + '.zp-proj-badge[data-shape="5"] .zp-proj-mark{clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%);}';
+      + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
+      + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
+      + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
+      + 'user-select:none;}';
 
 
 
@@ -8228,6 +8223,23 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       var words = base.split(/[\s._-]+/).filter(Boolean);
       if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
       return base.slice(0, 2).toUpperCase();
+    }
+
+
+
+
+
+
+    var ZR_PROJ_HUES = ['#d1495b', '#d97a45', '#c9a227', '#6f9e4f', '#3f9d8f', '#4f86c6', '#7b6cc4', '#b565a7', '#8a7f6a'];
+
+
+
+
+
+
+    function zrProjectHueIndex(hash) {
+      var n = ZR_PROJ_HUES.length;
+      return ((hash >>> 0) % n + n) % n;
     }
 
 
@@ -8468,19 +8480,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         } catch (e) { cwd = ''; }
         if (!cwd) return null;
         var hsh = zrProjectHash(cwd);
-        var shape = hsh % 6;
-        var fill = ((hsh >>> 8) & 1) ? 1 : 0;
+        var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
         var mono = zrProjectInitials(cwd);
         var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
+
         return h('span', {
           className: 'zp-proj-badge',
-          'data-shape': String(shape),
-          'data-fill': String(fill),
           title: name,
           'aria-label': name,
           role: 'img',
-        }, h('i', { className: 'zp-proj-mark', 'aria-hidden': 'true' }),
-          mono ? h('span', { className: 'zp-proj-mono' }, mono) : null);
+          style: { '--zp-hue': hue },
+        }, h('span', { className: 'zp-proj-mono' }, mono));
       }
 
       try {
