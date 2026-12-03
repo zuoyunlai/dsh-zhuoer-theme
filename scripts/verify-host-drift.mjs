@@ -55,6 +55,29 @@ const host = contract.host || {}
 const items = []
 for (const c of host.classFragments || []) items.push({ fragment: c.fragment, kind: 'class', usedFor: c.usedFor || '', breaks: c.breaksIfMissing || '' })
 for (const c of host.idFragments || []) items.push({ fragment: c.fragment, kind: 'id', usedFor: c.usedFor || '', breaks: c.breaksIfMissing || '' })
+// 状态联动（2026-12-03）：投影键 / 插槽名 / 标准 props 也是宿主契约。
+// 它们不像类名那样被 CSS 用，失效方式更隐蔽：键改名后 useProjection 返回 undefined，
+// 对应的联动**静默消失**，界面只是「不再有那个提示」。所以和类名走同一道漂移门。
+//
+// 为什么投影键要带调用形态（``useProjection(`key`)``）而不是裸键名：
+// 裸 `permissions` 在 asar 里到处都有（宿主权限插件、文档、locale），子串命中等于没检查。
+// 三种引号都试，避免宿主换构建工具的引号风格时误报。
+const live = contract.liveSignals || {}
+for (const sig of live.projections || []) {
+  items.push({
+    fragment: 'useProjection(`' + sig.key + '`)',
+    alt: ['useProjection("' + sig.key + '")', "useProjection('" + sig.key + "')", 'useProjection(`' + sig.key + '`,'].filter(Boolean),
+    kind: 'projection',
+    usedFor: sig.usedFor || '',
+    breaks: sig.breaksIfMissing || '该状态信号消失，对应联动静默不生效',
+  })
+}
+for (const sig of live.slots || []) {
+  items.push({ fragment: sig.name, kind: 'slot', usedFor: sig.usedFor || '', breaks: sig.breaksIfMissing || '观察者挂不上，整套状态联动失效' })
+}
+for (const sig of live.props || []) {
+  items.push({ fragment: sig.name, kind: 'prop', usedFor: sig.usedFor || '', breaks: sig.breaksIfMissing || '读不到该值，信号退回「不存在」' })
+}
 
 let source = argOf('--asar', '') || argOf('--from', '')
 let buf = null
@@ -92,7 +115,9 @@ if (!buf) {
 const missing = []
 const found = []
 for (const it of items) {
-  if (buf.indexOf(it.fragment) === -1) missing.push(it)
+  // alt：同一契约的等价写法（投影键允许三种引号）。任一命中即算存在。
+  const hit = buf.indexOf(it.fragment) !== -1 || (it.alt || []).some((a) => buf.indexOf(a) !== -1)
+  if (!hit) missing.push(it)
   else found.push(it)
 }
 

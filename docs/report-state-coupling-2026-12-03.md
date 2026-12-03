@@ -260,6 +260,7 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | 设置开关 | [src/10-themes.js](../src/10-themes.js)（`liveState` 默认 true）、[src/22-editor.js](../src/22-editor.js)（面板行）、[src/14-live-state.js](../src/14-live-state.js)（`zrLiveEnabledNow`）、[src/30-quicknav.js](../src/30-quicknav.js)（`listeners.add(zrLiveRefresh)`） | 关掉写 null、观察者不卸载；改开关只走广播，不跑 `applyTokens` |
 | S3 状态点 | 同上观察者组件（权限 `auto`/`danger-*`、上下文 ≥70% 时渲染 6px 圆点） | 琥珀=权限、红=上下文；`title`/`aria-label` 8 语言 |
 | S4 上下文压力 | `zrPressureRatio`（4 种量纲）+ `--zr-live-press` 进 `photoDecl` 的 `calc` | 70% 起压暗，上限 10%；读不懂量纲返回 null |
+| S2 契约对账 | [contracts/host-contract.json](../contracts/host-contract.json) 新增 `liveSignals`（2 投影键 + 1 插槽 + 2 props）；[scripts/verify-host-drift.mjs](../scripts/verify-host-drift.mjs) 扩到 43 条 | 键按调用形态匹配；负向：改成 `permissionsBogus` → 门红 exit 1 |
 | 基线 | `verify-css-text.mjs --update`（2 个 fixture 的底纹声明按预期变化） | 改动点只落在 `--zr-live-base`/`calc` 与动画规则，glass 三个 fixture 未动 |
 | 门禁 | `npm run build` → `npm run verify:all` exit 0 → `npm test` exit 0 | 见下方「本轮真值」 |
 | 负向验证 | 把 `'run'` 写成 `'runing'` | 单测 exit **1**，已还原 |
