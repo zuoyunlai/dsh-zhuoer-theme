@@ -23,6 +23,7 @@
     //   照片只到 0.90（照片本身有内容，10% 的明暗起伏已经够明显，再大就晃）。
     var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
       + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}'
+      + '@keyframes zr-queue-pulse{0%,100%{background-size:32px 2px;}50%{background-size:120px 2px;}}'
       // 状态点（S3）：权限危险档 / 上下文将满时进工具行。
       // 6px、不参与布局（pointer-events:none），颜色跟随宿主语义色。
       + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
@@ -43,8 +44,12 @@
       // （inset:0 的装饰层），借同一个伪元素会把它顶掉。改用背景图定位：只画 64×2px 一段，
       // 位置 (16,10)，其余透明，不碰伪元素、不碰布局。
       + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{'
-      + 'background-image:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent) 0 64px,transparent 64px);'
-      + 'background-size:100% 2px;background-position:16px 10px;background-repeat:no-repeat;}'
+      + 'background-image:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent),color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent));'
+      + 'background-size:64px 2px;background-position:16px 10px;background-repeat:no-repeat;'
+      + 'animation:zr-queue-pulse 2.4s ease-in-out infinite;}'
+      // 减少动态效果：全局兜底只是把动画压到 1ms/1 次，会停在关键帧末端（32px）。
+      // 这里显式静态化到基准宽度 64px —— 提示还在，但不"跳"。
+      + '@media (prefers-reduced-motion: reduce){html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{animation:none;background-size:64px 2px;}}'
 
       // 断线：虚线描边（与权限的实线区分）。放最后，断线优先于权限色。
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
