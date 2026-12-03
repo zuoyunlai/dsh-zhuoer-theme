@@ -27,7 +27,19 @@
       // 6px、不参与布局（pointer-events:none），颜色跟随宿主语义色。
       + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
       + 'vertical-align:middle;pointer-events:none;background:var(--zr-live-dot,var(--dsw-alias-state-warn-primary));'
-      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}';
+      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}'
+      // 权限两档 → 输入区**底色**（替代原来的小圆点）。
+      // 只改写 --dsw-specific-input-major 这个 token，且挂在 [data-composer-seat] 作用域：
+      //   ① 不新增 !important（棘轮门），靠「最近祖先声明的自定义属性」继承取胜；
+      //   ② 宿主里 input-major 还被登录卡 / 代码块卡 / 菜单箭头消费，挂 html 会把它们一起染。
+      // 混的是 bg-base 而不是 input-major 自身——自定义属性里引用自己会形成环，整条失效。
+      + 'html[data-zr-perm="auto"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,var(--dsw-alias-bg-base));}'
+      + 'html[data-zr-perm="full"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,var(--dsw-alias-bg-base));}'
+      // 只染底色在琥珀这类暖主题上会「染进本体」看不出来，所以再给一条**结构**信号：
+      // 1px 内描边（outline 不参与布局、不替换宿主的 elevation 阴影）。
+      // 选择器用宿主的 `_card` 片段（契约里已登记），不要写裸 `card`——那会新增未登记的宿主依赖。
+      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 50%,transparent);outline-offset:-1px;}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -88,7 +100,9 @@
       var running = !!(state && state.running === true);
       // 权限：只有整窗级的危险档才提示。`auto` 也算——它的语义就是「不问就动手」。
       var perm = String((state && state.permission) || '');
-      var danger = perm === 'auto' || perm.indexOf('danger') === 0;
+      // 两档分开：auto = 让模型自己判断；danger-* = 完全放开。
+      // 分开是为了给两档不同的底色强度（琥珀 / 红），不是同一个"危险"。
+      var permLevel = perm === 'auto' ? 'auto' : (perm.indexOf('danger') === 0 ? 'full' : (perm ? 'ok' : null));
       // 上下文压力：70% 起线性压暗底纹，最多压 6%；0.85 以上再加深到 10%。
       // 只吃 0..1；读不到或不是数字就不写，宁可没效果也不猜量纲。
       var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
@@ -99,7 +113,7 @@
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
-          'data-zr-perm': f.perm !== false ? (danger ? 'danger' : (perm ? 'ok' : null)) : null,
+          'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
         },
@@ -212,7 +226,6 @@
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
           }
         } catch (e) { /* 投影不可用 → 只留下 running */ }
-        var danger = perm === 'auto' || (typeof perm === 'string' && perm.indexOf('danger') === 0);
         var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
         // 开关变了要**立刻**反映到圆点上：订阅模块级 broadcast（listeners），
         // 只做一次自增触发重渲染，不参与 token 重算。
@@ -232,13 +245,12 @@
         useEffect(function () {
           return function () { apply(null); };
         }, []);
-        var showPerm = danger && flags.perm !== false;
-        var showCtx = ctxHi && flags.press !== false;
-        if (!showPerm && !showCtx) return null;
-        // 状态点（S3）：两件事共用同一个点，危险权限优先。
-        var dotColor = showPerm ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
-        var label = showPerm ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
-        return h('span', {
+      // 状态点（S3）：权限改成「输入区底色」后，这里只剩上下文压力一个信号。
+      var showCtx = ctxHi && flags.press !== false;
+      if (!showCtx) return null;
+      var dotColor = 'var(--dsw-alias-state-error-primary)';
+      var label = t('panel.live.badgeCtx');
+      return h('span', {
           className: 'zp-live-dot',
           role: 'img',
           'aria-label': label,

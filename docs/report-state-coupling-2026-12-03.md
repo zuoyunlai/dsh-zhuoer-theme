@@ -95,7 +95,7 @@
 | 运行中 | `useSession(s => s.running)` | 每轮 2 次 | L3 | `data-zr-live="run"`；底纹 `::before` 的 `opacity` = 基准 × `--zr-live-amp`，amp 在 **0.30↔1** 之间走 4.2s `ease-in-out` 交替（纹理档；照片档 0.90） | 开 |
 | 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-live="queued"`；输入框上沿 1px 渐变线（`color-mix(brand 40%, transparent)`），计数归零即移除 | 开 |
 | 上下文压力 | `useProjection('contextPressure')` | 每步 | L2 | 超过 70% 时底纹 `opacity −0.06×比例`（下限 0.62），颗粒 `+8%`；≥85% 时顶栏右缘 2px 刻度点 | 开 |
-| 权限危险档 | `useProjection('permissions').currentValue` ∈ {`auto`, `danger-*`} | 低频 | L2 | 顶栏下缘 2px 警示带：用 `--dsw-alias-state-business-warning`/`danger` 派生，`opacity 0.55`，**不改变正文任何颜色** | 开 |
+| 权限危险档 | `useProjection('permissions').currentValue` ∈ {`auto`, `danger-*`} | 低频 | L2 | 输入框**底色**转暖 + 1px 内描边（琥珀=auto / 红=full）。只改 `--dsw-specific-input-major`，挂 `[data-composer-seat]` 作用域；混 `bg-base` 而不是自身（避免环） | 开 |
 | 计划模式 | `useProjection('plan')` | 低频 | L2 | accent 的 `ΔC −0.02`；顶栏虚线 1px | 开 |
 | 目标激活 | `useProjection('goal')` | 低频 | L1 | 会话标题右侧 6px 圆点（`brand` 60%） | 可选 |
 | 团队 / 子代理 | `useSession(s => s.subagent)` + `useProjection('agentTeam')` | 低频 | L1 | 侧栏会话行左缘 3px 竖条，按层级 1/2/3 档透明度 | 可选 |
@@ -258,7 +258,7 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | 单测 | 新增 [scripts/test-live-state.mjs](../scripts/test-live-state.mjs)，已进 `npm test` | 15 例全绿 |
 | 合同 | [contracts/host-contract.json](../contracts/host-contract.json) `own.attributes` += `data-zr-live`、`data-zr-live-hook`、`data-zr-perm`、`data-zr-offline`、`data-zr-ctx` | `verify:host` PASS |
 | 设置开关 | [src/10-themes.js](../src/10-themes.js)（`liveState` 默认 true）、[src/22-editor.js](../src/22-editor.js)（面板行）、[src/14-live-state.js](../src/14-live-state.js)（`zrLiveEnabledNow`）、[src/30-quicknav.js](../src/30-quicknav.js)（`listeners.add(zrLiveRefresh)`） | 关掉写 null、观察者不卸载；改开关只走广播，不跑 `applyTokens` |
-| S3 状态点 | 同上观察者组件（权限 `auto`/`danger-*`、上下文 ≥70% 时渲染 6px 圆点） | 琥珀=权限、红=上下文；`title`/`aria-label` 8 语言 |
+| S3 权限提示 | `data-zr-perm="auto"/"full"` + CSS：输入框 token 改写 + 1px outline；圆点只剩上下文一路 | 真机实测 `#251d1a → #30190f`（auto）/ 偏红（full），撤属性即还原 |
 | S4 上下文压力 | `zrPressureRatio`（4 种量纲）+ `--zr-live-press` 进 `photoDecl` 的 `calc` | 70% 起压暗，上限 10%；读不懂量纲返回 null |
 | S2 契约对账 | [contracts/host-contract.json](../contracts/host-contract.json) 新增 `liveSignals`（2 投影键 + 1 插槽 + 2 props）；[scripts/verify-host-drift.mjs](../scripts/verify-host-drift.mjs) 扩到 43 条 | 键按调用形态匹配；负向：改成 `permissionsBogus` → 门红 exit 1 |
 | 基线 | `verify-css-text.mjs --update`（2 个 fixture 的底纹声明按预期变化） | 改动点只落在 `--zr-live-base`/`calc` 与动画规则，glass 三个 fixture 未动 |

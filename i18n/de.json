@@ -190,7 +190,6 @@
   "panel.type.gapNote": "Abstände und Innenabstände für Absätze, Listen, Zitate und Tabellen",
   "panel.a11y.hitOn": "Auf 44×44 vergrößern",
   "panel.a11y.hitNote": "Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter",
-  "panel.live.badgeDanger": "Berechtigung steht auf Auto/Voll — das Modell handelt ggf. ohne Nachfrage",
   "panel.live.badgeCtx": "Kontext nähert sich dem Limit",
   "panel.live.title": "Live-Zustand",
   "panel.live.breathRow": "Atmung im Lauf",

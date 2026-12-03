@@ -197,7 +197,6 @@
   "panel.type.gapNote": "段落/列表/引用/表格的间距与内边距",
   "panel.a11y.hitOn": "放大到 44×44",
   "panel.a11y.hitNote": "图标按钮最小 44px，触屏更稳；会略微撑开布局",
-  "panel.live.badgeDanger": "权限为自动/全放，模型可自行执行",
   "panel.live.badgeCtx": "上下文接近上限",
   "panel.live.title": "状态联动",
   "panel.live.breathRow": "运行态呼吸",

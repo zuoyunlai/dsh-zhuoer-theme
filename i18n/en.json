@@ -190,7 +190,6 @@
   "panel.type.gapNote": "Spacing and padding for paragraphs, lists, quotes and tables",
   "panel.a11y.hitOn": "Enlarge to 44×44",
   "panel.a11y.hitNote": "Icon buttons get a 44px floor for touch; layout widens slightly",
-  "panel.live.badgeDanger": "Permission is auto/full — the model may act without asking",
   "panel.live.badgeCtx": "Context is near its limit",
   "panel.live.title": "Live state",
   "panel.live.breathRow": "Live breathing",

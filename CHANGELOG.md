@@ -35,10 +35,13 @@
 老存档里只有一个 `liveState` 的，它为 `false` 时三项都关（迁移在 `normalizeSpec`）。开关走既有广播
 （`listeners.add(zrLiveRefresh)`），不触发 `applyTokens`；圆点的显隐还会即时重渲染，不用等下一次状态变化。
 
-**S3 状态点**：权限为 `auto` / `danger-*`、或上下文压力 ≥70% 时，`conversation.input.right`
-的工具行出现一个 6px 圆点（琥珀=权限、红=上下文），`title`/`aria-label` 即原因（8 语言）。
-只读 `useProjection('permissions').currentValue` 与 `useProjection('contextPressure')`；
-投影读不到就不显示——不是错误，是「这个信号不存在」。
+**S3 状态提示**：权限为 `auto` / `danger-*` 时，**输入框底色转暖 + 1px 内描边**（琥珀=自动、红=完全放开）；
+上下文压力 ≥70% 时工具行出现 6px 红色圆点。底色只改写 `--dsw-specific-input-major` 这一个 token，
+且挂在 `[data-composer-seat]` 作用域——宿主里这个 token 还被登录卡 / 代码块卡 / 菜单箭头消费，
+挂 `html` 会把那些一起染；也不能在它自己的声明里引用自己（会形成环、整条失效），所以混的是 `bg-base`。
+只染底色在琥珀这类暖主题上「染进本体」看不出来，因此再加一条结构信号：1px `outline`（不参与布局、
+不替换宿主 elevation 阴影）。真机实测：`auto` → `#251d1a` 变 `#30190f` 左右，`full` → 偏红，
+撤掉属性即还原。
 
 **S4 上下文压力**：压力 ≥70% 起把底纹再压暗（`--zr-live-press`，0.06→上限 0.10，
 线性进 `photoDecl` 的 `opacity:calc(base * amp * (1 - press))`）。压力归一支持

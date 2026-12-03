@@ -190,7 +190,6 @@
   "panel.type.gapNote": "段落・リスト・引用・表の余白と内側の余白",
   "panel.a11y.hitOn": "44×44 に拡大",
   "panel.a11y.hitNote": "アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります",
-  "panel.live.badgeDanger": "権限が自動/全許可：確認なしで実行される場合があります",
   "panel.live.badgeCtx": "コンテキストが上限に近づいています",
   "panel.live.title": "実行中の状態",
   "panel.live.breathRow": "実行中の呼吸",

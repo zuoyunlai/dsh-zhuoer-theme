@@ -885,7 +885,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落/列表/引用/表格的间距与内边距',
         'panel.a11y.hitOn': '放大到 44×44',
         'panel.a11y.hitNote': '图标按钮最小 44px，触屏更稳；会略微撑开布局',
-        'panel.live.badgeDanger': '权限为自动/全放，模型可自行执行',
         'panel.live.badgeCtx': '上下文接近上限',
         'panel.live.title': '状态联动',
         'panel.live.breathRow': '运行态呼吸',
@@ -1420,7 +1419,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Spacing and padding for paragraphs, lists, quotes and tables',
         'panel.a11y.hitOn': 'Enlarge to 44×44',
         'panel.a11y.hitNote': 'Icon buttons get a 44px floor for touch; layout widens slightly',
-        'panel.live.badgeDanger': 'Permission is auto/full — the model may act without asking',
         'panel.live.badgeCtx': 'Context is near its limit',
         'panel.live.title': 'Live state',
         'panel.live.breathRow': 'Live breathing',
@@ -1962,7 +1960,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Abstände und Innenabstände für Absätze, Listen, Zitate und Tabellen',
         'panel.a11y.hitOn': 'Auf 44×44 vergrößern',
         'panel.a11y.hitNote': 'Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter',
-        'panel.live.badgeDanger': 'Berechtigung steht auf Auto/Voll — das Modell handelt ggf. ohne Nachfrage',
         'panel.live.badgeCtx': 'Kontext nähert sich dem Limit',
         'panel.live.title': 'Live-Zustand',
         'panel.live.breathRow': 'Atmung im Lauf',
@@ -2504,7 +2501,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaciado y relleno de párrafos, listas, citas y tablas',
         'panel.a11y.hitOn': 'Ampliar a 44×44',
         'panel.a11y.hitNote': 'Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco',
-        'panel.live.badgeDanger': 'Permiso en automático/total: el modelo puede actuar sin preguntar',
         'panel.live.badgeCtx': 'El contexto está cerca del límite',
         'panel.live.title': 'Estado en vivo',
         'panel.live.breathRow': 'Respiración en ejecución',
@@ -3046,7 +3042,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espacements et marges internes des paragraphes, listes, citations et tableaux',
         'panel.a11y.hitOn': 'Agrandir à 44×44',
         'panel.a11y.hitNote': 'Les boutons d\'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s\'élargit un peu',
-        'panel.live.badgeDanger': 'Permission auto/totale : le modèle peut agir sans demander',
         'panel.live.badgeCtx': 'Le contexte approche de sa limite',
         'panel.live.title': 'État en direct',
         'panel.live.breathRow': 'Respiration en cours',
@@ -3588,7 +3583,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落・リスト・引用・表の余白と内側の余白',
         'panel.a11y.hitOn': '44×44 に拡大',
         'panel.a11y.hitNote': 'アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります',
-        'panel.live.badgeDanger': '権限が自動/全許可：確認なしで実行される場合があります',
         'panel.live.badgeCtx': 'コンテキストが上限に近づいています',
         'panel.live.title': '実行中の状態',
         'panel.live.breathRow': '実行中の呼吸',
@@ -4130,7 +4124,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaçamento e preenchimento de parágrafos, listas, citações e tabelas',
         'panel.a11y.hitOn': 'Aumentar para 44×44',
         'panel.a11y.hitNote': 'Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco',
-        'panel.live.badgeDanger': 'Permissão em automático/total: o modelo pode agir sem perguntar',
         'panel.live.badgeCtx': 'O contexto está perto do limite',
         'panel.live.title': 'Estado ao vivo',
         'panel.live.breathRow': 'Respiração em execução',
@@ -4672,7 +4665,6 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Отступы и внутренние поля абзацев, списков, цитат и таблиц',
         'panel.a11y.hitOn': 'Увеличить до 44×44',
         'panel.a11y.hitNote': 'У кнопок-иконок появляется минимум 44 px для касания; вёрстка немного расширяется',
-        'panel.live.badgeDanger': 'Права: авто/полные — модель может действовать без запроса',
         'panel.live.badgeCtx': 'Контекст близок к пределу',
         'panel.live.title': 'Состояние в работе',
         'panel.live.breathRow': 'Дыхание при работе',
@@ -8089,7 +8081,19 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
       + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
       + 'vertical-align:middle;pointer-events:none;background:var(--zr-live-dot,var(--dsw-alias-state-warn-primary));'
-      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}';
+      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}'
+
+
+
+
+
+      + 'html[data-zr-perm="auto"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,var(--dsw-alias-bg-base));}'
+      + 'html[data-zr-perm="full"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,var(--dsw-alias-bg-base));}'
+
+
+
+      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 50%,transparent);outline-offset:-1px;}';
 
 
 
@@ -8150,7 +8154,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       var running = !!(state && state.running === true);
 
       var perm = String((state && state.permission) || '');
-      var danger = perm === 'auto' || perm.indexOf('danger') === 0;
+
+
+      var permLevel = perm === 'auto' ? 'auto' : (perm.indexOf('danger') === 0 ? 'full' : (perm ? 'ok' : null));
 
 
       var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
@@ -8161,7 +8167,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
-          'data-zr-perm': f.perm !== false ? (danger ? 'danger' : (perm ? 'ok' : null)) : null,
+          'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
         },
@@ -8274,7 +8280,6 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
           }
         } catch (e) {                           }
-        var danger = perm === 'auto' || (typeof perm === 'string' && perm.indexOf('danger') === 0);
         var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
 
 
@@ -8294,13 +8299,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         useEffect(function () {
           return function () { apply(null); };
         }, []);
-        var showPerm = danger && flags.perm !== false;
-        var showCtx = ctxHi && flags.press !== false;
-        if (!showPerm && !showCtx) return null;
 
-        var dotColor = showPerm ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
-        var label = showPerm ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
-        return h('span', {
+      var showCtx = ctxHi && flags.press !== false;
+      if (!showCtx) return null;
+      var dotColor = 'var(--dsw-alias-state-error-primary)';
+      var label = t('panel.live.badgeCtx');
+      return h('span', {
           className: 'zp-live-dot',
           role: 'img',
           'aria-label': label,
