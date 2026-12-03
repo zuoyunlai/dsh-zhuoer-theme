@@ -50,15 +50,23 @@
       return null;
     }
 
-    // 偏好开关（面板「运行态呼吸」，默认开）：presenter 每次落状态都读一次 pref。
-    // 关掉时写 null = 底纹完全静态；观察者**不卸载**，下次打开开关不需要重挂插槽。
+    // 偏好开关（逐项，默认全开）：呼吸 / 权限点 / 上下文压力。
+    // presenter 每次落状态都读一次 flags；关掉的那一路写 null —— 面板静态，观察者不卸载。
     let zrLiveApply = null;
     let zrLiveLast = null;
-    function zrLiveEnabledNow() {
+    /**
+     * 三项独立开关。读不到偏好时全开（等于默认值）。
+     * 兼容早期单一 liveState：它为 false 时三项都关。
+     * @returns {{breath: boolean, perm: boolean, press: boolean}}
+     */
+    function zrLiveFlags() {
       try {
         const p = readPref();
-        return !p || p.liveState !== false;
-      } catch (e) { return true; }
+        if (!p) return { breath: true, perm: true, press: true };
+        const legacy = p.liveState;
+        const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress) };
+      } catch (e) { return { breath: true, perm: true, press: true }; }
     }
     /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -72,9 +80,11 @@
      * @param {string} [state.permission] - 权限预设 id（`permissions` 投影的 currentValue）。
      * @param {boolean} [state.offline] - 连接是否断开。
      * @param {number} [state.pressure] - 上下文压力 0..1（已归一）。
+     * @param {{breath?: boolean, perm?: boolean, press?: boolean}} [flags] - 逐项开关，缺省全开。
      * @returns {{attrs: Object, vars: Object}} 属性与自定义变量的写入物。
      */
-    function zrLiveOutput(state) {
+    function zrLiveOutput(state, flags) {
+      var f = flags || { breath: true, perm: true, press: true };
       var running = !!(state && state.running === true);
       // 权限：只有整窗级的危险档才提示。`auto` 也算——它的语义就是「不问就动手」。
       var perm = String((state && state.permission) || '');
@@ -88,12 +98,12 @@
       var off = !!(state && state.offline === true);
       return {
         attrs: {
-          'data-zr-live': running ? 'run' : null,
-          'data-zr-perm': danger ? 'danger' : (perm ? 'ok' : null),
+          'data-zr-live': (f.breath !== false && running) ? 'run' : null,
+          'data-zr-perm': f.perm !== false ? (danger ? 'danger' : (perm ? 'ok' : null)) : null,
           'data-zr-offline': off ? '1' : null,
-          'data-zr-ctx': p < 0 ? null : (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')),
+          'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
         },
-        vars: { '--zr-live-press': dim > 0 ? dim.toFixed(3) : null },
+        vars: { '--zr-live-press': (f.press !== false && dim > 0) ? dim.toFixed(3) : null },
       };
     }
 
@@ -125,9 +135,9 @@
       };
       return {
         /** 幂等落状态：同一份写入物不重复写 DOM。 */
-        set: function (state) {
+        set: function (state, flags) {
           if (disposed) return;
-          var out = zrLiveOutput(state);
+          var out = zrLiveOutput(state, flags);
           var sig = JSON.stringify([out.attrs, out.vars]);
           if (sig === lastSig) return;
           lastSig = sig;
@@ -160,14 +170,15 @@
      */
     function zrMountLiveState(ctx, ReactLib) {
       var presenter = zrCreateLivePresenter();
-      // 统一入口：所有状态写入都过这里，顺带把「偏好是否允许」折进来。
+      // 统一入口：所有状态写入都过这里，顺带把「逐项开关」折进来。
       var apply = function (state) {
         zrLiveLast = state;
-        presenter.set(zrLiveEnabledNow() ? state : null);
+        presenter.set(state, zrLiveFlags());
       };
       zrLiveApply = apply;
       var h = ReactLib.createElement;
       var useEffect = ReactLib.useEffect;
+      var useState = ReactLib.useState;
       // keyframes 是全局的、与选择器无关；绑定选择器的那条规则在 20-tokens 的 bgCssFor 里
       // （只有它知道 innerSel），这里只放 @property 与 keyframes，避免选择器两处维护。
       try {
@@ -203,6 +214,15 @@
         } catch (e) { /* 投影不可用 → 只留下 running */ }
         var danger = perm === 'auto' || (typeof perm === 'string' && perm.indexOf('danger') === 0);
         var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
+        // 开关变了要**立刻**反映到圆点上：订阅模块级 broadcast（listeners），
+        // 只做一次自增触发重渲染，不参与 token 重算。
+        var flagsTick = useState(0)[1];
+        useEffect(function () {
+          var fn = function () { flagsTick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+        var flags = zrLiveFlags();
         // 诊断：真机上要能分清「没挂载 / 挂载了但没有 hook / 挂载且有 hook」三种情形。
         // 没这条属性时，界面没变化到底是哪一步断的，只能靠猜。
         useEffect(function () {
@@ -212,10 +232,12 @@
         useEffect(function () {
           return function () { apply(null); };
         }, []);
-        if (!danger && !ctxHi) return null;
+        var showPerm = danger && flags.perm !== false;
+        var showCtx = ctxHi && flags.press !== false;
+        if (!showPerm && !showCtx) return null;
         // 状态点（S3）：两件事共用同一个点，危险权限优先。
-        var dotColor = danger ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
-        var label = danger ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
+        var dotColor = showPerm ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
+        var label = showPerm ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
         return h('span', {
           className: 'zp-live-dot',
           role: 'img',
