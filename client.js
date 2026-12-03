@@ -896,6 +896,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': '上下文压力',
         'panel.live.pressOn': '70% 起压暗',
         'panel.live.pressNote': '上下文接近上限时底纹压暗，并出现红色圆点',
+        'panel.live.projRow': '项目标记',
+        'panel.live.projOn': '标题旁显示',
+        'panel.live.projNote': '在会话标题旁显示当前项目的形状徽标与 2 字缩略；默认开，关掉即隐藏',
         'panel.type.pxHint': '正文约 {px}px',
         'panel.type.scaleMiss': '界面文字缩放未生效：没从宿主样式表里读到可缩放的 font-size 规则（把这条告诉我，我来补通路）',
         'panel.type.widthRow': '对话宽度',
@@ -1430,6 +1433,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Context pressure',
         'panel.live.pressOn': 'Dim from 70%',
         'panel.live.pressNote': 'Near the context limit the texture dims and a red dot appears',
+        'panel.live.projRow': 'Project badge',
+        'panel.live.projOn': 'Show beside the title',
+        'panel.live.projNote': 'Shows a shape badge and 2-character monogram for the current project beside the session title; on by default',
         'panel.type.pxHint': '≈{px}px body text',
         'panel.type.scaleMiss': 'UI text scaling did not take effect: no scalable font-size rule was found in the host stylesheets (please report this line)',
         'panel.type.widthRow': 'Transcript width',
@@ -1971,6 +1977,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Kontextdruck',
         'panel.live.pressOn': 'Abdunkeln ab 70 %',
         'panel.live.pressNote': 'Nahe dem Kontextlimit dunkelt die Textur ab und ein roter Punkt erscheint',
+        'panel.live.projRow': 'Projekt-Marke',
+        'panel.live.projOn': 'Neben dem Titel zeigen',
+        'panel.live.projNote': 'Zeigt neben dem Sitzungstitel eine Form-Marke und zwei Zeichen für das aktuelle Projekt; standardmäßig an',
         'panel.type.pxHint': 'Text ≈ {px} px',
         'panel.type.scaleMiss': 'Die Skalierung des Oberflächentexts hat nicht gegriffen: In den Stylesheets des Hosts wurde keine skalierbare font-size-Regel gefunden (bitte diese Zeile melden)',
         'panel.type.widthRow': 'Breite des Verlaufs',
@@ -2512,6 +2521,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Presión de contexto',
         'panel.live.pressOn': 'Atenuar desde 70 %',
         'panel.live.pressNote': 'Cerca del límite del contexto la textura se atenúa y aparece un punto rojo',
+        'panel.live.projRow': 'Marca de proyecto',
+        'panel.live.projOn': 'Mostrar junto al título',
+        'panel.live.projNote': 'Muestra una marca de forma y dos caracteres del proyecto actual junto al título de la sesión; activado por defecto',
         'panel.type.pxHint': 'Texto ≈{px} px',
         'panel.type.scaleMiss': 'El escalado del texto de la interfaz no ha tenido efecto: no se ha encontrado ninguna regla de font-size ampliable en las hojas de estilo del host (informa de esta línea)',
         'panel.type.widthRow': 'Ancho de la conversación',
@@ -3053,6 +3065,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Pression du contexte',
         'panel.live.pressOn': 'Assombrir dès 70 %',
         'panel.live.pressNote': 'Près de la limite du contexte, la texture s’assombrit et un point rouge apparaît',
+        'panel.live.projRow': 'Badge de projet',
+        'panel.live.projOn': 'Afficher près du titre',
+        'panel.live.projNote': 'Affiche une marque de forme et deux caractères du projet courant à côté du titre de la session ; activé par défaut',
         'panel.type.pxHint': 'Texte ≈ {px} px',
         'panel.type.scaleMiss': 'La mise à l\'échelle du texte de l\'interface n\'a pas pris effet : aucune règle de font-size agrandissable n\'a été trouvée dans les feuilles de style de l\'hôte (merci de signaler cette ligne)',
         'panel.type.widthRow': 'Largeur de la discussion',
@@ -3594,6 +3609,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'コンテキスト負荷',
         'panel.live.pressOn': '70% から暗く',
         'panel.live.pressNote': 'コンテキストが上限に近づくと背景が暗くなり、赤い点が出ます',
+        'panel.live.projRow': 'プロジェクト印',
+        'panel.live.projOn': 'タイトル横に表示',
+        'panel.live.projNote': 'セッションタイトルの横に、現在のプロジェクトの図形マークと 2 文字を表示します（既定でオン）',
         'panel.type.pxHint': '本文 ≈{px}px',
         'panel.type.scaleMiss': 'UI の文字拡大が効いていません：ホストのスタイルシートに拡大可能な font-size ルールが見つかりません（この行を報告してください）',
         'panel.type.widthRow': '本文の幅',
@@ -4135,6 +4153,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Pressão de contexto',
         'panel.live.pressOn': 'Escurecer a partir de 70%',
         'panel.live.pressNote': 'Perto do limite do contexto a textura escurece e surge um ponto vermelho',
+        'panel.live.projRow': 'Marca de projeto',
+        'panel.live.projOn': 'Mostrar ao lado do título',
+        'panel.live.projNote': 'Mostra uma marca de forma e dois caracteres do projeto atual ao lado do título da sessão; ligado por padrão',
         'panel.type.pxHint': 'Texto ≈ {px} px',
         'panel.type.scaleMiss': 'O dimensionamento do texto da interface não teve efeito: não foi encontrada nenhuma regra de font-size escalável nas folhas de estilo do host (envie esta linha, por favor)',
         'panel.type.widthRow': 'Largura da conversa',
@@ -4676,6 +4697,9 @@ window.__ModuleLoader__.load({
         'panel.live.pressRow': 'Давление контекста',
         'panel.live.pressOn': 'Затемнять с 70%',
         'panel.live.pressNote': 'У предела контекста текстура темнеет и появляется красная точка',
+        'panel.live.projRow': 'Метка проекта',
+        'panel.live.projOn': 'Показывать у заголовка',
+        'panel.live.projNote': 'Показывает рядом с заголовком сеанса фигуру и два символа текущего проекта; включено по умолчанию',
         'panel.type.pxHint': 'Текст ≈ {px} px',
         'panel.type.scaleMiss': 'Масштабирование текста интерфейса не сработало: в таблицах стилей хоста не найдено масштабируемого правила font-size (сообщите, пожалуйста, эту строку)',
         'panel.type.widthRow': 'Ширина переписки',
@@ -5643,7 +5667,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
 
-        liveBreath: true, livePermDot: true, livePress: true,
+        liveBreath: true, livePermDot: true, livePress: true, liveProject: true,
 
 
         introSeen: false,
@@ -5712,6 +5736,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           liveBreath: p.liveBreath !== undefined ? p.liveBreath === true : p.liveState !== false,
           livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
           livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
+          liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -8096,7 +8121,18 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       + 'background-repeat:no-repeat;}'
 
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
-      + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}';
+      + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
+
+
+      + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
+      + 'font-size:10px;line-height:1;opacity:.85;letter-spacing:.02em;user-select:none;pointer-events:none;}'
+      + '.zp-proj-mark{display:inline-block;width:8px;height:8px;flex:0 0 auto;background:currentColor;}'
+      + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
+      + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
+      + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
+      + '.zp-proj-badge[data-shape="3"] .zp-proj-mark{clip-path:polygon(50% 0,100% 100%,0 100%);}'
+      + '.zp-proj-badge[data-shape="4"] .zp-proj-mark{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);}'
+      + '.zp-proj-badge[data-shape="5"] .zp-proj-mark{clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%);}';
 
 
 
@@ -8131,11 +8167,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress) };
-      } catch (e) { return { breath: true, perm: true, press: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true }; }
     }
 
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -8158,6 +8194,40 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         else if (a) n += 1;
       }
       return n;
+    }
+
+
+
+
+
+
+
+    function zrProjectHash(cwd) {
+      var s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
+      if (/^[A-Za-z]:\//.test(s)) s = s.toLowerCase();
+      var h = 0x811c9dc5;
+      for (var i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+
+
+
+
+
+
+    function zrProjectInitials(cwd) {
+      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      var base = p.split(/[\\/]/).pop() || '';
+      if (!base) return '';
+      var cjk = base.match(/[\u3400-\u9fff]/);
+      if (cjk) return cjk[0];
+      var words = base.split(/[\s._-]+/).filter(Boolean);
+      if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+      return base.slice(0, 2).toUpperCase();
     }
 
 
@@ -8366,6 +8436,40 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         });
       }
 
+
+
+      function ProjectBadge(props) {
+        var flags2Tick = useState(0)[1];
+        useEffect(function () {
+          var fn = function () { flags2Tick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+        if (!zrLiveFlags().project) return null;
+        var cwd = '';
+        try {
+          if (typeof props.useSessions === 'function' && props.sessionId) {
+            var row = props.useSessions(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; });
+            cwd = (row && row.cwd) || '';
+          }
+        } catch (e) { cwd = ''; }
+        if (!cwd) return null;
+        var hsh = zrProjectHash(cwd);
+        var shape = hsh % 6;
+        var fill = ((hsh >>> 8) & 1) ? 1 : 0;
+        var mono = zrProjectInitials(cwd);
+        var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
+        return h('span', {
+          className: 'zp-proj-badge',
+          'data-shape': String(shape),
+          'data-fill': String(fill),
+          title: name,
+          'aria-label': name,
+          role: 'img',
+        }, h('i', { className: 'zp-proj-mark', 'aria-hidden': 'true' }),
+          mono ? h('span', { className: 'zp-proj-mono' }, mono) : null);
+      }
+
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
           return function () { zrLiveApply = null; try { disposeConn(); } catch (e) {              } presenter.dispose(); };
@@ -8376,6 +8480,15 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             id: 'dsh-zhuoer-theme-live',
             order: 900,
           }, function (props) { return h(LiveObserver, props || {}); });
+        });
+
+
+        ctx.slots.inject('conversation.session.header.actions', function () {
+          return ctx.slots.register({
+            name: 'conversation.session.header.actions',
+            id: 'dsh-zhuoer-theme-proj',
+            order: 20,
+          }, function (props) { return h(ProjectBadge, props || {}); });
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) {              }
@@ -14535,6 +14648,16 @@ function applyTokens(theme, prefIn) {
                 h('span', null, t('panel.live.pressOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.pressNote'))
+            ),
+            h(Row, { label: t('panel.live.projRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveProject !== false,
+                  onChange: function (ev) { set({ liveProject: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.projOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.projNote'))
             )
           ),
             h(Row, { label: t('panel.type.widthRow') },

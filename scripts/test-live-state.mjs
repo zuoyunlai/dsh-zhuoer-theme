@@ -31,8 +31,8 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount');
-const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount };');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials');
+const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -155,4 +155,17 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }, { breath: false }).attrs['data-zr-queue'], null, '关活动开关 → 不写队列');
 }
 
-console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 例，全绿');
+// ⑧ 项目徽标：哈希稳定 + 缩略字
+{
+  assert.equal(zr.zrProjectHash('E:\\Work\\Proj\\'), zr.zrProjectHash('e:/work/proj'), 'Windows 大小写与尾斜杠不应改变哈希');
+  assert.notEqual(zr.zrProjectHash('E:/a'), zr.zrProjectHash('E:/b'), '不同目录应哈希不同');
+  assert.equal(zr.zrProjectHash(''), zr.zrProjectHash(''));
+  assert.equal(zr.zrProjectInitials('E:\\x\\柜门自动下单软件'), '柜', '中文取第一个字');
+  assert.equal(zr.zrProjectInitials('E:/x/dsh-zhuoer-theme'), 'DZ', '多词取首字母');
+  assert.equal(zr.zrProjectInitials('E:/x/tweakcn'), 'TW', '单词取前两位');
+  const h = zr.zrProjectHash('E:/x/dsh-zhuoer-theme');
+  assert.ok(h % 6 >= 0 && h % 6 <= 5, '形状槽 0..5');
+  assert.ok([0, 1].includes((h >>> 8) & 1), '实心/半透 0/1');
+}
+
+console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 例，全绿');

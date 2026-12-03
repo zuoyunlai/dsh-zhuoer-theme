@@ -1915,6 +1915,16 @@
                 h('span', null, t('panel.live.pressOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.pressNote'))
+            ),
+            h(Row, { label: t('panel.live.projRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveProject !== false,
+                  onChange: function (ev) { set({ liveProject: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.projOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.projNote'))
             )
           ),
             h(Row, { label: t('panel.type.widthRow') },
