@@ -190,7 +190,6 @@
   "panel.type.gapNote": "Espacements et marges internes des paragraphes, listes, citations et tableaux",
   "panel.a11y.hitOn": "Agrandir à 44×44",
   "panel.a11y.hitNote": "Les boutons d'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s'élargit un peu",
-  "panel.live.badgeDanger": "Permission auto/totale : le modèle peut agir sans demander",
   "panel.live.badgeCtx": "Le contexte approche de sa limite",
   "panel.live.title": "État en direct",
   "panel.live.breathRow": "Respiration en cours",

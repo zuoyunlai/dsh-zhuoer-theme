@@ -190,7 +190,6 @@
   "panel.type.gapNote": "Espaçamento e preenchimento de parágrafos, listas, citações e tabelas",
   "panel.a11y.hitOn": "Aumentar para 44×44",
   "panel.a11y.hitNote": "Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco",
-  "panel.live.badgeDanger": "Permissão em automático/total: o modelo pode agir sem perguntar",
   "panel.live.badgeCtx": "O contexto está perto do limite",
   "panel.live.title": "Estado ao vivo",
   "panel.live.breathRow": "Respiração em execução",

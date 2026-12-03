@@ -17,6 +17,13 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const code = readFileSync(join(root, 'src', '14-live-state.js'), 'utf8');
 
+// ⓪ 关键 CSS 自守：这些规则在独立的 <style>（X-live）里，verify:css-text 的快照
+// 只覆盖 token 层，覆盖不到这里。删掉一条线上就静默失效，所以在这里钉住。
+assert.ok(code.includes('html[data-zr-perm="auto"] [data-composer-seat]{--dsw-specific-input-major:'), '权限底色规则（auto）缺失');
+assert.ok(code.includes('html[data-zr-perm="full"] [data-composer-seat]{--dsw-specific-input-major:'), '权限底色规则（full）缺失');
+assert.ok(code.includes('[data-composer-seat] [class*="_card"]{outline:1px solid'), '权限描边规则缺失');
+assert.ok(code.includes('@property --zr-live-amp'), '@property 注册缺失（呼吸会退化成跳变）');
+
 function grab(name) {
   const re = new RegExp('function\\s+' + name + '\\s*\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n    \\}', 'm');
   const m = re.exec(code);
@@ -60,8 +67,8 @@ assert.deepEqual(
 );
 
 // ② 权限：只有 auto / danger-* 算危险档
-assert.equal(zr.zrLiveOutput({ permission: 'auto' }).attrs['data-zr-perm'], 'danger', 'auto 应算危险档');
-assert.equal(zr.zrLiveOutput({ permission: 'danger-full-access' }).attrs['data-zr-perm'], 'danger', 'danger-* 应算危险档');
+assert.equal(zr.zrLiveOutput({ permission: 'auto' }).attrs['data-zr-perm'], 'auto', 'auto 应单独成档');
+assert.equal(zr.zrLiveOutput({ permission: 'danger-full-access' }).attrs['data-zr-perm'], 'full', 'danger-* 应算 full 档');
 assert.equal(zr.zrLiveOutput({ permission: 'ask' }).attrs['data-zr-perm'], 'ok', '普通档只标 ok');
 assert.equal(zr.zrLiveOutput({ permission: null }).attrs['data-zr-perm'], null, '读不到权限则不写属性');
 assert.equal(zr.zrLiveOutput(null).attrs['data-zr-perm'], null, '空状态不写权限属性');
@@ -117,12 +124,12 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
 {
   const all = zr.zrLiveOutput({ running: true, permission: 'auto', pressure: 0.9 });
   assert.equal(all.attrs['data-zr-live'], 'run');
-  assert.equal(all.attrs['data-zr-perm'], 'danger');
+  assert.equal(all.attrs['data-zr-perm'], 'auto');
   assert.equal(all.attrs['data-zr-ctx'], 'hi');
 
   const breathOff = zr.zrLiveOutput({ running: true, permission: 'auto' }, { breath: false });
   assert.equal(breathOff.attrs['data-zr-live'], null, '关呼吸 → 不写 run');
-  assert.equal(breathOff.attrs['data-zr-perm'], 'danger', '关呼吸不影响权限点');
+  assert.equal(breathOff.attrs['data-zr-perm'], 'auto', '关呼吸不影响权限底色');
 
   const permOff = zr.zrLiveOutput({ permission: 'auto' }, { perm: false });
   assert.equal(permOff.attrs['data-zr-perm'], null, '关权限点 → 不写 perm');
