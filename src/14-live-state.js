@@ -28,18 +28,14 @@
       + '.zp-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px;'
       + 'vertical-align:middle;pointer-events:none;background:var(--zr-live-dot,var(--dsw-alias-state-warn-primary));'
       + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--zr-live-dot,var(--dsw-alias-state-warn-primary)) 40%,transparent);}'
-      // 权限两档 → 输入区**底色**（替代原来的小圆点）。
-      // 只改写 --dsw-specific-input-major 这个 token，且挂在 [data-composer-seat] 作用域：
-      //   ① 不新增 !important（棘轮门），靠「最近祖先声明的自定义属性」继承取胜；
-      //   ② 宿主里 input-major 还被登录卡 / 代码块卡 / 菜单箭头消费，挂 html 会把它们一起染。
-      // 混的是 bg-base 而不是 input-major 自身——自定义属性里引用自己会形成环，整条失效。
-      + 'html[data-zr-perm="auto"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,var(--dsw-alias-bg-base));}'
-      + 'html[data-zr-perm="full"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,var(--dsw-alias-bg-base));}'
-      // 只染底色在琥珀这类暖主题上会「染进本体」看不出来，所以再给一条**结构**信号：
-      // 1px 内描边（outline 不参与布局、不替换宿主的 elevation 阴影）。
-      // 选择器用宿主的 `_card` 片段（契约里已登记），不要写裸 `card`——那会新增未登记的宿主依赖。
-      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);outline-offset:-1px;}'
-      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 50%,transparent);outline-offset:-1px;}';
+      // 权限四档 → 只改**边框色**（不碰底色：加底色会让输入框显厚重，真机反馈）。
+      // 宿主 composer 卡片的本体边框是 0，可见的边是 box-shadow 的 elevation 描边；
+      // 所以这里用 outline（不参与布局、不替换 elevation 阴影），offset -1px 画在内侧。
+      // 选择器用宿主已登记的 `_card` 片段；workspace-write（正常）不给规则，保持原样。
+      // 颜色取语义 token：read=绿 / auto=琥珀 / full=红。
+      + 'html[data-zr-perm="read"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary) 70%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 70%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -100,9 +96,15 @@
       var running = !!(state && state.running === true);
       // 权限：只有整窗级的危险档才提示。`auto` 也算——它的语义就是「不问就动手」。
       var perm = String((state && state.permission) || '');
-      // 两档分开：auto = 让模型自己判断；danger-* = 完全放开。
-      // 分开是为了给两档不同的底色强度（琥珀 / 红），不是同一个"危险"。
-      var permLevel = perm === 'auto' ? 'auto' : (perm.indexOf('danger') === 0 ? 'full' : (perm ? 'ok' : null));
+      // 四档权限，各自一种边框色（宿主 preset id：read-only / workspace-write /
+      // danger-full-access / auto）。workspace-write 是「正常」，不描边。
+      // 用前缀匹配而不是全等：宿主给 id 加后缀（或改成 danger-full-access-2）时不至于失配。
+      var permLevel = !perm ? null
+        : perm === 'auto' ? 'auto'
+          : perm.indexOf('read') === 0 ? 'read'
+            : perm.indexOf('danger') === 0 ? 'full'
+              : perm.indexOf('workspace') === 0 ? 'write'
+                : 'ok';
       // 上下文压力：70% 起线性压暗底纹，最多压 6%；0.85 以上再加深到 10%。
       // 只吃 0..1；读不到或不是数字就不写，宁可没效果也不猜量纲。
       var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;

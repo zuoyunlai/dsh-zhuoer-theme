@@ -35,13 +35,12 @@
 老存档里只有一个 `liveState` 的，它为 `false` 时三项都关（迁移在 `normalizeSpec`）。开关走既有广播
 （`listeners.add(zrLiveRefresh)`），不触发 `applyTokens`；圆点的显隐还会即时重渲染，不用等下一次状态变化。
 
-**S3 状态提示**：权限为 `auto` / `danger-*` 时，**输入框底色转暖 + 1px 内描边**（琥珀=自动、红=完全放开）；
-上下文压力 ≥70% 时工具行出现 6px 红色圆点。底色只改写 `--dsw-specific-input-major` 这一个 token，
-且挂在 `[data-composer-seat]` 作用域——宿主里这个 token 还被登录卡 / 代码块卡 / 菜单箭头消费，
-挂 `html` 会把那些一起染；也不能在它自己的声明里引用自己（会形成环、整条失效），所以混的是 `bg-base`。
-只染底色在琥珀这类暖主题上「染进本体」看不出来，因此再加一条结构信号：1px `outline`（不参与布局、
-不替换宿主 elevation 阴影）。真机实测：`auto` → `#251d1a` 变 `#30190f` 左右，`full` → 偏红，
-撤掉属性即还原。
+**S3 权限边框**：权限档只改输入框的 **1px 内描边**，不碰底色——加底色在真机上显厚重，已撤回。
+四档：`read-only` 绿 / `workspace-write` 不描边（正常）/ `auto` 琥珀 / `danger-full-access` 红。
+宿主 composer 卡片本体 `border:0`，可见的边其实是 `box-shadow` 的 elevation 描边，所以用 `outline`
+（不参与布局、不替换 elevation 阴影），`offset:-1px` 画在内侧；颜色取 `state-success/warn/error` 语义 token，
+70% 混合透明以贴合主题。真机实测：底色恒为 `#251d1a`，四态描边为绿/无/琥珀/红，撤属性即还原。
+上下文压力的红点保留（工具行只剩这一路）。
 
 **S4 上下文压力**：压力 ≥70% 起把底纹再压暗（`--zr-live-press`，0.06→上限 0.10，
 线性进 `photoDecl` 的 `opacity:calc(base * amp * (1 - press))`）。压力归一支持
