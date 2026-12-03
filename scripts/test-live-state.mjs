@@ -23,6 +23,8 @@ assert.ok(code.includes('html[data-zr-perm="read"] [data-composer-seat] [class*=
 assert.ok(code.includes('html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid'), '权限边框色（auto）缺失');
 assert.ok(code.includes('html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid'), '权限边框色（full）缺失');
 assert.ok(!code.includes('--dsw-specific-input-major:color-mix'), '不应再给输入框加底色');
+assert.ok(code.includes('background-position:16px 10px'), '队列提示线（卡内短横）缺失');
+assert.ok(code.includes('html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'), '断线虚线规则缺失');
 assert.ok(code.includes('@property --zr-live-amp'), '@property 注册缺失（呼吸会退化成跳变）');
 
 function grab(name) {

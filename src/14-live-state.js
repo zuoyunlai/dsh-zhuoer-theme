@@ -36,10 +36,16 @@
       + 'html[data-zr-perm="read"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary) 70%,transparent);outline-offset:-1px;}'
       + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 70%,transparent);outline-offset:-1px;}'
       + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}'
-      // 队列：输入框上沿 1px 品牌色发丝线（只画在顶部 1px，不影响底色与布局）。
+      // 队列：卡片**内部**一段短横线，而不是上沿的 1px。
+      // 为什么改：背景绘制区从 padding box 顶端开始，而宿主卡片 border:0 ——
+      // 那条"上沿发丝线"实际就压在权限描边下面，两者重合，看不出来（真机反馈）。
+      // 为什么不用 ::after：宿主给这张卡（_card + _cardWorkspaceTrigger）已经挂了 ::after
+      // （inset:0 的装饰层），借同一个伪元素会把它顶掉。改用背景图定位：只画 64×2px 一段，
+      // 位置 (16,10)，其余透明，不碰伪元素、不碰布局。
       + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{'
-      + 'background-image:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent) 0 1px,transparent 1px);'
-      + 'background-repeat:no-repeat;}'
+      + 'background-image:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent) 0 64px,transparent 64px);'
+      + 'background-size:100% 2px;background-position:16px 10px;background-repeat:no-repeat;}'
+
       // 断线：虚线描边（与权限的实线区分）。放最后，断线优先于权限色。
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
