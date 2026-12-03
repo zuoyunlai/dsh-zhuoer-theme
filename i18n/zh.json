@@ -201,7 +201,7 @@
   "panel.live.title": "状态联动",
   "panel.live.breathRow": "运行态呼吸",
   "panel.live.breathOn": "底纹随运行起伏",
-  "panel.live.breathNote": "生成时底纹轻微起伏；有排队消息时输入框内出现一条会呼吸的短线；关掉后都静止",
+  "panel.live.breathNote": "生成时底纹轻微起伏；关掉后完全静态",
   "panel.live.permRow": "权限提示",
   "panel.live.permOn": "输入框 1px 描边",
   "panel.live.permNote": "仅可查看=绿、工作区内修改=不描边、自动审查=琥珀、完全权限=红；只改边框，不动底色",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "冷色",
   "panel.tag.neutral": "中性",
   "panel.foot.mirrorTooBig": "偏好镜像没同步：当前内容 {n} KB、超过 512 KiB 上限（多半是全局底图太大）。本机照常生效，但换机器带不走。",
-  "panel.foot.mirrorFailed": "偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。"
+  "panel.foot.mirrorFailed": "偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。",
+  "panel.live.queueRow": "队列提示线",
+  "panel.live.queueOn": "排队时显示",
+  "panel.live.queueNote": "有排队或转向中的消息时，输入框内出现一条 2.4 s 呼吸的短线；清空即撤"
 }

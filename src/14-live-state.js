@@ -98,11 +98,11 @@
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges), queue: pick(p.liveQueue) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true, queue: true }; }
     }
     /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -231,7 +231,7 @@
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
-          'data-zr-queue': (f.breath !== false && queued) ? '1' : null,
+          'data-zr-queue': (f.queue !== false && queued) ? '1' : null,
           'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,

@@ -194,7 +194,7 @@
   "panel.live.title": "実行中の状態",
   "panel.live.breathRow": "実行中の呼吸",
   "panel.live.breathOn": "実行中は脈動",
-  "panel.live.breathNote": "モデル実行中は背景が明滅し、キューにメッセージがあると入力欄内に呼吸する短い線が出ます。オフで全て静止",
+  "panel.live.breathNote": "モデル実行中だけ背景がゆっくり明滅します。オフで完全に静止",
   "panel.live.permRow": "権限の表示",
   "panel.live.permOn": "入力欄の 1px 枠",
   "panel.live.permNote": "閲覧のみ=緑、ワークスペース内=枠なし、自動=琥珀、全権限=赤。枠のみで背景は変えません",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "寒色",
   "panel.tag.neutral": "ニュートラル",
   "panel.foot.mirrorTooBig": "設定ミラーの同期に失敗：内容が {n} KB で上限 512 KiB を超えています（多くは全体背景画像が大きすぎるため）。この端末では有効ですが、別の端末には引き継がれません。",
-  "panel.foot.mirrorFailed": "設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。"
+  "panel.foot.mirrorFailed": "設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。",
+  "panel.live.queueRow": "キューの線",
+  "panel.live.queueOn": "キューがあるとき表示",
+  "panel.live.queueNote": "キューやステアリング中のメッセージがあると、入力欄内に 2.4 秒で呼吸する短い線が出ます。空になると消えます"
 }

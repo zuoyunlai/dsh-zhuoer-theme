@@ -158,7 +158,8 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(zr.zrInboxCount('x'), 0, '读不懂不猜');
   assert.equal(zr.zrLiveOutput({ inbox: [] }).attrs['data-zr-queue'], null, '空队列不写属性');
   assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }).attrs['data-zr-queue'], '1', '有队列写 1');
-  assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }, { breath: false }).attrs['data-zr-queue'], null, '关活动开关 → 不写队列');
+  assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }, { queue: false }).attrs['data-zr-queue'], null, '关队列开关 → 不写队列');
+  assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }, { breath: false }).attrs['data-zr-queue'], '1', '关呼吸不影响队列线');
 }
 
 // ⑧ 项目徽标：哈希稳定 + 缩略字

@@ -889,7 +889,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': '状态联动',
         'panel.live.breathRow': '运行态呼吸',
         'panel.live.breathOn': '底纹随运行起伏',
-        'panel.live.breathNote': '生成时底纹轻微起伏；有排队消息时输入框内出现一条会呼吸的短线；关掉后都静止',
+        'panel.live.breathNote': '生成时底纹轻微起伏；关掉后完全静态',
         'panel.live.permRow': '权限提示',
         'panel.live.permOn': '输入框 1px 描边',
         'panel.live.permNote': '仅可查看=绿、工作区内修改=不描边、自动审查=琥珀、完全权限=红；只改边框，不动底色',
@@ -1235,6 +1235,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': '中性',
         'panel.foot.mirrorTooBig': '偏好镜像没同步：当前内容 {n} KB、超过 512 KiB 上限（多半是全局底图太大）。本机照常生效，但换机器带不走。',
         'panel.foot.mirrorFailed': '偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。',
+        'panel.live.queueRow': '队列提示线',
+        'panel.live.queueOn': '排队时显示',
+        'panel.live.queueNote': '有排队或转向中的消息时，输入框内出现一条 2.4 s 呼吸的短线；清空即撤',
       },
       en: {
         'rail.ariaLabel': 'Right sidebar quick nav',
@@ -1432,7 +1435,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'Live state',
         'panel.live.breathRow': 'Live breathing',
         'panel.live.breathOn': 'Pulse while running',
-        'panel.live.breathNote': 'The texture pulses while the model runs, and a short breathing line appears inside the composer while messages are queued; off = everything static',
+        'panel.live.breathNote': 'The texture gently pulses while the model runs; off = fully static',
         'panel.live.permRow': 'Permission cue',
         'panel.live.permOn': '1 px composer outline',
         'panel.live.permNote': 'read-only = green, workspace-write = none, auto = amber, full access = red; border only, no background tint',
@@ -1785,6 +1788,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Neutral',
         'panel.foot.mirrorTooBig': 'Preference mirror not synced: the payload is {n} KB, over the 512 KiB limit (usually a large global background). It still works on this machine but will not travel with you.',
         'panel.foot.mirrorFailed': 'Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later.',
+        'panel.live.queueRow': 'Queue line',
+        'panel.live.queueOn': 'Show while queued',
+        'panel.live.queueNote': 'A short breathing line appears inside the composer while messages are queued or steering; removed when the queue empties',
       },
       de: {
         'rail.ariaLabel': 'Schnellnavigation in der rechten Seitenleiste',
@@ -1982,7 +1988,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'Live-Zustand',
         'panel.live.breathRow': 'Atmung im Lauf',
         'panel.live.breathOn': 'Pulsieren beim Laufen',
-        'panel.live.breathNote': 'Während das Modell läuft, pulsiert die Textur; bei wartenden Nachrichten erscheint eine atmende kurze Linie im Eingabefeld; aus = alles statisch',
+        'panel.live.breathNote': 'Die Textur pulsiert leicht, während das Modell läuft; aus = völlig statisch',
         'panel.live.permRow': 'Berechtigungs-Hinweis',
         'panel.live.permOn': '1-px-Rahmen am Eingabefeld',
         'panel.live.permNote': 'Nur lesen = grün, Arbeitsbereich = kein Rahmen, Auto = bernstein, Vollzugriff = rot; nur Rahmen, kein Hintergrund',
@@ -2335,6 +2341,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Neutral',
         'panel.foot.mirrorTooBig': 'Einstellungs-Spiegel nicht synchronisiert: der Inhalt ist {n} KB groß und überschreitet das Limit von 512 KiB (meist ein zu großes globales Hintergrundbild). Lokal wirkt es, wandert aber nicht mit.',
         'panel.foot.mirrorFailed': 'Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt.',
+        'panel.live.queueRow': 'Warteschlangen-Linie',
+        'panel.live.queueOn': 'Bei Warteschlange zeigen',
+        'panel.live.queueNote': 'Bei wartenden Nachrichten erscheint eine kurze atmende Linie im Eingabefeld; Queue leer = weg',
       },
       es: {
         'rail.ariaLabel': 'Navegación rápida de la barra lateral derecha',
@@ -2532,7 +2541,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'Estado en vivo',
         'panel.live.breathRow': 'Respiración en ejecución',
         'panel.live.breathOn': 'Pulso al ejecutar',
-        'panel.live.breathNote': 'La textura pulsa mientras el modelo ejecuta; con mensajes en cola aparece una línea corta que respira dentro del compositor; desactivado = todo estático',
+        'panel.live.breathNote': 'La textura pulsa suavemente mientras el modelo ejecuta; desactivado = totalmente estática',
         'panel.live.permRow': 'Aviso de permiso',
         'panel.live.permOn': 'Borde de 1 px en el compositor',
         'panel.live.permNote': 'Solo lectura = verde, espacio de trabajo = sin borde, automático = ámbar, acceso total = rojo; solo el borde, sin fondo',
@@ -2885,6 +2894,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Neutro',
         'panel.foot.mirrorTooBig': 'El espejo de preferencias no se sincronizó: el contenido ocupa {n} KB y supera el límite de 512 KiB (normalmente un fondo global demasiado grande). Funciona en este equipo pero no viajará con usted.',
         'panel.foot.mirrorFailed': 'El espejo de preferencias no se sincronizó: el endpoint del host se está reiniciando o no está disponible. Funciona en local y se reintentará.',
+        'panel.live.queueRow': 'Línea de cola',
+        'panel.live.queueOn': 'Mostrar con cola',
+        'panel.live.queueNote': 'Con mensajes en cola aparece una línea corta que respira dentro del compositor; al vaciarse desaparece',
       },
       fr: {
         'rail.ariaLabel': 'Navigation rapide de la barre latérale droite',
@@ -3082,7 +3094,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'État en direct',
         'panel.live.breathRow': 'Respiration en cours',
         'panel.live.breathOn': 'Pulsation pendant l’exécution',
-        'panel.live.breathNote': 'La texture pulse pendant l’exécution ; avec des messages en file, une courte ligne respirante apparaît dans le compositeur ; désactivé = tout est statique',
+        'panel.live.breathNote': 'La texture pulse doucement pendant l’exécution ; désactivé = totalement statique',
         'panel.live.permRow': 'Indice de permission',
         'panel.live.permOn': 'Bordure de 1 px du compositeur',
         'panel.live.permNote': 'Lecture seule = vert, espace de travail = pas de bordure, auto = ambre, accès total = rouge ; bordure seule, sans fond',
@@ -3435,6 +3447,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Neutre',
         'panel.foot.mirrorTooBig': 'Miroir des préférences non synchronisé : le contenu fait {n} Ko, au-delà de la limite de 512 Kio (souvent un fond global trop lourd). Il fonctionne sur cette machine mais ne vous suivra pas ailleurs.',
         'panel.foot.mirrorFailed': 'Miroir des préférences non synchronisé : le point de terminaison de l\'hôte redémarre ou est indisponible. Il fonctionne en local et réessaiera.',
+        'panel.live.queueRow': 'Ligne de file',
+        'panel.live.queueOn': 'Afficher quand en file',
+        'panel.live.queueNote': 'Avec des messages en file, une courte ligne respirante apparaît dans le compositeur ; file vide = disparaît',
       },
       ja: {
         'rail.ariaLabel': '右サイドバーのクイックナビ',
@@ -3632,7 +3647,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': '実行中の状態',
         'panel.live.breathRow': '実行中の呼吸',
         'panel.live.breathOn': '実行中は脈動',
-        'panel.live.breathNote': 'モデル実行中は背景が明滅し、キューにメッセージがあると入力欄内に呼吸する短い線が出ます。オフで全て静止',
+        'panel.live.breathNote': 'モデル実行中だけ背景がゆっくり明滅します。オフで完全に静止',
         'panel.live.permRow': '権限の表示',
         'panel.live.permOn': '入力欄の 1px 枠',
         'panel.live.permNote': '閲覧のみ=緑、ワークスペース内=枠なし、自動=琥珀、全権限=赤。枠のみで背景は変えません',
@@ -3985,6 +4000,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'ニュートラル',
         'panel.foot.mirrorTooBig': '設定ミラーの同期に失敗：内容が {n} KB で上限 512 KiB を超えています（多くは全体背景画像が大きすぎるため）。この端末では有効ですが、別の端末には引き継がれません。',
         'panel.foot.mirrorFailed': '設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。',
+        'panel.live.queueRow': 'キューの線',
+        'panel.live.queueOn': 'キューがあるとき表示',
+        'panel.live.queueNote': 'キューやステアリング中のメッセージがあると、入力欄内に 2.4 秒で呼吸する短い線が出ます。空になると消えます',
       },
       pt: {
         'rail.ariaLabel': 'Navegação rápida da barra lateral direita',
@@ -4182,7 +4200,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'Estado ao vivo',
         'panel.live.breathRow': 'Respiração em execução',
         'panel.live.breathOn': 'Pulsar ao executar',
-        'panel.live.breathNote': 'A textura pulsa enquanto o modelo executa; com mensagens em fila surge uma linha curta a respirar dentro do compositor; desligado = tudo estático',
+        'panel.live.breathNote': 'A textura pulsa suavemente enquanto o modelo executa; desligado = totalmente estática',
         'panel.live.permRow': 'Aviso de permissão',
         'panel.live.permOn': 'Contorno de 1 px no compositor',
         'panel.live.permNote': 'Apenas leitura = verde, área de trabalho = sem contorno, automático = âmbar, acesso total = vermelho; só o contorno, sem fundo',
@@ -4535,6 +4553,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Neutra',
         'panel.foot.mirrorTooBig': 'Espelho de preferências não sincronizado: o conteúdo tem {n} KB e excede o limite de 512 KiB (normalmente um fundo global grande demais). Funciona nesta máquina mas não viaja consigo.',
         'panel.foot.mirrorFailed': 'Espelho de preferências não sincronizado: o endpoint do host está a reiniciar ou indisponível. Funciona localmente e volta a tentar.',
+        'panel.live.queueRow': 'Linha de fila',
+        'panel.live.queueOn': 'Mostrar com fila',
+        'panel.live.queueNote': 'Com mensagens em fila surge uma linha curta a respirar dentro do compositor; fila vazia = desaparece',
       },
       ru: {
         'rail.ariaLabel': 'Быстрая навигация по правой боковой панели',
@@ -4732,7 +4753,7 @@ window.__ModuleLoader__.load({
         'panel.live.title': 'Состояние в работе',
         'panel.live.breathRow': 'Дыхание при работе',
         'panel.live.breathOn': 'Пульсация при работе',
-        'panel.live.breathNote': 'Пока модель работает, текстура пульсирует; при наличии очереди внутри поля ввода появляется короткая «дышащая» линия; выкл. — всё статично',
+        'panel.live.breathNote': 'Пока модель работает, текстура плавно пульсирует; выкл. — полностью статична',
         'panel.live.permRow': 'Индикатор прав',
         'panel.live.permOn': 'Обводка поля ввода 1 px',
         'panel.live.permNote': 'Только чтение = зелёная, рабочая область = без обводки, авто = янтарная, полный доступ = красная; только обводка, без фона',
@@ -5085,6 +5106,9 @@ window.__ModuleLoader__.load({
         'panel.tag.neutral': 'Нейтральная',
         'panel.foot.mirrorTooBig': 'Зеркало настроек не синхронизировано: размер {n} КБ превышает лимит 512 КиБ (обычно из-за слишком большого общего фона). Здесь работает, но на другое устройство не переедет.',
         'panel.foot.mirrorFailed': 'Зеркало настроек не синхронизировано: эндпоинт хоста перезапускается или недоступен. Локально работает, повторная попытка позже.',
+        'panel.live.queueRow': 'Линия очереди',
+        'panel.live.queueOn': 'Показывать при очереди',
+        'panel.live.queueNote': 'При наличии очереди внутри поля ввода появляется короткая «дышащая» линия; очередь пуста — исчезает',
       },
     }
 
@@ -5715,7 +5739,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
 
-        liveBreath: true, livePermDot: true, livePress: true, liveProject: true, liveBadges: true,
+        liveBreath: true, livePermDot: true, livePress: true, liveProject: true, liveBadges: true, liveQueue: true,
 
 
         introSeen: false,
@@ -5786,6 +5810,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
           liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
           liveBadges: p.liveBadges !== undefined ? p.liveBadges === true : p.liveState !== false,
+          liveQueue: p.liveQueue !== undefined ? p.liveQueue === true : p.liveState !== false,
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -8226,11 +8251,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges), queue: pick(p.liveQueue) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true, queue: true }; }
     }
 
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -8359,7 +8384,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
-          'data-zr-queue': (f.breath !== false && queued) ? '1' : null,
+          'data-zr-queue': (f.queue !== false && queued) ? '1' : null,
           'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
@@ -14816,6 +14841,16 @@ function applyTokens(theme, prefIn) {
                 h('span', null, t('panel.live.breathOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.breathNote'))
+            ),
+            h(Row, { label: t('panel.live.queueRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveQueue !== false,
+                  onChange: function (ev) { set({ liveQueue: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.queueOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.queueNote'))
             ),
             h(Row, { label: t('panel.live.permRow') },
               h('label', { className: 'zp-chk' },

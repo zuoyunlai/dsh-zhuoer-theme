@@ -194,7 +194,7 @@
   "panel.live.title": "État en direct",
   "panel.live.breathRow": "Respiration en cours",
   "panel.live.breathOn": "Pulsation pendant l’exécution",
-  "panel.live.breathNote": "La texture pulse pendant l’exécution ; avec des messages en file, une courte ligne respirante apparaît dans le compositeur ; désactivé = tout est statique",
+  "panel.live.breathNote": "La texture pulse doucement pendant l’exécution ; désactivé = totalement statique",
   "panel.live.permRow": "Indice de permission",
   "panel.live.permOn": "Bordure de 1 px du compositeur",
   "panel.live.permNote": "Lecture seule = vert, espace de travail = pas de bordure, auto = ambre, accès total = rouge ; bordure seule, sans fond",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "Froid",
   "panel.tag.neutral": "Neutre",
   "panel.foot.mirrorTooBig": "Miroir des préférences non synchronisé : le contenu fait {n} Ko, au-delà de la limite de 512 Kio (souvent un fond global trop lourd). Il fonctionne sur cette machine mais ne vous suivra pas ailleurs.",
-  "panel.foot.mirrorFailed": "Miroir des préférences non synchronisé : le point de terminaison de l'hôte redémarre ou est indisponible. Il fonctionne en local et réessaiera."
+  "panel.foot.mirrorFailed": "Miroir des préférences non synchronisé : le point de terminaison de l'hôte redémarre ou est indisponible. Il fonctionne en local et réessaiera.",
+  "panel.live.queueRow": "Ligne de file",
+  "panel.live.queueOn": "Afficher quand en file",
+  "panel.live.queueNote": "Avec des messages en file, une courte ligne respirante apparaît dans le compositeur ; file vide = disparaît"
 }
