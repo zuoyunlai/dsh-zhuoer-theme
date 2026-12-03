@@ -31,8 +31,9 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials');
-const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials };');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials') + '\n' + grab('zrProjectHueIndex');
+const hues = (code.match(/var ZR_PROJ_HUES = \[[^\]]*\];/) || [''])[0];
+const factory = new Function('document', hues + '\n' + scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials, zrProjectHueIndex };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -164,8 +165,10 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(zr.zrProjectInitials('E:/x/dsh-zhuoer-theme'), 'DZ', '多词取首字母');
   assert.equal(zr.zrProjectInitials('E:/x/tweakcn'), 'TW', '单词取前两位');
   const h = zr.zrProjectHash('E:/x/dsh-zhuoer-theme');
-  assert.ok(h % 6 >= 0 && h % 6 <= 5, '形状槽 0..5');
-  assert.ok([0, 1].includes((h >>> 8) & 1), '实心/半透 0/1');
+  const idx = zr.zrProjectHueIndex(h);
+  assert.ok(idx >= 0 && idx <= 8, '色相槽 0..8');
+  assert.equal(zr.zrProjectHueIndex(0), 0, '0 落在第一槽');
+  assert.equal(zr.zrProjectHueIndex(9), 0, '9 回绕到第一槽');
 }
 
 console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 例，全绿');

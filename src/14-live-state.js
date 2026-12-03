@@ -43,17 +43,12 @@
       // 断线：虚线描边（与权限的实线区分）。放最后，断线优先于权限色。
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
-      // 项目徽标（A+B）：形状 6 档 × 实心/半透 2 档 = 12 槽，缩略字负责唯一。
-      // 全部走 currentColor，换主题不用改；尺寸 8px + 10px 字，压到"扫得到但不抢眼"。
-      + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
-      + 'font-size:11px;line-height:1;opacity:.9;letter-spacing:.02em;user-select:none;pointer-events:none;}'
-      + '.zp-proj-mark{display:inline-block;width:9px;height:9px;flex:0 0 auto;background:currentColor;}'
-      + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
-      + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
-      + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
-      + '.zp-proj-badge[data-shape="3"] .zp-proj-mark{clip-path:polygon(50% 0,100% 100%,0 100%);}'
-      + '.zp-proj-badge[data-shape="4"] .zp-proj-mark{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);}'
-      + '.zp-proj-badge[data-shape="5"] .zp-proj-mark{clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%);}';
+      // 项目标签：文字 + 一圈色边框（不带图标）。边框色 = 固定色相往主题文字色混，
+      // 亮度因此跟随主题的明暗，浅色/深色都能保持足够对比；色相只负责"是哪个项目"。
+      + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
+      + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
+      + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
+      + 'user-select:none;}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -149,6 +144,23 @@
       var words = base.split(/[\s._-]+/).filter(Boolean);
       if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
       return base.slice(0, 2).toUpperCase();
+    }
+
+    /**
+     * 项目色相槽：9 个固定色相，只用于**边框**。与主题 accent 无关——主题换色时标签仍是同一族色，
+     * 但亮度由 color-mix 往主题文字色靠，保证浅色/深色两边都够对比。
+     * 为什么不用主题 accent：12 套主题 accent 相邻只差 1°，靠它分项目必然撞。
+     */
+    var ZR_PROJ_HUES = ['#d1495b', '#d97a45', '#c9a227', '#6f9e4f', '#3f9d8f', '#4f86c6', '#7b6cc4', '#b565a7', '#8a7f6a'];
+
+    /**
+     * 纯函数：hash → 色相槽下标（0..8）。
+     * @param {number} hash - zrProjectHash 的结果。
+     * @returns {number} 0..8。
+     */
+    function zrProjectHueIndex(hash) {
+      var n = ZR_PROJ_HUES.length;
+      return ((hash >>> 0) % n + n) % n;
     }
 
     /**
@@ -389,19 +401,17 @@
         } catch (e) { cwd = ''; }
         if (!cwd) return null;
         var hsh = zrProjectHash(cwd);
-        var shape = hsh % 6;
-        var fill = ((hsh >>> 8) & 1) ? 1 : 0;
+        var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
         var mono = zrProjectInitials(cwd);
         var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
+        // 只有文字 + 一圈色边框（照宿主 chip 的形态），不带图标。
         return h('span', {
           className: 'zp-proj-badge',
-          'data-shape': String(shape),
-          'data-fill': String(fill),
           title: name,
           'aria-label': name,
           role: 'img',
-        }, h('i', { className: 'zp-proj-mark', 'aria-hidden': 'true' }),
-          mono ? h('span', { className: 'zp-proj-mono' }, mono) : null);
+          style: { '--zp-hue': hue },
+        }, h('span', { className: 'zp-proj-mono' }, mono));
       }
 
       try {
