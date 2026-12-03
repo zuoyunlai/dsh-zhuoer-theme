@@ -11,7 +11,7 @@
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.12**，MIT。
+- 当前版本 **0.7.13**，MIT。
 
 ## 一眼看清
 
@@ -138,10 +138,10 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # 需要可复现的固定版本时（把 x.y.z 换成你要的版本）
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.12
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.13
 
 # 从 GitHub 安装（锁定带 provenance 的发布 tag）
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.12
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.13
 ```
 
 `<profile>` 换成你在用的那个，例如 `desktop` 或 `web`（对应 `~/.dsh/profiles/<profile>`）。装完**重启 DSH** 生效。
@@ -179,7 +179,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引列出已发布过的版本（当前 21 条：0.7.12 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
+索引列出已发布过的版本（当前 22 条：0.7.13 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题
@@ -224,6 +224,26 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 - **模式**：浅色 / 深色 / 跟随系统。它与宿主「通用设置 → 外观」是同一个 preference，两边任改一边都会同步。
 - **正文字号 / 强调色 / 界面字体 / 右侧快捷导航**：即时生效，不需要重启。
 - **自定义主题卡**：编辑配色 / 复制 / 删除。
+
+## 状态联动
+
+主题只做「读状态 → 改外观」，**不写任何东西**：不注入宿主服务、不写存储、不调用模型、不碰权限。读的是宿主自己给客户端的两类东西——插槽标准 props（`useSession` / `useProjection` / `useSessions` / `useWorkspaces`）和会话投影。零服务依赖，所以宿主缺哪个信号就只是那一路不显示，不会报错也不会拖垮主题。
+
+| 信号 | 表现 |
+|---|---|
+| 会话运行中 | 底纹轻微呼吸（4.2 s 一个来回；线稿摆幅 30%、照片 10%），停下即静止 |
+| 有排队/转向的消息 | 输入框上沿一条 1px 品牌色发丝线，清空即撤 |
+| 有会话上下文压力 ≥70% | 底纹最多再压暗 10%，工具行出现红色小圆点 |
+| 会话权限档 | 输入框 1px 描边：仅可查看=绿 / 工作区内修改=不描边 / 自动审查=琥珀 / 完全权限=红 |
+| 连接断开 | 输入框 1px 红色虚线 |
+| 项目 | 标题旁标签：工作区全名（过长省略）+ 按项目分配的色边框 |
+| 计划 / 目标 / 团队 | 标题旁中性小标签，没激活时完全不渲染 |
+
+全部可在设置页「状态联动」分组逐项关闭（默认全开）。三条边界：
+
+- **颜色不用于状态编码**：12 套主题的 accent 相邻只差 1°，用色相区分状态会撞邻居；状态一律用形状/边框/明暗，颜色只留给项目身份（且有 9 个固定色相、往主题正文色混，跟随明暗）。
+- **玻璃模式不参与呼吸**：那一支的底纹图铺在 `_frame` 与各块的 `background` 上，不在伪元素上，没有可动画的层。
+- **模型角标不做**：宿主对话框右下角已经显示当前模型，重复。
 
 ## 明暗三态与宿主同步
 
