@@ -8125,8 +8125,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
       + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
-      + 'font-size:10px;line-height:1;opacity:.85;letter-spacing:.02em;user-select:none;pointer-events:none;}'
-      + '.zp-proj-mark{display:inline-block;width:8px;height:8px;flex:0 0 auto;background:currentColor;}'
+      + 'font-size:11px;line-height:1;opacity:.9;letter-spacing:.02em;user-select:none;pointer-events:none;}'
+      + '.zp-proj-mark{display:inline-block;width:9px;height:9px;flex:0 0 auto;background:currentColor;}'
       + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
       + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
       + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
@@ -8446,11 +8446,24 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           return function () { listeners.delete(fn); };
         }, []);
         if (!zrLiveFlags().project) return null;
+
+
+
+
+        var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
+        var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
         var cwd = '';
         try {
-          if (typeof props.useSessions === 'function' && props.sessionId) {
-            var row = props.useSessions(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; });
-            cwd = (row && row.cwd) || '';
+          var row = useSessionsFn && props.sessionId
+            ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
+            : undefined;
+          cwd = (row && row.cwd) || '';
+          if (!cwd && useWorkspacesFn && props.sessionId) {
+            var items = useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [];
+            for (var wi = 0; wi < items.length && !cwd; wi++) {
+              var w = items[wi];
+              if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) cwd = w.path || '';
+            }
           }
         } catch (e) { cwd = ''; }
         if (!cwd) return null;
