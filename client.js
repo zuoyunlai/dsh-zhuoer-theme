@@ -8165,9 +8165,15 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 70%,transparent);outline-offset:-1px;}'
       + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}'
 
+
+
+
+
+
       + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{'
-      + 'background-image:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent) 0 1px,transparent 1px);'
-      + 'background-repeat:no-repeat;}'
+      + 'background-image:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent) 0 64px,transparent 64px);'
+      + 'background-size:100% 2px;background-position:16px 10px;background-repeat:no-repeat;}'
+
 
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
