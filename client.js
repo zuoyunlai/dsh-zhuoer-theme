@@ -8087,13 +8087,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-      + 'html[data-zr-perm="auto"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,var(--dsw-alias-bg-base));}'
-      + 'html[data-zr-perm="full"] [data-composer-seat]{--dsw-specific-input-major:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,var(--dsw-alias-bg-base));}'
-
-
-
-      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);outline-offset:-1px;}'
-      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 50%,transparent);outline-offset:-1px;}';
+      + 'html[data-zr-perm="read"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary) 70%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="auto"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 70%,transparent);outline-offset:-1px;}'
+      + 'html[data-zr-perm="full"] [data-composer-seat] [class*="_card"]{outline:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 70%,transparent);outline-offset:-1px;}';
 
 
 
@@ -8156,7 +8152,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       var perm = String((state && state.permission) || '');
 
 
-      var permLevel = perm === 'auto' ? 'auto' : (perm.indexOf('danger') === 0 ? 'full' : (perm ? 'ok' : null));
+
+      var permLevel = !perm ? null
+        : perm === 'auto' ? 'auto'
+          : perm.indexOf('read') === 0 ? 'read'
+            : perm.indexOf('danger') === 0 ? 'full'
+              : perm.indexOf('workspace') === 0 ? 'write'
+                : 'ok';
 
 
       var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
