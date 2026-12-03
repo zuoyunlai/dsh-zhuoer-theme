@@ -162,7 +162,11 @@ export function zrProfileName(moduleUrl, ctx, env) {
 // profile 名的合法性：只允许字母数字点下划线连字符，长度 1–64。
 // 为什么要卡：profile 名会拼进文件路径，放任特殊字符就是路径穿越。
 function zrValidProfileName(name) {
-  return typeof name === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(name);
+  // 排除纯点名字：'.' 与 '..' 能通过字符白名单，但会让 path.join 把 profiles/<name>
+  // 折叠成同级/上一级目录（profiles/.. → 全局目录）。不含斜杠所以跑不出 DSH_HOME，
+  // 但没有理由放行（审计 2026-12-03 · P3）。
+  return typeof name === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(name)
+    && name !== '.' && name !== '..';
 }
 
 // 从宿主的 profileContext 取 profile 名。

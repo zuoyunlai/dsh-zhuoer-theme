@@ -5842,8 +5842,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) {              }
     }
 
+
+
+    let zrPullSettleTimer = 0;
     try {
-      (window.setTimeout || setTimeout)(function () {
+      zrPullSettleTimer = (window.setTimeout || setTimeout)(function () {
+        zrPullSettleTimer = 0;
         if (!zrPrefPullDone) zrPrefSettlePull(false);
       }, 4000);
     } catch (e) {              }
@@ -8371,9 +8375,16 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       zrLiveApply = apply;
 
 
+
+
+
+
+
       let disposeConn = function () {};
       try {
-        const conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
+        let conn = null;
+        try { conn = typeof ctx.get === 'function' ? ctx.get('connection') : null; } catch (e) { conn = null; }
+        if (!conn) { try { conn = ctx.connection; } catch (e) { conn = null; } }
         const st = conn && conn.state;
         if (st && typeof st.getSnapshot === 'function' && typeof st.subscribe === 'function') {
           const readConn = function () {
@@ -17107,6 +17118,8 @@ function applyTokens(theme, prefIn) {
 
 
             try { if (zrMirrorTimer) { clearTimeout(zrMirrorTimer); zrMirrorTimer = 0; } } catch (e) {              }
+
+            try { if (zrPullSettleTimer) { clearTimeout(zrPullSettleTimer); zrPullSettleTimer = 0; } } catch (e) {              }
 
             try { zrProbeCleanup(); } catch (e) {              }
           };

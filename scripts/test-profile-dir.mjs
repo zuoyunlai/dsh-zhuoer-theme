@@ -76,6 +76,17 @@ assert.equal(
   '',
   'DSH_PROFILE 含非法字符时拒绝（防路径穿越）'
 );
+// 纯点名字能过字符白名单，但会让 profiles/<name> 折叠成上一级/同级目录（审计 2026-12-03 · P3）。
+assert.equal(
+  zrProfileFromEnv({ DSH_PROFILE: '..' }),
+  '',
+  'DSH_PROFILE 为 .. 时拒绝（防目录折叠）'
+);
+assert.equal(
+  zrProfileFromEnv({ DSH_PROFILE: '.' }),
+  '',
+  'DSH_PROFILE 为 . 时拒绝（防目录折叠）'
+);
 assert.equal(
   zrProfileFromEnv({}),
   '',

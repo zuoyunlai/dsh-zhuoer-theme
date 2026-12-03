@@ -321,9 +321,16 @@
       zrLiveApply = apply;
       // 断线：`ctx.connection.state` 是客户端**非 Remote** 的公开面（宿主文档：只有负责恢复的
       // 消费方才直接读它）。拿不到就静默跳过——不影响其余信号。
+      //
+      // 取值顺序**必须先 ctx.get() 再属性访问**：ctx.<service> 是 Proxy，未 inject 时直接访问会抛，
+      // 而 `a || b` 在 a 抛错时根本不会求值 b —— 原来的 `ctx.connection || ctx.get(...)` 让回退
+      // 分支成了死代码，断线检测从未生效（审计 2026-12-03 · P2，已用未 inject 的 Proxy 复现）。
+      // 与 index.js 的 zrProfileFromContext / zrProfileDirFromContext 保持同一套写法。
       let disposeConn = function () {};
       try {
-        const conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
+        let conn = null;
+        try { conn = typeof ctx.get === 'function' ? ctx.get('connection') : null; } catch (e) { conn = null; }
+        if (!conn) { try { conn = ctx.connection; } catch (e) { conn = null; } }
         const st = conn && conn.state;
         if (st && typeof st.getSnapshot === 'function' && typeof st.subscribe === 'function') {
           const readConn = function () {
