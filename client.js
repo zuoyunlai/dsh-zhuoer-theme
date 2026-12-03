@@ -10263,7 +10263,14 @@ function extraCssFor() {
 function brandCssFor(pref) {
   var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
-  return 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
+
+
+
+
+
+
+  return 'html [data-slot="sidebar.brand.mark"] svg{display:none;}'
+    + 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
     + 'html svg:has(#dsh-wordmark-badge-clip){background-image:url("' + cssUrl(src) + '") !important;'
     + 'background-size:contain !important;background-position:left center !important;'
     + 'background-repeat:no-repeat !important;}';
