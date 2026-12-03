@@ -48,7 +48,7 @@
       + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
       + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
       + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
-      + 'user-select:none;}';
+      + 'user-select:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -161,6 +161,20 @@
     function zrProjectHueIndex(hash) {
       var n = ZR_PROJ_HUES.length;
       return ((hash >>> 0) % n + n) % n;
+    }
+
+    /**
+     * 标签文字：优先用**工作区标题**（用户在侧栏看到的名字，比路径友好），
+     * 没有标题时退回目录名；两者都没有返回空串。
+     * @param {string} title - 工作区标题（可能为空）。
+     * @param {string} cwd - 会话工作目录。
+     * @returns {string} 展示用项目名。
+     */
+    function zrProjectLabel(title, cwd) {
+      var t = String(title || '').trim();
+      if (t) return t;
+      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      return p.split(/[\\/]/).pop() || '';
     }
 
     /**
@@ -386,32 +400,38 @@
         var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
         var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
         var cwd = '';
+        var wsTitle = '';
         try {
           var row = useSessionsFn && props.sessionId
             ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
             : undefined;
           cwd = (row && row.cwd) || '';
-          if (!cwd && useWorkspacesFn && props.sessionId) {
-            var items = useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [];
-            for (var wi = 0; wi < items.length && !cwd; wi++) {
-              var w = items[wi];
-              if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) cwd = w.path || '';
+          // 两个钩子都无条件调用（props 在此期间稳定），避免条件调用改变 hook 顺序。
+          var items2 = useWorkspacesFn && props.sessionId
+            ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
+            : [];
+          for (var wi = 0; wi < items2.length; wi++) {
+            var w = items2[wi];
+            if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
+              wsTitle = w.title || '';
+              if (!cwd) cwd = w.path || '';
+              break;
             }
           }
-        } catch (e) { cwd = ''; }
+        } catch (e) { cwd = ''; wsTitle = ''; }
         if (!cwd) return null;
         var hsh = zrProjectHash(cwd);
         var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
-        var mono = zrProjectInitials(cwd);
-        var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
-        // 只有文字 + 一圈色边框（照宿主 chip 的形态），不带图标。
+        var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+        if (!name) return null;
+        // 全名 + 一圈色边框（照宿主 chip 的形态），不带图标。
         return h('span', {
           className: 'zp-proj-badge',
           title: name,
           'aria-label': name,
           role: 'img',
           style: { '--zp-hue': hue },
-        }, h('span', { className: 'zp-proj-mono' }, mono));
+        }, h('span', { className: 'zp-proj-mono' }, name));
       }
 
       try {

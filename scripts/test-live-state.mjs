@@ -31,9 +31,9 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials') + '\n' + grab('zrProjectHueIndex');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials') + '\n' + grab('zrProjectHueIndex') + '\n' + grab('zrProjectLabel');
 const hues = (code.match(/var ZR_PROJ_HUES = \[[^\]]*\];/) || [''])[0];
-const factory = new Function('document', hues + '\n' + scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials, zrProjectHueIndex };');
+const factory = new Function('document', hues + '\n' + scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials, zrProjectHueIndex, zrProjectLabel };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -165,6 +165,10 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(zr.zrProjectInitials('E:/x/dsh-zhuoer-theme'), 'DZ', '多词取首字母');
   assert.equal(zr.zrProjectInitials('E:/x/tweakcn'), 'TW', '单词取前两位');
   const h = zr.zrProjectHash('E:/x/dsh-zhuoer-theme');
+  assert.equal(zr.zrProjectLabel('卓尔主题', 'E:/x/dsh-zhuoer-theme'), '卓尔主题', '标题优先');
+  assert.equal(zr.zrProjectLabel('', 'E:/x/dsh-zhuoer-theme/'), 'dsh-zhuoer-theme', '无标题退回目录名（去尾斜杠）');
+  assert.equal(zr.zrProjectLabel('  ', 'E:/x/a'), 'a', '空白标题视为没有');
+  assert.equal(zr.zrProjectLabel('', ''), '', '两者都空返回空串');
   const idx = zr.zrProjectHueIndex(h);
   assert.ok(idx >= 0 && idx <= 8, '色相槽 0..8');
   assert.equal(zr.zrProjectHueIndex(0), 0, '0 落在第一槽');
