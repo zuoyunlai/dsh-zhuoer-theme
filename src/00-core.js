@@ -28,18 +28,27 @@ window.__ModuleLoader__.load({
 
     // ---- 自检回传：把客户端执行情况 POST 给宿主端点（失败静默） ----
     const REPORT_URL = '/dsh-zhuoer-theme/api/report';
+    /** 诊断上报的唯一出口：补上时间戳、POST、任何失败都静默（report / 一次性快照 / 各探针共用）。 */
+    function zrPost(payload) {
+      try {
+        fetch(REPORT_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
+          body: JSON.stringify(Object.assign({ at: new Date().toISOString() }, payload)),
+        }).catch(function () {});
+      } catch (e) { /* ignore */ }
+    }
     function report(payload) {
       // 默认不落盘。探针在开发期有用，但在生产里是纯开销：每次 apply 数条 POST + 写盘，
       // 日志一天能涨到 MB 级（实测 297 次 apply 约 1,780 条记录）。
       // 需要复现时：localStorage['dsh-zhuoer-theme:debug'] = '1' 再刷新。
       if (typeof zrDebug === 'function' && !zrDebug()) return;
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString(), href: String(location && location.href || '').slice(0, 200) }, payload)),
-        }).catch(function () {});
-      } catch (e) { /* ignore */ }
+      zrPost(Object.assign({ href: String(location && location.href || '').slice(0, 200) }, payload));
+    }
+    /** `getComputedStyle().backgroundColor` 的 rgb()/rgba() 文本 → [r, g, b, a?]；不是这个形式返回 null。 */
+    function zrParseRgba(bg) {
+      const m = String(bg || '').match(/rgba?\(([^)]+)\)/);
+      return m ? m[1].split(',').map(function (x) { return parseFloat(x); }) : null;
     }
     // ---- 一次性 token 快照（排障用）----
     // 自定义主题生效时上报一次真实 token 表，每页只报一次。
@@ -60,8 +69,6 @@ window.__ModuleLoader__.load({
         '--dsw-alias-settings-card-fill', '--dsw-alias-card-fill', '--dsw-specific-bubble',
         '--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary',
       ];
-      const t = {};
-      keys.forEach(function (k) { t[k] = String(tokens[k] || ''); });
       const info = {
         phase: 'token-dump',
         scheme: scheme,
@@ -69,21 +76,18 @@ window.__ModuleLoader__.load({
         autoDark: !!c.autoDark,
         lightKeys: Object.keys(c.light || {}),
         darkKeys: Object.keys(c.dark || {}),
-        tokens: t,
+        tokens: Object.fromEntries(keys.map(function (k) { return [k, String(tokens[k] || '')]; })),
         // 一次把「所有自定义主题」的锚点也带回来：
         // 用户反馈「三套有问题、一套没问题」，只报当前生效那套看不出差别。
-        themes: (function () {
-          const list = (pref && pref.customThemes) || [];
-          return list.map(function (c) {
-            return {
-              id: c && c.id, label: c && c.label, base: c && c.base,
-              autoDark: !!(c && c.autoDark),
-              light: (c && c.light) || {}, dark: (c && c.dark) || {},
-              // 底纹是逐主题配置的：同样一套锚点，开不开底纹观感差很多。
-              bg: c && c.bg ? { source: c.bg.source, opacity: c.bg.opacity, style: c.bg.style, key: c.bg.key ? 1 : 0, keyLight: c.bg.keyLight ? 1 : 0 } : null,
-            };
-          });
-        })(),
+        themes: ((pref && pref.customThemes) || []).map(function (c) {
+          return {
+            id: c && c.id, label: c && c.label, base: c && c.base,
+            autoDark: !!(c && c.autoDark),
+            light: (c && c.light) || {}, dark: (c && c.dark) || {},
+            // 底纹是逐主题配置的：同样一套锚点，开不开底纹观感差很多。
+            bg: c && c.bg ? { source: c.bg.source, opacity: c.bg.opacity, style: c.bg.style, key: c.bg.key ? 1 : 0, keyLight: c.bg.keyLight ? 1 : 0 } : null,
+          };
+        }),
         // 半透明面的取样：用户反馈「透明底卡片文字发虚、不透明卡片正常」。
         // 光有 token 值判断不了，必须知道那些元素到底用了什么类名与 alpha。
         semi: (function () {
@@ -92,14 +96,13 @@ window.__ModuleLoader__.load({
             const root = document.querySelector('[class*="_centerCol"]') || document.body;
             if (!root) return out;
             const els = root.querySelectorAll('div,section,article,li');
-            for (let i = 0; i < els.length && out.length < 12; i++) {
-              const el = els[i];
+            for (const el of els) {
+              if (out.length >= 12) break;
               let cs = null;
               try { cs = getComputedStyle(el); } catch (e) { continue; }
               const bg = String(cs.backgroundColor || '');
-              const m = bg.match(/rgba?\(([^)]+)\)/);
-              if (!m) continue;
-              const parts = m[1].split(',').map(function (x) { return parseFloat(x); });
+              const parts = zrParseRgba(bg);
+              if (!parts) continue;
               const a = parts.length > 3 ? parts[3] : 1;
               if (!(a > 0.02 && a < 0.98)) continue;
               const r = el.getBoundingClientRect();
@@ -116,13 +119,7 @@ window.__ModuleLoader__.load({
         })(),
       };
       // 不走 report()：那条通道默认被 zrDebug() 关掉，而这次就是要它在常态下报一次。
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString() }, info)),
-        }).catch(function () {});
-      } catch (e) { /* ignore */ }
+      zrPost(info);
     }
 
     // ---- 半透明面取样（排障用）----
@@ -134,19 +131,15 @@ window.__ModuleLoader__.load({
         const root = document.querySelector('[class*="_centerCol"]');
         if (!root) return out;
         const els = root.querySelectorAll('div,section,article,li,main');
-        for (let i = 0; i < els.length && out.length < 15; i++) {
-          const el = els[i];
+        for (const el of els) {
+          if (out.length >= 15) break;
           let cs = null;
           try { cs = getComputedStyle(el); } catch (e) { continue; }
           const r = el.getBoundingClientRect();
           if (r.width < 120 || r.height < 30) continue;
           const bg = String(cs.backgroundColor || '');
-          const m = bg.match(/rgba?\(([^)]+)\)/);
-          let a = 1;
-          if (m) {
-            const p = m[1].split(',').map(function (x) { return parseFloat(x); });
-            a = p.length > 3 ? p[3] : 1;
-          }
+          const parts = zrParseRgba(bg);
+          const a = parts ? (parts.length > 3 ? parts[3] : 1) : 1;
           const img = String(cs.backgroundImage || 'none');
           const bd = String(cs.backdropFilter || 'none');
           const op = parseFloat(cs.opacity || '1');
@@ -173,13 +166,7 @@ window.__ModuleLoader__.load({
     // 记录：主题 bg 原始字段、内存缓存是否命中、解析出的 URL、以及伪元素的实际计算样式。
     function zrBgProbe(payload) {
       if (!zrDebug()) return;
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString(), phase: 'bg-probe' }, payload)),
-        }).catch(function () {});
-      } catch (e) { /* ignore */ }
+      zrPost(Object.assign({ phase: 'bg-probe' }, payload));
     }
 
     // A2：探针的一次性守卫改模块作用域。挂 window 的两个问题：同页其它脚本可读可改；
@@ -205,13 +192,13 @@ window.__ModuleLoader__.load({
       const kind = event && event.kind;
       if (kind === 'success' || kind === 'reset') return { fails: 0, offline: false, tries: 0 };
       if (kind === 'fatal') return { fails: ZR_ISOLATION_LIMIT, offline: true, tries: 0 };
-      // 参数错误不算故障：传错了是我们自己的 bug，不该因此把主题关掉。
-      if (kind === 'argError') return { fails: s.fails, offline: s.offline, tries: s.tries };
       if (kind === 'transient') {
         const fails = s.fails + 1;
-        return { fails: fails, offline: fails >= ZR_ISOLATION_LIMIT, tries: s.tries };
+        return { fails, offline: fails >= ZR_ISOLATION_LIMIT, tries: s.tries };
       }
-      if (kind === 'tick') return { fails: s.fails, offline: s.offline, tries: s.tries + 1 };
+      if (kind === 'tick') return { ...s, tries: s.tries + 1 };
+      // argError 与未知事件：参数错误不算故障（传错了是我们自己的 bug，不该因此把主题关掉），
+      // 原样返回归一过的副本 s。
       return s;
     }
 
@@ -225,13 +212,7 @@ window.__ModuleLoader__.load({
       const h = have | 0;
       if (!t) return { have: h, total: t, ratio: 0, mode: 'unknown', pct: 0 };
       const ratio = h / t;
-      return {
-        have: h,
-        total: t,
-        ratio: ratio,
-        mode: ratio >= ZR_TEXT_COVER_MIN ? 'cssom' : 'table-fallback',
-        pct: Math.round(ratio * 100),
-      };
+      return { have: h, total: t, ratio, mode: ratio >= ZR_TEXT_COVER_MIN ? 'cssom' : 'table-fallback', pct: Math.round(ratio * 100) };
     }
 
     // ---- C1：编辑器抽屉宽度 ----
@@ -291,11 +272,12 @@ window.__ModuleLoader__.load({
     // 换成对全文做 hash：键唯一、无碰撞，也不再要求把整串 URL 拉进内存比较。
     function zrHashKey(s) {
       // FNV-1a 32 位：够快、够散；只用于缓存键，不做安全用途。
+      // 16777619 是 FNV 质数；Math.imul 按 int32 乘法回绕，再 >>> 0 取无符号值（与逐位移相加等价）。
       let h = 0x811c9dc5;
       const str = String(s == null ? '' : s);
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
-        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+        h = Math.imul(h, 16777619) >>> 0;
       }
       return h.toString(16);
     }
@@ -366,7 +348,7 @@ window.__ModuleLoader__.load({
       try {
         if (typeof ctx.get === 'function') {
           const v = ctx.get(name);
-          if (v !== undefined && v !== null) return v;
+          if (v != null) return v;
         }
       } catch (e) {
         /* fallthrough */
@@ -420,26 +402,22 @@ window.__ModuleLoader__.load({
       zrIconProbed = true;
       try {
         let sent = 0;
-        const seen = {};
+        const seen = new Set();
         const fire = function () {
           if (sent >= 6) return;
           const list = [];
-          for (const el of Array.from(document.querySelectorAll('[data-step-process-icon]'))) {
+          for (const el of document.querySelectorAll('[data-step-process-icon]')) {
             const btn = el.closest('[data-process-activity]');
             const act = btn ? btn.getAttribute('data-process-activity') : '?';
             const cs = getComputedStyle(el);
             const key = act + '=' + cs.color;
-            if (seen[key]) continue;
-            seen[key] = 1;
+            if (seen.has(key)) continue;
+            seen.add(key);
             list.push({ activity: act, color: cs.color, text: btn ? String(btn.innerText || '').slice(0, 16) : '' });
           }
           if (!list.length) return;
           sent++;
-          fetch(REPORT_URL, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-            body: JSON.stringify({ at: new Date().toISOString(), phase: 'icon-probe', n: sent, icons: list }),
-          }).catch(function () {});
+          zrPost({ phase: 'icon-probe', n: sent, icons: list });
         };
         zrProbeTimer(fire, 900);
         const root = document.body;
@@ -465,13 +443,7 @@ window.__ModuleLoader__.load({
           if (sent >= 6) return;
           sent++;
           const semi = zrSemiProbe();
-          try {
-            fetch(REPORT_URL, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-              body: JSON.stringify({ at: new Date().toISOString(), phase: 'semi-probe', scheme: scheme, n: sent, semi: semi }),
-            }).catch(function () {});
-          } catch (e) { /* ignore */ }
+          zrPost({ phase: 'semi-probe', scheme: scheme, n: sent, semi: semi });
         };
         const root = document.querySelector('[class*="_centerCol"]');
         if (root && typeof MutationObserver === 'function') {

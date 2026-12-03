@@ -31,10 +31,9 @@
     function zrMixHex(a, b, w) {
       const ca = parseHexColor(a);
       const cb = parseHexColor(b);
-      if (!cb) return b;
-      if (!ca) return b;
+      if (!ca || !cb) return b;
       const t = Math.max(0, Math.min(1, Number(w) || 0));
-      return toHexColor([0, 1, 2].map(function (i) { return ca[i] * t + cb[i] * (1 - t); }));
+      return toHexColor(ca.map(function (c, i) { return c * t + cb[i] * (1 - t); }));
     }
 
     /**
@@ -54,18 +53,19 @@
       if (!t || typeof t !== 'object') return t;
       const bg = t['--dsw-alias-bg-base'];
       if (!bg) return t;
-      ['error', 'success', 'warn', 'idle', 'done', 'business'].forEach(function (fam) {
-        const p = t['--dsw-alias-state-' + fam + '-primary'];
-        if (!p) return;
+      for (const fam of ['error', 'success', 'warn', 'idle', 'done', 'business']) {
+        const stem = '--dsw-alias-state-' + fam + '-';
+        const p = t[stem + 'primary'];
+        if (!p) continue;
         // tertiary 一律按淡底重建：它是宿主拿来当底的那一级，塌了就是「底和字同色」。
-        t['--dsw-alias-state-' + fam + '-tertiary'] = zrMixHex(p, bg, 0.12);
+        t[stem + 'tertiary'] = zrMixHex(p, bg, 0.12);
         // secondary **只在它塌成与 primary 同值时**才重建 —— 有些主题本来就写了一张合格的
         // 中间调（如 error 的 #f1d9d4），那些不该被我顺手改掉。
-        const sec = t['--dsw-alias-state-' + fam + '-secondary'];
+        const sec = t[stem + 'secondary'];
         if (sec && sec.toLowerCase() === p.toLowerCase()) {
-          t['--dsw-alias-state-' + fam + '-secondary'] = zrMixHex(p, bg, 0.45);
+          t[stem + 'secondary'] = zrMixHex(p, bg, 0.45);
         }
-      });
+      }
       // warn-label 是「压在 warn 淡底上的字」，用 primary 原色即可；
       // 但底已经是 12% 淡色，所以这里必须显式写回，别让它继续指向 tertiary。
       const warnP = t['--dsw-alias-state-warn-primary'];
@@ -79,7 +79,8 @@
     /** hex → WCAG 相对亮度；认不出返回 null。 */
     function zrHexLum(hex) {
       const c = parseHexColor(hex);
-      return c ? 0.2126 * zrLin(c[0]) + 0.7152 * zrLin(c[1]) + 0.0722 * zrLin(c[2]) : null;
+      if (!c) return null;
+      return 0.2126 * zrLin(c[0]) + 0.7152 * zrLin(c[1]) + 0.0722 * zrLin(c[2]);
     }
 
     /** 两个亮度 → WCAG 对比度比值。 */
@@ -116,26 +117,25 @@
       if (!tk || typeof tk !== 'object') return '';
       const hsl = hexHsl(String(tk['--dsw-alias-brand-primary'] || ''));
       if (!hsl) return '';
-      const h = hsl[0], s = hsl[1];
+      const [h, s] = hsl;
       if (s < 0.12) return 'neutral';
-      if (h < 90 || h >= 300) return 'warm';
-      return 'cool';
+      return h < 90 || h >= 300 ? 'warm' : 'cool';
     }
 
     /** hex → [h, s, l]；认不出返回 null。 */
     function hexHsl(hex) {
       const m = String(hex || '').match(/^#([0-9a-fA-F]{6})$/);
       if (!m) return null;
-      const v = [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16) / 255; });
-      const mx = Math.max(v[0], v[1], v[2]), mn = Math.min(v[0], v[1], v[2]);
+      const [r, g, b] = [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16) / 255; });
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       const l = (mx + mn) / 2;
       if (mx === mn) return [0, 0, l];
       const d = mx - mn;
       const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
       let h;
-      if (mx === v[0]) h = (v[1] - v[2]) / d + (v[1] < v[2] ? 6 : 0);
-      else if (mx === v[1]) h = (v[2] - v[0]) / d + 2;
-      else h = (v[0] - v[1]) / d + 4;
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
       return [(h * 60) % 360, s, l];
     }
 

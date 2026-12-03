@@ -104,45 +104,47 @@
           .trim();
       };
       const given = strip(label);
-      if (given) return Array.from(given).slice(0, 12).join('');
-      const fromPrompt = strip(prompt);
-      return fromPrompt ? Array.from(fromPrompt).slice(0, 12).join('') : '';
+      const from = given || strip(prompt);
+      return from ? Array.from(from).slice(0, 12).join('') : '';
     }
 
     function extractAiTheme(raw) {
       if (!raw || typeof raw !== 'string') return null;
-      let s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      const s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
       const start = s.indexOf('{');
       const end = s.lastIndexOf('}');
       if (start < 0 || end <= start) return null;
       let obj = null;
       try { obj = JSON.parse(s.slice(start, end + 1)); } catch (e) { return null; }
       if (!obj || typeof obj !== 'object') return null;
-      const allowed = {};
-      ANCHOR_GROUPS.forEach(function (g) { allowed[g.anchor] = true; });
+      const allowed = new Set(ANCHOR_GROUPS.map(function (g) { return g.anchor; }));
       // 少量覆盖：锚点之外的 alias/specific 键（与宿主侧的 parseThemeSpec 同口径，最多 4 个）。
       const EXTRA_RE = /^--dsw-(alias|specific)-[a-z0-9-]+$/;
       const MAX_EXTRA = 4;
+      // 只收 6 位 hex 色值，统一小写；认不出返回空串。
+      const hex6 = function (v) {
+        return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim()) ? v.trim().toLowerCase() : '';
+      };
       const pick = function (srcLike) {
         const out = {};
         const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
-        Object.keys(src).forEach(function (k) {
-          if (!allowed[k]) return;
-          const v = src[k];
-          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        for (const k of Object.keys(src)) {
+          if (!allowed.has(k)) continue;
+          const v = hex6(src[k]);
+          if (v) out[k] = v;
+        }
         return out;
       };
       const pickExtras = function (srcLike, anchors) {
         const out = {};
         const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
-        Object.keys(src).forEach(function (k) {
-          if (Object.keys(out).length >= MAX_EXTRA) return;
-          if (allowed[k] || anchors[k]) return;
-          if (!EXTRA_RE.test(k)) return;
-          const v = src[k];
-          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        for (const k of Object.keys(src)) {
+          if (Object.keys(out).length >= MAX_EXTRA) break;
+          if (allowed.has(k) || anchors[k]) continue;
+          if (!EXTRA_RE.test(k)) continue;
+          const v = hex6(src[k]);
+          if (v) out[k] = v;
+        }
         return out;
       };
       const light = pick(obj.light);
@@ -491,7 +493,7 @@
       const spread = isBg ? ((opts && opts.spread) || 1) : 1;
       const veilK = isBg ? ((opts && opts.veil) || 1) : 1;
       if (sameAnchor && spread === 1 && veilK === 1) return;
-      g.members.forEach(function (pair) {
+      g.members.forEach((pair) => {
         const key = pair[0];
         const cur = out[key];
         if (!cur) return;
@@ -506,6 +508,25 @@
         if (pair[1] === 'veil') { out[key] = veilMember(cur, oldHex, nwHex, veilK); return; }
         out[key] = shiftMember(cur, oldHex, nwHex, spread);
       });
+    }
+
+    /**
+     * 派生收尾：派生 → 深度 → 覆盖 → 地板。
+     * 深浅两条分支共用这一段，只是「原始底色」与「用户覆盖表」不同。
+     * 地板必须最后跑，才看得见覆盖后的面。
+     */
+    function zrFinishTokens(out, orig, overrides, opts, scheme) {
+      const touchBg = String(out['--dsw-alias-bg-base']).toLowerCase() !== String(orig['--dsw-alias-bg-base']).toLowerCase();
+      // 只调档位时底色一个字都没写：applyGroup 会整组跳过，这里补一遍。
+      if (!touchBg) applyKnobPass(out, opts);
+      const touchText = String(out['--dsw-alias-label-primary']).toLowerCase() !== String(orig['--dsw-alias-label-primary']).toLowerCase();
+      const withDepth = enforceDepth(ensureReadableOn(out), scheme, touchBg || opts.spread !== 1, opts.spread);
+      const withOverrides = applyOverrides(withDepth, overrides);
+      // 跳过集合只收「真正写入生效」的覆盖键：被 B 档回退掉的键不算用户意图，
+      // 必须交回地板管——否则会留下一个 2.7:1 的次级文字（第一次就踩了）。
+      const skip = {};
+      zrOverrideReport.applied.forEach((k) => { skip[k] = true; });
+      return enforceTextFloor(withOverrides, touchText, skip);
     }
 
     // 反 L：保持色相与饱和度，把明度取反（浅底→深底、深字→浅字）。
@@ -544,13 +565,13 @@
     function ensureReadableOn(out) {
       const fill = out['--dsw-alias-button-primary-fill'] || out['--dsw-alias-brand-primary'];
       if (!fill) return out;
-      ['--dsw-alias-label-primary-foreground', '--dsw-alias-label-on-color'].forEach(function (k) {
+      for (const k of ['--dsw-alias-label-primary-foreground', '--dsw-alias-label-on-color']) {
         const cur = out[k];
         // 对比度认不出时（颜色非法）不当作 0 也不当作达标：统一走 null 判据。
         const ratio = zrContrast(fill, cur);
-        if (cur && ratio !== null && ratio >= 4.5) return;
+        if (cur && ratio !== null && ratio >= 4.5) continue;
         out[k] = pickOnColor(fill);
-      });
+      }
       return out;
     }
 
@@ -576,13 +597,13 @@
       // 阶梯跟着分离度一起缩放：否则用户把分离度调平、地板又把它抬回去，
       // 旋钮就成了摆设（这正是「能调但看不出变化」最让人困惑的形态）。
       const k = (typeof spread === 'number' && spread > 0) ? spread : 1;
-      DEPTH_LADDER.forEach(function (pair) {
-        const cur = hexHsl(out[pair[0]]);
-        if (!cur) return;
-        const target = Math.min(0.62, bg[2] + pair[1] * k);
-        if (cur[2] >= target) return;
-        out[pair[0]] = hslHex(cur[0], cur[1], target);
-      });
+      for (const [key, step] of DEPTH_LADDER) {
+        const cur = hexHsl(out[key]);
+        if (!cur) continue;
+        const target = Math.min(0.62, bg[2] + step * k);
+        if (cur[2] >= target) continue;
+        out[key] = hslHex(cur[0], cur[1], target);
+      }
       return out;
     }
 
@@ -688,22 +709,26 @@
     // 跨明暗组合混进来破坏单调性），目标是**所有候选面**都达标；求解用二分（18 次）找最小 ΔL。
     function floorSurfaces(out, bgH) {
       const list = [out['--dsw-alias-bg-base']];
-      ['--dsw-alias-bg-layer-2', '--dsw-alias-hovercard-bg', '--dsw-alias-card-fill'].forEach(function (k) {
+      for (const k of ['--dsw-alias-bg-layer-2', '--dsw-alias-hovercard-bg', '--dsw-alias-card-fill']) {
         const h = hexHsl(out[k]);
-        if (!h) return;
+        if (!h) continue;
         if (Math.abs(h[2] - bgH[2]) <= 0.15) list.push(out[k]);
-      });
+      }
       return list;
+    }
+    /** 一个颜色在所有候选面上的**最差**对比度（地板与求解共用同一判据）。 */
+    function worstContrast(hex, surfaces) {
+      let w = Infinity;
+      for (const s of surfaces) {
+        const c = contrastOn(hex, s);
+        if (c < w) w = c;
+      }
+      return w;
     }
     function solveFloor(cur, surfaces, target, darkBg) {
       const hsl = hexHsl(cur);
       if (!hsl) return '';
-      const worst = function (hex) {
-        let w = Infinity;
-        surfaces.forEach(function (s) { const c = contrastOn(hex, s); if (c < w) w = c; });
-        return w;
-      };
-      if (worst(cur) >= target) return cur;
+      if (worstContrast(cur, surfaces) >= target) return cur;
       // 单调性：往远离底色的方向走，对比度只增不减
       const limit = darkBg ? 1 : 0;
       let lo = 0;
@@ -711,11 +736,11 @@
       for (let i = 0; i < 18; i++) {
         const mid = (lo + hi) / 2;
         const l = darkBg ? Math.min(1, hsl[2] + mid) : Math.max(0, hsl[2] - mid);
-        if (worst(hslHex(hsl[0], hsl[1], l)) >= target) hi = mid; else lo = mid;
+        if (worstContrast(hslHex(hsl[0], hsl[1], l), surfaces) >= target) hi = mid; else lo = mid;
       }
       const lHit = darkBg ? Math.min(1, hsl[2] + hi) : Math.max(0, hsl[2] - hi);
       const hit = hslHex(hsl[0], hsl[1], lHit);
-      return worst(hit) >= target ? hit : hslHex(hsl[0], hsl[1], limit);
+      return worstContrast(hit, surfaces) >= target ? hit : hslHex(hsl[0], hsl[1], limit);
     }
     function enforceTextFloor(out, on, skip) {
       if (!on) return out;
@@ -724,16 +749,14 @@
       if (!bg || !bgH) return out;
       const darkBg = bgH[2] < 0.5;
       const surfaces = floorSurfaces(out, bgH);
-      TEXT_FLOOR.forEach(function (pair) {
-        if (skip && skip[pair[0]]) return;   // 用户显式覆盖过的文字键不再被地板改
-        const cur = out[pair[0]];
-        if (!cur) return;
-        let w = Infinity;
-        surfaces.forEach(function (s) { const c = contrastOn(cur, s); if (c < w) w = c; });
-        if (w >= pair[1]) return;
-        const solved = solveFloor(cur, surfaces, pair[1], darkBg);
-        if (solved) out[pair[0]] = solved;
-      });
+      for (const [key, min] of TEXT_FLOOR) {
+        if (skip && skip[key]) continue;   // 用户显式覆盖过的文字键不再被地板改
+        const cur = out[key];
+        if (!cur) continue;
+        if (worstContrast(cur, surfaces) >= min) continue;
+        const solved = solveFloor(cur, surfaces, min, darkBg);
+        if (solved) out[key] = solved;
+      }
       return out;
     }
 
@@ -745,15 +768,10 @@
     function overrideReport() { return zrOverrideReport; }
     // 前景文字 token 集合：只有它们受「覆盖值对比度」约束。
     // 底色/卡片面/遮罩/代码块底本来就是低对比的背景层，一并约束会被误判回退。
-    const TEXT_TOKEN_SET = (function () {
-      const set = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        if (g.key !== 'text') return;
-        set[g.anchor] = true;
-        (g.members || []).forEach(function (m) { set[m[0]] = true; });
-      });
-      return set;
-    })();
+    const TEXT_TOKEN_SET = new Set(
+      ANCHOR_GROUPS.filter(function (g) { return g.key === 'text'; })
+        .flatMap(function (g) { return [g.anchor].concat(g.members || []).map(function (m) { return m[0]; }); })
+    );
 
     // 少量覆盖：允许直接指定**非锚点** alias token（侧栏、卡片面、代码块底等），
     // 在派生与地板之后写入 —— 显式指定优先于派生。锚点本身不走这里（它们走 applyGroup），
@@ -764,15 +782,14 @@
     function applyOverrides(out, table) {
       zrOverrideReport = { applied: [], softened: [], weak: [] };
       if (!table || typeof table !== 'object') return out;
-      const anchorSet = {};
-      ANCHOR_GROUPS.forEach(function (g) { anchorSet[g.anchor] = true; });
+      const anchorSet = new Set(ANCHOR_GROUPS.map(function (g) { return g.anchor; }));
       const refBg = out['--dsw-alias-bg-base'];
-      Object.keys(table).forEach(function (k) {
-        if (anchorSet[k]) return;
+      Object.keys(table).forEach((k) => {
+        if (anchorSet.has(k)) return;
         if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) return;
         if (!/^#[0-9a-fA-F]{6}$/.test(String(table[k]))) return;
         const next = String(table[k]);
-        if (TEXT_TOKEN_SET[k]) {
+        if (TEXT_TOKEN_SET.has(k)) {
           const r = contrastOn(next, refBg);
           if (r !== null && r < 3.0) {
             zrOverrideReport.softened.push({ token: k, tried: next, kept: out[k], ratio: Math.round(r * 100) / 100 });
@@ -808,7 +825,7 @@
         const out = Object.assign({}, origDark);
         const light = buildCustomTokens(Object.assign({}, spec, { autoDark: false }), 'light');
         // 只把「用户在浅色里实际调出来的锚点」反推成深色锚点，再按 base dark 的组内关系平移。
-        ANCHOR_GROUPS.forEach(function (g) {
+        ANCHOR_GROUPS.forEach((g) => {
           const lightVal = light[g.anchor];
           if (!lightVal) return;
           // 底色用压缩反推（不贴纯黑），其余组用标准 1-L（文字要真的翻到对面）
@@ -822,48 +839,30 @@
         // 反推之后，用户在深色里手调过的锚点优先（只覆盖那一组，其余继续反推）。
         // 这样面板显示的就是「反推值」，改了就变成「你的值」，撤销又回到反推。
         const darkOver = (spec && spec.dark) || {};
-        ANCHOR_GROUPS.forEach(function (g) {
+        ANCHOR_GROUPS.forEach((g) => {
           const nwHex = darkOver[g.anchor];
           if (!nwHex) return;
           const nw = parseHexColor(nwHex);
           if (!nw) return;
-          const oldHex2 = out[g.anchor];
-          applyGroup(out, g, oldHex2, nwHex, opts);
+          applyGroup(out, g, out[g.anchor], nwHex, opts);
         });
         // 与浅色分支同样：只在底色/文字锚点被动过时才铺地板，避免改掉没调锚点的主题。
-        const touchBg = String(out['--dsw-alias-bg-base']).toLowerCase() !== String(origDark['--dsw-alias-bg-base']).toLowerCase();
-        if (!touchBg) applyKnobPass(out, opts);
-        const touchText = String(out['--dsw-alias-label-primary']).toLowerCase() !== String(origDark['--dsw-alias-label-primary']).toLowerCase();
-        // 顺序：派生 → 深度 → 覆盖 → 地板。地板最后跑，才看得见覆盖后的面。
-        // 跳过集合只收「真正写入生效」的覆盖键：被 B 档回退掉的键不算用户意图，
-        // 必须交回地板管——否则会留下一个 2.7:1 的次级文字（第一次就踩了）。
         // 只调层次分离（没动底色）时也要重铺阶梯：目标值随倍率缩放，而地板是「最少差多少」。
-        const darkOut = applyOverrides(enforceDepth(ensureReadableOn(out), 'dark', touchBg || opts.spread !== 1, opts.spread), darkOver);
-        const darkSkip = {};
-        zrOverrideReport.applied.forEach(function (k) { darkSkip[k] = true; });
-        return enforceTextFloor(darkOut, touchText, darkSkip);
+        return zrFinishTokens(out, origDark, darkOver, opts, 'dark');
       }
       // 先留一份 base 原值：地板要不要跑，取决于锚点**值**是否真的变了，
       // 而不是「锚点键存在」。否则把原值写回去时地板仍会动手，等于悄悄改主题。
       const orig = tokensFor(spec.base, scheme);
       const base = Object.assign({}, orig);
       const anchors = (spec && spec[scheme]) || {};
-      ANCHOR_GROUPS.forEach(function (g) {
+      ANCHOR_GROUPS.forEach((g) => {
         const nwHex = anchors[g.anchor];
         if (!nwHex) return;
         const nw = parseHexColor(nwHex);
         if (!nw) return;
-        const oldHex3 = base[g.anchor];
-        applyGroup(base, g, oldHex3, nwHex, opts);
+        applyGroup(base, g, base[g.anchor], nwHex, opts);
       });
-      const touchBg2 = String(base['--dsw-alias-bg-base']).toLowerCase() !== String(orig['--dsw-alias-bg-base']).toLowerCase();
-      // 只调档位时底色一个字都没写：那条 forEach 会整组跳过，这里补一遍。
-      if (!touchBg2) applyKnobPass(base, opts);
-      const touchText2 = String(base['--dsw-alias-label-primary']).toLowerCase() !== String(orig['--dsw-alias-label-primary']).toLowerCase();
-      const lightOut = applyOverrides(enforceDepth(ensureReadableOn(base), scheme, touchBg2 || opts.spread !== 1, opts.spread), anchors);
-      const lightSkip = {};
-      zrOverrideReport.applied.forEach(function (k) { lightSkip[k] = true; });
-      return enforceTextFloor(lightOut, touchText2, lightSkip);
+      return zrFinishTokens(base, orig, anchors, opts, scheme);
     }
 
     // #endregion derive
@@ -875,7 +874,7 @@
       const pick = function (o) {
         const out = {};
         if (o && typeof o === 'object') {
-          Object.keys(o).forEach(function (k) {
+          Object.keys(o).forEach((k) => {
             // 允许 alias 与 specific 两类：少量覆盖要靠 --dsw-specific-*（气泡/输入框/侧栏）
             // 才能真正改到「面」，只认 alias 时这些键会被静默丢弃。
             if (/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(String(o[k]))) out[k] = String(o[k]);

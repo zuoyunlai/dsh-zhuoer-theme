@@ -50,7 +50,10 @@ const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'cl
     .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
     .join('\n')
   ok('代码里不存在 bgFixed 开关', !/bgFixed/.test(code))
-  ok('attach 写死为 fixed', /var attach = 'fixed'/.test(code))
+  // 只判「attach 的值写死为 fixed」，不判声明关键字（var/const/let 都行）：
+  // 这条门要守的是「没有可切换的分支」，不是「用哪个关键字声明」——
+  // 关键字一变就红，等于把门禁绑死在实现细节上。判据与下面那条保持同一种写法。
+  ok('attach 写死为 fixed', /\battach\s*=\s*'fixed'/.test(code))
   ok('没有 attachment:scroll 分支', !/attach\s*[:=]\s*'scroll'/.test(code))
   // 「决定理由写在代码注释里」这条断言查的是**决策记录**，那属于源码资产，不属于出货产物。
   // 2026-12-02 起 client.js 的产物是剥过注释的（build.mjs 默认剥，见评审 D2），

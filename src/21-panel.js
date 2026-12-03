@@ -316,36 +316,44 @@
       '.zp-ths{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));}}',
     ].join('');
 
+    // 置灰容器：off 时给基础类名追加 '-off' 后缀（Row / PrefGroup 共用同一套写法）。
+    function zrOffClass(base, off) {
+      return off ? base + ' ' + base + '-off' : base;
+    }
+
     // 分组容器：统一「标题 + 说明 + 内容」的节奏，间距不再靠逐项手调。
     function Section(props) {
-      return h('section', { className: 'zp-sec', 'aria-label': props.title },
+      const { title, note, children } = props;
+      return h('section', { className: 'zp-sec', 'aria-label': title },
         h('div', { className: 'zp-sec-hd' },
-          h('h3', { className: 'zp-sec-t' }, props.title),
-          props.note ? h('div', { className: 'zp-sec-n' }, props.note) : null
+          h('h3', { className: 'zp-sec-t' }, title),
+          note ? h('div', { className: 'zp-sec-n' }, note) : null
         ),
-        props.children
+        children
       );
     }
 
     // 一行「标签 + 控件」：标签定宽、控件可换行，窄容器里不会横向溢出。
     // `off` = 当前设置被别的模式接管了（如纯配色关掉了底图/品牌位）：置灰且不可点，避免「点了没反应」。
     function Row(props) {
-      return h('div', { className: 'zp-row' + (props.off ? ' zp-row-off' : '') },
-        h('div', { className: 'zp-lbl' }, props.label),
-        h('div', { className: 'zp-body' }, props.children)
+      const { label, off, children } = props;
+      return h('div', { className: zrOffClass('zp-row', off) },
+        h('div', { className: 'zp-lbl' }, label),
+        h('div', { className: 'zp-body' }, children)
       );
     }
 
     // 全局偏好内部的安静分组：12px 标题 + 细线，不再让每一块都长得像顶层 Section。
     // `off` 同上：整组置灰 + 追加一行说明「为什么点了没反应」。
     function PrefGroup(props) {
-      return h('div', { className: 'zp-grp' + (props.off ? ' zp-grp-off' : '') },
+      const { title, note, off, offNote, children } = props;
+      return h('div', { className: zrOffClass('zp-grp', off) },
         h('div', { className: 'zp-grp-hd' },
-          h('div', { className: 'zp-grp-t' }, props.title),
-          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null,
-          props.off && props.offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, props.offNote) : null
+          h('div', { className: 'zp-grp-t' }, title),
+          note ? h('div', { className: 'zp-grp-n' }, note) : null,
+          off && offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, offNote) : null
         ),
-        h('div', { className: 'zp-grp-b' }, props.children)
+        h('div', { className: 'zp-grp-b' }, children)
       );
     }
 
@@ -354,34 +362,34 @@
     // 语义用 radiogroup + aria-checked：屏读会播报「X，单选，已选中 2/5」。
     // 仍然是 <button>（不是真 radio），这样 Tab 能逐项落下、不需要实现方向键导航。
     function Pills(props) {
-      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': props.label },
-        props.opts.map(function (o) {
-          const on = props.value === o[0];
+      const { label, opts, value, onChange } = props;
+      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': label },
+        opts.map(([optValue, optText]) => {
+          const on = value === optValue;
           return h('button', {
-            key: String(o[0]), type: 'button', className: 'zp-pill', role: 'radio',
+            key: String(optValue), type: 'button', className: 'zp-pill', role: 'radio',
             'data-on': on ? '1' : '0', 'aria-checked': on,
-            onClick: function () { props.onChange(o[0]); },
-          }, o[1]);
+            onClick: () => onChange(optValue),
+          }, optText);
         })
       );
     }
 
     // 下拉选择：比自由输入稳，选项外的历史值单独保留一项，不让用户丢配置
     function Select(props) {
-      const opts = props.options || [];
-      const cur = props.value || '';
-      const known = opts.some(function (o) { return o[0] === cur; });
+      const { label, options, value, noEmpty, emptyLabel, onChange } = props;
+      const opts = options || [];
+      const cur = value || '';
+      const known = opts.map(([optValue]) => optValue).includes(cur);
       return h('div', { className: 'zp-sel-wrap' },
         h('select', {
           className: 'zp-txt zp-sel',
-          'aria-label': props.label,
+          'aria-label': label,
           value: cur,
-          onChange: function (ev) { props.onChange(ev.target.value); },
+          onChange: (ev) => onChange(ev.target.value),
         },
-          props.noEmpty ? null : h('option', { value: '__empty__' }, props.emptyLabel || t('panel.sel.follow')),
-          opts.map(function (o) {
-            return h('option', { key: o[0], value: o[0] }, o[1]);
-          }),
+          noEmpty ? null : h('option', { value: '__empty__' }, emptyLabel || t('panel.sel.follow')),
+          opts.map(([optValue, optText]) => h('option', { key: optValue, value: optValue }, optText)),
           cur && !known ? h('option', { key: '__cur__', value: cur }, t('panel.sel.current', { value: cur })) : null
         )
       );
@@ -408,29 +416,27 @@
       ];
       const out = [];
       const picked = [];
-      const push = function (v) {
+      const push = (v) => {
         const s = String(v || '');
         // 有的主题这几个槽给的是 rgba()，色板收不了，直接跳过
         if (!/^#[0-9a-fA-F]{6}$/.test(s)) return;
         const hsl = hexHsl(s);
         if (!hsl) return;
-        for (let i = 0; i < picked.length; i++) {
-          // 同色相 + 近明度视为重复：三个红点摆一排等于没有选择
-          if (hueGap(picked[i][0], hsl[0]) < 16 && Math.abs(picked[i][2] - hsl[2]) < 0.1) return;
-        }
+        // 同色相 + 近明度视为重复：三个红点摆一排等于没有选择
+        if (picked.some((p) => hueGap(p[0], hsl[0]) < 16 && Math.abs(p[2] - hsl[2]) < 0.1)) return;
         picked.push(hsl);
         out.push(s);
       };
       if (current) push(current);
-      keys.forEach(function (k) { push(tk[k]); });
+      for (const k of keys) push(tk[k]);
       const brand = hexHsl(tk['--dsw-alias-brand-primary']);
       if (brand) {
         // 单色主题品牌色饱和度≈0，纯旋转会得到一排灰点；明度也压在可视区间内
         const s = brand[1] < 0.12 ? 0.55 : brand[1];
         const l = Math.min(0.62, Math.max(0.38, brand[2]));
         const offsets = [45, 90, 135, 180, 225, 270, 315];
-        for (let i = 0; i < offsets.length && out.length < 8; i++) {
-          push(hslHex((brand[0] + offsets[i]) % 360, s, l));
+        for (const offset of offsets) {
+          if (out.length < 8) push(hslHex((brand[0] + offset) % 360, s, l));
         }
       }
       return out.slice(0, 8);
@@ -441,33 +447,40 @@
     // schema 由调用方传入当前实际明暗，避免把 dark 值画到浅色模式上。
     // Built-in theme names live in the dictionary: THEMES stores '@theme.<key>' and renders via t().
     function themeLabelOf(raw) {
-      return raw && raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
+      return raw && raw.charAt(0) === '@' ? t(`theme.${raw.slice(7)}`) : raw;
     }
 
     // 界面试样：把一套主题的底 / 表面 / 字 / 品牌 / 语义色搭成一个微型界面。
     // 这是面板里唯一引用非当前 token 的地方 —— 12 张卡不这样会长得一模一样，
     // 用户也没有选择依据。颜色一律经内联 --zp-spec-* 变量交给 CSS，PANEL_CSS 保持零色值。
     function specimenVars(tk) {
-      const pv = {};
-      [['--zp-spec-bg', '--dsw-alias-bg-base'], ['--zp-spec-rail', '--dsw-alias-bg-layer-2'],
-        ['--zp-spec-card', '--dsw-alias-bg-layer-3'], ['--zp-spec-line', '--dsw-alias-border-l2'],
-        ['--zp-spec-ink', '--dsw-alias-label-primary'], ['--zp-spec-accent', '--dsw-alias-brand-primary'],
-        ['--zp-spec-ok', '--dsw-alias-state-success-primary'],
-        ['--zp-spec-warn', '--dsw-alias-state-warn-primary'],
-        ['--zp-spec-err', '--dsw-alias-state-error-primary']].forEach(function (pair) {
-        // 旧草稿可能缺某个 token：不写空值，让 CSS 的 var() 兜底。
-        if (tk[pair[1]]) pv[pair[0]] = tk[pair[1]];
-      });
-      if (!pv['--zp-spec-card'] && tk['--dsw-alias-bg-layer-2']) {
-        pv['--zp-spec-card'] = tk['--dsw-alias-bg-layer-2'];
-      }
-      return pv;
+      const tokenMap = {
+        '--zp-spec-bg': '--dsw-alias-bg-base',
+        '--zp-spec-rail': '--dsw-alias-bg-layer-2',
+        '--zp-spec-card': '--dsw-alias-bg-layer-3',
+        '--zp-spec-line': '--dsw-alias-border-l2',
+        '--zp-spec-ink': '--dsw-alias-label-primary',
+        '--zp-spec-accent': '--dsw-alias-brand-primary',
+        '--zp-spec-ok': '--dsw-alias-state-success-primary',
+        '--zp-spec-warn': '--dsw-alias-state-warn-primary',
+        '--zp-spec-err': '--dsw-alias-state-error-primary',
+      };
+      // 旧草稿可能缺某个 token：不写空值，让 CSS 的 var() 兜底。
+      const pv = Object.fromEntries(
+        Object.entries(tokenMap)
+          .filter(([, token]) => tk[token])
+          .map(([specVar, token]) => [specVar, tk[token]])
+      );
+      // 卡面缺 layer-3 时退回 layer-2；两个都没有就不给这个变量。
+      const card = tk['--dsw-alias-bg-layer-2'];
+      return card ? { ...pv, '--zp-spec-card': pv['--zp-spec-card'] || card } : pv;
     }
 
     function Specimen(props) {
+      const { className, vars } = props;
       return h('span', {
-        className: 'zp-spec ' + (props.className || ''),
-        style: props.vars || {}, 'aria-hidden': 'true',
+        className: `zp-spec ${className || ''}`,
+        style: vars || {}, 'aria-hidden': 'true',
       },
         h('span', { className: 'zp-spec-rail' }),
         h('span', { className: 'zp-spec-bar' }),
@@ -488,10 +501,10 @@
     // 内部 id（zhuoer / vintage-paper）不再上屏：那是系统语言，不是用户语言；
     // 只留在 title 里供排障。
     function Swatch(props) {
+      const { scheme, id, active, onPick } = props;
       const def = props.def || {};
-      const tk = def[props.scheme] || def.dark || {};
-      const label = themeLabelOf(def.label || props.id);
-      const active = props.active;
+      const tk = def[scheme] || def.dark || {};
+      const label = themeLabelOf(def.label || id);
       // 色温标签（2026-12-02 评审 D5）：从这套主题自己的品牌色现算「冷/暖/中性」。
       // 2026-12-02 真机采样后从「只进 title」升级为**可见**：浅色模式下 12 张卡的缩略图背景
       // 几乎是一色的奶油白，只有左侧强调条不同，光看名字仍然难分（真机截图取证）。
@@ -499,13 +512,13 @@
       // 视觉基线会因文字变化而旧，按发版流程在真机上重采（像素比对不在 verify:all 里）。
       // 筛选器暂不做：会把「当前选中的卡」筛掉的边界情况需要单独设计。
       const tagId = (typeof zrTempTag === 'function') ? zrTempTag(tk) : '';
-      const tagText = tagId ? t('panel.tag.' + tagId) : '';
-      const title = label + ' (' + props.id + ')' + (tagText ? ' · ' + tagText : '');
+      const tagText = tagId ? t(`panel.tag.${tagId}`) : '';
+      const title = `${label} (${id})${tagText ? ' · ' + tagText : ''}`;
       return h('button', {
         type: 'button', className: 'zp-th', 'data-on': active ? '1' : '0', role: 'radio',
-        'aria-checked': active, 'aria-pressed': active, title: title,
+        'aria-checked': active, 'aria-pressed': active, title,
         'aria-label': title,
-        onClick: function () { props.onPick(props.id); },
+        onClick: () => onPick(id),
       },
         h(Specimen, { className: 'zp-th-p', vars: specimenVars(tk) }),
         // 名字与色温同排（一行），所以卡片高度与改动前一致。

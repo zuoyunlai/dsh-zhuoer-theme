@@ -71,12 +71,11 @@
         // 速选自己的搜索框：不挡（要能按同键关闭速选）。
         if (target.classList && target.classList.contains('zp-pk-in')) return false;
         const tag = String(target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+        if (['input', 'textarea', 'select'].includes(tag)) return true;
         if (target.isContentEditable) return true;
         // 终端（xterm）用一个隐藏 textarea 承接输入，tag 命中 textarea 已经盖住；
         // 这里再兜一层 class 判定，防止宿主换实现后漏网。
-        const cls = String(target.className || '');
-        if (cls && /xterm/i.test(cls)) return true;
+        if (/xterm/i.test(String(target.className || ''))) return true;
         return false;
       } catch (e) {
         return false;
@@ -96,13 +95,13 @@
         if (!ctx || typeof ctx.inject !== 'function') return null;
         // 官方注册的撤销函数。必须在插件卸载时调用，否则命令会留在目录里。
         let off = null;
-        ctx.inject(['shortcuts'], function (injected) {
+        ctx.inject(['shortcuts'], (injected) => {
           try {
             const sc = injected && (injected.shortcuts || (typeof injected.get === 'function' ? injected.get('shortcuts') : null));
             if (!sc || typeof sc.register !== 'function') return;
             off = sc.register({
               id: ZR_SHORTCUT_ID,
-              label: function () { return t('pick.title'); },
+              label: () => t('pick.title'),
               aliases: ['theme', 'quick pick', 'zhuoer'],
               defaults: ZR_SHORTCUT_DEFAULTS,
               // regions：Web / Linux 端生效（桌面端官方 dispatch 忽略 regions）。
@@ -115,13 +114,13 @@
               // 速选自己是模态：把它列进来，官方才会在「速选已打开」时继续派发本命令，
               // 于是「再按一次同键关闭速选」成立（真机实测：不在列表里时第二次按不动）。
               modals: [ZR_PICK_MODAL],
-              resolve: function (context) {
+              resolve: (context) => {
                 // 只有速选自己的搜索框可以在输入态被同键关闭；
                 // 别的输入框（会话输入、设置表单）照旧让路 —— 用户在打字。
                 if (zrShortcutShouldYield(context && context.target)) return { status: 'pass' };
                 return {
                   status: 'handled',
-                  run: function () { try { onToggle(); } catch (e) { /* ignore */ } },
+                  run: () => { try { onToggle(); } catch (e) { /* ignore */ } },
                 };
               },
             });
@@ -133,7 +132,7 @@
             try { if (typeof onReady === 'function') onReady(false); } catch (e2) { /* ignore */ }
           }
         });
-        return function () {
+        return () => {
           try { if (off) off(); } catch (e) { /* ignore */ }
           off = null;
         };

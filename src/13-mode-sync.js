@@ -6,15 +6,7 @@
     let hostThemeApi = null;
     /** 读宿主偏好并映射成本页的 'light' | 'dark' | 'auto'；读不到返回空串。 */
     function hostMode() {
-      try {
-        if (hostThemeApi && typeof hostThemeApi.getTheme === 'function') {
-          const p = hostThemeApi.getTheme();
-          const v = p && p.preference;
-          if (v === 'light' || v === 'dark') return v;
-          if (v === 'system') return 'auto';
-        }
-      } catch (e) { /* ignore */ }
-      return '';
+      return mapHostPref(hostPrefRaw());
     }
     /**
      * 写宿主偏好（auto → system）；宿主不可用时返回 false，调用方退回只落本地。
@@ -64,10 +56,15 @@
     function hostFontKey() {
       try {
         const sizes = zrHostFontSizes(hostThemeApi);
-        return sizes.text + '/' + sizes.code + '/' + sizes.terminal;
+        return [sizes.text, sizes.code, sizes.terminal].join('/');
       } catch (e) { return ''; }
     }
     let hostFontSeen = '';
+    /** 把宿主偏好镜像回本页 mode（没变就不写）。raw 是宿主偏好原值。 */
+    function mirrorHostMode(raw) {
+      const mapped = mapHostPref(raw);
+      if (mapped && readPref().mode !== mapped) writePref({ mode: mapped });
+    }
     function subscribeHostChange(ctx) {
       if (hostSubscribed) return;
       // 逃生阀：localStorage 里 dsh-zhuoer-theme:mute-sync = '1' 时完全不订阅。
@@ -78,10 +75,7 @@
       // 启动即对齐：宿主的 preference 是唯一真源，本页存的 mode 只是镜像。
       // 旧版本存在两端不一致的存档（宿主深色、本页 mode=light），这里先纠正一次，
       // 否则首屏会按错的 mode 渲染。
-      try {
-        const boot = mapHostPref(hostPrefRaw());
-        if (boot && readPref().mode !== boot) writePref({ mode: boot });
-      } catch (e) { /* ignore */ }
+      try { mirrorHostMode(hostPrefRaw()); } catch (e) { /* ignore */ }
       hostPrefSeen = hostPrefRaw();
       hostFontSeen = hostFontKey();
       try {
@@ -106,8 +100,7 @@
               hostReapplyTimer = 0;
               hostReapplyQueued = false;
               try {
-                const mapped = mapHostPref(hostPrefSeen);
-                if (mapped && readPref().mode !== mapped) writePref({ mode: mapped });
+                mirrorHostMode(hostPrefSeen);
                 applyTokens(themeRef, readPref());
                 emitChange();
               } catch (e) { /* ignore */ }

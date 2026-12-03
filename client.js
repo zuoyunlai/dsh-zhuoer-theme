@@ -28,18 +28,27 @@ window.__ModuleLoader__.load({
 
 
     const REPORT_URL = '/dsh-zhuoer-theme/api/report';
+
+    function zrPost(payload) {
+      try {
+        fetch(REPORT_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
+          body: JSON.stringify(Object.assign({ at: new Date().toISOString() }, payload)),
+        }).catch(function () {});
+      } catch (e) {              }
+    }
     function report(payload) {
 
 
 
       if (typeof zrDebug === 'function' && !zrDebug()) return;
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString(), href: String(location && location.href || '').slice(0, 200) }, payload)),
-        }).catch(function () {});
-      } catch (e) {              }
+      zrPost(Object.assign({ href: String(location && location.href || '').slice(0, 200) }, payload));
+    }
+
+    function zrParseRgba(bg) {
+      const m = String(bg || '').match(/rgba?\(([^)]+)\)/);
+      return m ? m[1].split(',').map(function (x) { return parseFloat(x); }) : null;
     }
 
 
@@ -60,8 +69,6 @@ window.__ModuleLoader__.load({
         '--dsw-alias-settings-card-fill', '--dsw-alias-card-fill', '--dsw-specific-bubble',
         '--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-tertiary',
       ];
-      const t = {};
-      keys.forEach(function (k) { t[k] = String(tokens[k] || ''); });
       const info = {
         phase: 'token-dump',
         scheme: scheme,
@@ -69,21 +76,18 @@ window.__ModuleLoader__.load({
         autoDark: !!c.autoDark,
         lightKeys: Object.keys(c.light || {}),
         darkKeys: Object.keys(c.dark || {}),
-        tokens: t,
+        tokens: Object.fromEntries(keys.map(function (k) { return [k, String(tokens[k] || '')]; })),
 
 
-        themes: (function () {
-          const list = (pref && pref.customThemes) || [];
-          return list.map(function (c) {
-            return {
-              id: c && c.id, label: c && c.label, base: c && c.base,
-              autoDark: !!(c && c.autoDark),
-              light: (c && c.light) || {}, dark: (c && c.dark) || {},
+        themes: ((pref && pref.customThemes) || []).map(function (c) {
+          return {
+            id: c && c.id, label: c && c.label, base: c && c.base,
+            autoDark: !!(c && c.autoDark),
+            light: (c && c.light) || {}, dark: (c && c.dark) || {},
 
-              bg: c && c.bg ? { source: c.bg.source, opacity: c.bg.opacity, style: c.bg.style, key: c.bg.key ? 1 : 0, keyLight: c.bg.keyLight ? 1 : 0 } : null,
-            };
-          });
-        })(),
+            bg: c && c.bg ? { source: c.bg.source, opacity: c.bg.opacity, style: c.bg.style, key: c.bg.key ? 1 : 0, keyLight: c.bg.keyLight ? 1 : 0 } : null,
+          };
+        }),
 
 
         semi: (function () {
@@ -92,14 +96,13 @@ window.__ModuleLoader__.load({
             const root = document.querySelector('[class*="_centerCol"]') || document.body;
             if (!root) return out;
             const els = root.querySelectorAll('div,section,article,li');
-            for (let i = 0; i < els.length && out.length < 12; i++) {
-              const el = els[i];
+            for (const el of els) {
+              if (out.length >= 12) break;
               let cs = null;
               try { cs = getComputedStyle(el); } catch (e) { continue; }
               const bg = String(cs.backgroundColor || '');
-              const m = bg.match(/rgba?\(([^)]+)\)/);
-              if (!m) continue;
-              const parts = m[1].split(',').map(function (x) { return parseFloat(x); });
+              const parts = zrParseRgba(bg);
+              if (!parts) continue;
               const a = parts.length > 3 ? parts[3] : 1;
               if (!(a > 0.02 && a < 0.98)) continue;
               const r = el.getBoundingClientRect();
@@ -116,13 +119,7 @@ window.__ModuleLoader__.load({
         })(),
       };
 
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString() }, info)),
-        }).catch(function () {});
-      } catch (e) {              }
+      zrPost(info);
     }
 
 
@@ -134,19 +131,15 @@ window.__ModuleLoader__.load({
         const root = document.querySelector('[class*="_centerCol"]');
         if (!root) return out;
         const els = root.querySelectorAll('div,section,article,li,main');
-        for (let i = 0; i < els.length && out.length < 15; i++) {
-          const el = els[i];
+        for (const el of els) {
+          if (out.length >= 15) break;
           let cs = null;
           try { cs = getComputedStyle(el); } catch (e) { continue; }
           const r = el.getBoundingClientRect();
           if (r.width < 120 || r.height < 30) continue;
           const bg = String(cs.backgroundColor || '');
-          const m = bg.match(/rgba?\(([^)]+)\)/);
-          let a = 1;
-          if (m) {
-            const p = m[1].split(',').map(function (x) { return parseFloat(x); });
-            a = p.length > 3 ? p[3] : 1;
-          }
+          const parts = zrParseRgba(bg);
+          const a = parts ? (parts.length > 3 ? parts[3] : 1) : 1;
           const img = String(cs.backgroundImage || 'none');
           const bd = String(cs.backdropFilter || 'none');
           const op = parseFloat(cs.opacity || '1');
@@ -173,13 +166,7 @@ window.__ModuleLoader__.load({
 
     function zrBgProbe(payload) {
       if (!zrDebug()) return;
-      try {
-        fetch(REPORT_URL, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: JSON.stringify(Object.assign({ at: new Date().toISOString(), phase: 'bg-probe' }, payload)),
-        }).catch(function () {});
-      } catch (e) {              }
+      zrPost(Object.assign({ phase: 'bg-probe' }, payload));
     }
 
 
@@ -205,13 +192,13 @@ window.__ModuleLoader__.load({
       const kind = event && event.kind;
       if (kind === 'success' || kind === 'reset') return { fails: 0, offline: false, tries: 0 };
       if (kind === 'fatal') return { fails: ZR_ISOLATION_LIMIT, offline: true, tries: 0 };
-
-      if (kind === 'argError') return { fails: s.fails, offline: s.offline, tries: s.tries };
       if (kind === 'transient') {
         const fails = s.fails + 1;
-        return { fails: fails, offline: fails >= ZR_ISOLATION_LIMIT, tries: s.tries };
+        return { fails, offline: fails >= ZR_ISOLATION_LIMIT, tries: s.tries };
       }
-      if (kind === 'tick') return { fails: s.fails, offline: s.offline, tries: s.tries + 1 };
+      if (kind === 'tick') return { ...s, tries: s.tries + 1 };
+
+
       return s;
     }
 
@@ -225,13 +212,7 @@ window.__ModuleLoader__.load({
       const h = have | 0;
       if (!t) return { have: h, total: t, ratio: 0, mode: 'unknown', pct: 0 };
       const ratio = h / t;
-      return {
-        have: h,
-        total: t,
-        ratio: ratio,
-        mode: ratio >= ZR_TEXT_COVER_MIN ? 'cssom' : 'table-fallback',
-        pct: Math.round(ratio * 100),
-      };
+      return { have: h, total: t, ratio, mode: ratio >= ZR_TEXT_COVER_MIN ? 'cssom' : 'table-fallback', pct: Math.round(ratio * 100) };
     }
 
 
@@ -291,11 +272,12 @@ window.__ModuleLoader__.load({
 
     function zrHashKey(s) {
 
+
       let h = 0x811c9dc5;
       const str = String(s == null ? '' : s);
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
-        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+        h = Math.imul(h, 16777619) >>> 0;
       }
       return h.toString(16);
     }
@@ -366,7 +348,7 @@ window.__ModuleLoader__.load({
       try {
         if (typeof ctx.get === 'function') {
           const v = ctx.get(name);
-          if (v !== undefined && v !== null) return v;
+          if (v != null) return v;
         }
       } catch (e) {
 
@@ -420,26 +402,22 @@ window.__ModuleLoader__.load({
       zrIconProbed = true;
       try {
         let sent = 0;
-        const seen = {};
+        const seen = new Set();
         const fire = function () {
           if (sent >= 6) return;
           const list = [];
-          for (const el of Array.from(document.querySelectorAll('[data-step-process-icon]'))) {
+          for (const el of document.querySelectorAll('[data-step-process-icon]')) {
             const btn = el.closest('[data-process-activity]');
             const act = btn ? btn.getAttribute('data-process-activity') : '?';
             const cs = getComputedStyle(el);
             const key = act + '=' + cs.color;
-            if (seen[key]) continue;
-            seen[key] = 1;
+            if (seen.has(key)) continue;
+            seen.add(key);
             list.push({ activity: act, color: cs.color, text: btn ? String(btn.innerText || '').slice(0, 16) : '' });
           }
           if (!list.length) return;
           sent++;
-          fetch(REPORT_URL, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-            body: JSON.stringify({ at: new Date().toISOString(), phase: 'icon-probe', n: sent, icons: list }),
-          }).catch(function () {});
+          zrPost({ phase: 'icon-probe', n: sent, icons: list });
         };
         zrProbeTimer(fire, 900);
         const root = document.body;
@@ -465,13 +443,7 @@ window.__ModuleLoader__.load({
           if (sent >= 6) return;
           sent++;
           const semi = zrSemiProbe();
-          try {
-            fetch(REPORT_URL, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-              body: JSON.stringify({ at: new Date().toISOString(), phase: 'semi-probe', scheme: scheme, n: sent, semi: semi }),
-            }).catch(function () {});
-          } catch (e) {              }
+          zrPost({ phase: 'semi-probe', scheme: scheme, n: sent, semi: semi });
         };
         const root = document.querySelector('[class*="_centerCol"]');
         if (root && typeof MutationObserver === 'function') {
@@ -527,27 +499,20 @@ window.__ModuleLoader__.load({
     let zrBootProbeState = null;
 
     function zrBootProbeColor(rgb) {
-      const m = String(rgb || '').match(/rgba?\(([^)]+)\)/);
-      if (!m) return null;
-      const p = m[1].split(',').map(function (x) { return parseFloat(x); });
-      if (p.length < 3 || !isFinite(p[0])) return null;
+      const p = zrParseRgba(rgb);
+      if (!p || p.length < 3 || !isFinite(p[0])) return null;
 
       if (p.length > 3 && p[3] < 0.01) return null;
-      return '#' + [p[0], p[1], p[2]].map(function (v) {
-        return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
-      }).join('');
+      return toHexColor([p[0], p[1], p[2]]);
     }
 
 
     function zrBootDeltaE(a, b) {
+
       const toLab = function (hex) {
-        const s = String(hex || '').trim().replace(/^#/, '');
-        const full = s.length === 3 ? s.split('').map(function (c) { return c + c; }).join('') : s;
-        if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
-        const lin = [0, 2, 4].map(function (i) {
-          const c = parseInt(full.slice(i, i + 2), 16) / 255;
-          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-        });
+        const rgb = parseHexColor(hex);
+        if (!rgb) return null;
+        const lin = rgb.map(zrLin);
         const X = (lin[0] * 0.4124 + lin[1] * 0.3576 + lin[2] * 0.1805) / 0.95047;
         const Y = lin[0] * 0.2126 + lin[1] * 0.7152 + lin[2] * 0.0722;
         const Z = (lin[0] * 0.0193 + lin[1] * 0.1192 + lin[2] * 0.9505) / 1.08883;
@@ -557,7 +522,7 @@ window.__ModuleLoader__.load({
       };
       const la = toLab(a), lb = toLab(b);
       if (!la || !lb) return null;
-      return Math.round(Math.sqrt(Math.pow(la[0] - lb[0], 2) + Math.pow(la[1] - lb[1], 2) + Math.pow(la[2] - lb[2], 2)) * 10) / 10;
+      return Math.round(Math.hypot(la[0] - lb[0], la[1] - lb[1], la[2] - lb[2]) * 10) / 10;
     }
 
     function zrBootProbeMark(phase) {
@@ -596,8 +561,7 @@ window.__ModuleLoader__.load({
       zrBootProbeState = P;
       try {
         new PerformanceObserver(function (list) {
-          const es = list.getEntries();
-          for (let i = 0; i < es.length; i++) P.paints[es[i].name] = Math.round(es[i].startTime);
+          for (const e of list.getEntries()) P.paints[e.name] = Math.round(e.startTime);
         }).observe({ type: 'paint', buffered: true });
       } catch (e) {                             }
 
@@ -624,7 +588,7 @@ window.__ModuleLoader__.load({
       const tick = function () {
         const now = performance.now();
         const r = readRendered();
-        const last = P.frames[P.frames.length - 1];
+        const last = P.frames.at(-1);
         if (r.color && (!last || last.color !== r.color || last.where !== r.where)) {
           P.frames.push({ t: Math.round(now), where: r.where, color: r.color });
         }
@@ -635,36 +599,32 @@ window.__ModuleLoader__.load({
 
 
         try {
-          const marker = 'dsh-zhuoer-boot-canvas';
           const styles = Array.from(document.head.querySelectorAll('style'));
-          let found = null;
-          for (const st of styles) {
-            const t = st.textContent || '';
-            if (t.indexOf(marker) >= 0) { found = t.slice(0, 260); break; }
-          }
-          P.bootRow = { present: !!found, text: found, styleCount: styles.length };
+          const hit = styles.find(function (st) { return (st.textContent || '').indexOf('dsh-zhuoer-boot-canvas') >= 0; });
+          P.bootRow = { present: !!hit, text: hit ? hit.textContent.slice(0, 260) : null, styleCount: styles.length };
         } catch (e) {              }
-        const paintAt = P.paints['first-contentful-paint'] !== undefined ? P.paints['first-contentful-paint'] : P.paints['first-paint'];
+        const paints = P.paints;
+        const paintAt = paints['first-contentful-paint'] ?? paints['first-paint'];
 
-        const where = P.frames.length ? P.frames[P.frames.length - 1].where : null;
+        const where = P.frames.at(-1)?.where ?? null;
         const seq = P.frames.filter(function (f) { return f.where === where; });
-        const first = seq.length ? seq[0] : null;
-        const lastF = seq.length ? seq[seq.length - 1] : null;
+        const first = seq[0] ?? null;
+        const lastF = seq.at(-1) ?? null;
         let changedAt = null;
         for (let i = seq.length - 1; i > 0; i--) {
           if (seq[i].color !== seq[i - 1].color) { changedAt = seq[i].t; break; }
         }
         zrBootProbePublish({
-          firstPaint: P.paints['first-paint'] !== undefined ? P.paints['first-paint'] : null,
-          firstContentfulPaint: P.paints['first-contentful-paint'] !== undefined ? P.paints['first-contentful-paint'] : null,
-          observedFrom: P.frames.length ? P.frames[0].t : null,
+          firstPaint: paints['first-paint'] ?? null,
+          firstContentfulPaint: paints['first-contentful-paint'] ?? null,
+          observedFrom: P.frames[0]?.t ?? null,
           themeLandedAt: changedAt,
 
           flashed: paintAt === undefined ? null : (changedAt !== null ? changedAt > paintAt : false),
 
           flashMs: (changedAt !== null && paintAt !== undefined) ? (changedAt - paintAt) : null,
-          firstColor: first ? first.color : null,
-          lastColor: lastF ? lastF.color : null,
+          firstColor: first?.color ?? null,
+          lastColor: lastF?.color ?? null,
           deltaE: first && lastF ? zrBootDeltaE(first.color, lastF.color) : null,
           frames: P.frames.slice(0, 16),
           marks: P.marks.slice(0, 8),
@@ -5243,10 +5203,9 @@ window.__ModuleLoader__.load({
     function zrMixHex(a, b, w) {
       const ca = parseHexColor(a);
       const cb = parseHexColor(b);
-      if (!cb) return b;
-      if (!ca) return b;
+      if (!ca || !cb) return b;
       const t = Math.max(0, Math.min(1, Number(w) || 0));
-      return toHexColor([0, 1, 2].map(function (i) { return ca[i] * t + cb[i] * (1 - t); }));
+      return toHexColor(ca.map(function (c, i) { return c * t + cb[i] * (1 - t); }));
     }
 
 
@@ -5266,18 +5225,19 @@ window.__ModuleLoader__.load({
       if (!t || typeof t !== 'object') return t;
       const bg = t['--dsw-alias-bg-base'];
       if (!bg) return t;
-      ['error', 'success', 'warn', 'idle', 'done', 'business'].forEach(function (fam) {
-        const p = t['--dsw-alias-state-' + fam + '-primary'];
-        if (!p) return;
+      for (const fam of ['error', 'success', 'warn', 'idle', 'done', 'business']) {
+        const stem = '--dsw-alias-state-' + fam + '-';
+        const p = t[stem + 'primary'];
+        if (!p) continue;
 
-        t['--dsw-alias-state-' + fam + '-tertiary'] = zrMixHex(p, bg, 0.12);
+        t[stem + 'tertiary'] = zrMixHex(p, bg, 0.12);
 
 
-        const sec = t['--dsw-alias-state-' + fam + '-secondary'];
+        const sec = t[stem + 'secondary'];
         if (sec && sec.toLowerCase() === p.toLowerCase()) {
-          t['--dsw-alias-state-' + fam + '-secondary'] = zrMixHex(p, bg, 0.45);
+          t[stem + 'secondary'] = zrMixHex(p, bg, 0.45);
         }
-      });
+      }
 
 
       const warnP = t['--dsw-alias-state-warn-primary'];
@@ -5291,7 +5251,8 @@ window.__ModuleLoader__.load({
 
     function zrHexLum(hex) {
       const c = parseHexColor(hex);
-      return c ? 0.2126 * zrLin(c[0]) + 0.7152 * zrLin(c[1]) + 0.0722 * zrLin(c[2]) : null;
+      if (!c) return null;
+      return 0.2126 * zrLin(c[0]) + 0.7152 * zrLin(c[1]) + 0.0722 * zrLin(c[2]);
     }
 
 
@@ -5328,26 +5289,25 @@ window.__ModuleLoader__.load({
       if (!tk || typeof tk !== 'object') return '';
       const hsl = hexHsl(String(tk['--dsw-alias-brand-primary'] || ''));
       if (!hsl) return '';
-      const h = hsl[0], s = hsl[1];
+      const [h, s] = hsl;
       if (s < 0.12) return 'neutral';
-      if (h < 90 || h >= 300) return 'warm';
-      return 'cool';
+      return h < 90 || h >= 300 ? 'warm' : 'cool';
     }
 
 
     function hexHsl(hex) {
       const m = String(hex || '').match(/^#([0-9a-fA-F]{6})$/);
       if (!m) return null;
-      const v = [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16) / 255; });
-      const mx = Math.max(v[0], v[1], v[2]), mn = Math.min(v[0], v[1], v[2]);
+      const [r, g, b] = [0, 2, 4].map(function (i) { return parseInt(m[1].slice(i, i + 2), 16) / 255; });
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       const l = (mx + mn) / 2;
       if (mx === mn) return [0, 0, l];
       const d = mx - mn;
       const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
       let h;
-      if (mx === v[0]) h = (v[1] - v[2]) / d + (v[1] < v[2] ? 6 : 0);
-      else if (mx === v[1]) h = (v[2] - v[0]) / d + 2;
-      else h = (v[0] - v[1]) / d + 4;
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
       return [(h * 60) % 360, s, l];
     }
 
@@ -5546,10 +5506,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     const BRAND_LOGO = ZR_PKG_ASSET_BASE + ZR_ASSET_MANIFEST['logo/zhuoer.svg'];
-    const fontFaceCss = FONT_FACES.map(function (f) {
-      let s = '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[1] + '") format("woff2");font-weight:' + (f[3] || '100 900') + ';font-style:normal;font-display:swap;}';
-      if (f[2]) s += '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[2] + '") format("woff2");font-weight:100 900;font-style:italic;font-display:swap;}';
-      return s;
+    const fontFaceCss = FONT_FACES.map(function ([family, file, italic, weight]) {
+      const face = function (src, style) {
+        return '@font-face{font-family:"' + family + '";src:url("' + FONT_BASE + src + '") format("woff2");font-weight:'
+          + (style === 'italic' ? '100 900' : (weight || '100 900')) + ';font-style:' + style + ';font-display:swap;}';
+      };
+      return face(file, 'normal') + (italic ? face(italic, 'italic') : '');
     }).join('');
 
     function swapFamily(value, stack) {
@@ -5572,12 +5534,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return String(css)
 
 
-        .replace(/#([0-9a-fA-F]{4})\b/g, function (m, h) {
-          return '#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
-        })
-        .replace(/#([0-9a-fA-F]{3})\b/g, function (m, h) {
-          return '#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-        })
+        .replace(/#([0-9a-fA-F]{4})\b/g, function (m, h) { return '#' + [...h].map(function (c) { return c + c; }).join(''); })
+        .replace(/#([0-9a-fA-F]{3})\b/g, function (m, h) { return '#' + [...h].map(function (c) { return c + c; }).join(''); })
         .replace(/rgba\(([^)]+)\)/g, function (m, body) {
           const p = body.split(',').map(function (s) { return s.trim(); });
           if (p.length < 4) return m;
@@ -5638,18 +5596,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
       if (Object.prototype.hasOwnProperty.call(p, 'customThemes')) {
         const visible = Array.isArray(p.customThemes) ? p.customThemes : [];
-        const seen = {};
-        for (let i = 0; i < visible.length; i++) {
-          const c = visible[i];
-          if (c && typeof c.id === 'string') seen[c.id] = 1;
-        }
         const rawList = Array.isArray(base.customThemes) ? base.customThemes : [];
         const limit = (typeof maxCount === 'number' && maxCount >= 0) ? maxCount : 0;
-        const keep = [];
-        for (let i = limit; i < rawList.length; i++) {
-          const c = rawList[i];
-          if (c && typeof c.id === 'string' && !seen[c.id]) keep.push(c);
-        }
+        const idOf = function (c) { return c && typeof c.id === 'string' ? c.id : ''; };
+        const seen = new Set(visible.map(idOf).filter(Boolean));
+
+        const keep = rawList.slice(limit).filter(function (c) { const id = idOf(c); return id && !seen.has(id); });
         next.customThemes = visible.concat(keep);
       }
       return next;
@@ -5664,19 +5616,18 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // #region autoslot
     const AUTO_SLOT_FALLBACK = ['zhuoer', 'tide', 'manuscript'];
     const AUTO_SLOT_HOURS = [6, 12, 18];
+    const zrFloorHour = function (hour) { return typeof hour === 'number' && isFinite(hour) ? Math.floor(hour) : 0; };
     function zrAutoSlotAt(hour) {
-      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
-      if (h >= AUTO_SLOT_HOURS[0] && h < AUTO_SLOT_HOURS[1]) return 0;
-      if (h >= AUTO_SLOT_HOURS[1] && h < AUTO_SLOT_HOURS[2]) return 1;
-      return 2;
+      const h = zrFloorHour(hour);
+
+
+      const passed = AUTO_SLOT_HOURS.filter(function (b) { return h >= b; }).length;
+      return passed === 0 ? AUTO_SLOT_HOURS.length - 1 : passed - 1;
     }
     function zrAutoSlots(raw) {
       const out = AUTO_SLOT_FALLBACK.slice();
       if (!Array.isArray(raw)) return out;
-      for (let i = 0; i < out.length; i++) {
-        const id = raw[i];
-        if (typeof id === 'string' && THEME_IDS.indexOf(id) !== -1) out[i] = id;
-      }
+      out.forEach((id, i) => { if (typeof raw[i] === 'string' && THEME_IDS.includes(raw[i])) out[i] = raw[i]; });
       return out;
     }
     function zrAutoThemeFor(pref, hour) {
@@ -5688,11 +5639,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrAutoNextBoundary(hour) {
-      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
-      for (let i = 0; i < AUTO_SLOT_HOURS.length; i++) {
-        if (AUTO_SLOT_HOURS[i] > h) return AUTO_SLOT_HOURS[i];
-      }
-      return AUTO_SLOT_HOURS[0];
+      return AUTO_SLOT_HOURS.find(function (b) { return b > zrFloorHour(hour); }) ?? AUTO_SLOT_HOURS[0];
     }
 
 
@@ -5704,9 +5651,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     function zrAutoRestoreOk(prev, themeIds, customIds) {
       if (typeof prev !== 'string' || !prev) return false;
-      if (Array.isArray(themeIds) && themeIds.indexOf(prev) !== -1) return true;
-      if (Array.isArray(customIds) && customIds.indexOf(prev) !== -1) return true;
-      return false;
+      return [themeIds, customIds].some(function (ids) { return Array.isArray(ids) && ids.includes(prev); });
     }
     // #endregion autoslot
 
@@ -5747,10 +5692,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       };
     }
     function normalizeSpec(customs) {
-      for (let i = 0; i < customs.length; i++) {
-        const bg = customs[i] && customs[i].bg;
-        if (!bg) continue;
-        if (bg.kind !== 'photo' && bg.kind !== 'texture') {
+      for (const c of customs) {
+        const bg = c && c.bg;
+        if (bg && bg.kind !== 'photo' && bg.kind !== 'texture') {
           bg.kind = bg.source === 'theme' ? 'texture' : 'photo';
         }
       }
@@ -5774,10 +5718,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
         if (!specFromNewer) normalizeSpec(customs);
         const dropped = rawCustoms.slice(CUSTOM_MAX).map(function (c) { return c && typeof c.id === 'string' ? c.id : ''; }).filter(Boolean);
-        const themeKnown = THEME_IDS.indexOf(p.theme) !== -1
+        const themeKnown = THEME_IDS.includes(p.theme)
           || customs.some(function (c) { return c.id === p.theme; });
 
         const zrLegacyMd = p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal';
+
+
+
+        const live = function (k) { return p[k] !== undefined ? p[k] === true : p.liveState !== false; };
         return {
           theme: themeKnown ? p.theme : 'zhuoer',
           customThemes: customs,
@@ -5789,7 +5737,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           editorWidth: zrClampEdW(p.editorWidth),
           droppedCustomIds: dropped,
           mode: p.mode === 'light' || p.mode === 'dark' ? p.mode : 'auto',
-          bgSource: ['none', 'theme', 'image'].indexOf(p.bgSource) !== -1 ? p.bgSource : 'none',
+          bgSource: ['none', 'theme', 'image'].includes(p.bgSource) ? p.bgSource : 'none',
           bgStyle: p.bgStyle === 'full' ? 'full' : 'fade',
           bgOpacity: typeof p.bgOpacity === 'number' && p.bgOpacity >= 0 && p.bgOpacity <= 100 ? p.bgOpacity : 85,
           sidebarGlass: typeof p.sidebarGlass === 'number' && p.sidebarGlass >= 0 && p.sidebarGlass <= 100 ? p.sidebarGlass : 0,
@@ -5802,15 +5750,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
 
           a11yHit: p.a11yHit === true,
-
-
-
-          liveBreath: p.liveBreath !== undefined ? p.liveBreath === true : p.liveState !== false,
-          livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
-          livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
-          liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
-          liveBadges: p.liveBadges !== undefined ? p.liveBadges === true : p.liveState !== false,
-          liveQueue: p.liveQueue !== undefined ? p.liveQueue === true : p.liveState !== false,
+          liveBreath: live('liveBreath'),
+          livePermDot: live('livePermDot'),
+          livePress: live('livePress'),
+          liveProject: live('liveProject'),
+          liveBadges: live('liveBadges'),
+          liveQueue: live('liveQueue'),
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -5825,7 +5770,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
           mdHeading: p.mdHeading === 'follow' || p.mdHeading === 'brand' ? p.mdHeading : 'soft',
-          fontScale: [90, 100, 110, 125, 140].indexOf(p.fontScale) !== -1 ? p.fontScale : 100,
+          fontScale: [90, 100, 110, 125, 140].includes(p.fontScale) ? p.fontScale : 100,
 
 
 
@@ -5890,7 +5835,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrPrefSettlePull(adopted) {
       zrPrefPullDone = true;
       try {
-        var p = zrMirrorPending;
+        const p = zrMirrorPending;
         zrMirrorPending = null;
 
         if (p && !adopted && ZR_LOCAL_STORE_AT_BOOT) zrPushPrefMirror(p);
@@ -5911,14 +5856,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         if (zrMirrorTimer) return;
         zrMirrorTimer = (window.setTimeout || setTimeout)(function () {
           zrMirrorTimer = 0;
-          var p = zrMirrorPending;
+          const p = zrMirrorPending;
           zrMirrorPending = null;
           if (!p) return;
           try {
-            var body = Object.assign({}, p, { savedAt: Date.now() });
-            var text = JSON.stringify(body);
-            var bytes = zrUtf8Bytes(text);
-            var plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
+            const body = Object.assign({}, p, { savedAt: Date.now() });
+            const text = JSON.stringify(body);
+            const bytes = zrUtf8Bytes(text);
+            const plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
 
 
             if (plan !== 'ok') { zrMirrorSetState(plan, bytes); return; }
@@ -6029,10 +5974,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             return r.ok ? r.json() : null;
           })
           .then(function (remote) {
-            var adopted = false;
+            let adopted = false;
             try {
               if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
-              var localSaved = 0;
+              let localSaved = 0;
               try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
 
 
@@ -6075,13 +6020,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     function zrEffectivePref(pref) {
       if (!pref || pref.pureColor !== true) return pref;
-      return Object.assign({}, pref, {
-        bgSource: 'none',
-        bgImage: '',
-        sidebarGlass: 0,
-        brandLogo: false,
-        pureColor: true,
-      });
+      return { ...pref, bgSource: 'none', bgImage: '', sidebarGlass: 0, brandLogo: false, pureColor: true };
     }
     function systemScheme() {
       try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'dark'; }
@@ -6131,14 +6070,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     }
 
     function zrBgRevokeAll() {
-      zrBgBlobUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {              } });
+      zrBgBlobUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {              } });
       zrBgBlobUrls.clear();
       zrBgMimes.clear();
     }
 
 
     function zrBgPrune() {
-      zrBgBlobUrls.forEach(function (u, k) { if (!imageCache.has(k)) zrBgRevoke(k); });
+      zrBgBlobUrls.forEach((u, k) => { if (!imageCache.has(k)) zrBgRevoke(k); });
     }
 
 
@@ -6149,6 +6088,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const mime = m[1] || 'application/octet-stream';
       if (!m[2]) return new Blob([decodeURIComponent(body)], { type: mime });
       const bin = atob(body);
+
+
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
       return new Blob([bytes], { type: mime });
@@ -6354,15 +6295,22 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return bgDbPromise;
     }
 
-    function idbPut(key, value) {
+
+
+
+
+    function idbTx(mode, run) {
       return bgDb().then(function (db) {
         return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readwrite');
-          tx.objectStore(BG_STORE).put(value, key);
-          tx.oncomplete = function () { resolve(true); };
+          const tx = db.transaction(BG_STORE, mode);
+          const collect = run(tx.objectStore(BG_STORE));
+          tx.oncomplete = function () { resolve(collect()); };
           tx.onerror = function () { reject(tx.error); };
         });
       });
+    }
+    function idbPut(key, value) {
+      return idbTx('readwrite', function (store) { store.put(value, key); return function () { return true; }; });
     }
 
 
@@ -6386,30 +6334,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     }
 
     function idbDelete(key) {
-      return bgDb().then(function (db) {
-        return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readwrite');
-          tx.objectStore(BG_STORE).delete(key);
-          tx.oncomplete = function () { resolve(true); };
-          tx.onerror = function () { reject(tx.error); };
-        });
-      });
+      return idbTx('readwrite', function (store) { store.delete(key); return function () { return true; }; });
     }
 
     function idbAll() {
-      return bgDb().then(function (db) {
-        return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readonly');
-          const store = tx.objectStore(BG_STORE);
-          const keysReq = store.getAllKeys();
-          const valsReq = store.getAll();
-          tx.oncomplete = function () {
-            const keys = keysReq.result || [];
-            const vals = valsReq.result || [];
-            resolve(keys.map(function (k, i) { return [k, vals[i]]; }));
-          };
-          tx.onerror = function () { reject(tx.error); };
-        });
+      return idbTx('readonly', function (store) {
+        const keysReq = store.getAllKeys();
+        const valsReq = store.getAll();
+        return function () { return (keysReq.result || []).map(function (k, i) { return [k, (valsReq.result || [])[i]]; }); };
       });
     }
 
@@ -6418,12 +6350,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrReferencedBgKeys() {
       const set = new Set();
       try {
-        const list = (readPref() && readPref().customThemes) || [];
-        for (let i = 0; i < list.length; i++) {
-          const b = list[i] && list[i].bg;
+        const list = (readPref() || {}).customThemes || [];
+        for (const c of list) {
+          const b = c && c.bg;
           if (!b) continue;
-          if (b.key) set.add(b.key);
-          if (b.keyLight) set.add(b.keyLight);
+          for (const k of [b.key, b.keyLight]) if (k) set.add(k);
         }
       } catch (e) {              }
       return set;
@@ -6433,14 +6364,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrBgKeysToLoad(pairs, keep) {
-      const out = [];
-      const orphans = [];
-      for (let i = 0; i < (pairs || []).length; i++) {
-        const p = pairs[i];
-        if (!p || !p[1]) continue;
-        if (keep && keep.has(p[0])) out.push(p[0]);
-        else orphans.push(p[0]);
-      }
+      const keys = (pairs || []).filter(function (p) { return p && p[1]; }).map(function (p) { return p[0]; });
+      const referenced = function (k) { return keep && keep.has(k); };
+      const out = keys.filter(referenced);
+      const orphans = keys.filter(function (k) { return !referenced(k); });
       if (orphans.length === 1) out.push(orphans[0]);
       return out;
     }
@@ -6458,9 +6385,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
         const keep = zrReferencedBgKeys();
         const want = zrBgKeysToLoad(pairs, keep);
-        const byKey = new Map();
-        pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
-        want.forEach(function (k) { const v = byKey.get(k); if (v) zrBgCacheSet(k, v, keep); });
+        const byKey = new Map(pairs.filter(function (p) { return p[1]; }));
+        for (const k of want) {
+          const v = byKey.get(k);
+          if (v) zrBgCacheSet(k, v, keep);
+        }
         bgReady = true;
         emitChange();
 
@@ -6468,8 +6397,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
         try {
-          const missing = [];
-          keep.forEach(function (k) { if (!byKey.has(k)) missing.push(k); });
+          const missing = [...keep].filter(function (k) { return !byKey.has(k); });
           if (missing.length) {
             zrRestoreUserImages(missing).then(function (restored) {
               if (restored.length) { try { emitChange(); } catch (e) {              } }
@@ -6516,11 +6444,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       let boxes = [pixels];
       while (boxes.length < count) {
         let bestIdx = -1, bestRange = -1, bestCh = 'r';
-        boxes.forEach(function (box, i) {
+        boxes.forEach((box, i) => {
           if (box.length < 2) return;
-          ['r', 'g', 'b'].forEach(function (ch) {
+          ['r', 'g', 'b'].forEach((ch) => {
             let mn = 255, mx = 0;
-            box.forEach(function (p) { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
+            box.forEach((p) => { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
             if (mx - mn > bestRange) { bestRange = mx - mn; bestIdx = i; bestCh = ch; }
           });
         });
@@ -6552,12 +6480,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       }
       const total = pixels.reduce(function (s, p) { return s + p.n; }, 0) || 1;
       return boxes.filter(function (b) { return b.length; }).map(function (box) {
-        let r = 0, g = 0, b = 0, n = 0;
-        box.forEach(function (p) { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
-        const hex = '#' + [r / n, g / n, b / n].map(function (v) {
-          return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-        }).join('');
-        return { hex: hex, share: n / total };
+        const n = paletteMass(box);
+        return { hex: zrTexHex(paletteCentroid(box)), share: n / total };
       }).sort(function (a, b) { return b.share - a.share; });
     }
 
@@ -6578,24 +6502,37 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     const paletteCentroid = function (box) {
       let r = 0, g = 0, b = 0, n = 0;
-      box.forEach(function (p) { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
+      box.forEach((p) => { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
       return n ? [r / n, g / n, b / n] : [0, 0, 0];
     };
     const paletteMass = function (box) {
-      let s = 0;
-      box.forEach(function (p) { s += p.n; });
-      return s;
+      return box.reduce(function (s, p) { return s + p.n; }, 0);
+    };
+
+    const paletteNearest = function (p, centers) {
+      let bi = 0, bd = Infinity;
+      centers.forEach((c, i) => {
+        const dr = p.r - c[0], dg = p.g - c[1], db = p.b - c[2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bd) { bd = d; bi = i; }
+      });
+      return bi;
+    };
+
+    const paletteAccumulate = function (p, centers, acc) {
+      const a = acc[paletteNearest(p, centers)];
+      a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
     };
     function medianCutWeighted(pixels, count) {
       let boxes = [pixels];
       while (boxes.length < count) {
         let bestIdx = -1, bestScore = 0, bestCh = 'r';
-        boxes.forEach(function (box, i) {
+        boxes.forEach((box, i) => {
           if (box.length < 2) return;
           const mass = Math.sqrt(paletteMass(box));
-          ['r', 'g', 'b'].forEach(function (ch) {
+          ['r', 'g', 'b'].forEach((ch) => {
             let mn = 255, mx = 0;
-            box.forEach(function (p) { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
+            box.forEach((p) => { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
             const rng = mx - mn;
             if (rng <= 0) return;
             const score = rng * mass;
@@ -6624,16 +6561,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       let cs = centers.map(function (c) { return [c[0], c[1], c[2]]; });
       for (let it = 0; it < rounds; it++) {
         const acc = cs.map(function () { return { r: 0, g: 0, b: 0, n: 0 }; });
-        pixels.forEach(function (p) {
-          let bi = 0, bd = Infinity;
-          for (let i = 0; i < cs.length; i++) {
-            const dr = p.r - cs[i][0], dg = p.g - cs[i][1], db = p.b - cs[i][2];
-            const d = dr * dr + dg * dg + db * db;
-            if (d < bd) { bd = d; bi = i; }
-          }
-          const a = acc[bi];
-          a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
-        });
+        pixels.forEach((p) => { paletteAccumulate(p, cs, acc); });
         cs = cs.map(function (c, i) {
           const a = acc[i];
           return a.n ? [a.r / a.n, a.g / a.n, a.b / a.n] : c;
@@ -6647,31 +6575,23 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function paletteBrightFloor(pixels, centers) {
       const total = paletteMass(pixels) || 1;
       let best = null;
-      pixels.forEach(function (p) {
+      pixels.forEach((p) => {
         if (p.n / total < 0.02) return;
         const l = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
         if (!best || l > best.l) best = { l: l, rgb: [p.r, p.g, p.b] };
       });
       if (!best) return centers;
       let near = Infinity;
-      centers.forEach(function (c) {
+      centers.forEach((c) => {
         const dr = c[0] - best.rgb[0], dg = c[1] - best.rgb[1], db = c[2] - best.rgb[2];
         const d = Math.sqrt(dr * dr + dg * dg + db * db);
         if (d < near) near = d;
       });
       if (near <= 40) return centers;
 
-      const mass = centers.map(function (c) {
+      const mass = centers.map(function (c, ci) {
         let s = 0;
-        pixels.forEach(function (p) {
-          let bi = 0, bd = Infinity;
-          centers.forEach(function (cc, i) {
-            const dr = p.r - cc[0], dg = p.g - cc[1], db = p.b - cc[2];
-            const d = dr * dr + dg * dg + db * db;
-            if (d < bd) { bd = d; bi = i; }
-          });
-          if (bi === centers.indexOf(c)) s += p.n;
-        });
+        pixels.forEach((p) => { if (paletteNearest(p, centers) === ci) s += p.n; });
         return s;
       });
       let minI = 0;
@@ -6685,18 +6605,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function paletteShares(pixels, centers) {
       const total = paletteMass(pixels) || 1;
       const acc = centers.map(function () { return { r: 0, g: 0, b: 0, n: 0 }; });
-      pixels.forEach(function (p) {
-        let bi = 0, bd = Infinity;
-        for (let i = 0; i < centers.length; i++) {
-          const dr = p.r - centers[i][0], dg = p.g - centers[i][1], db = p.b - centers[i][2];
-          const d = dr * dr + dg * dg + db * db;
-          if (d < bd) { bd = d; bi = i; }
-        }
-        const a = acc[bi];
-        a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
-      });
+      pixels.forEach((p) => { paletteAccumulate(p, centers, acc); });
       const merged = new Map();
-      acc.forEach(function (a) {
+      acc.forEach((a) => {
         if (!a.n) return;
         const hex = zrTexHex([a.r / a.n, a.g / a.n, a.b / a.n]);
         const cur = merged.get(hex);
@@ -6933,7 +6844,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         }
       }
       let best = null;
-      buckets.forEach(function (b) { if (!best || b.n > best.n) best = b; });
+      buckets.forEach((b) => { if (!best || b.n > best.n) best = b; });
       if (!best) return null;
       return [Math.round(best.r / best.n), Math.round(best.g / best.n), Math.round(best.b / best.n)];
     }
@@ -6953,13 +6864,16 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const tgtLum = lum(tgt[0], tgt[1], tgt[2]);
       const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 12000)));
 
+
+
+      const offs = [];
       let inkN = 0, inkSum = 0;
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4;
           if (data[i + 3] < 16) continue;
           const off = lum(clamp(data[i] + delta[0]), clamp(data[i + 1] + delta[1]), clamp(data[i + 2] + delta[2])) - tgtLum;
-          if (off > 6 || off < -6) { inkN++; inkSum += off; }
+          if (off > 6 || off < -6) { inkN++; inkSum += off; offs.push(Math.abs(off)); }
         }
       }
 
@@ -6972,15 +6886,6 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-      const offs = [];
-      for (let y = 0; y < h; y += step) {
-        for (let x = 0; x < w; x += step) {
-          const i = (y * w + x) * 4;
-          if (data[i + 3] < 16) continue;
-          const off = Math.abs(lum(clamp(data[i] + delta[0]), clamp(data[i + 1] + delta[1]), clamp(data[i + 2] + delta[2])) - tgtLum);
-          if (off > 6) offs.push(off);
-        }
-      }
       let p98 = 0;
       if (offs.length) {
         offs.sort(function (a, b) { return a - b; });
@@ -7172,45 +7077,47 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           .trim();
       };
       const given = strip(label);
-      if (given) return Array.from(given).slice(0, 12).join('');
-      const fromPrompt = strip(prompt);
-      return fromPrompt ? Array.from(fromPrompt).slice(0, 12).join('') : '';
+      const from = given || strip(prompt);
+      return from ? Array.from(from).slice(0, 12).join('') : '';
     }
 
     function extractAiTheme(raw) {
       if (!raw || typeof raw !== 'string') return null;
-      let s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      const s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
       const start = s.indexOf('{');
       const end = s.lastIndexOf('}');
       if (start < 0 || end <= start) return null;
       let obj = null;
       try { obj = JSON.parse(s.slice(start, end + 1)); } catch (e) { return null; }
       if (!obj || typeof obj !== 'object') return null;
-      const allowed = {};
-      ANCHOR_GROUPS.forEach(function (g) { allowed[g.anchor] = true; });
+      const allowed = new Set(ANCHOR_GROUPS.map(function (g) { return g.anchor; }));
 
       const EXTRA_RE = /^--dsw-(alias|specific)-[a-z0-9-]+$/;
       const MAX_EXTRA = 4;
+
+      const hex6 = function (v) {
+        return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim()) ? v.trim().toLowerCase() : '';
+      };
       const pick = function (srcLike) {
         const out = {};
         const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
-        Object.keys(src).forEach(function (k) {
-          if (!allowed[k]) return;
-          const v = src[k];
-          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        for (const k of Object.keys(src)) {
+          if (!allowed.has(k)) continue;
+          const v = hex6(src[k]);
+          if (v) out[k] = v;
+        }
         return out;
       };
       const pickExtras = function (srcLike, anchors) {
         const out = {};
         const src = srcLike && typeof srcLike === 'object' ? srcLike : {};
-        Object.keys(src).forEach(function (k) {
-          if (Object.keys(out).length >= MAX_EXTRA) return;
-          if (allowed[k] || anchors[k]) return;
-          if (!EXTRA_RE.test(k)) return;
-          const v = src[k];
-          if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        for (const k of Object.keys(src)) {
+          if (Object.keys(out).length >= MAX_EXTRA) break;
+          if (allowed.has(k) || anchors[k]) continue;
+          if (!EXTRA_RE.test(k)) continue;
+          const v = hex6(src[k]);
+          if (v) out[k] = v;
+        }
         return out;
       };
       const light = pick(obj.light);
@@ -7559,7 +7466,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const spread = isBg ? ((opts && opts.spread) || 1) : 1;
       const veilK = isBg ? ((opts && opts.veil) || 1) : 1;
       if (sameAnchor && spread === 1 && veilK === 1) return;
-      g.members.forEach(function (pair) {
+      g.members.forEach((pair) => {
         const key = pair[0];
         const cur = out[key];
         if (!cur) return;
@@ -7574,6 +7481,25 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         if (pair[1] === 'veil') { out[key] = veilMember(cur, oldHex, nwHex, veilK); return; }
         out[key] = shiftMember(cur, oldHex, nwHex, spread);
       });
+    }
+
+
+
+
+
+
+    function zrFinishTokens(out, orig, overrides, opts, scheme) {
+      const touchBg = String(out['--dsw-alias-bg-base']).toLowerCase() !== String(orig['--dsw-alias-bg-base']).toLowerCase();
+
+      if (!touchBg) applyKnobPass(out, opts);
+      const touchText = String(out['--dsw-alias-label-primary']).toLowerCase() !== String(orig['--dsw-alias-label-primary']).toLowerCase();
+      const withDepth = enforceDepth(ensureReadableOn(out), scheme, touchBg || opts.spread !== 1, opts.spread);
+      const withOverrides = applyOverrides(withDepth, overrides);
+
+
+      const skip = {};
+      zrOverrideReport.applied.forEach((k) => { skip[k] = true; });
+      return enforceTextFloor(withOverrides, touchText, skip);
     }
 
 
@@ -7612,13 +7538,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function ensureReadableOn(out) {
       const fill = out['--dsw-alias-button-primary-fill'] || out['--dsw-alias-brand-primary'];
       if (!fill) return out;
-      ['--dsw-alias-label-primary-foreground', '--dsw-alias-label-on-color'].forEach(function (k) {
+      for (const k of ['--dsw-alias-label-primary-foreground', '--dsw-alias-label-on-color']) {
         const cur = out[k];
 
         const ratio = zrContrast(fill, cur);
-        if (cur && ratio !== null && ratio >= 4.5) return;
+        if (cur && ratio !== null && ratio >= 4.5) continue;
         out[k] = pickOnColor(fill);
-      });
+      }
       return out;
     }
 
@@ -7644,13 +7570,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
       const k = (typeof spread === 'number' && spread > 0) ? spread : 1;
-      DEPTH_LADDER.forEach(function (pair) {
-        const cur = hexHsl(out[pair[0]]);
-        if (!cur) return;
-        const target = Math.min(0.62, bg[2] + pair[1] * k);
-        if (cur[2] >= target) return;
-        out[pair[0]] = hslHex(cur[0], cur[1], target);
-      });
+      for (const [key, step] of DEPTH_LADDER) {
+        const cur = hexHsl(out[key]);
+        if (!cur) continue;
+        const target = Math.min(0.62, bg[2] + step * k);
+        if (cur[2] >= target) continue;
+        out[key] = hslHex(cur[0], cur[1], target);
+      }
       return out;
     }
 
@@ -7756,22 +7682,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     function floorSurfaces(out, bgH) {
       const list = [out['--dsw-alias-bg-base']];
-      ['--dsw-alias-bg-layer-2', '--dsw-alias-hovercard-bg', '--dsw-alias-card-fill'].forEach(function (k) {
+      for (const k of ['--dsw-alias-bg-layer-2', '--dsw-alias-hovercard-bg', '--dsw-alias-card-fill']) {
         const h = hexHsl(out[k]);
-        if (!h) return;
+        if (!h) continue;
         if (Math.abs(h[2] - bgH[2]) <= 0.15) list.push(out[k]);
-      });
+      }
       return list;
+    }
+
+    function worstContrast(hex, surfaces) {
+      let w = Infinity;
+      for (const s of surfaces) {
+        const c = contrastOn(hex, s);
+        if (c < w) w = c;
+      }
+      return w;
     }
     function solveFloor(cur, surfaces, target, darkBg) {
       const hsl = hexHsl(cur);
       if (!hsl) return '';
-      const worst = function (hex) {
-        let w = Infinity;
-        surfaces.forEach(function (s) { const c = contrastOn(hex, s); if (c < w) w = c; });
-        return w;
-      };
-      if (worst(cur) >= target) return cur;
+      if (worstContrast(cur, surfaces) >= target) return cur;
 
       const limit = darkBg ? 1 : 0;
       let lo = 0;
@@ -7779,11 +7709,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       for (let i = 0; i < 18; i++) {
         const mid = (lo + hi) / 2;
         const l = darkBg ? Math.min(1, hsl[2] + mid) : Math.max(0, hsl[2] - mid);
-        if (worst(hslHex(hsl[0], hsl[1], l)) >= target) hi = mid; else lo = mid;
+        if (worstContrast(hslHex(hsl[0], hsl[1], l), surfaces) >= target) hi = mid; else lo = mid;
       }
       const lHit = darkBg ? Math.min(1, hsl[2] + hi) : Math.max(0, hsl[2] - hi);
       const hit = hslHex(hsl[0], hsl[1], lHit);
-      return worst(hit) >= target ? hit : hslHex(hsl[0], hsl[1], limit);
+      return worstContrast(hit, surfaces) >= target ? hit : hslHex(hsl[0], hsl[1], limit);
     }
     function enforceTextFloor(out, on, skip) {
       if (!on) return out;
@@ -7792,16 +7722,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (!bg || !bgH) return out;
       const darkBg = bgH[2] < 0.5;
       const surfaces = floorSurfaces(out, bgH);
-      TEXT_FLOOR.forEach(function (pair) {
-        if (skip && skip[pair[0]]) return;
-        const cur = out[pair[0]];
-        if (!cur) return;
-        let w = Infinity;
-        surfaces.forEach(function (s) { const c = contrastOn(cur, s); if (c < w) w = c; });
-        if (w >= pair[1]) return;
-        const solved = solveFloor(cur, surfaces, pair[1], darkBg);
-        if (solved) out[pair[0]] = solved;
-      });
+      for (const [key, min] of TEXT_FLOOR) {
+        if (skip && skip[key]) continue;
+        const cur = out[key];
+        if (!cur) continue;
+        if (worstContrast(cur, surfaces) >= min) continue;
+        const solved = solveFloor(cur, surfaces, min, darkBg);
+        if (solved) out[key] = solved;
+      }
       return out;
     }
 
@@ -7813,15 +7741,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function overrideReport() { return zrOverrideReport; }
 
 
-    const TEXT_TOKEN_SET = (function () {
-      const set = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        if (g.key !== 'text') return;
-        set[g.anchor] = true;
-        (g.members || []).forEach(function (m) { set[m[0]] = true; });
-      });
-      return set;
-    })();
+    const TEXT_TOKEN_SET = new Set(
+      ANCHOR_GROUPS.filter(function (g) { return g.key === 'text'; })
+        .flatMap(function (g) { return [g.anchor].concat(g.members || []).map(function (m) { return m[0]; }); })
+    );
 
 
 
@@ -7832,15 +7755,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function applyOverrides(out, table) {
       zrOverrideReport = { applied: [], softened: [], weak: [] };
       if (!table || typeof table !== 'object') return out;
-      const anchorSet = {};
-      ANCHOR_GROUPS.forEach(function (g) { anchorSet[g.anchor] = true; });
+      const anchorSet = new Set(ANCHOR_GROUPS.map(function (g) { return g.anchor; }));
       const refBg = out['--dsw-alias-bg-base'];
-      Object.keys(table).forEach(function (k) {
-        if (anchorSet[k]) return;
+      Object.keys(table).forEach((k) => {
+        if (anchorSet.has(k)) return;
         if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) return;
         if (!/^#[0-9a-fA-F]{6}$/.test(String(table[k]))) return;
         const next = String(table[k]);
-        if (TEXT_TOKEN_SET[k]) {
+        if (TEXT_TOKEN_SET.has(k)) {
           const r = contrastOn(next, refBg);
           if (r !== null && r < 3.0) {
             zrOverrideReport.softened.push({ token: k, tried: next, kept: out[k], ratio: Math.round(r * 100) / 100 });
@@ -7876,7 +7798,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         const out = Object.assign({}, origDark);
         const light = buildCustomTokens(Object.assign({}, spec, { autoDark: false }), 'light');
 
-        ANCHOR_GROUPS.forEach(function (g) {
+        ANCHOR_GROUPS.forEach((g) => {
           const lightVal = light[g.anchor];
           if (!lightVal) return;
 
@@ -7890,48 +7812,30 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
         const darkOver = (spec && spec.dark) || {};
-        ANCHOR_GROUPS.forEach(function (g) {
+        ANCHOR_GROUPS.forEach((g) => {
           const nwHex = darkOver[g.anchor];
           if (!nwHex) return;
           const nw = parseHexColor(nwHex);
           if (!nw) return;
-          const oldHex2 = out[g.anchor];
-          applyGroup(out, g, oldHex2, nwHex, opts);
+          applyGroup(out, g, out[g.anchor], nwHex, opts);
         });
 
-        const touchBg = String(out['--dsw-alias-bg-base']).toLowerCase() !== String(origDark['--dsw-alias-bg-base']).toLowerCase();
-        if (!touchBg) applyKnobPass(out, opts);
-        const touchText = String(out['--dsw-alias-label-primary']).toLowerCase() !== String(origDark['--dsw-alias-label-primary']).toLowerCase();
 
-
-
-
-        const darkOut = applyOverrides(enforceDepth(ensureReadableOn(out), 'dark', touchBg || opts.spread !== 1, opts.spread), darkOver);
-        const darkSkip = {};
-        zrOverrideReport.applied.forEach(function (k) { darkSkip[k] = true; });
-        return enforceTextFloor(darkOut, touchText, darkSkip);
+        return zrFinishTokens(out, origDark, darkOver, opts, 'dark');
       }
 
 
       const orig = tokensFor(spec.base, scheme);
       const base = Object.assign({}, orig);
       const anchors = (spec && spec[scheme]) || {};
-      ANCHOR_GROUPS.forEach(function (g) {
+      ANCHOR_GROUPS.forEach((g) => {
         const nwHex = anchors[g.anchor];
         if (!nwHex) return;
         const nw = parseHexColor(nwHex);
         if (!nw) return;
-        const oldHex3 = base[g.anchor];
-        applyGroup(base, g, oldHex3, nwHex, opts);
+        applyGroup(base, g, base[g.anchor], nwHex, opts);
       });
-      const touchBg2 = String(base['--dsw-alias-bg-base']).toLowerCase() !== String(orig['--dsw-alias-bg-base']).toLowerCase();
-
-      if (!touchBg2) applyKnobPass(base, opts);
-      const touchText2 = String(base['--dsw-alias-label-primary']).toLowerCase() !== String(orig['--dsw-alias-label-primary']).toLowerCase();
-      const lightOut = applyOverrides(enforceDepth(ensureReadableOn(base), scheme, touchBg2 || opts.spread !== 1, opts.spread), anchors);
-      const lightSkip = {};
-      zrOverrideReport.applied.forEach(function (k) { lightSkip[k] = true; });
-      return enforceTextFloor(lightOut, touchText2, lightSkip);
+      return zrFinishTokens(base, orig, anchors, opts, scheme);
     }
 
     // #endregion derive
@@ -7943,7 +7847,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const pick = function (o) {
         const out = {};
         if (o && typeof o === 'object') {
-          Object.keys(o).forEach(function (k) {
+          Object.keys(o).forEach((k) => {
 
 
             if (/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(String(o[k]))) out[k] = String(o[k]);
@@ -8037,15 +7941,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     let hostThemeApi = null;
 
     function hostMode() {
-      try {
-        if (hostThemeApi && typeof hostThemeApi.getTheme === 'function') {
-          const p = hostThemeApi.getTheme();
-          const v = p && p.preference;
-          if (v === 'light' || v === 'dark') return v;
-          if (v === 'system') return 'auto';
-        }
-      } catch (e) {              }
-      return '';
+      return mapHostPref(hostPrefRaw());
     }
 
 
@@ -8095,10 +7991,15 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function hostFontKey() {
       try {
         const sizes = zrHostFontSizes(hostThemeApi);
-        return sizes.text + '/' + sizes.code + '/' + sizes.terminal;
+        return [sizes.text, sizes.code, sizes.terminal].join('/');
       } catch (e) { return ''; }
     }
     let hostFontSeen = '';
+
+    function mirrorHostMode(raw) {
+      const mapped = mapHostPref(raw);
+      if (mapped && readPref().mode !== mapped) writePref({ mode: mapped });
+    }
     function subscribeHostChange(ctx) {
       if (hostSubscribed) return;
 
@@ -8109,10 +8010,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-      try {
-        const boot = mapHostPref(hostPrefRaw());
-        if (boot && readPref().mode !== boot) writePref({ mode: boot });
-      } catch (e) {              }
+      try { mirrorHostMode(hostPrefRaw()); } catch (e) {              }
       hostPrefSeen = hostPrefRaw();
       hostFontSeen = hostFontKey();
       try {
@@ -8137,8 +8035,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
               hostReapplyTimer = 0;
               hostReapplyQueued = false;
               try {
-                const mapped = mapHostPref(hostPrefSeen);
-                if (mapped && readPref().mode !== mapped) writePref({ mode: mapped });
+                mirrorHostMode(hostPrefSeen);
                 applyTokens(themeRef, readPref());
                 emitChange();
               } catch (e) {              }
@@ -8168,13 +8065,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-    var ZR_LIVE_SLOT = 'conversation.input.right';
+    const ZR_LIVE_SLOT = 'conversation.input.right';
 
 
 
 
 
-    var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
+    const ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
       + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}'
       + '@keyframes zr-queue-pulse{0%,100%{background-size:32px 2px;}50%{background-size:120px 2px;}}'
 
@@ -8225,7 +8122,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrPressureRatio(v) {
-      var clamp01 = function (n) { return Math.max(0, Math.min(1, n)); };
+      const clamp01 = (n) => Math.max(0, Math.min(1, n));
       if (typeof v === 'number' && isFinite(v)) {
         if (v >= 0 && v <= 1) return v;
         if (v > 1 && v <= 100) return v / 100;
@@ -8233,8 +8130,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       }
       if (!v || typeof v !== 'object') return null;
       if (typeof v.ratio === 'number' && isFinite(v.ratio)) return clamp01(v.ratio);
-      var t = v.pressureTokens;
-      var w = v.contextWindow;
+      const t = v.pressureTokens;
+      const w = v.contextWindow;
       if (typeof t === 'number' && typeof w === 'number' && w > 0) return clamp01(t / w);
       return null;
     }
@@ -8245,17 +8142,22 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     let zrLiveLast = null;
 
 
+    function zrLiveFlagsAll() {
+      return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
+    }
+
+
 
 
 
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
+        if (!p) return zrLiveFlagsAll();
         const legacy = p.liveState;
-        const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
+        const pick = (v) => (v !== undefined ? v === true : legacy !== false);
         return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges), queue: pick(p.liveQueue) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true, queue: true }; }
+      } catch (e) { return zrLiveFlagsAll(); }
     }
 
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -8270,13 +8172,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (!v) return 0;
       if (Array.isArray(v)) return v.length;
       if (typeof v !== 'object') return 0;
-      var n = 0;
-      for (var k in v) {
-        if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
-        var a = v[k];
-        if (Array.isArray(a)) n += a.length;
-        else if (a) n += 1;
-      }
+      let n = 0;
+
+      for (const a of Object.values(v)) n += Array.isArray(a) ? a.length : (a ? 1 : 0);
       return n;
     }
 
@@ -8287,10 +8185,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrProjectHash(cwd) {
-      var s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
+      let s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
       if (/^[A-Za-z]:\//.test(s)) s = s.toLowerCase();
-      var h = 0x811c9dc5;
-      for (var i = 0; i < s.length; i++) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) {
         h ^= s.charCodeAt(i);
         h = Math.imul(h, 16777619) >>> 0;
       }
@@ -8304,12 +8202,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrProjectInitials(cwd) {
-      var p = String(cwd || '').replace(/[\\/]+$/, '');
-      var base = p.split(/[\\/]/).pop() || '';
+      const p = String(cwd || '').replace(/[\\/]+$/, '');
+      const base = p.split(/[\\/]/).pop() || '';
       if (!base) return '';
-      var cjk = base.match(/[\u3400-\u9fff]/);
+      const cjk = base.match(/[\u3400-\u9fff]/);
       if (cjk) return cjk[0];
-      var words = base.split(/[\s._-]+/).filter(Boolean);
+      const words = base.split(/[\s._-]+/).filter(Boolean);
       if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
       return base.slice(0, 2).toUpperCase();
     }
@@ -8327,7 +8225,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrProjectHueIndex(hash) {
-      var n = ZR_PROJ_HUES.length;
+      const n = ZR_PROJ_HUES.length;
       return ((hash >>> 0) % n + n) % n;
     }
 
@@ -8339,9 +8237,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrProjectLabel(title, cwd) {
-      var t = String(title || '').trim();
+      const t = String(title || '').trim();
       if (t) return t;
-      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      const p = String(cwd || '').replace(/[\\/]+$/, '');
       return p.split(/[\\/]/).pop() || '';
     }
 
@@ -8358,29 +8256,30 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrLiveOutput(state, flags) {
-      var f = flags || { breath: true, perm: true, press: true };
-      var running = !!(state && state.running === true);
+      const f = flags || { breath: true, perm: true, press: true };
+      const running = !!(state && state.running === true);
 
-      var perm = String((state && state.permission) || '');
+      const perm = String((state && state.permission) || '');
 
 
 
-      var permLevel = !perm ? null
+
+      const permLevel = !perm ? null
         : perm === 'auto' ? 'auto'
-          : perm.indexOf('read') === 0 ? 'read'
-            : perm.indexOf('danger') === 0 ? 'full'
-              : perm.indexOf('workspace') === 0 ? 'write'
+          : perm.startsWith('read') ? 'read'
+            : perm.startsWith('danger') ? 'full'
+              : perm.startsWith('workspace') ? 'write'
                 : 'ok';
 
 
-      var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
-      var dim = 0;
+      const p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
+      let dim = 0;
       if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
       if (state && state.offline === true) dim = Math.max(dim, 0.10);
-      var off = !!(state && state.offline === true);
+      const off = !!(state && state.offline === true);
 
 
-      var queued = !!(state && zrInboxCount(state.inbox) > 0);
+      const queued = !!(state && zrInboxCount(state.inbox) > 0);
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
@@ -8402,17 +8301,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrCreateLivePresenter() {
-      var root = document.documentElement;
-      var saved = Object.create(null);
-      var lastSig = '';
-      var disposed = false;
-      var remember = function (kind, name) {
+      const root = document.documentElement;
+      let saved = Object.create(null);
+      let lastSig = '';
+      let disposed = false;
+      const remember = (kind, name) => {
         if (saved[name]) return;
         saved[name] = kind === 'attr'
-          ? { kind: kind, value: root.getAttribute(name) }
-          : { kind: kind, value: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name) };
+          ? { kind, value: root.getAttribute(name) }
+          : { kind, value: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name) };
       };
-      var write = function (kind, name, value) {
+      const write = (kind, name, value) => {
         remember(kind, name);
         if (kind === 'attr') {
           if (value === null) { if (root.hasAttribute(name)) root.removeAttribute(name); }
@@ -8424,27 +8323,27 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       };
       return {
 
-        set: function (state, flags) {
+        set(state, flags) {
           if (disposed) return;
-          var out = zrLiveOutput(state, flags);
-          var sig = JSON.stringify([out.attrs, out.vars]);
+          const out = zrLiveOutput(state, flags);
+          const sig = JSON.stringify([out.attrs, out.vars]);
           if (sig === lastSig) return;
           lastSig = sig;
-          var k;
-          for (k in out.attrs) if (Object.prototype.hasOwnProperty.call(out.attrs, k)) write('attr', k, out.attrs[k]);
-          for (k in out.vars) if (Object.prototype.hasOwnProperty.call(out.vars, k)) write('var', k, out.vars[k]);
+
+          for (const k of Object.keys(out.attrs)) write('attr', k, out.attrs[k]);
+          for (const k of Object.keys(out.vars)) write('var', k, out.vars[k]);
         },
 
-        dispose: function () {
+        dispose() {
           if (disposed) return;
           disposed = true;
-          Object.keys(saved).forEach(function (name) {
-            var s = saved[name];
+          for (const name of Object.keys(saved)) {
+            const s = saved[name];
             if (s.kind === 'attr') {
               if (s.value === null) root.removeAttribute(name); else root.setAttribute(name, s.value);
             } else if (s.value === '') root.style.removeProperty(name);
             else root.style.setProperty(name, s.value, s.priority || '');
-          });
+          }
           saved = Object.create(null);
           lastSig = '';
         },
@@ -8458,39 +8357,48 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
     function zrMountLiveState(ctx, ReactLib) {
-      var presenter = zrCreateLivePresenter();
+      const presenter = zrCreateLivePresenter();
 
 
-      var zrLiveOffline = false;
-      var apply = function (state) {
+      let zrLiveOffline = false;
+      const apply = (state) => {
         zrLiveLast = state;
-        var merged = state ? Object.assign({}, state, { offline: zrLiveOffline })
+
+        const merged = state ? { ...state, offline: zrLiveOffline }
           : (zrLiveOffline ? { offline: true } : null);
         presenter.set(merged, zrLiveFlags());
       };
       zrLiveApply = apply;
 
 
-      var disposeConn = function () {};
+      let disposeConn = function () {};
       try {
-        var conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
-        var st = conn && conn.state;
+        const conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
+        const st = conn && conn.state;
         if (st && typeof st.getSnapshot === 'function' && typeof st.subscribe === 'function') {
-          var readConn = function () {
+          const readConn = function () {
             try { zrLiveOffline = st.getSnapshot() !== 'connected'; } catch (e) { zrLiveOffline = false; }
           };
           readConn();
           disposeConn = st.subscribe(function () { readConn(); apply(zrLiveLast); }) || function () {};
         }
       } catch (e) {                               }
-      var h = ReactLib.createElement;
-      var useEffect = ReactLib.useEffect;
-      var useState = ReactLib.useState;
+      const { createElement: h, useEffect, useState } = ReactLib;
+
+
+
+      function zrUseLiveFlagsTick(tick) {
+        useEffect(function () {
+          const fn = function () { tick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+      }
 
 
       try {
-        var id = STYLE_ID + '-live';
-        var el = document.getElementById(id);
+        const id = STYLE_ID + '-live';
+        let el = document.getElementById(id);
         if (!el) {
           el = document.createElement('style');
           el.id = id;
@@ -8500,8 +8408,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) {                        }
 
       function LiveObserver(props) {
-        var hasHook = typeof props.useSession === 'function';
-        var running = false;
+        const hasHook = typeof props.useSession === 'function';
+        let running = false;
         try {
           running = hasHook
             ? props.useSession(function (snap) { return !!(snap && snap.running === true); }) === true
@@ -8509,28 +8417,24 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         } catch (e) { running = false; }
 
 
-        var hasProj = typeof props.useProjection === 'function';
-        var perm = null;
-        var pressure = null;
-        var inbox = null;
+        const hasProj = typeof props.useProjection === 'function';
+        let perm = null;
+        let pressure = null;
+        let inbox = null;
         try {
           if (hasProj) {
-            var pv = props.useProjection('permissions');
+            const pv = props.useProjection('permissions');
             if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
             inbox = props.useProjection('inbox');
           }
         } catch (e) {                           }
-        var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
+        const ctxHi = typeof pressure === 'number' && pressure >= 0.7;
 
 
-        var flagsTick = useState(0)[1];
-        useEffect(function () {
-          var fn = function () { flagsTick(function (v) { return v + 1; }); };
-          listeners.add(fn);
-          return function () { listeners.delete(fn); };
-        }, []);
-        var flags = zrLiveFlags();
+        const flagsTick = useState(0)[1];
+        zrUseLiveFlagsTick(flagsTick);
+        const flags = zrLiveFlags();
 
 
         useEffect(function () {
@@ -8541,10 +8445,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           return function () { apply(null); };
         }, []);
 
-      var showCtx = ctxHi && flags.press !== false;
+      const showCtx = ctxHi && flags.press !== false;
       if (!showCtx) return null;
-      var dotColor = 'var(--dsw-alias-state-error-primary)';
-      var label = t('panel.live.badgeCtx');
+      const dotColor = 'var(--dsw-alias-state-error-primary)';
+      const label = t('panel.live.badgeCtx');
       return h('span', {
           className: 'zp-live-dot',
           role: 'img',
@@ -8557,42 +8461,38 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
       function HeaderCluster(props) {
-        var tick = useState(0)[1];
-        useEffect(function () {
-          var fn = function () { tick(function (v) { return v + 1; }); };
-          listeners.add(fn);
-          return function () { listeners.delete(fn); };
-        }, []);
-        var flags = zrLiveFlags();
 
-        var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
-        var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
-        var useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
-        var useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
-        var row = useSessionsFn && props.sessionId
+        zrUseLiveFlagsTick(useState(0)[1]);
+        const flags = zrLiveFlags();
+
+        const useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
+        const useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
+        const useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
+        const useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
+        const row = useSessionsFn && props.sessionId
           ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
           : undefined;
-        var items = useWorkspacesFn && props.sessionId
+        const items = useWorkspacesFn && props.sessionId
           ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
           : [];
-        var planV = useProjectionFn ? useProjectionFn('plan') : undefined;
-        var goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
-        var teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
-        var subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
+        const planV = useProjectionFn ? useProjectionFn('plan') : undefined;
+        const goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
+        const teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
+        const subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
 
-        var project = null;
+        let project = null;
         if (flags.project !== false) {
-          var cwd = (row && row.cwd) || '';
-          var wsTitle = '';
-          for (var wi = 0; wi < items.length; wi++) {
-            var w = items[wi];
-            if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
+          let cwd = (row && row.cwd) || '';
+          let wsTitle = '';
+          for (let wi = 0; wi < items.length; wi++) {
+            const w = items[wi];
+            if (w && w.sessionIds && w.sessionIds.includes(props.sessionId)) {
               wsTitle = w.title || '';
               if (!cwd) cwd = w.path || '';
               break;
             }
           }
-          var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+          const name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
           if (name) {
             project = h('span', {
               className: 'zp-proj-badge',
@@ -8603,7 +8503,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             }, h('span', { className: 'zp-proj-mono' }, name));
           }
         }
-        var chips = [];
+        const chips = [];
         if (flags.badges !== false) {
 
           if (planV !== undefined && planV !== null) chips.push([t('panel.live.chipPlan'), 'plan']);
@@ -8612,14 +8512,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         }
         if (project === null && chips.length === 0) return null;
         return h('span', { className: 'zp-proj-cluster' }, project,
-          chips.map(function (c, idx) {
-            return h('span', { key: 'zpchip' + idx, className: 'zp-live-chip', 'data-kind': c[1], title: c[0] }, c[0]);
-          }));
+          chips.map(([label, kind], idx) => h('span', { key: `zpchip${idx}`, className: 'zp-live-chip', 'data-kind': kind, title: label }, label)));
       }
 
+
+      const zrLiveDispose = function () { zrLiveApply = null; try { disposeConn(); } catch (e) {              } presenter.dispose(); };
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
-          return function () { zrLiveApply = null; try { disposeConn(); } catch (e) {              } presenter.dispose(); };
+          return zrLiveDispose;
         }
         ctx.slots.inject(ZR_LIVE_SLOT, function () {
           return ctx.slots.register({
@@ -8640,7 +8540,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) {              }
       }
-      return function () { zrLiveApply = null; try { disposeConn(); } catch (e) {              } presenter.dispose(); };
+      return zrLiveDispose;
     }
 
 
@@ -9266,8 +9166,7 @@ const HOST_TEXT_RULES = [
       try {
         const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
         const src = snap && snap.fontSizes ? snap.fontSizes : null;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const v = src ? Number(src[role]) : NaN;
           out[role] = (isFinite(v) && v >= spec.min && v <= spec.max)
@@ -9275,7 +9174,7 @@ const HOST_TEXT_RULES = [
             : ZR_FONT_DEFAULTS[role];
         }
       } catch (e) {
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) out[ZR_FONT_ROLES[i]] = ZR_FONT_DEFAULTS[ZR_FONT_ROLES[i]];
+        for (const role of ZR_FONT_ROLES) out[role] = ZR_FONT_DEFAULTS[role];
       }
       return out;
     }
@@ -9291,13 +9190,12 @@ const HOST_TEXT_RULES = [
         const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
         const src = snap && snap.fontSizes ? snap.fontSizes : null;
         if (!src) return false;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+
+        return ZR_FONT_ROLES.every((role) => {
           const spec = ZR_FONT_SPECS[role];
           const v = Number(src[role]);
-          if (!isFinite(v) || v < spec.min || v > spec.max) return false;
-        }
-        return true;
+          return isFinite(v) && v >= spec.min && v <= spec.max;
+        });
       } catch (e) { return false; }
     }
 
@@ -9308,8 +9206,7 @@ const HOST_TEXT_RULES = [
     function zrScaleFontSizes(hostSizes, scalePct) {
       const k = (Number(scalePct) || 100) / 100;
       const out = {};
-      for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-        const role = ZR_FONT_ROLES[i];
+      for (const role of ZR_FONT_ROLES) {
         const spec = ZR_FONT_SPECS[role];
         const base = isFinite(Number(hostSizes && hostSizes[role]))
           ? Number(hostSizes[role])
@@ -9345,8 +9242,7 @@ const HOST_TEXT_RULES = [
       try {
         const body = document.body;
         if (!body || !body.style) return written;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const px = Number(sizes && sizes[role]);
           if (!isFinite(px)) continue;
@@ -9366,8 +9262,7 @@ const HOST_TEXT_RULES = [
       try {
         const body = document.body;
         if (!body || !body.style) return;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const v = Number(hostSizes && hostSizes[role]);
           body.style.setProperty(spec.variable, (isFinite(v) ? Math.round(v) : ZR_FONT_DEFAULTS[role]) + 'px');
@@ -9384,8 +9279,8 @@ const HOST_TEXT_RULES = [
       try {
         const body = document.body;
         if (!body || !body.style) return;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          body.style.removeProperty(ZR_FONT_SPECS[ZR_FONT_ROLES[i]].variable);
+        for (const role of ZR_FONT_ROLES) {
+          body.style.removeProperty(ZR_FONT_SPECS[role].variable);
         }
       } catch (e) {              }
     }
@@ -9416,7 +9311,8 @@ const HOST_TEXT_RULES = [
 
 
     function zrUnfreezeFontDelta(value) {
-      let v = String(value == null ? '' : value);
+
+      let v = String(value ?? '');
       if (!v) return v;
 
       v = v.replace(
@@ -9467,36 +9363,28 @@ const HOST_TEXT_RULES = [
 
 
     function zrPickRows(pref) {
-      const rows = [];
       const p = pref || {};
       const customs = Array.isArray(p.customThemes) ? p.customThemes : [];
 
-      for (let i = 0; i < THEME_IDS.length; i++) {
-        const id = THEME_IDS[i];
+      const themeRows = THEME_IDS.map((id) => {
         const def = THEMES[id];
         const raw = String((def && def.label) || id);
         const label = raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
-        rows.push({ kind: 'theme', id: id, label: label, group: 'theme', on: p.theme === id });
-      }
+        return { kind: 'theme', id: id, label: label, group: 'theme', on: p.theme === id };
+      });
 
-      for (let i = 0; i < customs.length; i++) {
-        const c = customs[i];
-        if (!c || !c.id) continue;
-        rows.push({ kind: 'theme', id: c.id, label: c.label || c.id, group: 'custom', on: p.theme === c.id });
-      }
+      const customRows = customs.filter((c) => c && c.id).map((c) => ({ kind: 'theme', id: c.id, label: c.label || c.id, group: 'custom', on: p.theme === c.id }));
 
-      const modes = [['light', 'panel.theme.optLight'], ['dark', 'panel.theme.optDark'], ['auto', 'panel.theme.optAuto']];
-      for (let i = 0; i < modes.length; i++) {
-        rows.push({ kind: 'mode', value: modes[i][0], label: t(modes[i][1]), group: 'mode', on: p.mode === modes[i][0] });
-      }
+      const modeRows = [
+        ['light', 'panel.theme.optLight'],
+        ['dark', 'panel.theme.optDark'],
+        ['auto', 'panel.theme.optAuto'],
+      ].map((m) => ({ kind: 'mode', value: m[0], label: t(m[1]), group: 'mode', on: p.mode === m[0] }));
 
-      rows.push({ kind: 'pureColor', value: !p.pureColor, label: t('panel.pure.title'), group: 'toggle', on: p.pureColor === true });
+      const pureRow = { kind: 'pureColor', value: !p.pureColor, label: t('panel.pure.title'), group: 'toggle', on: p.pureColor === true };
 
-      for (let i = 0; i < ZR_FONT_SCALES.length; i++) {
-        const v = ZR_FONT_SCALES[i];
-        rows.push({ kind: 'fontScale', value: v, label: t('panel.type.sizeRow') + ' ' + v + '%', group: 'font', on: p.fontScale === v });
-      }
-      return rows;
+      const fontRows = ZR_FONT_SCALES.map((v) => ({ kind: 'fontScale', value: v, label: t('panel.type.sizeRow') + ' ' + v + '%', group: 'font', on: p.fontScale === v }));
+      return [...themeRows, ...customRows, ...modeRows, pureRow, ...fontRows];
     }
 
 
@@ -9505,29 +9393,28 @@ const HOST_TEXT_RULES = [
     function zrPickFilter(rows, query) {
       const q = String(query || '').trim().toLowerCase();
       if (!q) return rows;
-      const out = [];
-      for (let i = 0; i < rows.length; i++) {
-        const hay = String(rows[i].label || '').toLowerCase();
+
+      return rows.filter((row) => {
+        const hay = String(row.label || '').toLowerCase();
         let pos = 0;
-        let ok = true;
         for (let k = 0; k < q.length; k++) {
           const at = hay.indexOf(q[k], pos);
-          if (at < 0) { ok = false; break; }
+          if (at < 0) return false;
           pos = at + 1;
         }
-        if (ok) out.push(rows[i]);
-      }
-      return out;
+        return true;
+      });
     }
 
 
 
     function zrPickAction(row) {
       if (!row) return null;
-      if (row.kind === 'theme') return { theme: row.id };
-      if (row.kind === 'mode') return { mode: row.value };
-      if (row.kind === 'pureColor') return { pureColor: row.value === true };
-      if (row.kind === 'fontScale') return { fontScale: row.value };
+      const kind = row.kind;
+      if (kind === 'theme') return { theme: row.id };
+
+      if (kind === 'pureColor') return { pureColor: row.value === true };
+      if (kind === 'mode' || kind === 'fontScale') return { [kind]: row.value };
       return null;
     }
 
@@ -9603,12 +9490,11 @@ const HOST_TEXT_RULES = [
 
         if (target.classList && target.classList.contains('zp-pk-in')) return false;
         const tag = String(target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+        if (['input', 'textarea', 'select'].includes(tag)) return true;
         if (target.isContentEditable) return true;
 
 
-        const cls = String(target.className || '');
-        if (cls && /xterm/i.test(cls)) return true;
+        if (/xterm/i.test(String(target.className || ''))) return true;
         return false;
       } catch (e) {
         return false;
@@ -9628,13 +9514,13 @@ const HOST_TEXT_RULES = [
         if (!ctx || typeof ctx.inject !== 'function') return null;
 
         let off = null;
-        ctx.inject(['shortcuts'], function (injected) {
+        ctx.inject(['shortcuts'], (injected) => {
           try {
             const sc = injected && (injected.shortcuts || (typeof injected.get === 'function' ? injected.get('shortcuts') : null));
             if (!sc || typeof sc.register !== 'function') return;
             off = sc.register({
               id: ZR_SHORTCUT_ID,
-              label: function () { return t('pick.title'); },
+              label: () => t('pick.title'),
               aliases: ['theme', 'quick pick', 'zhuoer'],
               defaults: ZR_SHORTCUT_DEFAULTS,
 
@@ -9647,13 +9533,13 @@ const HOST_TEXT_RULES = [
 
 
               modals: [ZR_PICK_MODAL],
-              resolve: function (context) {
+              resolve: (context) => {
 
 
                 if (zrShortcutShouldYield(context && context.target)) return { status: 'pass' };
                 return {
                   status: 'handled',
-                  run: function () { try { onToggle(); } catch (e) {              } },
+                  run: () => { try { onToggle(); } catch (e) {              } },
                 };
               },
             });
@@ -9665,7 +9551,7 @@ const HOST_TEXT_RULES = [
             try { if (typeof onReady === 'function') onReady(false); } catch (e2) {              }
           }
         });
-        return function () {
+        return () => {
           try { if (off) off(); } catch (e) {              }
           off = null;
         };
@@ -9731,10 +9617,7 @@ const HOST_TEXT_RULES = [
 
 
     function QuickPick(props) {
-      const useState = React.useState;
-      const useEffect = React.useEffect;
-      const useRef = React.useRef;
-      const useMemo = React.useMemo;
+      const { useState, useEffect, useRef, useMemo } = React;
 
       const [query, setQuery] = useState('');
       const [sel, setSel] = useState(0);
@@ -9743,27 +9626,25 @@ const HOST_TEXT_RULES = [
 
 
 
-      const rows = useMemo(function () {
-        return zrPickFilter(zrPickRows(readPref()), query);
-      }, [query]);
+      const rows = useMemo(() => zrPickFilter(zrPickRows(readPref()), query), [query]);
 
-      useEffect(function () {
+      useEffect(() => {
         try { if (inputRef.current) inputRef.current.focus(); } catch (e) {              }
       }, []);
 
 
-      useEffect(function () {
+      useEffect(() => {
         try {
-          var el = listRef.current;
+          const el = listRef.current;
           if (!el) return;
-          var node = el.querySelector('[aria-selected="true"]');
+          const node = el.querySelector('[aria-selected="true"]');
           if (node && node.scrollIntoView) node.scrollIntoView({ block: 'nearest' });
         } catch (e) {              }
       }, [sel, query]);
 
-      const commit = function (row) {
+      const commit = (row) => {
         if (!row) return;
-        var patch = zrPickAction(row);
+        const patch = zrPickAction(row);
         if (!patch) return;
 
         try { writePref(patch); } catch (e) {              }
@@ -9780,7 +9661,7 @@ const HOST_TEXT_RULES = [
         try { if (props && props.onClose) props.onClose(); } catch (e) {              }
       };
 
-      const onKeyDown = function (ev) {
+      const onKeyDown = (ev) => {
         if (ev.key === 'Escape') {
           if (ev.isComposing) return;
           ev.preventDefault();
@@ -9789,12 +9670,12 @@ const HOST_TEXT_RULES = [
         }
         if (ev.key === 'ArrowDown') {
           ev.preventDefault();
-          setSel(function (v) { return rows.length ? Math.min(rows.length - 1, v + 1) : 0; });
+          setSel((v) => (rows.length ? Math.min(rows.length - 1, v + 1) : 0));
           return;
         }
         if (ev.key === 'ArrowUp') {
           ev.preventDefault();
-          setSel(function (v) { return rows.length ? Math.max(0, v - 1) : 0; });
+          setSel((v) => (rows.length ? Math.max(0, v - 1) : 0));
           return;
         }
         if (ev.key === 'Enter') {
@@ -9804,31 +9685,31 @@ const HOST_TEXT_RULES = [
       };
 
 
-      var lastGroup = '';
-      var items = [];
-      for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
+      let lastGroup = '';
+      const items = rows.flatMap((row, i) => {
+        const out = [];
         if (row.group !== lastGroup) {
           lastGroup = row.group;
-          items.push(h('div', { className: 'zp-pk-g', key: 'g' + i }, zrPickGroupLabel(row.group)));
+          out.push(h('div', { className: 'zp-pk-g', key: 'g' + i }, zrPickGroupLabel(row.group)));
         }
-        items.push(h('button', {
+        out.push(h('button', {
           className: 'zp-pk-i',
           key: 'r' + i,
           type: 'button',
           role: 'option',
           'aria-selected': i === sel ? 'true' : 'false',
-          onClick: function (r) { return function () { commit(r); }; }(row),
-          onMouseEnter: function (n) { return function () { setSel(n); }; }(i),
+          onClick: () => commit(row),
+          onMouseEnter: () => setSel(i),
         }, h('span', null, row.label), row.on ? h('span', { className: 'zp-pk-on', 'aria-hidden': 'true' }) : null));
-      }
+        return out;
+      });
       if (!rows.length) {
         items.push(h('div', { className: 'zp-pk-empty', key: 'empty' }, t('pick.empty')));
       }
 
       return h('div', {
         className: 'zp-pk-mask',
-        onMouseDown: function (ev) {
+        onMouseDown: (ev) => {
 
           if (ev.target !== ev.currentTarget) return;
           try { if (props && props.onClose) props.onClose(); } catch (e) {              }
@@ -9855,7 +9736,7 @@ const HOST_TEXT_RULES = [
           value: query,
           placeholder: t('pick.placeholder'),
           'aria-label': t('pick.title'),
-          onChange: function (ev) { setQuery(ev.target.value); setSel(0); },
+          onChange: (ev) => { setQuery(ev.target.value); setSel(0); },
         }),
         h('div', { className: 'zp-pk-list', ref: listRef, role: 'listbox', 'aria-label': t('pick.title') }, items),
 
@@ -9880,12 +9761,15 @@ const HOST_TEXT_RULES = [
 
 
     function zrPickGroupLabel(group) {
-      if (group === 'theme') return t('pick.group.theme');
-      if (group === 'custom') return t('pick.group.custom');
-      if (group === 'mode') return t('panel.theme.modeRow');
-      if (group === 'toggle') return t('pick.group.toggle');
-      if (group === 'font') return t('panel.type.sizeRow');
-      return '';
+      const key = {
+        theme: 'pick.group.theme',
+        custom: 'pick.group.custom',
+        mode: 'panel.theme.modeRow',
+        toggle: 'pick.group.toggle',
+        font: 'panel.type.sizeRow',
+      }[group];
+
+      return typeof key === 'string' ? t(key) : '';
     }
 
 
@@ -9904,35 +9788,33 @@ const HOST_TEXT_RULES = [
 
 
     function zrMountQuickPick(ctx, ReactLib) {
-      const h = ReactLib.createElement;
-      const useState = ReactLib.useState;
-      const useEffect = ReactLib.useEffect;
+      const { createElement: h, useState, useEffect } = ReactLib;
       let disposed = false;
 
 
 
       let open = false;
       const subs = new Set();
-      const notify = function () { subs.forEach(function (fn) { try { fn(); } catch (e) {              } }); };
-      const setOpen = function (v) {
+      const notify = () => { subs.forEach((fn) => { try { fn(); } catch (e) {              } }); };
+      const setOpen = (v) => {
         open = v === true;
         notify();
       };
 
-      const toggle = function () { setOpen(!open); };
+      const toggle = () => setOpen(!open);
 
 
       function PickOverlay(props) {
         const [on, setOn] = useState(open);
-        useEffect(function () {
-          const fn = function () { setOn(open); };
+        useEffect(() => {
+          const fn = () => setOn(open);
           subs.add(fn);
-          return function () { subs.delete(fn); };
+          return () => { subs.delete(fn); };
         }, []);
 
 
 
-        useEffect(function () {
+        useEffect(() => {
           try { document.documentElement.setAttribute('data-zr-pick-mounted', '1'); } catch (e) {              }
         }, []);
         try {
@@ -9940,7 +9822,7 @@ const HOST_TEXT_RULES = [
           document.documentElement.setAttribute('data-zr-pick-subs', String(subs.size));
         } catch (e) {              }
         if (!on) return null;
-        return h(QuickPick, { onClose: function () { setOpen(false); } });
+        return h(QuickPick, { onClose: () => setOpen(false) });
       }
 
 
@@ -9960,15 +9842,13 @@ const HOST_TEXT_RULES = [
 
 
       try {
-        ctx.slots.inject('shell.overlay', function () {
+        ctx.slots.inject('shell.overlay', () => {
           return ctx.slots.register({
             name: 'shell.overlay',
             id: 'dsh-zhuoer-theme-pick',
             order: 310,
-            label: function () { return t('pick.title'); },
-          }, function (props) {
-            return h(PickOverlay, props || {});
-          });
+            label: () => t('pick.title'),
+          }, (props) => h(PickOverlay, props || {}));
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] quick pick failed to mount:', (e && e.message) || e); } catch (e2) {              }
@@ -9987,7 +9867,7 @@ const HOST_TEXT_RULES = [
 
 
       let domBound = false;
-      const onKey = function (ev) {
+      const onKey = (ev) => {
         try {
           if (!ev || ev.isComposing) return;
           const key = String(ev.key || '').toLowerCase();
@@ -10003,12 +9883,12 @@ const HOST_TEXT_RULES = [
           toggle();
         } catch (e) {              }
       };
-      const bindDom = function () {
+      const bindDom = () => {
         if (domBound) return;
         domBound = true;
         try { document.addEventListener('keydown', onKey, true); } catch (e) {              }
       };
-      const unbindDom = function () {
+      const unbindDom = () => {
         if (!domBound) return;
         domBound = false;
         try { document.removeEventListener('keydown', onKey, true); } catch (e) {              }
@@ -10018,12 +9898,12 @@ const HOST_TEXT_RULES = [
 
       let disposeShortcut = null;
       try {
-        disposeShortcut = zrRegisterQuickPickShortcut(ctx, toggle, function (ok) {
+        disposeShortcut = zrRegisterQuickPickShortcut(ctx, toggle, (ok) => {
           if (ok) unbindDom();
         });
       } catch (e) {                        }
 
-      return function () {
+      return () => {
         disposed = true;
         unbindDom();
         try { if (disposeShortcut) disposeShortcut(); } catch (e) {              }
@@ -10249,7 +10129,7 @@ function findZrExtraSheet() {
     function importantDecls(tokens) {
       const dropped = [];
       const decls = [];
-      Object.keys(tokens || {}).forEach(function (k) {
+      Object.keys(tokens || {}).forEach((k) => {
         const v = tokens[k];
         const s = typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : '');
         if (!s || !/^--[A-Za-z0-9-]+$/.test(k) || /[\x7b\x7d\x3b]/.test(s)) { dropped.push(k); return; }
@@ -10270,7 +10150,7 @@ function findZrExtraSheet() {
 function extraCssFor() {
 
 
-  var menuFix =
+  const menuFix =
     '[role="menu"]:not(.dsh-pet-menu):not([class*="zp-"]),' +
     '[class*="_menu"]:not(.dsh-pet-menu):not([class*="zp-"]),' +
     '[class*="-menu"]:not(.dsh-pet-menu):not([class*="zp-"]):not([class*="dsh-pet"])' +
@@ -10316,7 +10196,7 @@ function zrMeasureBrandSize(pref) {
 }
 
 function brandCssFor(pref) {
-  var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
+  const src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
 
 
@@ -10480,9 +10360,9 @@ const glassFloorCache = new Map();
 
 
 function zrGlassBaseAlpha(glass, floor, vis) {
-  var g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
-  var f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
-  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  const g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
+  const f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
+  const v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
   return +(1 - g * (1 - f) * v).toFixed(3);
 }
 function zrGlassKeepRatio(glass, floor, vis) {
@@ -10492,8 +10372,8 @@ function zrGlassKeepRatio(glass, floor, vis) {
 
 
 function zrFoldVisAlpha(alpha, vis) {
-  var a = Math.max(0, Math.min(1, typeof alpha === 'number' ? alpha : 0));
-  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  const a = Math.max(0, Math.min(1, typeof alpha === 'number' ? alpha : 0));
+  const v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
   return +(1 - (1 - a) * v).toFixed(3);
 }
 
@@ -10636,7 +10516,7 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
 }
 
 
-var ZR_MDC = 'html body [class*="_markdown_"]';
+const ZR_MDC = 'html body [class*="_markdown_"]';
 
 
 
@@ -10648,14 +10528,14 @@ var ZR_MDC = 'html body [class*="_markdown_"]';
 
 
 function zrPickBgUrl(o) {
-  var scheme = o.scheme === 'light' ? 'light' : 'dark';
-  var kind = o.kind === 'texture' ? 'texture' : 'photo';
-  var kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
-  var darkUrl = o.darkUrl || '';
-  var lightUrl = o.lightUrl || '';
+  const scheme = o.scheme === 'light' ? 'light' : 'dark';
+  const kind = o.kind === 'texture' ? 'texture' : 'photo';
+  const kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
+  const darkUrl = o.darkUrl || '';
+  const lightUrl = o.lightUrl || '';
 
-  var lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
-  var usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
+  const lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
+  const usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
   if (scheme === 'light') {
     if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
     if (darkUrl) {
@@ -10671,15 +10551,13 @@ function zrPickBgUrl(o) {
   return { url: '', kind: kind, invert: false };
 }
 
-function bgCssFor(o) {  var bgUrl = o.bgUrl;
+function bgCssFor(o) {  const bgUrl = o.bgUrl;
   if (!bgUrl) return '';
-  var bgOpacity = o.bgOpacity;
-  var bgStyle = o.bgStyle;
-  var tokens = o.tokens;
+  const bgOpacity = o.bgOpacity;
+  const bgStyle = o.bgStyle;
+  const tokens = o.tokens;
 
-  var vis = Math.max(0, Math.min(100, bgOpacity)) / 100;
-
-
+  const vis = Math.max(0, Math.min(100, bgOpacity)) / 100;
 
 
 
@@ -10689,7 +10567,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var isImageBg = !!o.bgIsImage;
+
+
+  const isImageBg = !!o.bgIsImage;
 
 
 
@@ -10699,30 +10579,28 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var isTexture = o.bgKind === 'texture';
+  const isTexture = o.bgKind === 'texture';
 
 
-  var baseRgbEarly = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-  var zrSeatGrad = (function () {
-    var ts = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1];
-    var parts = [];
-    for (var i = 0; i < ts.length; i++) {
-      var a = (0.95 * ts[i] * ts[i]).toFixed(3);
+  const baseRgbEarly = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  const zrSeatGrad = (function () {
+    const ts = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1];
+    const parts = [];
+    for (let i = 0; i < ts.length; i++) {
+      const a = (0.95 * ts[i] * ts[i]).toFixed(3);
       parts.push('rgba(' + baseRgbEarly[0] + ',' + baseRgbEarly[1] + ',' + baseRgbEarly[2] + ',' + a + ') ' + Math.round(ts[i] * 100) + '%');
     }
     return 'linear-gradient(180deg,' + parts.join(',') + ')';
   })();
-  var zrSeatCss = 'html[data-zr-state="session"] [data-composer-seat]{background-image:' + zrSeatGrad + ' !important;}'
+  const zrSeatCss = 'html[data-zr-state="session"] [data-composer-seat]{background-image:' + zrSeatGrad + ' !important;}'
     + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}';
-  var blendMode = o.scheme === 'light' ? 'normal' : 'lighten';
-  var blendCss = (isImageBg && isTexture && blendMode !== 'normal') ? ('mix-blend-mode:' + blendMode + ' !important;') : '';
+  const blendMode = o.scheme === 'light' ? 'normal' : 'lighten';
+  const blendCss = (isImageBg && isTexture && blendMode !== 'normal') ? ('mix-blend-mode:' + blendMode + ' !important;') : '';
 
-  var invertCss = (o.bgInvert && isTexture) ? 'filter:invert(1);' : '';
+  const invertCss = (o.bgInvert && isTexture) ? 'filter:invert(1);' : '';
 
-  var capMax = (typeof o.photoCap === 'number') ? Math.min(PHOTO_CAP_MAX, o.photoCap) : PHOTO_CAP_MAX;
-  var imgOpacity = +(vis * capMax).toFixed(3);
-
-
+  const capMax = (typeof o.photoCap === 'number') ? Math.min(PHOTO_CAP_MAX, o.photoCap) : PHOTO_CAP_MAX;
+  const imgOpacity = +(vis * capMax).toFixed(3);
 
 
 
@@ -10737,30 +10615,32 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var isEmpty = o.empty === true;
-  var seatTop = (typeof o.seatPx === 'number' && o.seatPx > 60) ? Math.round(o.seatPx) : 190;
-  var ZR_FADE_TO = 8;
-  var ZR_FADE_FROM = seatTop + 40;
-  var zrMaskFor = function (mul) {
-    var span = ZR_FADE_FROM - ZR_FADE_TO;
-    var ts = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1];
-    var parts = [];
-    for (var i = 0; i < ts.length; i++) {
-      var s = 3 * ts[i] * ts[i] - 2 * ts[i] * ts[i] * ts[i];
-      var a = (1 - s) * mul;
-      var d = Math.round(ZR_FADE_FROM - span * ts[i]);
+
+
+  const isEmpty = o.empty === true;
+  const seatTop = (typeof o.seatPx === 'number' && o.seatPx > 60) ? Math.round(o.seatPx) : 190;
+  const ZR_FADE_TO = 8;
+  const ZR_FADE_FROM = seatTop + 40;
+  const zrMaskFor = function (mul) {
+    const span = ZR_FADE_FROM - ZR_FADE_TO;
+    const ts = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1];
+    const parts = [];
+    for (let i = 0; i < ts.length; i++) {
+      const s = 3 * ts[i] * ts[i] - 2 * ts[i] * ts[i] * ts[i];
+      const a = (1 - s) * mul;
+      const d = Math.round(ZR_FADE_FROM - span * ts[i]);
       parts.push('rgba(0,0,0,' + (Math.round(a * 1000) / 1000) + ') calc(100% - ' + d + 'px)');
     }
     return 'linear-gradient(180deg,#000 0%,' + parts.join(',') + ')';
   };
-  var maskVal = bgStyle === 'fade' ? zrMaskFor(0.55) : 'none';
-  var fadeMask = maskVal === 'none' ? '' : ('-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;');
-  var mainSel = ':is([class*="_centerCol"],[class*="_mainPanel"],div:has(> [data-slot="main"]))';
+  const maskVal = bgStyle === 'fade' ? zrMaskFor(0.55) : 'none';
+  const fadeMask = maskVal === 'none' ? '' : ('-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;');
+  const mainSel = ':is([class*="_centerCol"],[class*="_mainPanel"],div:has(> [data-slot="main"]))';
 
 
 
 
-  var hiddenInEmpty = function (sel) {
+  const hiddenInEmpty = function (sel) {
     return 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + sel + '::before,'
       + 'html[data-zr-state="session"][data-zr-bg-session="0"] ' + sel + '::before{display:none !important;}';
   };
@@ -10773,7 +10653,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var innerSel = mainSel + ':not(:has(' + mainSel + '))';
+  const innerSel = mainSel + ':not(:has(' + mainSel + '))';
 
 
 
@@ -10783,9 +10663,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var liveLow = isTexture ? 0.3 : 0.9;
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1) * (1 - var(--zr-live-press,0))) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
-  var mainRules = function (sel) {
+  const liveLow = isTexture ? 0.3 : 0.9;
+  const photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1) * (1 - var(--zr-live-press,0))) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  const mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
       + sel + ' [class*="_root"]{background-color:transparent !important;}'
@@ -10796,7 +10676,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
       + hiddenInEmpty(sel);
   };
-  var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
+  const glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
   if (glass <= 0) return mainRules(mainSel);
 
 
@@ -10818,13 +10698,13 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
-  var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
+  const sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
+  const floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
 
 
 
-  var glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
-  var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  const glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
+  const baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
 
 
 
@@ -10832,22 +10712,22 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
+  const appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
 
 
 
-  var layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
-  var layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
-  var layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
-  var layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
+  const layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
+  const layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
+  const layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
+  const layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
 
-  var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
+  const cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
 
-  var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
+  const smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);
 
-  var hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
-  var activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
-  var hoverCss = (hoverRgb && activeRgb)
+  const hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
+  const activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
+  const hoverCss = (hoverRgb && activeRgb)
     ? '--dsw-alias-interactive-bg-hover:rgba(' + hoverRgb[0] + ',' + hoverRgb[1] + ',' + hoverRgb[2] + ',' + smallAlpha + ') !important;'
       + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + smallAlpha + ') !important;'
     : '';
@@ -10863,7 +10743,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var attach = 'fixed';
+  const attach = 'fixed';
 
 
 
@@ -10874,37 +10754,37 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
+  const zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
 
 
 
 
 
 
-  var thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
+  const thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
 
 
 
-  var brandRgb = parseHexColor(tokens['--dsw-alias-brand-primary']) || [209, 60, 60];
-  var surfRuleTinted = function (sel, alpha, tintAlpha) {
-    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
-    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
-    var brand = 'rgba(' + brandRgb[0] + ',' + brandRgb[1] + ',' + brandRgb[2] + ',' + tintAlpha + ')';
+  const brandRgb = parseHexColor(tokens['--dsw-alias-brand-primary']) || [209, 60, 60];
+  const surfRuleTinted = function (sel, alpha, tintAlpha) {
+    const a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    const tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
+    const brand = 'rgba(' + brandRgb[0] + ',' + brandRgb[1] + ',' + brandRgb[2] + ',' + tintAlpha + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
       + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:' + attach + ',' + attach + ',' + attach + ' !important;background-size:cover,cover,cover !important;'
       + 'background-position:50% 50%,50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
   };
-  var surfRule = function (sel, alpha) {
-    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
-    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
+  const surfRule = function (sel, alpha) {
+    const a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    const tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
       + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}';
   };
-  var surfacesCss = (layer1Rgb && layer2Rgb)
+  const surfacesCss = (layer1Rgb && layer2Rgb)
 
 
 
@@ -11025,11 +10905,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
 
 
 
-  var glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
+  const glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
 
 
 
-  var sideGlass = (o.bgIsImage === true && isTexture !== true)
+  const sideGlass = (o.bgIsImage === true && isTexture !== true)
     ? 'html ' + sideSel + '{position:relative;}'
       + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
@@ -11233,10 +11113,10 @@ function applyTokens(theme, prefIn) {
       const effTheme = effectiveThemeId(pref);
 
       const shape = SHAPES[effTheme];
-      if (shape) Object.keys(shape).forEach(function (k) { tokens[k] = shape[k]; });
+      if (shape) Object.keys(shape).forEach((k) => { tokens[k] = shape[k]; });
       const fnt = FONTS[effTheme];
       if (fnt && (fnt.body || fnt.chat)) {
-        Object.keys(tokens).forEach(function (k) {
+        Object.keys(tokens).forEach((k) => {
           if (!/^--dsw-font/.test(k)) return;
           const isMarkdown = /-markdown/.test(k);
           if (isMarkdown && fnt.chat) tokens[k] = swapFamily(tokens[k], fnt.chat);
@@ -11255,7 +11135,7 @@ function applyTokens(theme, prefIn) {
 
       const fsK = (pref.fontScale && pref.fontScale !== 100) ? (pref.fontScale / 100) : 1;
       if (fsK !== 1) {
-        Object.keys(tokens).forEach(function (key) {
+        Object.keys(tokens).forEach((key) => {
           if (!/^--dsw-font/.test(key)) return;
 
           if (/^--dsw-font-markdown/.test(key)) return;
@@ -11275,7 +11155,7 @@ function applyTokens(theme, prefIn) {
           const id = STYLE_ID + '-hosttext';
           const dropAll = function () {
             try { const o = document.getElementById(id); if (o && o.parentNode) o.parentNode.removeChild(o); } catch (e) {              }
-            try { document.querySelectorAll('style[data-zr-hosttext]').forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); } catch (e) {              }
+            try { document.querySelectorAll('style[data-zr-hosttext]').forEach((n) => { if (n.parentNode) n.parentNode.removeChild(n); }); } catch (e) {              }
           };
           if (!(k > 0) || k === 1) { dropAll(); HOST_TEXT_STATS = null; return; }
           if (!document.head) return;
@@ -11371,7 +11251,7 @@ function applyTokens(theme, prefIn) {
 
       const csFont = customSpec(pref);
       if (csFont && csFont.font && (csFont.font.body || csFont.font.chat)) {
-        Object.keys(tokens).forEach(function (k) {
+        Object.keys(tokens).forEach((k) => {
           if (!/^--dsw-font/.test(k)) return;
           const isMd = /-markdown/.test(k);
           const fam = isMd ? csFont.font.chat : csFont.font.body;
@@ -11406,14 +11286,14 @@ function applyTokens(theme, prefIn) {
       })();
       tokens['--zr-card-radius'] = Math.round(panelBase * rScale) + 'px';
       if (rScale !== 1) {
-        Object.keys(RADIUS_BASE).forEach(function (k) {
+        Object.keys(RADIUS_BASE).forEach((k) => {
           const m = String(tokens[k] || '').match(/^(\d+(?:\.\d+)?)px$/);
           const base = m ? parseFloat(m[1]) : RADIUS_BASE[k];
           tokens[k] = Math.round(base * rScale * 10) / 10 + 'px';
         });
       }
 
-      Object.keys(tokens).forEach(function (k) {
+      Object.keys(tokens).forEach((k) => {
         if (/^--dsw-font/.test(k)) tokens[k] = withCJK(tokens[k]);
       });
 
@@ -11427,7 +11307,7 @@ function applyTokens(theme, prefIn) {
          '--dsw-alias-brand-primary', '--dsw-alias-brand-text',
          '--dsw-alias-state-business-primary', '--dsw-alias-brand-primary-invert',
          '--dsw-alias-trajectory-accent', '--dsw-alias-onboarding-accent',
-         '--dsw-alias-brand-primary-new-colorprimary-new-color'].forEach(function (v) { tokens[v] = pref.accent; });
+         '--dsw-alias-brand-primary-new-colorprimary-new-color'].forEach((v) => { tokens[v] = pref.accent; });
       }
 
       ensureReadableOn(tokens);
@@ -11482,14 +11362,14 @@ function applyTokens(theme, prefIn) {
 
           if (specBg.source === 'image' && !specBg.key && !specBg.keyLight) {
             const used = {};
-            (pref.customThemes || []).forEach(function (tt) {
+            (pref.customThemes || []).forEach((tt) => {
               const b = tt && tt.bg;
               if (!b) return;
               if (b.key) used[b.key] = 1;
               if (b.keyLight) used[b.keyLight] = 1;
             });
             const orphans = [];
-            imageCache.forEach(function (v, k) { if (!used[k]) orphans.push(k); });
+            imageCache.forEach((v, k) => { if (!used[k]) orphans.push(k); });
             if (orphans.length === 1) {
               bgUrl = imageCache.get(orphans[0]) || '';
               bgKind = 'photo';
@@ -11540,7 +11420,7 @@ function applyTokens(theme, prefIn) {
 
 
       const overrideMap = {};
-      Object.keys(tokens).forEach(function (k) {
+      Object.keys(tokens).forEach((k) => {
         overrideMap[k] = { light: tokens[k], dark: tokens[k] };
       });
       let overrideApplied = false;
@@ -12047,13 +11927,13 @@ function applyTokens(theme, prefIn) {
 
 
 
-        var TEXTMIX = 'var(--dsw-alias-label-primary)';
-        var hueMix = function (token) {
+        const TEXTMIX = 'var(--dsw-alias-label-primary)';
+        const hueMix = function (token) {
 
 
           return 'color:var(' + token + ');color:color-mix(in srgb,var(' + token + ') 55%,' + TEXTMIX + ');';
         };
-        var procCss = pref.procIconColor ? (
+        const procCss = pref.procIconColor ? (
           'html[data-zr-proc="1"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="thinking"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="tools"] [data-step-process-icon],'
@@ -12077,16 +11957,17 @@ function applyTokens(theme, prefIn) {
 
 
 
-        var MDC = ZR_MDC;
-        var mdFine = '';
+        const MDC = ZR_MDC;
+
+        let mdFine = '';
         if (pref.mdHeadSize === 'compact' || pref.mdHeadSize === 'clear') {
 
 
 
-          var hsz = pref.mdHeadSize === 'compact'
+          const hsz = pref.mdHeadSize === 'compact'
             ? [['h1', 1.24, 1.32], ['h2', 1.12, 1.34], ['h3', 1.04, 1.38], ['h4', 1, 1.4]]
             : [['h1', 1.62, 1.24], ['h2', 1.4, 1.28], ['h3', 1.2, 1.34], ['h4', 1.06, 1.38]];
-          hsz.forEach(function (t) {
+          hsz.forEach((t) => {
             mdFine += MDC + ' ' + t[0] + '{font-size:' + t[1] + 'em;line-height:' + t[2] + ';}';
           });
         }
@@ -12715,35 +12596,43 @@ function applyTokens(theme, prefIn) {
     ].join('');
 
 
+    function zrOffClass(base, off) {
+      return off ? base + ' ' + base + '-off' : base;
+    }
+
+
     function Section(props) {
-      return h('section', { className: 'zp-sec', 'aria-label': props.title },
+      const { title, note, children } = props;
+      return h('section', { className: 'zp-sec', 'aria-label': title },
         h('div', { className: 'zp-sec-hd' },
-          h('h3', { className: 'zp-sec-t' }, props.title),
-          props.note ? h('div', { className: 'zp-sec-n' }, props.note) : null
+          h('h3', { className: 'zp-sec-t' }, title),
+          note ? h('div', { className: 'zp-sec-n' }, note) : null
         ),
-        props.children
+        children
       );
     }
 
 
 
     function Row(props) {
-      return h('div', { className: 'zp-row' + (props.off ? ' zp-row-off' : '') },
-        h('div', { className: 'zp-lbl' }, props.label),
-        h('div', { className: 'zp-body' }, props.children)
+      const { label, off, children } = props;
+      return h('div', { className: zrOffClass('zp-row', off) },
+        h('div', { className: 'zp-lbl' }, label),
+        h('div', { className: 'zp-body' }, children)
       );
     }
 
 
 
     function PrefGroup(props) {
-      return h('div', { className: 'zp-grp' + (props.off ? ' zp-grp-off' : '') },
+      const { title, note, off, offNote, children } = props;
+      return h('div', { className: zrOffClass('zp-grp', off) },
         h('div', { className: 'zp-grp-hd' },
-          h('div', { className: 'zp-grp-t' }, props.title),
-          props.note ? h('div', { className: 'zp-grp-n' }, props.note) : null,
-          props.off && props.offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, props.offNote) : null
+          h('div', { className: 'zp-grp-t' }, title),
+          note ? h('div', { className: 'zp-grp-n' }, note) : null,
+          off && offNote ? h('div', { className: 'zp-grp-n zp-grp-off-n' }, offNote) : null
         ),
-        h('div', { className: 'zp-grp-b' }, props.children)
+        h('div', { className: 'zp-grp-b' }, children)
       );
     }
 
@@ -12752,34 +12641,34 @@ function applyTokens(theme, prefIn) {
 
 
     function Pills(props) {
-      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': props.label },
-        props.opts.map(function (o) {
-          const on = props.value === o[0];
+      const { label, opts, value, onChange } = props;
+      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': label },
+        opts.map(([optValue, optText]) => {
+          const on = value === optValue;
           return h('button', {
-            key: String(o[0]), type: 'button', className: 'zp-pill', role: 'radio',
+            key: String(optValue), type: 'button', className: 'zp-pill', role: 'radio',
             'data-on': on ? '1' : '0', 'aria-checked': on,
-            onClick: function () { props.onChange(o[0]); },
-          }, o[1]);
+            onClick: () => onChange(optValue),
+          }, optText);
         })
       );
     }
 
 
     function Select(props) {
-      const opts = props.options || [];
-      const cur = props.value || '';
-      const known = opts.some(function (o) { return o[0] === cur; });
+      const { label, options, value, noEmpty, emptyLabel, onChange } = props;
+      const opts = options || [];
+      const cur = value || '';
+      const known = opts.map(([optValue]) => optValue).includes(cur);
       return h('div', { className: 'zp-sel-wrap' },
         h('select', {
           className: 'zp-txt zp-sel',
-          'aria-label': props.label,
+          'aria-label': label,
           value: cur,
-          onChange: function (ev) { props.onChange(ev.target.value); },
+          onChange: (ev) => onChange(ev.target.value),
         },
-          props.noEmpty ? null : h('option', { value: '__empty__' }, props.emptyLabel || t('panel.sel.follow')),
-          opts.map(function (o) {
-            return h('option', { key: o[0], value: o[0] }, o[1]);
-          }),
+          noEmpty ? null : h('option', { value: '__empty__' }, emptyLabel || t('panel.sel.follow')),
+          opts.map(([optValue, optText]) => h('option', { key: optValue, value: optValue }, optText)),
           cur && !known ? h('option', { key: '__cur__', value: cur }, t('panel.sel.current', { value: cur })) : null
         )
       );
@@ -12806,29 +12695,27 @@ function applyTokens(theme, prefIn) {
       ];
       const out = [];
       const picked = [];
-      const push = function (v) {
+      const push = (v) => {
         const s = String(v || '');
 
         if (!/^#[0-9a-fA-F]{6}$/.test(s)) return;
         const hsl = hexHsl(s);
         if (!hsl) return;
-        for (let i = 0; i < picked.length; i++) {
 
-          if (hueGap(picked[i][0], hsl[0]) < 16 && Math.abs(picked[i][2] - hsl[2]) < 0.1) return;
-        }
+        if (picked.some((p) => hueGap(p[0], hsl[0]) < 16 && Math.abs(p[2] - hsl[2]) < 0.1)) return;
         picked.push(hsl);
         out.push(s);
       };
       if (current) push(current);
-      keys.forEach(function (k) { push(tk[k]); });
+      for (const k of keys) push(tk[k]);
       const brand = hexHsl(tk['--dsw-alias-brand-primary']);
       if (brand) {
 
         const s = brand[1] < 0.12 ? 0.55 : brand[1];
         const l = Math.min(0.62, Math.max(0.38, brand[2]));
         const offsets = [45, 90, 135, 180, 225, 270, 315];
-        for (let i = 0; i < offsets.length && out.length < 8; i++) {
-          push(hslHex((brand[0] + offsets[i]) % 360, s, l));
+        for (const offset of offsets) {
+          if (out.length < 8) push(hslHex((brand[0] + offset) % 360, s, l));
         }
       }
       return out.slice(0, 8);
@@ -12839,33 +12726,40 @@ function applyTokens(theme, prefIn) {
 
 
     function themeLabelOf(raw) {
-      return raw && raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
+      return raw && raw.charAt(0) === '@' ? t(`theme.${raw.slice(7)}`) : raw;
     }
 
 
 
 
     function specimenVars(tk) {
-      const pv = {};
-      [['--zp-spec-bg', '--dsw-alias-bg-base'], ['--zp-spec-rail', '--dsw-alias-bg-layer-2'],
-        ['--zp-spec-card', '--dsw-alias-bg-layer-3'], ['--zp-spec-line', '--dsw-alias-border-l2'],
-        ['--zp-spec-ink', '--dsw-alias-label-primary'], ['--zp-spec-accent', '--dsw-alias-brand-primary'],
-        ['--zp-spec-ok', '--dsw-alias-state-success-primary'],
-        ['--zp-spec-warn', '--dsw-alias-state-warn-primary'],
-        ['--zp-spec-err', '--dsw-alias-state-error-primary']].forEach(function (pair) {
+      const tokenMap = {
+        '--zp-spec-bg': '--dsw-alias-bg-base',
+        '--zp-spec-rail': '--dsw-alias-bg-layer-2',
+        '--zp-spec-card': '--dsw-alias-bg-layer-3',
+        '--zp-spec-line': '--dsw-alias-border-l2',
+        '--zp-spec-ink': '--dsw-alias-label-primary',
+        '--zp-spec-accent': '--dsw-alias-brand-primary',
+        '--zp-spec-ok': '--dsw-alias-state-success-primary',
+        '--zp-spec-warn': '--dsw-alias-state-warn-primary',
+        '--zp-spec-err': '--dsw-alias-state-error-primary',
+      };
 
-        if (tk[pair[1]]) pv[pair[0]] = tk[pair[1]];
-      });
-      if (!pv['--zp-spec-card'] && tk['--dsw-alias-bg-layer-2']) {
-        pv['--zp-spec-card'] = tk['--dsw-alias-bg-layer-2'];
-      }
-      return pv;
+      const pv = Object.fromEntries(
+        Object.entries(tokenMap)
+          .filter(([, token]) => tk[token])
+          .map(([specVar, token]) => [specVar, tk[token]])
+      );
+
+      const card = tk['--dsw-alias-bg-layer-2'];
+      return card ? { ...pv, '--zp-spec-card': pv['--zp-spec-card'] || card } : pv;
     }
 
     function Specimen(props) {
+      const { className, vars } = props;
       return h('span', {
-        className: 'zp-spec ' + (props.className || ''),
-        style: props.vars || {}, 'aria-hidden': 'true',
+        className: `zp-spec ${className || ''}`,
+        style: vars || {}, 'aria-hidden': 'true',
       },
         h('span', { className: 'zp-spec-rail' }),
         h('span', { className: 'zp-spec-bar' }),
@@ -12886,10 +12780,10 @@ function applyTokens(theme, prefIn) {
 
 
     function Swatch(props) {
+      const { scheme, id, active, onPick } = props;
       const def = props.def || {};
-      const tk = def[props.scheme] || def.dark || {};
-      const label = themeLabelOf(def.label || props.id);
-      const active = props.active;
+      const tk = def[scheme] || def.dark || {};
+      const label = themeLabelOf(def.label || id);
 
 
 
@@ -12897,13 +12791,13 @@ function applyTokens(theme, prefIn) {
 
 
       const tagId = (typeof zrTempTag === 'function') ? zrTempTag(tk) : '';
-      const tagText = tagId ? t('panel.tag.' + tagId) : '';
-      const title = label + ' (' + props.id + ')' + (tagText ? ' · ' + tagText : '');
+      const tagText = tagId ? t(`panel.tag.${tagId}`) : '';
+      const title = `${label} (${id})${tagText ? ' · ' + tagText : ''}`;
       return h('button', {
         type: 'button', className: 'zp-th', 'data-on': active ? '1' : '0', role: 'radio',
-        'aria-checked': active, 'aria-pressed': active, title: title,
+        'aria-checked': active, 'aria-pressed': active, title,
         'aria-label': title,
-        onClick: function () { props.onPick(props.id); },
+        onClick: () => onPick(id),
       },
         h(Specimen, { className: 'zp-th-p', vars: specimenVars(tk) }),
 
@@ -13080,7 +12974,7 @@ function applyTokens(theme, prefIn) {
         : { source: '', key: '', opacity: null, style: '' };
       const setBg = function (patch) {
         const n = JSON.parse(JSON.stringify(draft));
-        n.bg = Object.assign({ source: '', key: '', opacity: null, style: '' }, n.bg || {}, patch);
+        n.bg = { source: '', key: '', opacity: null, style: '', ...(n.bg || {}), ...patch };
         commit(n);
       };
 
@@ -13203,7 +13097,7 @@ function applyTokens(theme, prefIn) {
       };
       const setAnchor = function (key, value) {
         const next = JSON.parse(JSON.stringify(draft));
-        next[editScheme] = Object.assign({}, next[editScheme]);
+        next[editScheme] = { ...next[editScheme] };
         if (value) next[editScheme][key] = value;
         else delete next[editScheme][key];
         commit(next);
@@ -13228,12 +13122,13 @@ function applyTokens(theme, prefIn) {
       const applyAiToDraft = function () {
         if (!aiResult) return;
         const n = JSON.parse(JSON.stringify(draft));
-        n.light = Object.assign({}, n.light || {}, aiResult.light);
+        n.light = { ...(n.light || {}), ...aiResult.light };
         if (aiResult.font) {
-          n.font = Object.assign({}, n.font || {}, {
+          n.font = {
+            ...(n.font || {}),
             body: aiResult.font.body || (n.font && n.font.body) || '',
             chat: aiResult.font.chat || (n.font && n.font.chat) || '',
-          });
+          };
         }
         if (typeof aiResult.radiusScale === 'number') n.radiusScale = aiResult.radiusScale;
 
@@ -13246,7 +13141,7 @@ function applyTokens(theme, prefIn) {
 
         const hasDark = aiResult.dark && typeof aiResult.dark === 'object' && Object.keys(aiResult.dark).length >= 4;
         if (hasDark) {
-          n.dark = Object.assign({}, n.dark || {}, aiResult.dark);
+          n.dark = { ...(n.dark || {}), ...aiResult.dark };
           n.autoDark = false;
         } else {
           n.autoDark = true;
@@ -13771,7 +13666,7 @@ function applyTokens(theme, prefIn) {
                       type: 'button', className: 'zp-adv-hd',
                       'aria-expanded': open ? 'true' : 'false',
                       onClick: function () {
-                        const n = Object.assign({}, advGroup); n[key] = !open; setAdvGroup(n);
+                        setAdvGroup({ ...advGroup, [key]: !open });
                       },
                     },
                       h('span', { className: 'zp-adv-chev', 'aria-hidden': 'true' }, open ? '▾' : '▸'),
@@ -14000,11 +13895,12 @@ function applyTokens(theme, prefIn) {
 
       const previewCustom = function (next, previewScheme) {
         const mergedCustoms = customs.map(function (c) { return c.id === next.id ? next : c; });
-        const merged = Object.assign({}, pref, {
+        const merged = {
+          ...pref,
           theme: next.id,
           customThemes: mergedCustoms,
           mode: previewScheme === 'light' || previewScheme === 'dark' ? previewScheme : pref.mode,
-        });
+        };
         setPref(merged);
         schedulePreview(merged);
       };
@@ -14043,8 +13939,8 @@ function applyTokens(theme, prefIn) {
           id: 'c' + Date.now().toString(36),
           label: t('preset.' + p.id),
           base: base,
-          light: Object.assign({}, p.light),
-          dark: p.dark ? Object.assign({}, p.dark) : {},
+          light: { ...p.light },
+          dark: p.dark ? { ...p.dark } : {},
           autoDark: p.autoDark === true,
           radiusScale: p.radius,
           font: { body: fam(p.body), chat: fam(p.chat) },
@@ -14131,18 +14027,18 @@ function applyTokens(theme, prefIn) {
         try {
           const raw = JSON.parse(window.localStorage.getItem(STORE) || '{}');
           const keys = {};
-          (Array.isArray(raw.customThemes) ? raw.customThemes : []).forEach(function (c) {
+          for (const c of (Array.isArray(raw.customThemes) ? raw.customThemes : [])) {
             const b = c && c.bg;
-            if (!b) return;
+            if (!b) continue;
             if (b.key) keys[b.key] = 1;
             if (b.keyLight) keys[b.keyLight] = 1;
-          });
+          }
           const pack = function (images) {
             return { ezv: 1, kind: 'zhuoer-backup', at: new Date().toISOString(), pref: raw, images: images };
           };
           idbAll().then(function (pairs) {
             const images = {};
-            pairs.forEach(function (p) { if (p[1] && keys[p[0]]) images[p[0]] = p[1]; });
+            for (const p of pairs) if (p[1] && keys[p[0]]) images[p[0]] = p[1];
             setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack(images), null, 2) });
           }).catch(function () {
 
@@ -14158,7 +14054,7 @@ function applyTokens(theme, prefIn) {
         Promise.all(keys.map(function (k) {
           return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () {                 });
         })).then(function () {
-          const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
+          const next = { ...pack.pref, savedAt: Date.now() };
           try {
             window.localStorage.setItem(STORE, JSON.stringify(next));
             zrPushPrefMirror(next);
@@ -14176,13 +14072,13 @@ function applyTokens(theme, prefIn) {
 
         const bg = (currentCustom && currentCustom.bg) || null;
         if (bg) {
-          ['key', 'keyLight'].forEach(function (slot) {
+          for (const slot of ['key', 'keyLight']) {
             const k = bg[slot];
-            if (!k) return;
+            if (!k) continue;
             try {
               idbDelete(k).then(function () { imageCache.delete(k); zrBgRevoke(k); }).catch(function () {              });
             } catch (e) {              }
-          });
+          }
         }
         set({
           customThemes: customs.filter(function (c) { return c.id !== currentCustom.id; }),
@@ -14235,7 +14131,7 @@ function applyTokens(theme, prefIn) {
         if (specBgOpacity === null) { set({ bgOpacity: v }); return; }
         const next = (pref.customThemes || []).map(function (c) {
           if (c.id !== currentCustom.id) return c;
-          return Object.assign({}, c, { bg: Object.assign({}, c.bg, { opacity: v }) });
+          return { ...c, bg: { ...c.bg, opacity: v } };
         });
 
         set({ customThemes: next, bgOpacity: v });
@@ -15177,6 +15073,23 @@ function applyTokens(theme, prefIn) {
     }
 
 
+    function zrPickHexes(src) {
+      const out = {};
+      ANCHOR_GROUPS.forEach((g) => {
+        const v = src[g.anchor];
+        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[g.anchor] = v.trim().toLowerCase();
+      });
+      return out;
+    }
+
+
+    function zrTextureMeta(v) {
+      const tb = zrRec(v);
+      if (!tb || typeof tb.name !== 'string') return null;
+      return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
+    }
+
+
 
     function zrSpecFromMeta(meta) {
       const m = zrRec(meta);
@@ -15189,38 +15102,30 @@ function applyTokens(theme, prefIn) {
       const m = zrRec(o);
       if (!m) return null;
       const src = zrRec(m.light) || {};
-      const light = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        const v = src[g.anchor];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) light[g.anchor] = v.trim().toLowerCase();
-      });
+      const light = zrPickHexes(src);
       if (Object.keys(light).length < 4) return null;
 
-      const zrExtras = function (src2, anchors) {
+      function zrExtras(src2, anchors) {
         const out = {};
-        Object.keys(src2 || {}).forEach(function (k) {
-          if (Object.keys(out).length >= 4) return;
-          if (anchors[k]) return;
-          if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) return;
+        for (const k of Object.keys(src2 || {})) {
+          if (Object.keys(out).length >= 4) continue;
+          if (anchors[k]) continue;
+          if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) continue;
           const v = src2[k];
           if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        }
         return out;
-      };
+      }
       Object.assign(light, zrExtras(src, light));
 
       const dsrc = zrRec(m.dark) || {};
-      const dark = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        const v = dsrc[g.anchor];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) dark[g.anchor] = v.trim().toLowerCase();
-      });
+      const dark = zrPickHexes(dsrc);
       const darkOk = Object.keys(dark).length >= 4;
       if (darkOk) Object.assign(dark, zrExtras(dsrc, dark));
       const font = zrRec(m.font) || {};
       return {
         label: typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 24) : 'AI',
-        light: light,
+        light,
         dark: darkOk ? dark : {},
         font: {
           body: typeof font.body === 'string' ? font.body : '',
@@ -15231,23 +15136,15 @@ function applyTokens(theme, prefIn) {
         textureWeight: (typeof m.textureWeight === 'number' && isFinite(m.textureWeight))
           ? Math.min(2, Math.max(0, Math.round(m.textureWeight))) : 0,
 
-        preset: (function () {
+        preset: (() => {
           const p = typeof m.preset === 'string' ? m.preset : '';
           if (!p) return '';
-          return STYLE_PRESETS.some(function (x) { return x.id === p; }) ? p : '';
+          return STYLE_PRESETS.some((x) => x.id === p) ? p : '';
         })(),
         textureDecision: m.textureDecision === 'want' ? 'want' : 'no',
         refName: m.ref && typeof m.ref.name === 'string' ? m.ref.name : '',
-        texture: (function () {
-          const tb = zrRec(m.texture);
-          if (!tb || typeof tb.name !== 'string') return null;
-          return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
-        })(),
-        textureLight: (function () {
-          const tb = zrRec(m.textureLight);
-          if (!tb || typeof tb.name !== 'string') return null;
-          return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
-        })(),
+        texture: zrTextureMeta(m.texture),
+        textureLight: zrTextureMeta(m.textureLight),
       };
     }
 
@@ -15271,7 +15168,8 @@ function applyTokens(theme, prefIn) {
 
       if (!spec || !spec.altLight || !Object.keys(spec.altLight).length) return null;
       const next = JSON.parse(JSON.stringify(spec));
-      const keepLight = next.light, keepDark = next.dark;
+      const keepLight = next.light;
+      const keepDark = next.dark;
       next.light = next.altLight;
       next.dark = next.altDark || {};
       next.altLight = keepLight;
@@ -15290,8 +15188,8 @@ function applyTokens(theme, prefIn) {
       if (!data || data.isError === true) return null;
       if (data.name !== 'zhuoer_theme_generate') return null;
       const content = Array.isArray(data.content) ? data.content : [];
-      for (let i = 0; i < content.length; i++) {
-        const block = zrRec(content[i]);
+      for (const raw of content) {
+        const block = zrRec(raw);
         if (!block || block.type !== 'text' || typeof block.text !== 'string') continue;
         const at = block.text.indexOf(SPEC_MARKER);
         if (at === -1) continue;
@@ -15321,20 +15219,20 @@ function applyTokens(theme, prefIn) {
       const tb = zrRec(rec);
       const name = tb && typeof tb.name === 'string' ? tb.name : '';
       if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg)$/.test(name)) return Promise.resolve('');
-      return fetch('/dsh-zhuoer-theme/api/texture?name=' + encodeURIComponent(name), { headers: { 'x-zhuoer-client': '1' } })
-        .then(function (r) { return r && r.ok ? r.blob() : null; })
-        .then(function (blob) {
+      return fetch(`/dsh-zhuoer-theme/api/texture?name=${encodeURIComponent(name)}`, { headers: { 'x-zhuoer-client': '1' } })
+        .then((r) => (r && r.ok ? r.blob() : null))
+        .then((blob) => {
           if (!blob) return '';
-          return new Promise(function (resolve) {
+          return new Promise((resolve) => {
             try {
               const fr = new FileReader();
-              fr.onload = function () { resolve(typeof fr.result === 'string' ? fr.result : ''); };
-              fr.onerror = function () { resolve(''); };
+              fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : '');
+              fr.onerror = () => resolve('');
               fr.readAsDataURL(blob);
             } catch (e) { resolve(''); }
           });
         })
-        .catch(function () { return ''; });
+        .catch(() => '');
     }
 
 
@@ -15345,7 +15243,7 @@ function applyTokens(theme, prefIn) {
     function zrPressLightBase(anchors, weight) {
 
       const TIER_L = [1, 0.878, 0.824];
-      const out = Object.assign({}, anchors || {});
+      const out = { ...(anchors || {}) };
       const w = Number(weight);
       if (!isFinite(w) || w <= 0) return out;
       const tier = Math.min(2, Math.round(w));
@@ -15362,9 +15260,9 @@ function applyTokens(theme, prefIn) {
 
     function zrPresetDefaults(id) {
       if (!id) return null;
-      const p = STYLE_PRESETS.filter(function (x) { return x.id === id; })[0];
+      const p = STYLE_PRESETS.find((x) => x.id === id);
       if (!p) return null;
-      const fam = function (v) { return v === '__mono__' ? 'JetBrains Mono' : (v || ''); };
+      const fam = (v) => (v === '__mono__' ? 'JetBrains Mono' : (v || ''));
       return {
         radiusScale: typeof p.radius === 'number' ? p.radius : 1,
         font: { body: fam(p.body), chat: fam(p.chat) },
@@ -15386,19 +15284,17 @@ function applyTokens(theme, prefIn) {
 
 
     function zrIsVector(url) {
-      return typeof url === 'string' && url.indexOf('data:image/svg') === 0;
+      return typeof url === 'string' && url.startsWith('data:image/svg');
     }
     function zrResolveBg(spec) {
       const baseId = zrBaseThemeId();
       const colorOf = (scheme) => zrTexTargetBg(spec, scheme, baseId);
       return Promise.all([zrFetchTexture(spec && spec.texture), zrFetchTexture(spec && spec.textureLight)])
-        .then(function (r) {
-          return Promise.all([
-            zrIsVector(r[0]) ? r[0] : zrTexNormalizeUrl(r[0], colorOf('dark'), false),
-            zrIsVector(r[1]) ? r[1] : zrTexNormalizeUrl(r[1], colorOf('light'), true),
-          ]);
-        })
-        .then(function (n) { return { dark: n[0] || '', light: n[1] || '' }; });
+        .then(([darkRaw, lightRaw]) => Promise.all([
+          zrIsVector(darkRaw) ? darkRaw : zrTexNormalizeUrl(darkRaw, colorOf('dark'), false),
+          zrIsVector(lightRaw) ? lightRaw : zrTexNormalizeUrl(lightRaw, colorOf('light'), true),
+        ]))
+        .then((n) => ({ dark: n[0] || '', light: n[1] || '' }));
     }
 
 
@@ -15429,8 +15325,8 @@ function applyTokens(theme, prefIn) {
         fetch('/dsh-zhuoer-theme/api/last-theme', {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: body,
-        }).catch(function () {              });
+          body,
+        }).catch(() => {              });
       } catch (e) {              }
     }
 
@@ -15447,19 +15343,19 @@ function applyTokens(theme, prefIn) {
       const base = zrBaseThemeId();
       let id = '';
       do {
-        id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      } while (THEME_IDS.indexOf(id) !== -1 || list.some(function (c) { return c.id === id; }));
+        id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      } while (THEME_IDS.includes(id) || list.some((c) => c.id === id));
 
       const pd = zrPresetDefaults(spec.preset);
       const candidate = {
-        id: id,
+        id,
         label: spec.label,
-        base: base,
+        base,
 
         dark: spec.dark || {},
 
         light: zrPressLightBase(spec.light, spec.textureDecision === 'want' ? spec.textureWeight : 0),
-        font: (function () {
+        font: (() => {
           const f = spec.font || {};
           if (f.body || f.chat) return { body: f.body || '', chat: f.chat || '' };
           return pd ? { body: pd.font.body, chat: pd.font.chat } : { body: '', chat: '' };
@@ -15467,7 +15363,7 @@ function applyTokens(theme, prefIn) {
         radiusScale: typeof spec.radiusScale === 'number' ? spec.radiusScale : (pd ? pd.radiusScale : 1),
         autoDark: !(spec.dark && Object.keys(spec.dark).length >= 4),
 
-        bg: (function () {
+        bg: (() => {
           const url = typeof (spec && spec.textureDataUrl) === 'string' ? spec.textureDataUrl : '';
           const urlL = typeof (spec && spec.textureLightDataUrl) === 'string' ? spec.textureLightDataUrl : '';
 
@@ -15477,19 +15373,19 @@ function applyTokens(theme, prefIn) {
           let key = '';
           let keyLight = '';
           if (url) {
-            key = 'img_' + stamp;
+            key = `img_${stamp}`;
             zrBgCacheSet(key, url);
-            try { idbPut(key, url).catch(function () {                   }); } catch (e) {              }
+            try { idbPut(key, url).catch(() => {                   }); } catch (e) {              }
 
             try { zrPushUserImage(key, url); } catch (e) {              }
           }
           if (urlL) {
-            keyLight = 'img_' + stamp + 'b';
+            keyLight = `img_${stamp}b`;
             zrBgCacheSet(keyLight, urlL);
-            try { idbPut(keyLight, urlL).catch(function () {                   }); } catch (e) {              }
+            try { idbPut(keyLight, urlL).catch(() => {                   }); } catch (e) {              }
             try { zrPushUserImage(keyLight, urlL); } catch (e) {              }
           }
-          return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
+          return { source: 'image', key, keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
         })(),
       };
       const safe = sanitizeCustomSpec(candidate);
@@ -15541,8 +15437,8 @@ function applyTokens(theme, prefIn) {
       try {
         if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
           if (!zrCardSheet) { zrCardSheet = new CSSStyleSheet(); zrCardSheet.replaceSync(THEME_CARD_CSS); }
-          if (Array.prototype.indexOf.call(document.adoptedStyleSheets, zrCardSheet) === -1) {
-            document.adoptedStyleSheets = Array.prototype.slice.call(document.adoptedStyleSheets).concat([zrCardSheet]);
+          if (!Array.prototype.includes.call(document.adoptedStyleSheets, zrCardSheet)) {
+            document.adoptedStyleSheets = Array.from(document.adoptedStyleSheets).concat([zrCardSheet]);
           }
           return;
         }
@@ -15554,18 +15450,18 @@ function applyTokens(theme, prefIn) {
       return {
         kind: THEME_CARD_KIND,
         target: 'chat',
-        match: function (event) {
+        match: (event) => {
           const spec = zrSpecFromEvent(event);
           if (!spec) return null;
-          return { id: 'zhuoer-theme:' + event.seq, role: 'start' };
+          return { id: `zhuoer-theme:${event.seq}`, role: 'start' };
         },
-        start: function (_context, match) {
+        start: (_context, match) => {
           const spec = zrSpecFromEvent(match && match.event);
           if (!spec) throw new Error('zhuoer theme card requires a theme spec');
-          return { seq: match.event.seq, spec: spec };
+          return { seq: match.event.seq, spec };
         },
-        update: function (context) { return context.state; },
-        buildViewNode: function (context) {
+        update: (context) => context.state,
+        buildViewNode: (context) => {
           const s = context.state;
           if (!s) return null;
           return {
@@ -15595,30 +15491,30 @@ function applyTokens(theme, prefIn) {
     function zrClaimCard() {
       const id = ++zrCardSeq;
       zrCardLive.id = id;
-      zrCardLive.subs.forEach(function (fn) { try { fn(id); } catch (e) {              } });
+      zrCardLive.subs.forEach((fn) => { try { fn(id); } catch (e) {              } });
       return id;
     }
 
     function ThemeCardNode(props) {
-      const node = props && props.node;
+      const { node } = props || {};
       const data = node && node.data;
       const incoming = data && data.spec ? data.spec : null;
       const [spec, setSpec] = useState(incoming);
       const [draft, setDraft] = useState(incoming);
 
 
-      React.useEffect(function () {
+      React.useEffect(() => {
         if (!spec || !spec.refName) return undefined;
         let dead = false;
-        const url = '/dsh-zhuoer-theme/api/texture?name=' + encodeURIComponent(spec.refName);
+        const url = `/dsh-zhuoer-theme/api/texture?name=${encodeURIComponent(spec.refName)}`;
         fetch(url, { headers: { 'x-zhuoer-client': '1' } })
-          .then(function (r) { return r && r.ok ? r.blob() : null; })
-          .then(function (blob) {
+          .then((r) => (r && r.ok ? r.blob() : null))
+          .then((blob) => {
             if (!blob || dead) return null;
             const file = new File([blob], 'ref', { type: blob.type || 'image/jpeg' });
             return imageToImageData(file, 640);
           })
-          .then(function (img) {
+          .then((img) => {
             if (!img || dead) return;
 
             const palette = extractPalette(img, 6, { tier: 'faithful' });
@@ -15628,18 +15524,19 @@ function applyTokens(theme, prefIn) {
 
 
 
-            const next = Object.assign({}, spec, {
+            const next = {
+              ...spec,
               light: lightAnchors, dark: darkAnchors, autoDark: false, sampled: true,
-              sampledHex: palette.map(function (c) { return c.hex; }).slice(0, 6),
+              sampledHex: palette.map((c) => c.hex).slice(0, 6),
               src: 'sampled',
-              altLight: Object.assign({}, spec.light || {}),
-              altDark: Object.assign({}, spec.dark || {}),
-            });
+              altLight: { ...(spec.light || {}) },
+              altDark: { ...(spec.dark || {}) },
+            };
             setSpec(next);
             setDraft(next);
           })
-          .catch(function () {                     });
-        return function () { dead = true; };
+          .catch(() => {                     });
+        return () => { dead = true; };
       }, [spec && spec.refName]);
       const [mode, setMode] = useState('view');
       const [done, setDone] = useState(false);
@@ -15647,27 +15544,42 @@ function applyTokens(theme, prefIn) {
 
       const [texNote, setTexNote] = useState('');
       const [superseded, setSuperseded] = useState(false);
-      useEffect(function () { zrEnsureCardCss(); }, []);
+      useEffect(() => { zrEnsureCardCss(); }, []);
 
-      useEffect(function () {
+      useEffect(() => {
         const myId = zrClaimCard();
-        const fn = function (liveId) { setSuperseded(liveId !== myId); };
+        const fn = (liveId) => setSuperseded(liveId !== myId);
         zrCardLive.subs.add(fn);
-        return function () { zrCardLive.subs.delete(fn); };
+        return () => { zrCardLive.subs.delete(fn); };
       }, []);
       if (!spec) return null;
 
-      const applied = function (target) {
+      const applied = (target) => {
         setErr('');
 
-        zrResolveBg(target).then(function (bgs) {
+        zrResolveBg(target).then((bgs) => {
 
         setTexNote(zrTexMissing(target.texture || target.textureLight, bgs.dark, bgs.light) ? t('panel.chat.texMissing') : '');
-        const t2 = Object.assign({}, target, { textureDataUrl: bgs.dark, textureLightDataUrl: bgs.light });
+        const t2 = { ...target, textureDataUrl: bgs.dark, textureLightDataUrl: bgs.light };
         try {
           const safe = zrApplyThemeSpec(t2);
 
-          const next = { label: safe.label, light: Object.assign({}, target.light), dark: Object.assign({}, target.dark || {}), font: target.font, radiusScale: target.radiusScale, textureWeight: target.textureWeight, texture: target.texture || null, textureLight: target.textureLight || null, textureDecision: target.textureDecision, sampled: !!target.sampled, sampledHex: target.sampledHex, src: target.src, altLight: target.altLight, altDark: target.altDark };
+          const next = {
+            label: safe.label,
+            light: { ...target.light },
+            dark: { ...(target.dark || {}) },
+            font: target.font,
+            radiusScale: target.radiusScale,
+            textureWeight: target.textureWeight,
+            texture: target.texture || null,
+            textureLight: target.textureLight || null,
+            textureDecision: target.textureDecision,
+            sampled: !!target.sampled,
+            sampledHex: target.sampledHex,
+            src: target.src,
+            altLight: target.altLight,
+            altDark: target.altDark,
+          };
           setSpec(next);
           setDraft(next);
           setDone(true);
@@ -15677,27 +15589,47 @@ function applyTokens(theme, prefIn) {
         }
         });
       };
-      const startEdit = function () {
+      const startEdit = () => {
         setErr(''); setDone(false);
         setDraft(JSON.parse(JSON.stringify(spec)));
         setMode('edit');
       };
-      const setAnchor = function (scheme, anchor, hex) {
+      const setAnchor = (scheme, anchor, hex) => {
         setDraft(zrSetAnchor(draft, scheme, anchor, hex));
       };
-      const swapSource = function () {
+      const swapSource = () => {
         const next = zrSwapSource(draft);
         if (next) setDraft(next);
       };
 
-      const swapInView = function () {
+      const swapInView = () => {
         const next = zrSwapSource(spec);
         if (next) setSpec(next);
       };
       const view = mode === 'edit' ? draft : spec;
 
+      const anchorCells = (scheme) => {
+        const isDark = scheme === 'dark';
+        const row = isDark ? view.dark : view.light;
+        return ANCHOR_GROUPS.map((g) => {
+          const hex = (row && row[g.anchor]) || '#000000';
+          return h('div', { className: 'zrc-cell', key: isDark ? `d-${g.key}` : g.key },
+            h('div', { className: 'zrc-sw', style: { background: hex }, 'aria-hidden': 'true' }),
+            h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
+            mode === 'edit'
+              ? h('input', {
+                  type: 'color', className: 'zrc-inp',
+                  'aria-label': isDark ? t('panel.ed.dark') + ' ' + t('anchor.' + g.key) : t('anchor.' + g.key),
+                  value: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#000000',
+                  onChange: (ev) => setAnchor(scheme, g.anchor, ev.target.value),
+                })
+              : h('div', { className: 'zrc-hex' }, hex),
+          );
+        });
+      };
 
-      return h('div', { className: 'zrc' + (superseded ? ' zrc-stale' : ''), 'data-zhuoer-card': 'theme' },
+
+      return h('div', { className: `zrc${superseded ? ' zrc-stale' : ''}`, 'data-zhuoer-card': 'theme' },
         h('style', null, THEME_CARD_CSS),
         h('div', { className: 'zrc-hd' },
           h('span', { className: 'zrc-name' }, view.label || spec.label),
@@ -15707,41 +15639,11 @@ function applyTokens(theme, prefIn) {
             ? h('span', { className: 'zrc-tag zrc-src' }, view.src === 'sampled' ? t('panel.chat.srcSampled') : t('panel.chat.srcModel'))
             : null,
         ),
-        h('div', { className: 'zrc-grid' },
-          ANCHOR_GROUPS.map(function (g) {
-            const hex = (view.light && view.light[g.anchor]) || '#000000';
-            return h('div', { className: 'zrc-cell', key: g.key },
-              h('div', { className: 'zrc-sw', style: { background: hex }, 'aria-hidden': 'true' }),
-              h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
-              mode === 'edit'
-                ? h('input', {
-                    type: 'color', className: 'zrc-inp', 'aria-label': t('anchor.' + g.key),
-                    value: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#000000',
-                    onChange: function (ev) { setAnchor('light', g.anchor, ev.target.value); },
-                  })
-                : h('div', { className: 'zrc-hex' }, hex),
-            );
-          })
-        ),
+        h('div', { className: 'zrc-grid' }, anchorCells('light')),
         (view.dark && Object.keys(view.dark).length >= 4)
           ? h('div', null,
               h('div', { className: 'zrc-lb', style: { marginTop: '8px' } }, t('panel.ed.dark')),
-              h('div', { className: 'zrc-grid' },
-                ANCHOR_GROUPS.map(function (g) {
-                  const dh = view.dark[g.anchor] || '#000000';
-                  return h('div', { className: 'zrc-cell', key: 'd-' + g.key },
-                    h('div', { className: 'zrc-sw', style: { background: dh }, 'aria-hidden': 'true' }),
-                    h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
-                    mode === 'edit'
-                      ? h('input', {
-                          type: 'color', className: 'zrc-inp', 'aria-label': t('panel.ed.dark') + ' ' + t('anchor.' + g.key),
-                          value: /^#[0-9a-fA-F]{6}$/.test(dh) ? dh : '#000000',
-                          onChange: function (ev) { setAnchor('dark', g.anchor, ev.target.value); },
-                        })
-                      : h('div', { className: 'zrc-hex' }, dh),
-                  );
-                })
-              )
+              h('div', { className: 'zrc-grid' }, anchorCells('dark'))
             )
           : null,
         mode === 'edit'
@@ -15749,23 +15651,23 @@ function applyTokens(theme, prefIn) {
               h('input', {
                 type: 'text', className: 'zrc-inp', style: { maxWidth: '180px' },
                 'aria-label': t('panel.chat.nameAria'), value: draft.label,
-                onChange: function (ev) { const n = JSON.parse(JSON.stringify(draft)); n.label = String(ev.target.value).slice(0, 24); setDraft(n); },
+                onChange: (ev) => { const n = JSON.parse(JSON.stringify(draft)); n.label = String(ev.target.value).slice(0, 24); setDraft(n); },
               }),
               draft.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapSource }, draft.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
                 : null,
-              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: function () { applied(draft); } }, t('panel.chat.applyEdited')),
-              h('button', { type: 'button', className: 'zrc-btn', onClick: function () { setMode('view'); } }, t('panel.chat.cancel')),
+              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
+              h('button', { type: 'button', className: 'zrc-btn', onClick: () => { setMode('view'); } }, t('panel.chat.cancel')),
             )
           : h('div', { className: 'zrc-acts' },
               done
-                ? (function () {
+                ? (() => {
                     const rep = typeof overrideReport === 'function' ? overrideReport() : null;
                     if (!rep || !rep.applied || !rep.applied.length) return h('span', { className: 'zrc-ok' }, t('panel.chat.applied'));
-                    const soft = rep.softened && rep.softened.length ? ' · ' + t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length)) : '';
-                    return h('span', { className: 'zrc-ok' }, t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length)) + soft);
+                    const soft = rep.softened && rep.softened.length ? ` · ${t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length))}` : '';
+                    return h('span', { className: 'zrc-ok' }, `${t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length))}${soft}`);
                   })()
-                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: function () { applied(spec); } }, t('panel.chat.apply')),
+                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: startEdit }, t('panel.chat.modify')),
               spec.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapInView }, spec.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
@@ -15775,7 +15677,7 @@ function applyTokens(theme, prefIn) {
           ? h('div', { className: 'zrc-texnote' }, t('panel.chat.texOff'))
           : null,
         spec.sampledHex && spec.sampledHex.length
-          ? h('div', { className: 'zrc-texnote' }, t('panel.chat.sampled') + '：' + spec.sampledHex.join(' · '))
+          ? h('div', { className: 'zrc-texnote' }, `${t('panel.chat.sampled')}：${spec.sampledHex.join(' · ')}`)
           : null,
         superseded ? h('div', { className: 'zrc-warn' }, t('panel.chat.superseded')) : null,
         texNote ? h('div', { className: 'zrc-warn', role: 'alert' }, texNote) : null,
@@ -15788,20 +15690,16 @@ function applyTokens(theme, prefIn) {
     function registerThemeCard(ctx) {
       if (!ctx || typeof ctx.inject !== 'function') return;
       try {
-        ctx.inject(['uiConversation'], function (owner) {
+        ctx.inject(['uiConversation'], (owner) => {
           let uiConversation = null;
           try { uiConversation = owner.get('uiConversation'); } catch (e) { uiConversation = null; }
           if (!uiConversation || !uiConversation.events || typeof uiConversation.events.register !== 'function') return;
           try {
-            owner.effect(function () {
-              return uiConversation.events.register(zrThemeCardDefinition());
-            }, 'zhuoer-theme: chat card definition');
+            owner.effect(() => uiConversation.events.register(zrThemeCardDefinition()), 'zhuoer-theme: chat card definition');
           } catch (e) {              }
           try {
             const ownerRegister = owner.slots.register.bind(owner.slots);
-            owner.slots.inject('conversation.chat.node', function () {
-              return ownerRegister({ name: 'conversation.chat.node', key: THEME_CARD_KIND }, ThemeCardNode);
-            });
+            owner.slots.inject('conversation.chat.node', () => ownerRegister({ name: 'conversation.chat.node', key: THEME_CARD_KIND }, ThemeCardNode));
           } catch (e) {              }
         });
       } catch (e) {                   }
@@ -15835,71 +15733,63 @@ function applyTokens(theme, prefIn) {
       function zrThemeNameOf(id) {
         try {
           if (!id) return '';
-          var pref = readPref();
-          var list = (pref && pref.customThemes) || [];
-          for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].id === id) return list[i].label || id;
-          }
-          var def = THEMES[id];
-          var raw = String((def && def.label) || id);
+          const pref = readPref();
+          const list = (pref && pref.customThemes) || [];
+
+          const hit = (Array.isArray(list) ? list : []).find((c) => c && c.id === id);
+          if (hit) return hit.label || id;
+          const def = THEMES[id];
+          const raw = String((def && def.label) || id);
           return raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
         } catch (e) { return ''; }
       }
 
-      try {
-        ctx.slots.inject('settings.section', function () {
-          return ctx.slots.register({
-            name: 'settings.section',
-            id: 'zhuoer-theme',
-            order: 4,
-            label: function () { return t('panel.section.title'); },
-            inject: function () { return {}; },
-          }, function (props) { return h(PanelBoundary, null, h(SkinSettings, props)); });
-        });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] settings.section registration failed', (e && e.message) || e); } catch (e2) {              }
+
+
+      function zrRegisterSlot(slotName, spec, render) {
+        try {
+          ctx.slots.inject(slotName, () => ctx.slots.register(spec, render));
+        } catch (e) {
+          try { console.warn('[zhuoer-theme] ' + slotName + ' registration failed', (e && e.message) || e); } catch (e2) {              }
+        }
       }
 
-      try {
-        ctx.slots.inject('settings.section.icon', function () {
-          return ctx.slots.register({
-            name: 'settings.section.icon',
-            id: 'zhuoer-theme',
-          }, function (props) {
-            var size = (props && props.size) || 16;
-            return h('img', {
-              src: BRAND_LOGO,
-              width: size,
-              height: size,
-              alt: '',
-              'aria-hidden': 'true',
-              style: { display: 'block', borderRadius: Math.max(2, Math.round(size / 8)) + 'px' },
-            });
-          });
+      zrRegisterSlot('settings.section', {
+        name: 'settings.section',
+        id: 'zhuoer-theme',
+        order: 4,
+        label: () => t('panel.section.title'),
+        inject: () => ({}),
+      }, (props) => h(PanelBoundary, null, h(SkinSettings, props)));
+
+      zrRegisterSlot('settings.section.icon', {
+        name: 'settings.section.icon',
+        id: 'zhuoer-theme',
+      }, (props) => {
+        const size = (props && props.size) || 16;
+        return h('img', {
+          src: BRAND_LOGO,
+          width: size,
+          height: size,
+          alt: '',
+          'aria-hidden': 'true',
+          style: { display: 'block', borderRadius: Math.max(2, Math.round(size / 8)) + 'px' },
         });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] settings.section.icon registration failed', (e && e.message) || e); } catch (e2) {              }
-      }
+      });
 
-      try {
-        ctx.slots.inject('plugins.bundle.config', function () {
-          return ctx.slots.register({
-            name: 'plugins.bundle.config',
-            key: 'dsh-zhuoer-theme',
-          }, function (props) {
-            var view = (props && props.view) || 'page';
-            if (view === 'summary') {
-              var name = zrThemeNameOf((readPref() || {}).theme);
-              return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
-            }
+      zrRegisterSlot('plugins.bundle.config', {
+        name: 'plugins.bundle.config',
+        key: 'dsh-zhuoer-theme',
+      }, (props) => {
+        const view = (props && props.view) || 'page';
+        if (view === 'summary') {
+          const name = zrThemeNameOf((readPref() || {}).theme);
+          return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
+        }
 
 
-            return h(PanelBoundary, null, h(SkinSettings, props));
-          });
-        });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] plugins.bundle.config registration failed', (e && e.message) || e); } catch (e2) {              }
-      }
+        return h(PanelBoundary, null, h(SkinSettings, props));
+      });
     }
 
 

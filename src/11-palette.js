@@ -33,14 +33,14 @@
     }
 
     function zrBgRevokeAll() {
-      zrBgBlobUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
+      zrBgBlobUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } });
       zrBgBlobUrls.clear();
       zrBgMimes.clear();
     }
 
     // 淘汰/删除之后，把已经没有归属的地址一并撤销，别让 blob 常驻。
     function zrBgPrune() {
-      zrBgBlobUrls.forEach(function (u, k) { if (!imageCache.has(k)) zrBgRevoke(k); });
+      zrBgBlobUrls.forEach((u, k) => { if (!imageCache.has(k)) zrBgRevoke(k); });
     }
 
     // data URL → Blob（同步；启动预载与导入各跑一次，代价是一次 base64 解码）
@@ -51,6 +51,8 @@
       const mime = m[1] || 'application/octet-stream';
       if (!m[2]) return new Blob([decodeURIComponent(body)], { type: mime });
       const bin = atob(body);
+      // 手写循环而不是 Uint8Array.from(bin, cb)：后者每字节调一次 JS 回调，
+      // 实测 3 MB 图 613 ms vs 20 ms（慢 30 倍），而这条路径在启动预载/导入时是同步执行的。
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
       return new Blob([bytes], { type: mime });
@@ -256,15 +258,22 @@
       return bgDbPromise;
     }
 
-    function idbPut(key, value) {
+    /**
+     * 一次读写事务的公共骨架：run 负责发请求并返回一个「取结果」的闭包，
+     * 闭包推迟到 oncomplete 才调用（IDB 的 request.result 只在事务完成后才可信）。
+     */
+    function idbTx(mode, run) {
       return bgDb().then(function (db) {
         return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readwrite');
-          tx.objectStore(BG_STORE).put(value, key);
-          tx.oncomplete = function () { resolve(true); };
+          const tx = db.transaction(BG_STORE, mode);
+          const collect = run(tx.objectStore(BG_STORE));
+          tx.oncomplete = function () { resolve(collect()); };
           tx.onerror = function () { reject(tx.error); };
         });
       });
+    }
+    function idbPut(key, value) {
+      return idbTx('readwrite', function (store) { store.put(value, key); return function () { return true; }; });
     }
 
     // 重置时必须整库清空：自定义主题删掉后，它们的底图键会变成无主数据，
@@ -288,30 +297,14 @@
     }
 
     function idbDelete(key) {
-      return bgDb().then(function (db) {
-        return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readwrite');
-          tx.objectStore(BG_STORE).delete(key);
-          tx.oncomplete = function () { resolve(true); };
-          tx.onerror = function () { reject(tx.error); };
-        });
-      });
+      return idbTx('readwrite', function (store) { store.delete(key); return function () { return true; }; });
     }
 
     function idbAll() {
-      return bgDb().then(function (db) {
-        return new Promise(function (resolve, reject) {
-          const tx = db.transaction(BG_STORE, 'readonly');
-          const store = tx.objectStore(BG_STORE);
-          const keysReq = store.getAllKeys();
-          const valsReq = store.getAll();
-          tx.oncomplete = function () {
-            const keys = keysReq.result || [];
-            const vals = valsReq.result || [];
-            resolve(keys.map(function (k, i) { return [k, vals[i]]; }));
-          };
-          tx.onerror = function () { reject(tx.error); };
-        });
+      return idbTx('readonly', function (store) {
+        const keysReq = store.getAllKeys();
+        const valsReq = store.getAll();
+        return function () { return (keysReq.result || []).map(function (k, i) { return [k, (valsReq.result || [])[i]]; }); };
       });
     }
 
@@ -320,12 +313,11 @@
     function zrReferencedBgKeys() {
       const set = new Set();
       try {
-        const list = (readPref() && readPref().customThemes) || [];
-        for (let i = 0; i < list.length; i++) {
-          const b = list[i] && list[i].bg;
+        const list = (readPref() || {}).customThemes || [];
+        for (const c of list) {
+          const b = c && c.bg;
           if (!b) continue;
-          if (b.key) set.add(b.key);
-          if (b.keyLight) set.add(b.keyLight);
+          for (const k of [b.key, b.keyLight]) if (k) set.add(k);
         }
       } catch (e) { /* ignore */ }
       return set;
@@ -335,14 +327,10 @@
     // 规则：被任何主题引用的一律读；孤儿只在**恰好一张**时读（自愈路径）。
     // 为什么孤儿要限量：它们没有任何主题引用，读进来就是纯占内存的常驻数据。
     function zrBgKeysToLoad(pairs, keep) {
-      const out = [];
-      const orphans = [];
-      for (let i = 0; i < (pairs || []).length; i++) {
-        const p = pairs[i];
-        if (!p || !p[1]) continue;
-        if (keep && keep.has(p[0])) out.push(p[0]);
-        else orphans.push(p[0]);
-      }
+      const keys = (pairs || []).filter(function (p) { return p && p[1]; }).map(function (p) { return p[0]; });
+      const referenced = function (k) { return keep && keep.has(k); };
+      const out = keys.filter(referenced);
+      const orphans = keys.filter(function (k) { return !referenced(k); });
       if (orphans.length === 1) out.push(orphans[0]);
       return out;
     }
@@ -360,9 +348,11 @@
         // 或历史上换图没回收的）于是只增不减 —— 每次启动都要把它们全读一遍。
         const keep = zrReferencedBgKeys();
         const want = zrBgKeysToLoad(pairs, keep);
-        const byKey = new Map();
-        pairs.forEach(function (p) { if (p[1]) byKey.set(p[0], p[1]); });
-        want.forEach(function (k) { const v = byKey.get(k); if (v) zrBgCacheSet(k, v, keep); });
+        const byKey = new Map(pairs.filter(function (p) { return p[1]; }));
+        for (const k of want) {
+          const v = byKey.get(k);
+          if (v) zrBgCacheSet(k, v, keep);
+        }
         bgReady = true;
         emitChange();
 
@@ -370,8 +360,7 @@
         // 这就是「换 origin 后底图消失」的解药：字节不只在浏览器里了。
         // 取不到就维持「底图丢了」的提示（P1-3），**不静默**。
         try {
-          const missing = [];
-          keep.forEach(function (k) { if (!byKey.has(k)) missing.push(k); });
+          const missing = [...keep].filter(function (k) { return !byKey.has(k); });
           if (missing.length) {
             zrRestoreUserImages(missing).then(function (restored) {
               if (restored.length) { try { emitChange(); } catch (e) { /* ignore */ } }
@@ -418,11 +407,11 @@
       let boxes = [pixels];
       while (boxes.length < count) {
         let bestIdx = -1, bestRange = -1, bestCh = 'r';
-        boxes.forEach(function (box, i) {
+        boxes.forEach((box, i) => {
           if (box.length < 2) return;
-          ['r', 'g', 'b'].forEach(function (ch) {
+          ['r', 'g', 'b'].forEach((ch) => {
             let mn = 255, mx = 0;
-            box.forEach(function (p) { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
+            box.forEach((p) => { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
             if (mx - mn > bestRange) { bestRange = mx - mn; bestIdx = i; bestCh = ch; }
           });
         });
@@ -454,12 +443,8 @@
       }
       const total = pixels.reduce(function (s, p) { return s + p.n; }, 0) || 1;
       return boxes.filter(function (b) { return b.length; }).map(function (box) {
-        let r = 0, g = 0, b = 0, n = 0;
-        box.forEach(function (p) { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
-        const hex = '#' + [r / n, g / n, b / n].map(function (v) {
-          return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-        }).join('');
-        return { hex: hex, share: n / total };
+        const n = paletteMass(box);
+        return { hex: zrTexHex(paletteCentroid(box)), share: n / total };
       }).sort(function (a, b) { return b.share - a.share; });
     }
 
@@ -480,24 +465,37 @@
 
     const paletteCentroid = function (box) {
       let r = 0, g = 0, b = 0, n = 0;
-      box.forEach(function (p) { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
+      box.forEach((p) => { r += p.r * p.n; g += p.g * p.n; b += p.b * p.n; n += p.n; });
       return n ? [r / n, g / n, b / n] : [0, 0, 0];
     };
     const paletteMass = function (box) {
-      let s = 0;
-      box.forEach(function (p) { s += p.n; });
-      return s;
+      return box.reduce(function (s, p) { return s + p.n; }, 0);
+    };
+    /** 像素 p 离哪个中心最近 → 该中心的下标（并列取前者）。 */
+    const paletteNearest = function (p, centers) {
+      let bi = 0, bd = Infinity;
+      centers.forEach((c, i) => {
+        const dr = p.r - c[0], dg = p.g - c[1], db = p.b - c[2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bd) { bd = d; bi = i; }
+      });
+      return bi;
+    };
+    /** 一像素按「最近中心」归并累计到 acc（acc[i] = { r, g, b, n } 加权 和）。 */
+    const paletteAccumulate = function (p, centers, acc) {
+      const a = acc[paletteNearest(p, centers)];
+      a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
     };
     function medianCutWeighted(pixels, count) {
       let boxes = [pixels];
       while (boxes.length < count) {
         let bestIdx = -1, bestScore = 0, bestCh = 'r';
-        boxes.forEach(function (box, i) {
+        boxes.forEach((box, i) => {
           if (box.length < 2) return;
           const mass = Math.sqrt(paletteMass(box));
-          ['r', 'g', 'b'].forEach(function (ch) {
+          ['r', 'g', 'b'].forEach((ch) => {
             let mn = 255, mx = 0;
-            box.forEach(function (p) { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
+            box.forEach((p) => { if (p[ch] < mn) mn = p[ch]; if (p[ch] > mx) mx = p[ch]; });
             const rng = mx - mn;
             if (rng <= 0) return;
             const score = rng * mass;
@@ -526,16 +524,7 @@
       let cs = centers.map(function (c) { return [c[0], c[1], c[2]]; });
       for (let it = 0; it < rounds; it++) {
         const acc = cs.map(function () { return { r: 0, g: 0, b: 0, n: 0 }; });
-        pixels.forEach(function (p) {
-          let bi = 0, bd = Infinity;
-          for (let i = 0; i < cs.length; i++) {
-            const dr = p.r - cs[i][0], dg = p.g - cs[i][1], db = p.b - cs[i][2];
-            const d = dr * dr + dg * dg + db * db;
-            if (d < bd) { bd = d; bi = i; }
-          }
-          const a = acc[bi];
-          a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
-        });
+        pixels.forEach((p) => { paletteAccumulate(p, cs, acc); });
         cs = cs.map(function (c, i) {
           const a = acc[i];
           return a.n ? [a.r / a.n, a.g / a.n, a.b / a.n] : c;
@@ -549,31 +538,23 @@
     function paletteBrightFloor(pixels, centers) {
       const total = paletteMass(pixels) || 1;
       let best = null;
-      pixels.forEach(function (p) {
+      pixels.forEach((p) => {
         if (p.n / total < 0.02) return;
         const l = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
         if (!best || l > best.l) best = { l: l, rgb: [p.r, p.g, p.b] };
       });
       if (!best) return centers;
       let near = Infinity;
-      centers.forEach(function (c) {
+      centers.forEach((c) => {
         const dr = c[0] - best.rgb[0], dg = c[1] - best.rgb[1], db = c[2] - best.rgb[2];
         const d = Math.sqrt(dr * dr + dg * dg + db * db);
         if (d < near) near = d;
       });
       if (near <= 40) return centers;
       // 替掉「离所有中心都最近、占比最小」的那一色：用质量最小的中心近似。
-      const mass = centers.map(function (c) {
+      const mass = centers.map(function (c, ci) {
         let s = 0;
-        pixels.forEach(function (p) {
-          let bi = 0, bd = Infinity;
-          centers.forEach(function (cc, i) {
-            const dr = p.r - cc[0], dg = p.g - cc[1], db = p.b - cc[2];
-            const d = dr * dr + dg * dg + db * db;
-            if (d < bd) { bd = d; bi = i; }
-          });
-          if (bi === centers.indexOf(c)) s += p.n;
-        });
+        pixels.forEach((p) => { if (paletteNearest(p, centers) === ci) s += p.n; });
         return s;
       });
       let minI = 0;
@@ -587,18 +568,9 @@
     function paletteShares(pixels, centers) {
       const total = paletteMass(pixels) || 1;
       const acc = centers.map(function () { return { r: 0, g: 0, b: 0, n: 0 }; });
-      pixels.forEach(function (p) {
-        let bi = 0, bd = Infinity;
-        for (let i = 0; i < centers.length; i++) {
-          const dr = p.r - centers[i][0], dg = p.g - centers[i][1], db = p.b - centers[i][2];
-          const d = dr * dr + dg * dg + db * db;
-          if (d < bd) { bd = d; bi = i; }
-        }
-        const a = acc[bi];
-        a.r += p.r * p.n; a.g += p.g * p.n; a.b += p.b * p.n; a.n += p.n;
-      });
+      pixels.forEach((p) => { paletteAccumulate(p, centers, acc); });
       const merged = new Map();
-      acc.forEach(function (a) {
+      acc.forEach((a) => {
         if (!a.n) return;
         const hex = zrTexHex([a.r / a.n, a.g / a.n, a.b / a.n]);
         const cur = merged.get(hex);
@@ -835,7 +807,7 @@
         }
       }
       let best = null;
-      buckets.forEach(function (b) { if (!best || b.n > best.n) best = b; });
+      buckets.forEach((b) => { if (!best || b.n > best.n) best = b; });
       if (!best) return null;
       return [Math.round(best.r / best.n), Math.round(best.g / best.n), Math.round(best.b / best.n)];
     }
@@ -854,14 +826,17 @@
       const clamp = function (v) { return v < 0 ? 0 : (v > 255 ? 255 : v); };
       const tgtLum = lum(tgt[0], tgt[1], tgt[2]);
       const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 12000)));
-      // 第一遍（抽样）：平移之后，线条相对目标是偏亮还是偏暗
+      // 抽样一遍，同时收两样东西（原先分两遍走的是同一个循环、同一个阈值 6）：
+      //   · 带符号的墨差之和 → 判极性（平移之后，线条相对目标是偏亮还是偏暗）；
+      //   · 墨差绝对值的分布 → 定余量压缩比。
+      const offs = [];
       let inkN = 0, inkSum = 0;
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4;
           if (data[i + 3] < 16) continue;
           const off = lum(clamp(data[i] + delta[0]), clamp(data[i + 1] + delta[1]), clamp(data[i + 2] + delta[2])) - tgtLum;
-          if (off > 6 || off < -6) { inkN++; inkSum += off; }
+          if (off > 6 || off < -6) { inkN++; inkSum += off; offs.push(Math.abs(off)); }
         }
       }
       // 极性：按**这枚图将来怎么被合成**决定，而不是按「浅底配暗线」这种习惯。
@@ -870,19 +845,10 @@
       // 写反了会被整片吃掉、界面一声不响（0.6.27 那次「自定义底图只在暗色生效」就是这么来的）。
       const inkMean = inkN > 0 ? inkSum / inkN : 0;
       const flipped = inkN > 0 && (dark ? inkMean > 0 : inkMean < 0);
-      // 第二遍（抽样）：墨差分布。合成只朝一个方向留墨，所以余量是**单向**的：
+      // 墨差分布。合成只朝一个方向留墨，所以余量是**单向**的：
       // 亮墨只能往 255 走（余量 255-底），暗墨只能往 0 走（余量 底）。
       // 浅底 229 走 multiply 时余量从 26 级变成 229 级——这就是 R-12 要让浅色用暗线的原因。
       // 取 p98 而不是最大值——水印、边角反光这类离群像素不该把整张底纹压到看不见。
-      const offs = [];
-      for (let y = 0; y < h; y += step) {
-        for (let x = 0; x < w; x += step) {
-          const i = (y * w + x) * 4;
-          if (data[i + 3] < 16) continue;
-          const off = Math.abs(lum(clamp(data[i] + delta[0]), clamp(data[i + 1] + delta[1]), clamp(data[i + 2] + delta[2])) - tgtLum);
-          if (off > 6) offs.push(off);
-        }
-      }
       let p98 = 0;
       if (offs.length) {
         offs.sort(function (a, b) { return a - b; });

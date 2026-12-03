@@ -36,16 +36,18 @@ function zrHexToRgb(h) {
   const m = String(h || '').trim().replace('#', '');
   const full = m.length === 3 ? m.split('').map((c) => c + c).join('') : m;
   if (!/^[0-9a-fA-F]{6}$/.test(full)) return null;
-  return [parseInt(full.slice(0, 2), 16), parseInt(full.slice(2, 4), 16), parseInt(full.slice(4, 6), 16)];
+  const [r, g, b] = [full.slice(0, 2), full.slice(2, 4), full.slice(4, 6)];
+  return [parseInt(r, 16), parseInt(g, 16), parseInt(b, 16)];
 }
 function zrRgbToHex(c) {
-  return '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  return `#${c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 }
 function zrRelLum(hex) {
-  const c = zrHexToRgb(hex);
-  if (!c) return null;
+  const rgb = zrHexToRgb(hex);
+  if (!rgb) return null;
+  const [r, g, b] = rgb;
   const f = (v) => { const n = v / 255; return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4); };
-  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
 export function zrContrast(a, b) {
   const la = zrRelLum(a), lb = zrRelLum(b);
@@ -56,7 +58,9 @@ export function zrContrast(a, b) {
 function zrMixHex(a, b, t) {
   const A = zrHexToRgb(a), B = zrHexToRgb(b);
   if (!A || !B) return a;
-  return zrRgbToHex([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]);
+  const [ar, ag, ab] = A;
+  const [br, bg, bb] = B;
+  return zrRgbToHex([ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t]);
 }
 // 往「离底色更远」的那一侧推，二分找最小位移量（14 次足够分辨 1/255）。
 // 数学上 4.5 与 3.0 这两个门槛总能达成：对任意底色亮度 L，黑给出 (L+0.05)/0.05、
@@ -64,7 +68,7 @@ function zrMixHex(a, b, t) {
 // 只有将来把阈值调高到「黑白都压不出来」时它才会亮。
 function zrPushToRatio(hex, bg, minRatio) {
   const toward = (zrRelLum(bg) || 0) > 0.35 ? '#000000' : '#ffffff';
-  if (zrContrast(toward, bg) < minRatio) return { hex: hex, ratio: zrContrast(hex, bg), ok: false };
+  if (zrContrast(toward, bg) < minRatio) return { hex, ratio: zrContrast(hex, bg), ok: false };
   let lo = 0, hi = 1;
   for (let i = 0; i < 14; i++) {
     const mid = (lo + hi) / 2;
@@ -79,32 +83,31 @@ export function zrAnchorGate(spec) {
   const rep = { ok: true, fixes: [], weak: [], ratios: {} };
   if (!spec || typeof spec !== 'object') return rep;
   const round2 = (v) => Math.round(v * 100) / 100;
-  ['light', 'dark'].forEach((scheme) => {
+  for (const scheme of ['light', 'dark']) {
     const a = spec[scheme];
-    if (!a || typeof a !== 'object') return;
+    if (!a || typeof a !== 'object') continue;
     const bg = a['--dsw-alias-bg-base'];
-    if (!bg) return;
+    if (!bg) continue;
     const r = {};
     const pairs = [
       ['--dsw-alias-label-primary', 4.5],
       ['--dsw-alias-brand-primary', 3.0],
     ];
-    pairs.forEach((pair) => {
-      const key = pair[0], min = pair[1];
+    for (const [key, min] of pairs) {
       const cur = a[key];
-      if (typeof cur !== 'string') return;
+      if (typeof cur !== 'string') continue;
       const now = zrContrast(cur, bg);
-      const slot = key.indexOf('brand') !== -1 ? 'brand' : 'text';
+      const slot = key.includes('brand') ? 'brand' : 'text';
       r[slot] = round2(now);
-      if (now >= min) return;
+      if (now >= min) continue;
       const fixed = zrPushToRatio(cur, bg, min);
       a[key] = fixed.hex;
       r[slot] = round2(fixed.ratio);
-      const item = { scheme: scheme, token: key, from: cur, to: fixed.hex, ratio: r[slot] };
+      const item = { scheme, token: key, from: cur, to: fixed.hex, ratio: r[slot] };
       if (fixed.ok) rep.fixes.push(item); else rep.weak.push(item);
-    });
+    }
     rep.ratios[scheme] = r;
-  });
+  }
   rep.ok = rep.weak.length === 0;
   return rep;
 }
@@ -131,14 +134,16 @@ export function parseThemeSpec(raw) {
     '--dsw-alias-state-warn-primary',
     '--dsw-alias-state-success-primary',
   ]);
+  // 只收真实存在的 #rrggbb：模型编出来的值一律丢掉（两处挑选共用同一条判据）。
+  const zrIsHex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim());
   const pickAnchors = (o) => {
     const out = {};
     const src = o && typeof o === 'object' ? o : {};
-    Object.keys(src).forEach((k) => {
-      if (!allowed.has(k)) return;
+    for (const k of Object.keys(src)) {
+      if (!allowed.has(k)) continue;
       const v = src[k];
-      if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-    });
+      if (zrIsHex(v)) out[k] = v.trim().toLowerCase();
+    }
     return out;
   };
   const EXTRA_RE = /^--dsw-(alias|specific)-[a-z0-9-]+$/;
@@ -148,13 +153,13 @@ export function parseThemeSpec(raw) {
   const pickExtras = (o, anchors) => {
     const out = {};
     const src = o && typeof o === 'object' ? o : {};
-    Object.keys(src).forEach((k) => {
-      if (Object.keys(out).length >= MAX_EXTRA) return;
-      if (allowed.has(k) || anchors[k]) return;
-      if (!EXTRA_RE.test(k)) return;
+    for (const k of Object.keys(src)) {
+      if (Object.keys(out).length >= MAX_EXTRA) continue;
+      if (allowed.has(k) || anchors[k]) continue;
+      if (!EXTRA_RE.test(k)) continue;
       const v = src[k];
-      if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-    });
+      if (zrIsHex(v)) out[k] = v.trim().toLowerCase();
+    }
     return out;
   };
   const light = pickAnchors(obj.light);
@@ -167,7 +172,7 @@ export function parseThemeSpec(raw) {
   const font = obj.font && typeof obj.font === 'object' ? obj.font : {};
   const spec = {
     label: typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim().slice(0, 24) : 'AI 主题',
-    light: light,
+    light,
     dark: darkOk ? darkSrc : {},
     font: { body: typeof font.body === 'string' ? font.body : '', chat: typeof font.chat === 'string' ? font.chat : '' },
     radiusScale: typeof obj.radiusScale === 'number' ? Math.max(0, Math.min(3, obj.radiusScale)) : 1,
@@ -189,9 +194,10 @@ export const ZR_GEN_RAW_MAX = 2048;
 export function zrGenParseFailure(code, body, fin) {
   const text = typeof body === 'string' ? body : '';
   const empty = !text.trim();
-  const err = new Error('theme-parse-failed:' + (empty ? 'empty' : (code || 'bad-json')));
+  const reason = empty ? 'empty' : (code || 'bad-json');
+  const err = new Error('theme-parse-failed:' + reason);
   err.code = 'theme-parse-failed';
-  err.reason = empty ? 'empty' : (code || 'bad-json');
+  err.reason = reason;
   err.empty = empty;
   err.bytes = text.length;
   err.raw = text.slice(0, ZR_GEN_RAW_MAX);
@@ -213,7 +219,7 @@ export function zrGenShouldRetry(body, fin) {
 // 注意不要用 prepareCall：那是 adapter 层的接缝，dispatch 校验会拒绝插件直接调用。
 // 留空 provider/model 会得到 NO_ADAPTER（宿主不实现「跟随当前路由」），回落一次账号路由。
 export async function generateThemeSpec(ctx, prompt, opts) {
-  const o = opts || {};
+  const { provider, model } = opts || {};
   const text = String(prompt == null ? '' : prompt).trim().slice(0, 4000);
   if (!text) throw new Error('empty-prompt');
   let llm = null;
@@ -221,19 +227,20 @@ export async function generateThemeSpec(ctx, prompt, opts) {
   if (!llm || typeof llm.stream !== 'function') throw new Error('llm-unavailable');
 
   const route = {};
-  if (typeof o.provider === 'string' && o.provider.trim()) route.provider = o.provider.trim();
-  if (typeof o.model === 'string' && o.model.trim()) route.model = o.model.trim();
+  if (typeof provider === 'string' && provider.trim()) route.provider = provider.trim();
+  if (typeof model === 'string' && model.trim()) route.model = model.trim();
 
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = setTimeout(() => { try { if (ac) ac.abort(); } catch (e) { /* ignore */ } }, 60000);
   const consume = async (r) => {
-    const stream = llm.stream(Object.assign({}, r, {
+    const stream = llm.stream({
+      ...r,
       system: THEME_SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: [{ type: 'text', text: text }] }],
+      messages: [{ role: 'user', content: [{ type: 'text', text }] }],
       maxTokens: 1500,
       temperature: 0.7,
       signal: ac ? ac.signal : undefined,
-    }));
+    });
     let out = '';
     let fin = null;
     for await (const chunk of stream) {
@@ -243,15 +250,11 @@ export async function generateThemeSpec(ctx, prompt, opts) {
     return { out, fin };
   };
   try {
-    let ran = await consume(route);
-    let body = ran.out;
-    let fin = ran.fin;
+    let { out: body, fin } = await consume(route);
     if (!body && fin && fin.kind === 'error' && fin.failure && fin.failure.code === 'NO_ADAPTER'
         && !route.provider && !route.model) {
       // 用 deepseek-account（账号登录）而不是 deepseek-official（需要 DEEPSEEK_API_KEY）。
-      ran = await consume({ provider: 'deepseek-account', model: 'deepseek-flash' });
-      body = ran.out;
-      fin = ran.fin;
+      ({ out: body, fin } = await consume({ provider: 'deepseek-account', model: 'deepseek-flash' }));
     }
     let spec = parseThemeSpec(body);
     let retried = false;
@@ -259,9 +262,7 @@ export async function generateThemeSpec(ctx, prompt, opts) {
       // 一次自动重试：模型侧抖动很常见，重试成本远低于让用户把同一句话说第二遍。
       retried = true;
       try {
-        ran = await consume(route);
-        body = ran.out;
-        fin = ran.fin;
+        ({ out: body, fin } = await consume(route));
         spec = parseThemeSpec(body);
       } catch (e) { /* 重试本身失败就保留第一次的结果，走同一条失败分支 */ }
     }
@@ -271,7 +272,7 @@ export async function generateThemeSpec(ctx, prompt, opts) {
     }
     // text 一并返回：调用方（/api/gen-theme）要把它带给客户端做排查展示，
     // 同时保证「两条路径用的是同一份原文、同一个解析器」。
-    return { spec, text: body, finish: fin, retried: retried };
+    return { spec, text: body, finish: fin, retried };
   } finally {
     clearTimeout(timer);
   }

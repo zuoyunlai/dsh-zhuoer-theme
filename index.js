@@ -92,8 +92,24 @@ function makeNonce() {
   }
 }
 
+// ---- 响应助手：JSON 体与空体两种形态各收成一处 ----
+// 为什么抽：同一组端点里「写状态码 + 带 content-type + JSON.stringify」手写了十几遍，
+// 漏一个 content-type 就是客户端按 JSON 解析却收到 text/plain。
+// 字节内容与原来逐字一致（JSON.stringify 的键序 = 对象字面量键序）。
+const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
+/** 回一个 JSON 体。extra 用于追加响应头（如 cache-control）。 */
+function sendJson(res, status, obj, extra) {
+  res.writeHead(status, Object.assign({ 'content-type': JSON_CONTENT_TYPE }, extra || {}));
+  res.end(JSON.stringify(obj));
+}
+/** 回一个空体（400 / 404 / 405 / 413 之类）。 */
+function sendEmpty(res, status, extra) {
+  res.writeHead(status, extra || {});
+  res.end();
+}
+
 function rejectForeign(res) {
-  try { res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' }); res.end('{"error":"forbidden"}'); } catch (e) { /* ignore */ }
+  try { sendJson(res, 403, { error: 'forbidden' }); } catch (e) { /* ignore */ }
 }
 
 function dshHome() {
@@ -592,8 +608,7 @@ export function apply(ctx, config) {
                 } catch (e) { /* 文件不存在就跳过 */ }
                 fs.appendFileSync(logPath, JSON.stringify(Object.assign({ receivedAt: new Date().toISOString() }, parsed)) + '\n', 'utf8');
               } catch (e) { /* ignore */ }
-              res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-              res.end('{"ok":true}');
+              sendJson(res, 200, { ok: true });
             });
           } catch (e) {
             try { res.writeHead(500); res.end('{}'); } catch (e2) { /* ignore */ }
@@ -608,8 +623,7 @@ export function apply(ctx, config) {
           handler: (req, res) => {
             if (!isOwnClient(req)) return rejectForeign(res);
             try {
-              res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-              res.end(JSON.stringify({ nonce: sessionNonce }));
+              sendJson(res, 200, { nonce: sessionNonce });
             } catch (e) { /* ignore */ }
           },
         });
@@ -626,7 +640,7 @@ export function apply(ctx, config) {
             try {
               const u = new URL(req.url || '/', 'http://localhost');
               const name = String(u.searchParams.get('name') || '');
-              if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg)$/.test(name)) { res.writeHead(400); res.end(); return; }
+              if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg)$/.test(name)) { sendEmpty(res, 400); return; }
               const buf = fs.readFileSync(path.join(texturesDir(), name));
               // 矢量底纹按 image/svg+xml 下发：它只会被 CSS url() / <img> 消费（secure static mode），
               // 脚本不执行、外部资源不加载。nosniff 防浏览器把响应当别的类型解析。
@@ -676,8 +690,7 @@ export function apply(ctx, config) {
               try {
                 const removed = zrClearUserImages();
                 logUserImage('DELETE 200 removed=' + removed);
-                res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: true, removed: removed }));
+                sendJson(res, 200, { ok: true, removed: removed });
               } catch (e) {
                 res.writeHead(500); res.end();
               }
@@ -688,9 +701,9 @@ export function apply(ctx, config) {
             if (method === 'GET') {
               try {
                 const key = String(u.searchParams.get('key') || '');
-                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('GET 400 bad-key'); res.writeHead(400); res.end(); return; }
+                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('GET 400 bad-key'); sendEmpty(res, 400); return; }
                 const entry = readUserImagesMap()[key];
-                if (!entry || !USER_IMAGE_FILE_RE.test(String(entry.file || ''))) { logUserImage('GET 404 miss key=' + key); res.writeHead(404); res.end(); return; }
+                if (!entry || !USER_IMAGE_FILE_RE.test(String(entry.file || ''))) { logUserImage('GET 404 miss key=' + key); sendEmpty(res, 404); return; }
                 const buf = fs.readFileSync(path.join(userImagesDir(), entry.file));
                 const mime = entry.file.endsWith('.png') ? 'image/png'
                   : entry.file.endsWith('.webp') ? 'image/webp'
@@ -710,22 +723,22 @@ export function apply(ctx, config) {
             }
 
             // POST：上传字节（base64 JSON）
-            if (method !== 'POST') { res.writeHead(405, { allow: 'GET, POST, DELETE' }); res.end(); return; }
+            if (method !== 'POST') { sendEmpty(res, 405, { allow: 'GET, POST, DELETE' }); return; }
             const collector = zrBodyCollector(USER_IMAGE_MAX_BYTES * 2, 2000);
             req.on('data', (c) => { collector.push(c); });
             req.on('end', () => {
               try {
                 const got = collector.result();
-                if (got.truncated) { logUserImage('POST 413 truncated'); res.writeHead(413); res.end('{"error":"too-big"}'); return; }
+                if (got.truncated) { logUserImage('POST 413 truncated'); sendJson(res, 413, { error: 'too-big' }); return; }
                 const parsed = JSON.parse(got.body);
                 const key = String(parsed.key || '');
                 const b64 = String(parsed.data || '');
-                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('POST 400 bad-key key=' + key.slice(0, 40)); res.writeHead(400); res.end('{"error":"bad-key"}'); return; }
-                if (!b64) { logUserImage('POST 400 no-data key=' + key); res.writeHead(400); res.end('{"error":"no-data"}'); return; }
+                if (!USER_IMAGE_KEY_RE.test(key)) { logUserImage('POST 400 bad-key key=' + key.slice(0, 40)); sendJson(res, 400, { error: 'bad-key' }); return; }
+                if (!b64) { logUserImage('POST 400 no-data key=' + key); sendJson(res, 400, { error: 'no-data' }); return; }
                 const buf = Buffer.from(b64, 'base64');
                 if (!buf.length || buf.length > USER_IMAGE_MAX_BYTES) {
                   logUserImage('POST 413 bytes=' + buf.length + ' key=' + key);
-                  res.writeHead(413); res.end('{"error":"too-big"}'); return;
+                  sendJson(res, 413, { error: 'too-big' }); return;
                 }
                 // 文件名按**内容指纹**命名：同一张图重复上传不会产生第二份，
                 // 不同 key 指向同一张图时也共用一份字节。
@@ -740,11 +753,10 @@ export function apply(ctx, config) {
                 images[key] = { file: file, bytes: buf.length, mime: parsed.mime || ('image/' + ext), at: new Date().toISOString() };
                 writeUserImagesMap(images);
                 logUserImage('POST 200 key=' + key + ' file=' + file + ' bytes=' + buf.length + ' mime=' + String(parsed.mime || ('image/' + ext)));
-                res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: true, key: key, file: file, bytes: buf.length }));
+                sendJson(res, 200, { ok: true, key: key, file: file, bytes: buf.length });
               } catch (e) {
                 logUserImage('POST 400 bad-body ' + String((e && e.message) || e).slice(0, 80));
-                try { res.writeHead(400); res.end('{"error":"bad-body"}'); } catch (e2) { /* ignore */ }
+                try { sendJson(res, 400, { error: 'bad-body' }); } catch (e2) { /* ignore */ }
               }
             });
           },
@@ -774,22 +786,19 @@ export function apply(ctx, config) {
                 let parsed = null;
                 try { parsed = JSON.parse(got.body); } catch (e) { parsed = null; }
                 if (got.truncated || !parsed) {
-                  res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end('{"error":"bad-body"}');
+                  sendJson(res, 400, { error: 'bad-body' });
                   return;
                 }
                 const shaped = zrLastThemeShape(parsed);
                 if (!shaped.ok) {
-                  res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end(JSON.stringify({ error: shaped.reason }));
+                  sendJson(res, 400, { error: shaped.reason });
                   return;
                 }
                 const wrote = writeJsonAtomic('last-theme.json', shaped.spec);
-                res.writeHead(wrote ? 200 : 500, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: wrote, bytes: shaped.bytes, anchors: shaped.anchors }));
+                sendJson(res, wrote ? 200 : 500, { ok: wrote, bytes: shaped.bytes, anchors: shaped.anchors });
               });
             } catch (e) {
-              try { res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' }); res.end('{"error":"none"}'); } catch (e2) { /* ignore */ }
+              try { sendJson(res, 404, { error: 'none' }); } catch (e2) { /* ignore */ }
             }
           },
         });
@@ -814,7 +823,7 @@ export function apply(ctx, config) {
                 let buf = null;
                 try { buf = fs.readFileSync(file); } catch (e) { buf = null; }
                 // 没有镜像时回 204：这是「还没有」，不是错误，客户端继续用本地。
-                if (!buf) { res.writeHead(204); res.end(); return; }
+                if (!buf) { sendEmpty(res, 204); return; }
                 res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
                 res.end(buf);
                 return;
@@ -825,13 +834,11 @@ export function apply(ctx, config) {
                 // 没有镜像时回 204（本来就没有，不是错误）。
                 let existed = true;
                 try { fs.unlinkSync(file); } catch (e) { existed = false; }
-                res.writeHead(existed ? 200 : 204, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: existed }));
+                sendJson(res, existed ? 200 : 204, { ok: existed });
                 return;
               }
               if (String(req.method || 'GET').toUpperCase() !== 'POST') {
-                res.writeHead(405, { allow: 'GET, POST, DELETE' });
-                res.end();
+                sendEmpty(res, 405, { allow: 'GET, POST, DELETE' });
                 return;
               }
               const collector = zrBodyCollector(PREF_MAX_BYTES, 4000);
@@ -841,29 +848,25 @@ export function apply(ctx, config) {
                 // 超限与「坏体」分开报（2026-12-02）：原来两种都回 400，客户端分不清
                 // 「偏大没同步」和「写坏了」，只能一起静默。413 让客户端能给出正确的说明。
                 if (got.truncated) {
-                  res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end('{"error":"too-big","limit":' + PREF_MAX_BYTES + '}');
+                  sendJson(res, 413, { error: 'too-big', limit: PREF_MAX_BYTES });
                   return;
                 }
                 let parsed = null;
                 try { parsed = JSON.parse(got.body); } catch (e) { parsed = null; }
                 // 只收普通对象：数组/null 是客户端写坏了，不该覆盖磁盘上那份好的。
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                  res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end('{"error":"bad-body"}');
+                  sendJson(res, 400, { error: 'bad-body' });
                   return;
                 }
                 try {
                   const wrote = writeJsonAtomic('pref.json', parsed);
-                  res.writeHead(wrote ? 200 : 500, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end(JSON.stringify({ ok: wrote }));
+                  sendJson(res, wrote ? 200 : 500, { ok: wrote });
                 } catch (e) {
-                  res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end('{"error":"write-failed"}');
+                  sendJson(res, 500, { error: 'write-failed' });
                 }
               });
             } catch (e) {
-              try { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end('{"error":"internal"}'); } catch (e2) { /* ignore */ }
+              try { sendJson(res, 500, { error: 'internal' }); } catch (e2) { /* ignore */ }
             }
           },
         });
@@ -891,8 +894,7 @@ export function apply(ctx, config) {
                 try { parsed = JSON.parse(got.body); } catch (e) { parsed = null; }
                 const hexOk = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
                 if (!parsed || got.truncated || !hexOk(parsed.light) || !hexOk(parsed.dark)) {
-                  res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
-                  res.end('{"error":"bad-body"}');
+                  sendJson(res, 400, { error: 'bad-body' });
                   return;
                 }
                 const wrote = writeJsonAtomic('boot-colors.json', {
@@ -902,10 +904,11 @@ export function apply(ctx, config) {
                   theme: typeof parsed.theme === 'string' ? String(parsed.theme).slice(0, 40) : '',
                   at: typeof parsed.at === 'string' ? String(parsed.at).slice(0, 40) : new Date().toISOString(),
                 });
-                res.writeHead(wrote ? 200 : 500, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: wrote }));
+                sendJson(res, wrote ? 200 : 500, { ok: wrote });
               });
             } catch (e) {
+              // 刻意不带 content-type：这一条 404 原样就是「无头 404」，与上面 last-theme 的
+              // 「带 JSON 头 404」不是同一形态，别顺手统一（客户端按有无头区分两条路径）。
               try { res.writeHead(404); res.end('{"error":"none"}'); } catch (e2) { /* ignore */ }
             }
           },
@@ -929,8 +932,7 @@ export function apply(ctx, config) {
             try {
               const nh = String((req.headers && req.headers['x-zhuoer-nonce']) || '');
               if (!sessionNonce || nh !== sessionNonce) {
-                res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' });
-                res.end('{"error":"forbidden"}');
+                sendJson(res, 403, { error: 'forbidden' });
                 return;
               }
             } catch (e) { /* ignore */ }
@@ -967,8 +969,7 @@ export function apply(ctx, config) {
               if (replied) return;
               replied = true;
               try {
-                res.writeHead(code, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify(obj));
+                sendJson(res, code, obj);
               } catch (e) { /* ignore */ }
             };
             // 这些状态在 try 之外也要可见：成功分支的 send(200) 位于 catch 之后
@@ -1028,8 +1029,7 @@ export function apply(ctx, config) {
             }
             })().catch(function (fatal) {
               try {
-                res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ error: 'internal', message: String((fatal && fatal.message) || fatal).slice(0, 240) }));
+                sendJson(res, 500, { error: 'internal', message: String((fatal && fatal.message) || fatal).slice(0, 240) });
               } catch (e2) { /* ignore */ }
             });
           },
@@ -1049,7 +1049,7 @@ export function apply(ctx, config) {
               const file = new URL(name, diskUrl);
               // 先 stat 再读：ETag 要的是 size + mtime，304 路径不该把文件读进内存。
               const st = fs.statSync(file);
-              if (!st.isFile()) { res.writeHead(404); res.end(); return; }
+              if (!st.isFile()) { sendEmpty(res, 404); return; }
               const out = assetResponse(
                 { type: dir.type, maxAge: dir.maxAge, etag: assetEtag(st.size, st.mtimeMs) },
                 req.headers,
@@ -1057,14 +1057,14 @@ export function apply(ctx, config) {
               if (out.status === 304) { res.writeHead(304, out.headers); res.end(); return; }
               // HEAD 只回头。底图与字体都在 MiB 量级，预检/代理探测不该把整份文件读出来。
               if (String((req && req.method) || 'GET').toUpperCase() === 'HEAD') {
-                res.writeHead(200, Object.assign({}, out.headers, { 'content-length': String(st.size) }));
+                res.writeHead(200, { ...out.headers, 'content-length': String(st.size) });
                 res.end();
                 return;
               }
               const buf = fs.readFileSync(file);
-              res.writeHead(200, Object.assign({}, out.headers, { 'content-length': String(buf.length) }));
+              res.writeHead(200, { ...out.headers, 'content-length': String(buf.length) });
               res.end(buf);
-            } catch (e) { try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ } }
+            } catch (e) { try { sendEmpty(res, 404); } catch (e2) { /* ignore */ } }
           };
           for (const fname of fs.readdirSync(diskUrl)) {
             if (!fname.toLowerCase().endsWith(dir.ext)) continue;

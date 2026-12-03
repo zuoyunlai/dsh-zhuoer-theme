@@ -16,6 +16,23 @@
       return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
     }
 
+    // 从一份锚点表里挑出合法的 6 位 hex 并归一成小写；明暗两套共用这一套规则。
+    function zrPickHexes(src) {
+      const out = {};
+      ANCHOR_GROUPS.forEach((g) => {
+        const v = src[g.anchor];
+        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[g.anchor] = v.trim().toLowerCase();
+      });
+      return out;
+    }
+
+    // 一份底纹元数据（name/mime/bytes）归一成可渲染结构；取不到就是 null。
+    function zrTextureMeta(v) {
+      const tb = zrRec(v);
+      if (!tb || typeof tb.name !== 'string') return null;
+      return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
+    }
+
     // 把工具结果的 meta 收成一份可渲染的 spec。
     // 只认 ANCHOR_GROUPS 里真实存在的锚点与 6 位 hex —— 与面板侧 extractAiTheme 同规则。
     function zrSpecFromMeta(meta) {
@@ -29,38 +46,30 @@
       const m = zrRec(o);
       if (!m) return null;
       const src = zrRec(m.light) || {};
-      const light = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        const v = src[g.anchor];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) light[g.anchor] = v.trim().toLowerCase();
-      });
+      const light = zrPickHexes(src);
       if (Object.keys(light).length < 4) return null;
       // 少量覆盖：锚点之外的 alias/specific 键（气泡、卡片面、代码块底、遮罩），最多 4 个。
-      const zrExtras = function (src2, anchors) {
+      function zrExtras(src2, anchors) {
         const out = {};
-        Object.keys(src2 || {}).forEach(function (k) {
-          if (Object.keys(out).length >= 4) return;
-          if (anchors[k]) return;
-          if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) return;
+        for (const k of Object.keys(src2 || {})) {
+          if (Object.keys(out).length >= 4) continue;
+          if (anchors[k]) continue;
+          if (!/^--dsw-(alias|specific)-[a-z0-9-]+$/.test(k)) continue;
           const v = src2[k];
           if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) out[k] = v.trim().toLowerCase();
-        });
+        }
         return out;
-      };
+      }
       Object.assign(light, zrExtras(src, light));
       // 显式深色锚点：≥4 个才算给了，否则交给 autoDark 反推。
       const dsrc = zrRec(m.dark) || {};
-      const dark = {};
-      ANCHOR_GROUPS.forEach(function (g) {
-        const v = dsrc[g.anchor];
-        if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) dark[g.anchor] = v.trim().toLowerCase();
-      });
+      const dark = zrPickHexes(dsrc);
       const darkOk = Object.keys(dark).length >= 4;
       if (darkOk) Object.assign(dark, zrExtras(dsrc, dark));
       const font = zrRec(m.font) || {};
       return {
         label: typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 24) : 'AI',
-        light: light,
+        light,
         dark: darkOk ? dark : {},
         font: {
           body: typeof font.body === 'string' ? font.body : '',
@@ -71,23 +80,15 @@
         textureWeight: (typeof m.textureWeight === 'number' && isFinite(m.textureWeight))
           ? Math.min(2, Math.max(0, Math.round(m.textureWeight))) : 0,
         // R-08：宿主只传预设 id（它不持有配方），圆角与字体的真源在客户端 STYLE_PRESETS。
-        preset: (function () {
+        preset: (() => {
           const p = typeof m.preset === 'string' ? m.preset : '';
           if (!p) return '';
-          return STYLE_PRESETS.some(function (x) { return x.id === p; }) ? p : '';
+          return STYLE_PRESETS.some((x) => x.id === p) ? p : '';
         })(),
         textureDecision: m.textureDecision === 'want' ? 'want' : 'no',
         refName: m.ref && typeof m.ref.name === 'string' ? m.ref.name : '',
-        texture: (function () {
-          const tb = zrRec(m.texture);
-          if (!tb || typeof tb.name !== 'string') return null;
-          return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
-        })(),
-        textureLight: (function () {
-          const tb = zrRec(m.textureLight);
-          if (!tb || typeof tb.name !== 'string') return null;
-          return { name: tb.name, mime: typeof tb.mime === 'string' ? tb.mime : '', bytes: typeof tb.bytes === 'number' ? tb.bytes : 0 };
-        })(),
+        texture: zrTextureMeta(m.texture),
+        textureLight: zrTextureMeta(m.textureLight),
       };
     }
 
@@ -111,7 +112,8 @@
       // 空对象不算「有第二套」：换过去会导致整套色板被清空。
       if (!spec || !spec.altLight || !Object.keys(spec.altLight).length) return null;
       const next = JSON.parse(JSON.stringify(spec));
-      const keepLight = next.light, keepDark = next.dark;
+      const keepLight = next.light;
+      const keepDark = next.dark;
       next.light = next.altLight;
       next.dark = next.altDark || {};
       next.altLight = keepLight;
@@ -130,8 +132,8 @@
       if (!data || data.isError === true) return null;
       if (data.name !== 'zhuoer_theme_generate') return null;
       const content = Array.isArray(data.content) ? data.content : [];
-      for (let i = 0; i < content.length; i++) {
-        const block = zrRec(content[i]);
+      for (const raw of content) {
+        const block = zrRec(raw);
         if (!block || block.type !== 'text' || typeof block.text !== 'string') continue;
         const at = block.text.indexOf(SPEC_MARKER);
         if (at === -1) continue;
@@ -161,20 +163,20 @@
       const tb = zrRec(rec);
       const name = tb && typeof tb.name === 'string' ? tb.name : '';
       if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg)$/.test(name)) return Promise.resolve('');
-      return fetch('/dsh-zhuoer-theme/api/texture?name=' + encodeURIComponent(name), { headers: { 'x-zhuoer-client': '1' } })
-        .then(function (r) { return r && r.ok ? r.blob() : null; })
-        .then(function (blob) {
+      return fetch(`/dsh-zhuoer-theme/api/texture?name=${encodeURIComponent(name)}`, { headers: { 'x-zhuoer-client': '1' } })
+        .then((r) => (r && r.ok ? r.blob() : null))
+        .then((blob) => {
           if (!blob) return '';
-          return new Promise(function (resolve) {
+          return new Promise((resolve) => {
             try {
               const fr = new FileReader();
-              fr.onload = function () { resolve(typeof fr.result === 'string' ? fr.result : ''); };
-              fr.onerror = function () { resolve(''); };
+              fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : '');
+              fr.onerror = () => resolve('');
               fr.readAsDataURL(blob);
             } catch (e) { resolve(''); }
           });
         })
-        .catch(function () { return ''; });
+        .catch(() => '');
     }
 
     // R-10：浅色底色「为底纹让路」的档位。
@@ -185,7 +187,7 @@
     function zrPressLightBase(anchors, weight) {
       // 档位 → 目标 HSL 明度。0 = 不动；1 = 87.8%（实测压缩解除、可见差 +57%）；2 = 82.4%（底纹自身到上限）。
       const TIER_L = [1, 0.878, 0.824];
-      const out = Object.assign({}, anchors || {});
+      const out = { ...(anchors || {}) };
       const w = Number(weight);
       if (!isFinite(w) || w <= 0) return out;
       const tier = Math.min(2, Math.round(w));
@@ -202,9 +204,9 @@
     // 预设 id → 圆角与字体的缺省值。客户端持有配方，宿主只传 id（见 R-08）。
     function zrPresetDefaults(id) {
       if (!id) return null;
-      const p = STYLE_PRESETS.filter(function (x) { return x.id === id; })[0];
+      const p = STYLE_PRESETS.find((x) => x.id === id);
       if (!p) return null;
-      const fam = function (v) { return v === '__mono__' ? 'JetBrains Mono' : (v || ''); };
+      const fam = (v) => (v === '__mono__' ? 'JetBrains Mono' : (v || ''));
       return {
         radiusScale: typeof p.radius === 'number' ? p.radius : 1,
         font: { body: fam(p.body), chat: fam(p.chat) },
@@ -226,19 +228,17 @@
     // 矢量（SVG）**跳过归一化**：canvas 重编码会把矢量变成位图，R-11 那套分辨率优势当场归零。
     // 它的颜色对齐由作者/生成方直接写进 stroke，不靠事后逐像素改。
     function zrIsVector(url) {
-      return typeof url === 'string' && url.indexOf('data:image/svg') === 0;
+      return typeof url === 'string' && url.startsWith('data:image/svg');
     }
     function zrResolveBg(spec) {
       const baseId = zrBaseThemeId();
       const colorOf = (scheme) => zrTexTargetBg(spec, scheme, baseId);
       return Promise.all([zrFetchTexture(spec && spec.texture), zrFetchTexture(spec && spec.textureLight)])
-        .then(function (r) {
-          return Promise.all([
-            zrIsVector(r[0]) ? r[0] : zrTexNormalizeUrl(r[0], colorOf('dark'), false),
-            zrIsVector(r[1]) ? r[1] : zrTexNormalizeUrl(r[1], colorOf('light'), true),
-          ]);
-        })
-        .then(function (n) { return { dark: n[0] || '', light: n[1] || '' }; });
+        .then(([darkRaw, lightRaw]) => Promise.all([
+          zrIsVector(darkRaw) ? darkRaw : zrTexNormalizeUrl(darkRaw, colorOf('dark'), false),
+          zrIsVector(lightRaw) ? lightRaw : zrTexNormalizeUrl(lightRaw, colorOf('light'), true),
+        ]))
+        .then((n) => ({ dark: n[0] || '', light: n[1] || '' }));
     }
 
 
@@ -269,8 +269,8 @@
         fetch('/dsh-zhuoer-theme/api/last-theme', {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-zhuoer-client': '1' },
-          body: body,
-        }).catch(function () { /* ignore */ });
+          body,
+        }).catch(() => { /* ignore */ });
       } catch (e) { /* ignore */ }
     }
 
@@ -287,19 +287,19 @@
       const base = zrBaseThemeId();
       let id = '';
       do {
-        id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      } while (THEME_IDS.indexOf(id) !== -1 || list.some(function (c) { return c.id === id; }));
+        id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      } while (THEME_IDS.includes(id) || list.some((c) => c.id === id));
       // 预设只补「模型没给」的那部分：显式给了字体/圆角就以模型为准。
       const pd = zrPresetDefaults(spec.preset);
       const candidate = {
-        id: id,
+        id,
         label: spec.label,
-        base: base,
+        base,
         // 模型给了完整深色表就用它（autoDark 关掉），否则退回由浅色反推。
         dark: spec.dark || {},
         // R-10：要底纹时才给底色让路；不需要底纹就一个字都不动。
         light: zrPressLightBase(spec.light, spec.textureDecision === 'want' ? spec.textureWeight : 0),
-        font: (function () {
+        font: (() => {
           const f = spec.font || {};
           if (f.body || f.chat) return { body: f.body || '', chat: f.chat || '' };
           return pd ? { body: pd.font.body, chat: pd.font.chat } : { body: '', chat: '' };
@@ -307,7 +307,7 @@
         radiusScale: typeof spec.radiusScale === 'number' ? spec.radiusScale : (pd ? pd.radiusScale : 1),
         autoDark: !(spec.dark && Object.keys(spec.dark).length >= 4),
         // 有 AI 底纹就绑上：先塞内存 Map（applyTokens 同步读它），IDB 落库异步补。
-        bg: (function () {
+        bg: (() => {
           const url = typeof (spec && spec.textureDataUrl) === 'string' ? spec.textureDataUrl : '';
           const urlL = typeof (spec && spec.textureLightDataUrl) === 'string' ? spec.textureLightDataUrl : '';
           // 没有底纹就显式写 'none'：对话框生成的主题**不继承**全局底图。
@@ -317,19 +317,19 @@
           let key = '';
           let keyLight = '';
           if (url) {
-            key = 'img_' + stamp;
+            key = `img_${stamp}`;
             zrBgCacheSet(key, url);
-            try { idbPut(key, url).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
+            try { idbPut(key, url).catch(() => { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
             // A2：也传一份到服务端（换 origin 后底图不会只剩 key 没有字节）。不阻塞、失败不影响本次应用。
             try { zrPushUserImage(key, url); } catch (e) { /* ignore */ }
           }
           if (urlL) {
-            keyLight = 'img_' + stamp + 'b';
+            keyLight = `img_${stamp}b`;
             zrBgCacheSet(keyLight, urlL);
-            try { idbPut(keyLight, urlL).catch(function () { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
+            try { idbPut(keyLight, urlL).catch(() => { /* 落库失败不影响本次应用 */ }); } catch (e) { /* ignore */ }
             try { zrPushUserImage(keyLight, urlL); } catch (e) { /* ignore */ }
           }
-          return { source: 'image', key: key, keyLight: keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
+          return { source: 'image', key, keyLight, opacity: null, style: '', kind: 'texture', kindLight: keyLight ? 'texture' : '' };
         })(),
       };
       const safe = sanitizeCustomSpec(candidate);
@@ -381,8 +381,8 @@
       try {
         if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
           if (!zrCardSheet) { zrCardSheet = new CSSStyleSheet(); zrCardSheet.replaceSync(THEME_CARD_CSS); }
-          if (Array.prototype.indexOf.call(document.adoptedStyleSheets, zrCardSheet) === -1) {
-            document.adoptedStyleSheets = Array.prototype.slice.call(document.adoptedStyleSheets).concat([zrCardSheet]);
+          if (!Array.prototype.includes.call(document.adoptedStyleSheets, zrCardSheet)) {
+            document.adoptedStyleSheets = Array.from(document.adoptedStyleSheets).concat([zrCardSheet]);
           }
           return;
         }
@@ -394,18 +394,18 @@
       return {
         kind: THEME_CARD_KIND,
         target: 'chat',
-        match: function (event) {
+        match: (event) => {
           const spec = zrSpecFromEvent(event);
           if (!spec) return null;
-          return { id: 'zhuoer-theme:' + event.seq, role: 'start' };
+          return { id: `zhuoer-theme:${event.seq}`, role: 'start' };
         },
-        start: function (_context, match) {
+        start: (_context, match) => {
           const spec = zrSpecFromEvent(match && match.event);
           if (!spec) throw new Error('zhuoer theme card requires a theme spec');
-          return { seq: match.event.seq, spec: spec };
+          return { seq: match.event.seq, spec };
         },
-        update: function (context) { return context.state; },
-        buildViewNode: function (context) {
+        update: (context) => context.state,
+        buildViewNode: (context) => {
           const s = context.state;
           if (!s) return null;
           return {
@@ -435,30 +435,30 @@
     function zrClaimCard() {
       const id = ++zrCardSeq;
       zrCardLive.id = id;
-      zrCardLive.subs.forEach(function (fn) { try { fn(id); } catch (e) { /* ignore */ } });
+      zrCardLive.subs.forEach((fn) => { try { fn(id); } catch (e) { /* ignore */ } });
       return id;
     }
 
     function ThemeCardNode(props) {
-      const node = props && props.node;
+      const { node } = props || {};
       const data = node && node.data;
       const incoming = data && data.spec ? data.spec : null;
       const [spec, setSpec] = useState(incoming);
       const [draft, setDraft] = useState(incoming);
       // 参考图取色：图片由 /api/texture 回传，本地 canvas 采样（与面板同一算法），
       // 采样成功后直接用真实颜色覆盖锚点——这才是「按图配色」，不是模型猜色。
-      React.useEffect(function () {
+      React.useEffect(() => {
         if (!spec || !spec.refName) return undefined;
         let dead = false;
-        const url = '/dsh-zhuoer-theme/api/texture?name=' + encodeURIComponent(spec.refName);
+        const url = `/dsh-zhuoer-theme/api/texture?name=${encodeURIComponent(spec.refName)}`;
         fetch(url, { headers: { 'x-zhuoer-client': '1' } })
-          .then(function (r) { return r && r.ok ? r.blob() : null; })
-          .then(function (blob) {
+          .then((r) => (r && r.ok ? r.blob() : null))
+          .then((blob) => {
             if (!blob || dead) return null;
             const file = new File([blob], 'ref', { type: blob.type || 'image/jpeg' });
             return imageToImageData(file, 640);
           })
-          .then(function (img) {
+          .then((img) => {
             if (!img || dead) return;
             // R-05：对话走保真档（大面积单色照片不再塌成一格灰绿）；面板仍走快档。
             const palette = extractPalette(img, 6, { tier: 'faithful' });
@@ -468,18 +468,19 @@
             // 明暗各出一套：与「对话里 AI 生成」保持一致，深色不是由浅色反推的。
             // R-06：取色结果不能「静默替换」模型配色——两套都留着，卡片上标明来源并可一键换回。
             // 存法：light/dark 是当前生效那套，altLight/altDark 是另一套；切换 = 对调。
-            const next = Object.assign({}, spec, {
+            const next = {
+              ...spec,
               light: lightAnchors, dark: darkAnchors, autoDark: false, sampled: true,
-              sampledHex: palette.map(function (c) { return c.hex; }).slice(0, 6),
+              sampledHex: palette.map((c) => c.hex).slice(0, 6),
               src: 'sampled',
-              altLight: Object.assign({}, spec.light || {}),
-              altDark: Object.assign({}, spec.dark || {}),
-            });
+              altLight: { ...(spec.light || {}) },
+              altDark: { ...(spec.dark || {}) },
+            };
             setSpec(next);
             setDraft(next);
           })
-          .catch(function () { /* 取色失败就保留模型给的锚点 */ });
-        return function () { dead = true; };
+          .catch(() => { /* 取色失败就保留模型给的锚点 */ });
+        return () => { dead = true; };
       }, [spec && spec.refName]);
       const [mode, setMode] = useState('view');
       const [done, setDone] = useState(false);
@@ -487,27 +488,42 @@
       // R-09：底纹取不到要说话；被后面新生成的卡取代也要说话。
       const [texNote, setTexNote] = useState('');
       const [superseded, setSuperseded] = useState(false);
-      useEffect(function () { zrEnsureCardCss(); }, []);
+      useEffect(() => { zrEnsureCardCss(); }, []);
       // 挂载即登记为「当前活卡」，并订阅后续登记：别人成为活卡时，我标记自己被取代。
-      useEffect(function () {
+      useEffect(() => {
         const myId = zrClaimCard();
-        const fn = function (liveId) { setSuperseded(liveId !== myId); };
+        const fn = (liveId) => setSuperseded(liveId !== myId);
         zrCardLive.subs.add(fn);
-        return function () { zrCardLive.subs.delete(fn); };
+        return () => { zrCardLive.subs.delete(fn); };
       }, []);
       if (!spec) return null;
 
-      const applied = function (target) {
+      const applied = (target) => {
         setErr('');
         // 底纹要先取回字节再写盘，所以这一步是异步的；取不到就退化成纯配色，不影响应用。
-        zrResolveBg(target).then(function (bgs) {
+        zrResolveBg(target).then((bgs) => {
         // R-09：用户要了底纹却一张都没取回来时明说，别静默退化成纯配色（原来是无声的）。
         setTexNote(zrTexMissing(target.texture || target.textureLight, bgs.dark, bgs.light) ? t('panel.chat.texMissing') : '');
-        const t2 = Object.assign({}, target, { textureDataUrl: bgs.dark, textureLightDataUrl: bgs.light });
+        const t2 = { ...target, textureDataUrl: bgs.dark, textureLightDataUrl: bgs.light };
         try {
           const safe = zrApplyThemeSpec(t2);
           // 应用后重建 spec：除锚点外，来源标记与「另一套配色」也要带过去，否则一次应用就把换回入口丢掉了。
-          const next = { label: safe.label, light: Object.assign({}, target.light), dark: Object.assign({}, target.dark || {}), font: target.font, radiusScale: target.radiusScale, textureWeight: target.textureWeight, texture: target.texture || null, textureLight: target.textureLight || null, textureDecision: target.textureDecision, sampled: !!target.sampled, sampledHex: target.sampledHex, src: target.src, altLight: target.altLight, altDark: target.altDark };
+          const next = {
+            label: safe.label,
+            light: { ...target.light },
+            dark: { ...(target.dark || {}) },
+            font: target.font,
+            radiusScale: target.radiusScale,
+            textureWeight: target.textureWeight,
+            texture: target.texture || null,
+            textureLight: target.textureLight || null,
+            textureDecision: target.textureDecision,
+            sampled: !!target.sampled,
+            sampledHex: target.sampledHex,
+            src: target.src,
+            altLight: target.altLight,
+            altDark: target.altDark,
+          };
           setSpec(next);
           setDraft(next);
           setDone(true);
@@ -517,27 +533,47 @@
         }
         });
       };
-      const startEdit = function () {
+      const startEdit = () => {
         setErr(''); setDone(false);
         setDraft(JSON.parse(JSON.stringify(spec)));
         setMode('edit');
       };
-      const setAnchor = function (scheme, anchor, hex) {
+      const setAnchor = (scheme, anchor, hex) => {
         setDraft(zrSetAnchor(draft, scheme, anchor, hex));
       };
-      const swapSource = function () {
+      const swapSource = () => {
         const next = zrSwapSource(draft);
         if (next) setDraft(next);
       };
       // view 态只换「显示的是哪套」，不写盘：用户点「应用」才落成主题（否则每点一次就吃掉一个自定义主题名额）。
-      const swapInView = function () {
+      const swapInView = () => {
         const next = zrSwapSource(spec);
         if (next) setSpec(next);
       };
       const view = mode === 'edit' ? draft : spec;
+      // 明暗两排的色格：结构一模一样，只有取值来源、key 前缀与 aria 标签不同，合成一处渲染。
+      const anchorCells = (scheme) => {
+        const isDark = scheme === 'dark';
+        const row = isDark ? view.dark : view.light;
+        return ANCHOR_GROUPS.map((g) => {
+          const hex = (row && row[g.anchor]) || '#000000';
+          return h('div', { className: 'zrc-cell', key: isDark ? `d-${g.key}` : g.key },
+            h('div', { className: 'zrc-sw', style: { background: hex }, 'aria-hidden': 'true' }),
+            h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
+            mode === 'edit'
+              ? h('input', {
+                  type: 'color', className: 'zrc-inp',
+                  'aria-label': isDark ? t('panel.ed.dark') + ' ' + t('anchor.' + g.key) : t('anchor.' + g.key),
+                  value: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#000000',
+                  onChange: (ev) => setAnchor(scheme, g.anchor, ev.target.value),
+                })
+              : h('div', { className: 'zrc-hex' }, hex),
+          );
+        });
+      };
 
       // 被取代的卡整体降透明：既看得出「它已经不是当前那张」，也不至于读不了。
-      return h('div', { className: 'zrc' + (superseded ? ' zrc-stale' : ''), 'data-zhuoer-card': 'theme' },
+      return h('div', { className: `zrc${superseded ? ' zrc-stale' : ''}`, 'data-zhuoer-card': 'theme' },
         h('style', null, THEME_CARD_CSS),
         h('div', { className: 'zrc-hd' },
           h('span', { className: 'zrc-name' }, view.label || spec.label),
@@ -547,41 +583,11 @@
             ? h('span', { className: 'zrc-tag zrc-src' }, view.src === 'sampled' ? t('panel.chat.srcSampled') : t('panel.chat.srcModel'))
             : null,
         ),
-        h('div', { className: 'zrc-grid' },
-          ANCHOR_GROUPS.map(function (g) {
-            const hex = (view.light && view.light[g.anchor]) || '#000000';
-            return h('div', { className: 'zrc-cell', key: g.key },
-              h('div', { className: 'zrc-sw', style: { background: hex }, 'aria-hidden': 'true' }),
-              h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
-              mode === 'edit'
-                ? h('input', {
-                    type: 'color', className: 'zrc-inp', 'aria-label': t('anchor.' + g.key),
-                    value: /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#000000',
-                    onChange: function (ev) { setAnchor('light', g.anchor, ev.target.value); },
-                  })
-                : h('div', { className: 'zrc-hex' }, hex),
-            );
-          })
-        ),
+        h('div', { className: 'zrc-grid' }, anchorCells('light')),
         (view.dark && Object.keys(view.dark).length >= 4)
           ? h('div', null,
               h('div', { className: 'zrc-lb', style: { marginTop: '8px' } }, t('panel.ed.dark')),
-              h('div', { className: 'zrc-grid' },
-                ANCHOR_GROUPS.map(function (g) {
-                  const dh = view.dark[g.anchor] || '#000000';
-                  return h('div', { className: 'zrc-cell', key: 'd-' + g.key },
-                    h('div', { className: 'zrc-sw', style: { background: dh }, 'aria-hidden': 'true' }),
-                    h('div', { className: 'zrc-lb' }, t('anchor.' + g.key)),
-                    mode === 'edit'
-                      ? h('input', {
-                          type: 'color', className: 'zrc-inp', 'aria-label': t('panel.ed.dark') + ' ' + t('anchor.' + g.key),
-                          value: /^#[0-9a-fA-F]{6}$/.test(dh) ? dh : '#000000',
-                          onChange: function (ev) { setAnchor('dark', g.anchor, ev.target.value); },
-                        })
-                      : h('div', { className: 'zrc-hex' }, dh),
-                  );
-                })
-              )
+              h('div', { className: 'zrc-grid' }, anchorCells('dark'))
             )
           : null,
         mode === 'edit'
@@ -589,23 +595,23 @@
               h('input', {
                 type: 'text', className: 'zrc-inp', style: { maxWidth: '180px' },
                 'aria-label': t('panel.chat.nameAria'), value: draft.label,
-                onChange: function (ev) { const n = JSON.parse(JSON.stringify(draft)); n.label = String(ev.target.value).slice(0, 24); setDraft(n); },
+                onChange: (ev) => { const n = JSON.parse(JSON.stringify(draft)); n.label = String(ev.target.value).slice(0, 24); setDraft(n); },
               }),
               draft.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapSource }, draft.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
                 : null,
-              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: function () { applied(draft); } }, t('panel.chat.applyEdited')),
-              h('button', { type: 'button', className: 'zrc-btn', onClick: function () { setMode('view'); } }, t('panel.chat.cancel')),
+              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
+              h('button', { type: 'button', className: 'zrc-btn', onClick: () => { setMode('view'); } }, t('panel.chat.cancel')),
             )
           : h('div', { className: 'zrc-acts' },
               done
-                ? (function () {
+                ? (() => {
                     const rep = typeof overrideReport === 'function' ? overrideReport() : null;
                     if (!rep || !rep.applied || !rep.applied.length) return h('span', { className: 'zrc-ok' }, t('panel.chat.applied'));
-                    const soft = rep.softened && rep.softened.length ? ' · ' + t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length)) : '';
-                    return h('span', { className: 'zrc-ok' }, t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length)) + soft);
+                    const soft = rep.softened && rep.softened.length ? ` · ${t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length))}` : '';
+                    return h('span', { className: 'zrc-ok' }, `${t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length))}${soft}`);
                   })()
-                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: function () { applied(spec); } }, t('panel.chat.apply')),
+                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: startEdit }, t('panel.chat.modify')),
               spec.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapInView }, spec.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
@@ -615,7 +621,7 @@
           ? h('div', { className: 'zrc-texnote' }, t('panel.chat.texOff'))
           : null,
         spec.sampledHex && spec.sampledHex.length
-          ? h('div', { className: 'zrc-texnote' }, t('panel.chat.sampled') + '：' + spec.sampledHex.join(' · '))
+          ? h('div', { className: 'zrc-texnote' }, `${t('panel.chat.sampled')}：${spec.sampledHex.join(' · ')}`)
           : null,
         superseded ? h('div', { className: 'zrc-warn' }, t('panel.chat.superseded')) : null,
         texNote ? h('div', { className: 'zrc-warn', role: 'alert' }, texNote) : null,
@@ -628,20 +634,16 @@
     function registerThemeCard(ctx) {
       if (!ctx || typeof ctx.inject !== 'function') return;
       try {
-        ctx.inject(['uiConversation'], function (owner) {
+        ctx.inject(['uiConversation'], (owner) => {
           let uiConversation = null;
           try { uiConversation = owner.get('uiConversation'); } catch (e) { uiConversation = null; }
           if (!uiConversation || !uiConversation.events || typeof uiConversation.events.register !== 'function') return;
           try {
-            owner.effect(function () {
-              return uiConversation.events.register(zrThemeCardDefinition());
-            }, 'zhuoer-theme: chat card definition');
+            owner.effect(() => uiConversation.events.register(zrThemeCardDefinition()), 'zhuoer-theme: chat card definition');
           } catch (e) { /* ignore */ }
           try {
             const ownerRegister = owner.slots.register.bind(owner.slots);
-            owner.slots.inject('conversation.chat.node', function () {
-              return ownerRegister({ name: 'conversation.chat.node', key: THEME_CARD_KIND }, ThemeCardNode);
-            });
+            owner.slots.inject('conversation.chat.node', () => ownerRegister({ name: 'conversation.chat.node', key: THEME_CARD_KIND }, ThemeCardNode));
           } catch (e) { /* ignore */ }
         });
       } catch (e) { /* 卡片注册失败不影响皮肤 */ }

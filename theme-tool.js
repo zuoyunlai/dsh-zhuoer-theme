@@ -72,28 +72,28 @@ const zrFontFamily = (v) => (v === ZR_MONO_ALIAS ? 'JetBrains Mono' : String(v |
 // 把工具的显式参数盖到模型给的 spec 上。纯函数，导出以便 scripts/test-gen-params.mjs 直接跑。
 // 规则：显式参数优先；不合法不抛错（参数是选择题，不是命令），记一条 note 并给可用的兜底。
 export function zrApplyParams(spec, args) {
-  const out = Object.assign({}, spec || {});
-  const a = args || {};
+  const out = { ...(spec || {}) };
+  const { radiusScale, preset: presetRaw, textureWeight, texture, font: fontArg } = args || {};
   const notes = [];
-  if (typeof a.radiusScale === 'number' && isFinite(a.radiusScale)) {
-    out.radiusScale = Math.max(0, Math.min(3, a.radiusScale));
+  if (typeof radiusScale === 'number' && isFinite(radiusScale)) {
+    out.radiusScale = Math.max(0, Math.min(3, radiusScale));
   }
-  const preset = String(a.preset || '').trim();
+  const preset = String(presetRaw || '').trim();
   if (preset) {
-    if (ZR_PRESET_IDS.indexOf(preset) !== -1) out.preset = preset;
+    if (ZR_PRESET_IDS.includes(preset)) out.preset = preset;
     else notes.push('preset 不在内置 12 套里，已忽略：' + preset);
   }
   // R-10：底纹强度档位——只在「确实要底纹」时生效。
   // 语义是「给底纹让出亮度余量」：0 不动 / 1 压到明度 87.8%（实测压缩解除）/ 2 压到 82.4%（到上限）。
   // 不压深就等于白加一层几乎看不见的线：浅底明度 93~96% 时余量只有 20 上下。
-  if (typeof a.textureWeight === 'number' && isFinite(a.textureWeight) && a.texture === 'want') {
-    out.textureWeight = Math.max(0, Math.min(2, Math.round(a.textureWeight)));
+  if (typeof textureWeight === 'number' && isFinite(textureWeight) && texture === 'want') {
+    out.textureWeight = Math.max(0, Math.min(2, Math.round(textureWeight)));
   }
-  const fontRaw = String(a.font || '').trim();
+  const fontRaw = String(fontArg || '').trim();
   if (fontRaw) {
     const fam = zrFontFamily(fontRaw);
-    const font = Object.assign({ body: '', chat: '' }, out.font || {});
-    if (ZR_FONT_FAMILIES.indexOf(fam) !== -1) {
+    const font = { body: '', chat: '', ...(out.font || {}) };
+    if (ZR_FONT_FAMILIES.includes(fam)) {
       font.body = fam;
       // 只给了 body 没给 chat：聊天正文跟着走，否则中英正文会不同族。
       if (!font.chat) font.chat = fam;
@@ -105,7 +105,7 @@ export function zrApplyParams(spec, args) {
     }
     out.font = font;
   }
-  return { spec: out, notes: notes };
+  return { spec: out, notes };
 }
 
 const OUTPUT_SCHEMA = {
@@ -185,27 +185,29 @@ const OUTPUT_SCHEMA = {
 // 与其祈祷模型不越界，不如在返回处收口——返回值与 schema 从此不可能脱节。
 function toOutput(spec, texture, textureLight, decision, ref) {
   const src = spec || {};
-  const light = src.light && typeof src.light === 'object' ? src.light : {};
-  const dark = src.dark && typeof src.dark === 'object' ? src.dark : {};
-  const font = src.font && typeof src.font === 'object' ? src.font : {};
+  const { label, light: lightRaw, dark: darkRaw, font: fontRaw, radiusScale, preset, textureWeight, gate } = src;
+  const light = lightRaw && typeof lightRaw === 'object' ? lightRaw : {};
+  const dark = darkRaw && typeof darkRaw === 'object' ? darkRaw : {};
+  const font = fontRaw && typeof fontRaw === 'object' ? fontRaw : {};
   const out = {
-    label: String(src.label || 'AI 主题'),
-    light: light,
+    label: String(label || 'AI 主题'),
+    light,
     font: { body: String(font.body || ''), chat: String(font.chat || '') },
     textureDecision: decision === 'want' ? 'want' : 'no',
   };
   // 深色只有凑够 4 个锚点才下发，否则让它走反推，避免给出半套深色。
   if (Object.keys(dark).length >= 4) out.dark = dark;
-  if (typeof src.radiusScale === 'number' && isFinite(src.radiusScale)) out.radiusScale = src.radiusScale;
-  if (typeof src.preset === 'string' && src.preset) out.preset = src.preset;
-  if (typeof src.textureWeight === 'number' && isFinite(src.textureWeight)) out.textureWeight = src.textureWeight;
+  if (typeof radiusScale === 'number' && isFinite(radiusScale)) out.radiusScale = radiusScale;
+  if (typeof preset === 'string' && preset) out.preset = preset;
+  if (typeof textureWeight === 'number' && isFinite(textureWeight)) out.textureWeight = textureWeight;
   // 只有真的跑过体检才下发（缺省不加键：值为 undefined 会被宿主判成 non-lossless）。
-  if (src.gate && typeof src.gate === 'object') {
-    out.contrastGate = { ok: src.gate.ok === true, fixes: Number(src.gate.fixes) || 0, weak: Number(src.gate.weak) || 0 };
+  if (gate && typeof gate === 'object') {
+    out.contrastGate = { ok: gate.ok === true, fixes: Number(gate.fixes) || 0, weak: Number(gate.weak) || 0 };
   }
-  if (texture) out.texture = texture;
-  if (textureLight) out.textureLight = textureLight;
-  if (ref) out.ref = ref;
+  // 可选键（底纹/参考图）同样只在有值时才加：undefined 会被宿主判成 non-lossless。
+  for (const [k, val] of Object.entries({ texture, textureLight, ref })) {
+    if (val) out[k] = val;
+  }
   return out;
 }
 // presentationMeta 必须整体可无损序列化：值为 undefined 的键会被宿主判成 non-lossless，
@@ -214,21 +216,22 @@ function toOutput(spec, texture, textureLight, decision, ref) {
 // 因此可选键只在有值时才加。
 function toMeta(value) {
   const v = value || {};
+  const { label, light, dark, font, radiusScale, textureDecision, texture, textureLight, ref, preset, textureWeight, contrastGate } = v;
   const meta = {
     kind: 'dsh-zhuoer-theme',
-    label: String(v.label || 'AI 主题'),
-    light: v.light || {},
-    dark: v.dark || {},
-    font: v.font || {},
-    radiusScale: typeof v.radiusScale === 'number' ? v.radiusScale : 1,
+    label: String(label || 'AI 主题'),
+    light: light || {},
+    dark: dark || {},
+    font: font || {},
+    radiusScale: typeof radiusScale === 'number' ? radiusScale : 1,
   };
-  meta.textureDecision = v.textureDecision === 'want' ? 'want' : 'no';
-  if (v.texture) meta.texture = v.texture;
-  if (v.textureLight) meta.textureLight = v.textureLight;
-  if (v.ref) meta.ref = v.ref;
-  if (v.preset) meta.preset = v.preset;
-  if (typeof v.textureWeight === 'number') meta.textureWeight = v.textureWeight;
-  if (v.contrastGate) meta.contrastGate = v.contrastGate;
+  meta.textureDecision = textureDecision === 'want' ? 'want' : 'no';
+  // 可选键只在有值时才加（值为 undefined 会被宿主判成 non-lossless）。
+  for (const [k, val] of Object.entries({ texture, textureLight, ref, preset })) {
+    if (val) meta[k] = val;
+  }
+  if (typeof textureWeight === 'number') meta.textureWeight = textureWeight;
+  if (contrastGate) meta.contrastGate = contrastGate;
   return meta;
 }
 
@@ -262,7 +265,7 @@ export function zrValidateSvg(text) {
   const s = String(text == null ? '' : text);
   const bytes = Buffer.byteLength(s, 'utf8');
   if (!s.trim()) return { ok: false, reason: 'empty' };
-  if (bytes > ZR_SVG_MAX) return { ok: false, reason: 'too-large', bytes: bytes, max: ZR_SVG_MAX };
+  if (bytes > ZR_SVG_MAX) return { ok: false, reason: 'too-large', bytes, max: ZR_SVG_MAX };
   const head = s.replace(/^\uFEFF/, '').trimStart();
   const rootAt = head.search(/<svg[\s>]/i);
   if (rootAt < 0) return { ok: false, reason: 'not-svg-root' };
@@ -290,10 +293,10 @@ export function zrValidateSvg(text) {
     [/url\(\s*["']?\s*(?:https?:|\/\/)/i, 'external-url'],
     [/@import\b/i, 'css-import'],
   ];
-  for (let i = 0; i < bad.length; i++) {
-    if (bad[i][0].test(s)) return { ok: false, reason: bad[i][1] };
+  for (const [re, reason] of bad) {
+    if (re.test(s)) return { ok: false, reason };
   }
-  return { ok: true, bytes: bytes };
+  return { ok: true, bytes };
 }
 
 function sniffImage(buf) {
@@ -370,7 +373,7 @@ function stashTexture(srcPath, getDir, opts) {
     const name = crypto.randomBytes(8).toString('hex') + '.' + ext;
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, name), buf);
-    return { name: name, mime: mime, bytes: info.size };
+    return { name, mime, bytes: info.size };
   } catch (e) {
     return null;
   }
@@ -384,13 +387,16 @@ function stashTexture(srcPath, getDir, opts) {
 // 与 R-13 同一个教训：靠工具描述约束模型等于没约束，要在执行期强制。
 export function zrTexturePairCheck(args) {
   const decision = String((args && args.texture) || '').trim();
-  if (decision !== 'want') return { ok: true, decision: decision, missing: [] };
+  if (decision !== 'want') return { ok: true, decision, missing: [] };
   const hasDark = !!(args && typeof args.texturePath === 'string' && args.texturePath.trim());
   const hasLight = !!(args && typeof args.texturePathLight === 'string' && args.texturePathLight.trim());
-  const missing = [];
-  if (!hasDark) missing.push('texturePath');
-  if (!hasLight) missing.push('texturePathLight');
-  return { ok: missing.length === 0, decision: decision, missing: missing };
+  const missing = [!hasDark && 'texturePath', !hasLight && 'texturePathLight'].filter(Boolean);
+  return { ok: missing.length === 0, decision, missing };
+}
+// 统一的错误摘要：宿主抛的东西形状不可控（可能是字符串，也可能没有 message），
+// 统一截断后再写进 tool-status.json —— 否则一个长堆栈会把诊断文件冲垮。
+function zrErrSlice(e, n) {
+  return String((e && e.message) || e).slice(0, n);
 }
 export function registerThemeTool(ctx, report, opts) {
   const say = (obj) => { try { if (typeof report === 'function') report(obj); } catch (e) { /* ignore */ } };
@@ -469,21 +475,19 @@ export function registerThemeTool(ctx, report, opts) {
         schema: schema,
         render: (_args, value) => [{
           type: 'text',
-          text: 'Theme "' + value.label + '" is ready. It is shown as a preview card below; '
-            + 'tell the user it is ready and ask them to confirm there. Do not list the colors yourself. '
-            + (value.textureDecision === 'want'
-              ? 'A background texture is attached (dark + light).'
-              : 'No background texture was added - tell the user they can reply "add a texture" if they want one.')
+          text: `Theme "${value.label}" is ready. It is shown as a preview card below; tell the user it is ready and ask them to confirm there. Do not list the colors yourself. ${value.textureDecision === 'want'
+            ? 'A background texture is attached (dark + light).'
+            : 'No background texture was added - tell the user they can reply "add a texture" if they want one.'}`
             // R-07：把体检结论说出来。修过了要说，压不到 4.5 也要说——不能悄悄改用户的颜色。
             + (value.contrastGate && value.contrastGate.fixes > 0
-              ? ' Contrast check adjusted ' + value.contrastGate.fixes + ' anchor(s) that the model returned too low to read.'
+              ? ` Contrast check adjusted ${value.contrastGate.fixes} anchor(s) that the model returned too low to read.`
               : '')
             + (value.contrastGate && value.contrastGate.weak > 0
-              ? ' Warning: ' + value.contrastGate.weak + ' anchor(s) still fall short of 4.5:1 even at full black/white - tell the user the base color is too mid-gray.'
+              ? ` Warning: ${value.contrastGate.weak} anchor(s) still fall short of 4.5:1 even at full black/white - tell the user the base color is too mid-gray.`
               : ''),
           }, {
             type: 'text',
-            text: SPEC_MARKER + JSON.stringify(value),
+            text: `${SPEC_MARKER}${JSON.stringify(value)}`,
         }],
         presentationMeta: (_args, value) => toMeta(value),
       },
@@ -515,7 +519,7 @@ export function registerThemeTool(ctx, report, opts) {
               + ' 宽：铺满主栏时 cover 会把它放大成模糊色斑（用来压色带的颗粒会变成软块）。'
               + '请按至少 ' + st.need + '×1000 重画这两张底图（推荐 3200×2000）再重试。');
           }
-          if (st && typeof st.error === 'string' && st.error.indexOf('svg-') === 0) {
+          if (st && typeof st.error === 'string' && st.error.startsWith('svg-')) {
             throw new Error(key + ' 的 SVG 没通过校验（' + st.error.slice(4) + '）：只收纯线稿矢量——'
               + '必须有 viewBox，且不能带 script / foreignObject / 事件属性 / 外部引用 / 内嵌位图 / 滤镜；'
               + '上限 64 KiB。位图（PNG/JPEG/WebP）走另一个通道，不受这条限制。');
@@ -547,7 +551,7 @@ export function registerThemeTool(ctx, report, opts) {
           say({ phase: 'texture-mode-ignored', value: mode });
         }
         const prompt = args && typeof args.name === 'string' && args.name.trim()
-          ? style + '\n主题名：' + args.name.trim()
+          ? `${style}\n主题名：${args.name.trim()}`
           : style;
         // §9.1：解析失败时把模型的原始输出留下来（只进工具自己的 tool-status.json，不进对话）。
         // 不这么做的话，「散文 / 被 maxTokens 截断 / body 为空」三种情况在排障时长得一模一样。
@@ -587,9 +591,9 @@ export function registerThemeTool(ctx, report, opts) {
       try {
         disposer = attempt({ type: 'object' });
         done = true;
-        say({ phase: 'tool-registered', tool: TOOL_NAME, schema: 'minimal', firstError: String((e && e.message) || e).slice(0, 300) });
+        say({ phase: 'tool-registered', tool: TOOL_NAME, schema: 'minimal', firstError: zrErrSlice(e, 300) });
       } catch (e2) {
-        say({ phase: 'tool-register-failed', message: String((e && e.message) || e).slice(0, 200), retryError: String((e2 && e2.message) || e2).slice(0, 200) });
+        say({ phase: 'tool-register-failed', message: zrErrSlice(e, 200), retryError: zrErrSlice(e2, 200) });
       }
     }
   };
@@ -597,13 +601,13 @@ export function registerThemeTool(ctx, report, opts) {
   say({ phase: 'tool-boot', hasInject: typeof ctx.inject === 'function', hasEffect: typeof ctx.effect === 'function' });
   try {
     if (typeof ctx.inject === 'function') {
-      const boot = () => { ctx.inject(['tools'], (injected) => { try { bind(injected); } catch (e) { say({ phase: 'tool-inject-cb-threw', message: String((e && e.message) || e).slice(0, 200) }); } }); };
+      const boot = () => { ctx.inject(['tools'], (injected) => { try { bind(injected); } catch (e) { say({ phase: 'tool-inject-cb-threw', message: zrErrSlice(e, 200) }); } }); };
       if (typeof ctx.effect === 'function') ctx.effect(boot); else boot();
     } else {
       bind(null);
     }
   } catch (e) {
-    say({ phase: 'tool-inject-failed', message: String((e && e.message) || e).slice(0, 200) });
+    say({ phase: 'tool-inject-failed', message: zrErrSlice(e, 200) });
   }
   return function dispose() {
     if (typeof disposer === 'function') { try { disposer(); } catch (e) { /* ignore */ } }

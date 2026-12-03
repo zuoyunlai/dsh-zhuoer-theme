@@ -56,10 +56,7 @@
     // 速选面板组件。
     // props: { onClose }
     function QuickPick(props) {
-      const useState = React.useState;
-      const useEffect = React.useEffect;
-      const useRef = React.useRef;
-      const useMemo = React.useMemo;
+      const { useState, useEffect, useRef, useMemo } = React;
 
       const [query, setQuery] = useState('');
       const [sel, setSel] = useState(0);
@@ -68,27 +65,25 @@
 
       // 每次打开都重新读一遍偏好：速选是「当前状态」的直接操作面，
       // 打开时必须反映最新值（面板可能已经改过、别的实例也可能改过）。
-      const rows = useMemo(function () {
-        return zrPickFilter(zrPickRows(readPref()), query);
-      }, [query]);
+      const rows = useMemo(() => zrPickFilter(zrPickRows(readPref()), query), [query]);
 
-      useEffect(function () {
+      useEffect(() => {
         try { if (inputRef.current) inputRef.current.focus(); } catch (e) { /* ignore */ }
       }, []);
 
       // 选中项变化时把它滚进视野（长列表时尤其重要）。
-      useEffect(function () {
+      useEffect(() => {
         try {
-          var el = listRef.current;
+          const el = listRef.current;
           if (!el) return;
-          var node = el.querySelector('[aria-selected="true"]');
+          const node = el.querySelector('[aria-selected="true"]');
           if (node && node.scrollIntoView) node.scrollIntoView({ block: 'nearest' });
         } catch (e) { /* ignore */ }
       }, [sel, query]);
 
-      const commit = function (row) {
+      const commit = (row) => {
         if (!row) return;
-        var patch = zrPickAction(row);
+        const patch = zrPickAction(row);
         if (!patch) return;
         // 全部走既有的 writePref 通路：写盘、推镜像、重算 token 都由它负责。
         try { writePref(patch); } catch (e) { /* ignore */ }
@@ -105,7 +100,7 @@
         try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
       };
 
-      const onKeyDown = function (ev) {
+      const onKeyDown = (ev) => {
         if (ev.key === 'Escape') {
           if (ev.isComposing) return;
           ev.preventDefault();
@@ -114,12 +109,12 @@
         }
         if (ev.key === 'ArrowDown') {
           ev.preventDefault();
-          setSel(function (v) { return rows.length ? Math.min(rows.length - 1, v + 1) : 0; });
+          setSel((v) => (rows.length ? Math.min(rows.length - 1, v + 1) : 0));
           return;
         }
         if (ev.key === 'ArrowUp') {
           ev.preventDefault();
-          setSel(function (v) { return rows.length ? Math.max(0, v - 1) : 0; });
+          setSel((v) => (rows.length ? Math.max(0, v - 1) : 0));
           return;
         }
         if (ev.key === 'Enter') {
@@ -129,31 +124,31 @@
       };
 
       // 分组标题：只在某组第一项出现时显示。
-      var lastGroup = '';
-      var items = [];
-      for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
+      let lastGroup = '';
+      const items = rows.flatMap((row, i) => {
+        const out = [];
         if (row.group !== lastGroup) {
           lastGroup = row.group;
-          items.push(h('div', { className: 'zp-pk-g', key: 'g' + i }, zrPickGroupLabel(row.group)));
+          out.push(h('div', { className: 'zp-pk-g', key: 'g' + i }, zrPickGroupLabel(row.group)));
         }
-        items.push(h('button', {
+        out.push(h('button', {
           className: 'zp-pk-i',
           key: 'r' + i,
           type: 'button',
           role: 'option',
           'aria-selected': i === sel ? 'true' : 'false',
-          onClick: function (r) { return function () { commit(r); }; }(row),
-          onMouseEnter: function (n) { return function () { setSel(n); }; }(i),
+          onClick: () => commit(row),
+          onMouseEnter: () => setSel(i),
         }, h('span', null, row.label), row.on ? h('span', { className: 'zp-pk-on', 'aria-hidden': 'true' }) : null));
-      }
+        return out;
+      });
       if (!rows.length) {
         items.push(h('div', { className: 'zp-pk-empty', key: 'empty' }, t('pick.empty')));
       }
 
       return h('div', {
         className: 'zp-pk-mask',
-        onMouseDown: function (ev) {
+        onMouseDown: (ev) => {
           // 点遮罩关闭；点面板本体不关（mousedown 冒泡到这里时要判断目标）。
           if (ev.target !== ev.currentTarget) return;
           try { if (props && props.onClose) props.onClose(); } catch (e) { /* ignore */ }
@@ -180,7 +175,7 @@
           value: query,
           placeholder: t('pick.placeholder'),
           'aria-label': t('pick.title'),
-          onChange: function (ev) { setQuery(ev.target.value); setSel(0); },
+          onChange: (ev) => { setQuery(ev.target.value); setSel(0); },
         }),
         h('div', { className: 'zp-pk-list', ref: listRef, role: 'listbox', 'aria-label': t('pick.title') }, items),
         // 底部提示：kbd 是 React 元素，必须作为**数组子节点**传，不能用字符串 + 拼
@@ -205,10 +200,13 @@
 
     // 分组标题的文案。
     function zrPickGroupLabel(group) {
-      if (group === 'theme') return t('pick.group.theme');
-      if (group === 'custom') return t('pick.group.custom');
-      if (group === 'mode') return t('panel.theme.modeRow');
-      if (group === 'toggle') return t('pick.group.toggle');
-      if (group === 'font') return t('panel.type.sizeRow');
-      return '';
+      const key = {
+        theme: 'pick.group.theme',
+        custom: 'pick.group.custom',
+        mode: 'panel.theme.modeRow',
+        toggle: 'pick.group.toggle',
+        font: 'panel.type.sizeRow',
+      }[group];
+      // 只认自己这份表里的键：原型上的 toString/constructor 不能被当成分组。
+      return typeof key === 'string' ? t(key) : '';
     }

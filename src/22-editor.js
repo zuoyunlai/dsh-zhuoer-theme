@@ -162,7 +162,7 @@
         : { source: '', key: '', opacity: null, style: '' };
       const setBg = function (patch) {
         const n = JSON.parse(JSON.stringify(draft));
-        n.bg = Object.assign({ source: '', key: '', opacity: null, style: '' }, n.bg || {}, patch);
+        n.bg = { source: '', key: '', opacity: null, style: '', ...(n.bg || {}), ...patch };
         commit(n);
       };
       // slot: 'key'（深色/主图）或 'keyLight'（浅色，可选）。
@@ -285,7 +285,7 @@
       };
       const setAnchor = function (key, value) {
         const next = JSON.parse(JSON.stringify(draft));
-        next[editScheme] = Object.assign({}, next[editScheme]);
+        next[editScheme] = { ...next[editScheme] };
         if (value) next[editScheme][key] = value;
         else delete next[editScheme][key];
         commit(next);
@@ -310,12 +310,13 @@
       const applyAiToDraft = function () {
         if (!aiResult) return;
         const n = JSON.parse(JSON.stringify(draft));
-        n.light = Object.assign({}, n.light || {}, aiResult.light);
+        n.light = { ...(n.light || {}), ...aiResult.light };
         if (aiResult.font) {
-          n.font = Object.assign({}, n.font || {}, {
+          n.font = {
+            ...(n.font || {}),
             body: aiResult.font.body || (n.font && n.font.body) || '',
             chat: aiResult.font.chat || (n.font && n.font.chat) || '',
-          });
+          };
         }
         if (typeof aiResult.radiusScale === 'number') n.radiusScale = aiResult.radiusScale;
         // 名称：system 提示本来就要求模型给 label，但此前只把它显示在预览里，没写回 draft，
@@ -328,7 +329,7 @@
         // 生成出来的深色永远是反推的（评审 M4：两条路径产出不同）。
         const hasDark = aiResult.dark && typeof aiResult.dark === 'object' && Object.keys(aiResult.dark).length >= 4;
         if (hasDark) {
-          n.dark = Object.assign({}, n.dark || {}, aiResult.dark);
+          n.dark = { ...(n.dark || {}), ...aiResult.dark };
           n.autoDark = false;
         } else {
           n.autoDark = true;
@@ -853,7 +854,7 @@
                       type: 'button', className: 'zp-adv-hd',
                       'aria-expanded': open ? 'true' : 'false',
                       onClick: function () {
-                        const n = Object.assign({}, advGroup); n[key] = !open; setAdvGroup(n);
+                        setAdvGroup({ ...advGroup, [key]: !open });
                       },
                     },
                       h('span', { className: 'zp-adv-chev', 'aria-hidden': 'true' }, open ? '▾' : '▸'),
@@ -1082,11 +1083,12 @@
       // 预览只 setPref（改组件 state，不落盘），保存才 writePref —— 否则「取消」会留下痕迹。
       const previewCustom = function (next, previewScheme) {
         const mergedCustoms = customs.map(function (c) { return c.id === next.id ? next : c; });
-        const merged = Object.assign({}, pref, {
+        const merged = {
+          ...pref,
           theme: next.id,
           customThemes: mergedCustoms,
           mode: previewScheme === 'light' || previewScheme === 'dark' ? previewScheme : pref.mode,
-        });
+        };
         setPref(merged);
         schedulePreview(merged);
       };
@@ -1125,8 +1127,8 @@
           id: 'c' + Date.now().toString(36),
           label: t('preset.' + p.id),
           base: base,
-          light: Object.assign({}, p.light),
-          dark: p.dark ? Object.assign({}, p.dark) : {},
+          light: { ...p.light },
+          dark: p.dark ? { ...p.dark } : {},
           autoDark: p.autoDark === true,
           radiusScale: p.radius,
           font: { body: fam(p.body), chat: fam(p.chat) },
@@ -1213,18 +1215,18 @@
         try {
           const raw = JSON.parse(window.localStorage.getItem(STORE) || '{}');
           const keys = {};
-          (Array.isArray(raw.customThemes) ? raw.customThemes : []).forEach(function (c) {
+          for (const c of (Array.isArray(raw.customThemes) ? raw.customThemes : [])) {
             const b = c && c.bg;
-            if (!b) return;
+            if (!b) continue;
             if (b.key) keys[b.key] = 1;
             if (b.keyLight) keys[b.keyLight] = 1;
-          });
+          }
           const pack = function (images) {
             return { ezv: 1, kind: 'zhuoer-backup', at: new Date().toISOString(), pref: raw, images: images };
           };
           idbAll().then(function (pairs) {
             const images = {};
-            pairs.forEach(function (p) { if (p[1] && keys[p[0]]) images[p[0]] = p[1]; });
+            for (const p of pairs) if (p[1] && keys[p[0]]) images[p[0]] = p[1];
             setJsonIO({ mode: 'export', backup: true, text: JSON.stringify(pack(images), null, 2) });
           }).catch(function () {
             // 读不到 IDB 也要能导出偏好：明确把 images 留空，导入时按「缺图」处理。
@@ -1240,7 +1242,7 @@
         Promise.all(keys.map(function (k) {
           return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
         })).then(function () {
-          const next = Object.assign({}, pack.pref, { savedAt: Date.now() });
+          const next = { ...pack.pref, savedAt: Date.now() };
           try {
             window.localStorage.setItem(STORE, JSON.stringify(next));
             zrPushPrefMirror(next);
@@ -1258,13 +1260,13 @@
         // 只删 key 等于每删一套永久留下 1 张孤儿图（实测：IDB 只增不减）。
         const bg = (currentCustom && currentCustom.bg) || null;
         if (bg) {
-          ['key', 'keyLight'].forEach(function (slot) {
+          for (const slot of ['key', 'keyLight']) {
             const k = bg[slot];
-            if (!k) return;
+            if (!k) continue;
             try {
               idbDelete(k).then(function () { imageCache.delete(k); zrBgRevoke(k); }).catch(function () { /* ignore */ });
             } catch (e) { /* ignore */ }
-          });
+          }
         }
         set({
           customThemes: customs.filter(function (c) { return c.id !== currentCustom.id; }),
@@ -1317,7 +1319,7 @@
         if (specBgOpacity === null) { set({ bgOpacity: v }); return; }
         const next = (pref.customThemes || []).map(function (c) {
           if (c.id !== currentCustom.id) return c;
-          return Object.assign({}, c, { bg: Object.assign({}, c.bg, { opacity: v }) });
+          return { ...c, bg: { ...c.bg, opacity: v } };
         });
         // 同时把全局值跟上：切到别的主题时滑块停在同一个位置，不会突然跳。
         set({ customThemes: next, bgOpacity: v });
