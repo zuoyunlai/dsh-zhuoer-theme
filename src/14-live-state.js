@@ -46,8 +46,8 @@
       // 项目徽标（A+B）：形状 6 档 × 实心/半透 2 档 = 12 槽，缩略字负责唯一。
       // 全部走 currentColor，换主题不用改；尺寸 8px + 10px 字，压到"扫得到但不抢眼"。
       + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
-      + 'font-size:10px;line-height:1;opacity:.85;letter-spacing:.02em;user-select:none;pointer-events:none;}'
-      + '.zp-proj-mark{display:inline-block;width:8px;height:8px;flex:0 0 auto;background:currentColor;}'
+      + 'font-size:11px;line-height:1;opacity:.9;letter-spacing:.02em;user-select:none;pointer-events:none;}'
+      + '.zp-proj-mark{display:inline-block;width:9px;height:9px;flex:0 0 auto;background:currentColor;}'
       + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
       + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
       + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
@@ -367,11 +367,24 @@
           return function () { listeners.delete(fn); };
         }, []);
         if (!zrLiveFlags().project) return null;
+        // 取项目路径有两条路：① 会话行自带的 cwd；② 回落到「这个会话属于哪个工作区」。
+        // ② 是必须的：SessionSummary.cwd 是可选字段，宿主在部分路径（恢复/迁移/占位会话）
+        // 会省略它——只靠 ① 时徽标会静默不出现，且不报任何错。
+        // 两个钩子都无条件调用（props 在此期间稳定），避免条件调用改变 hook 顺序。
+        var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
+        var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
         var cwd = '';
         try {
-          if (typeof props.useSessions === 'function' && props.sessionId) {
-            var row = props.useSessions(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; });
-            cwd = (row && row.cwd) || '';
+          var row = useSessionsFn && props.sessionId
+            ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
+            : undefined;
+          cwd = (row && row.cwd) || '';
+          if (!cwd && useWorkspacesFn && props.sessionId) {
+            var items = useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [];
+            for (var wi = 0; wi < items.length && !cwd; wi++) {
+              var w = items[wi];
+              if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) cwd = w.path || '';
+            }
           }
         } catch (e) { cwd = ''; }
         if (!cwd) return null;
