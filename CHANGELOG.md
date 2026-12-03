@@ -2,6 +2,33 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 未发布（2026-12-03）· 全仓语法现代化 + 审计修订
+
+**一、重构（只改写法，输出逐字节不变）**：23 个源文件 + 构建产物，净 −216 行。
+抽公共 helper 消除重复样板（`zrPost`/`zrParseRgba`/`idbTx`/`paletteNearest`/`zrFinishTokens`/
+`sendJson`/`sendEmpty`/`zrRegisterSlot`/`zrErrSlice` 等 20 余处），`var` 208 → 12
+（残留 1 处被测试正则钉住 + 11 处在「旧实现」块注释里），`forEach(function)` 68 → 0。
+等价性不是靠眼睛看的：从 `HEAD~1` 取重构前的 `client.js` 与新版对拍 **682 例**
+（derive 区 230 + 颜色/autoslot/mergePref 452），输出逐字节相同；注入 CSS 与 6 组基线一致。
+
+重构里试过又**回退**的一处：data URL→Blob 曾改成 `Uint8Array.from(bin, cb)`，实测 3 MB 图
+19.7 → 613 ms（慢 30 倍，同步阻塞启动预载），已改回手写字节循环。写法更「现代」不等于更好。
+
+**二、审计修订（2026-12-03 全量审计，8.5/10）**：
+
+- **P2 断线检测整条功能静默失效**：`14-live-state.js` 原来写
+  `ctx.connection || ctx.get('connection')`，而 `ctx.<service>` 未 inject 时直接访问会抛、
+  `||` 在左值抛错时根本不求值右侧 —— 回退分支是死代码，`conn` 恒为 undefined，
+  「断线虚线」从未生效过。改成两段式（先 `ctx.get`，空再 try 属性），与 `index.js` 同一套写法。
+- **P2 两道元门未接线**：`test-scan.mjs`（扫描器自检）与 `test-chat-tool.mjs` 一直存在但不在
+  `npm test` 链里 —— 扫描器是整套扫描型门的地基，它坏了门就会假绿。已放到 `npm test` 最前面。
+  （另两个未接线的脚本是**有意排除**：`verify-shortcut-claim` 需真机、`check-i18n-length`
+  是诊断报告不设退出码。）
+- **P3 profile 名放行 `.` / `..`**：能过字符白名单，但会让 `profiles/<name>` 折叠成上一级目录。
+  已排除，并补两条断言锁住。
+- **P3 首拉兜底定时器不回收**：4 秒的 `zrPullSettleTimer` 不在 dispose 链里，卸载后仍会触发
+  一次镜像写入。已存模块变量并在 dispose 里 `clearTimeout`。
+
 ## 0.7.16（2026-12-03）· 文案对齐 + 队列提示线独立开关
 
 本版两笔：把面板/README 的说明追平实现（权限四档描边、项目标签、开关数），

@@ -475,8 +475,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       } catch (e) { /* ignore */ }
     }
     // 兜底：首拉若因为没挂载 / 网络等原因一直没回来，4 秒后放行，别把推送永久卡死。
+    // 句柄存模块变量交给 30-quicknav 的 dispose 链回收：不回收的话卸载后这一发仍会触发
+    // zrPrefSettlePull(false)，尾一次镜像写入照样发生（审计 2026-12-03 · P3）。
+    let zrPullSettleTimer = 0;
     try {
-      (window.setTimeout || setTimeout)(function () {
+      zrPullSettleTimer = (window.setTimeout || setTimeout)(function () {
+        zrPullSettleTimer = 0;
         if (!zrPrefPullDone) zrPrefSettlePull(false);
       }, 4000);
     } catch (e) { /* ignore */ }
