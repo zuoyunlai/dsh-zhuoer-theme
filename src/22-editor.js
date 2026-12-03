@@ -1883,6 +1883,34 @@
               ),
               h('span', { className: 'zp-hint' }, t('panel.a11y.hitNote'))
             ),
+
+            h(Row, { label: t('panel.type.widthRow') },
+              // 非受控输入：边打字边裁剪会把「8」立刻变成「640」，用户只会觉得输不进去。
+              // 失焦或回车才提交，清空即恢复自适应。
+              h('input', {
+                type: 'number', className: 'zp-txt zp-num', min: 640, max: 1600, step: 10,
+                defaultValue: pref.chatWidth ? String(pref.chatWidth) : '',
+                placeholder: t('panel.type.widthPh'),
+                'aria-label': t('panel.type.widthAria'),
+                onBlur: function (ev) { commitChatWidth(ev.target.value); },
+                onKeyDown: function (ev) { if (ev.key === 'Enter') { try { ev.currentTarget.blur(); } catch (e) { /* ignore */ } } },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.widthHint'))
+            ),
+            h(Row, { label: t('panel.type.fontRow') },
+              // 受控下拉：只列包内真正 @font-face 注册过的族名。自由输入一旦写错，
+              // 浏览器会静默回落到系统默认，用户只会觉得「这个功能没用」。
+              h(Select, {
+                label: t('panel.type.fontAria'),
+                value: pref.uiFont || '',
+                options: FONT_CHOICES,
+                emptyLabel: t('panel.type.fontPh'),
+                onChange: function (v) { set({ uiFont: v === '__empty__' ? '' : v }); },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.fontHint'))
+            )
+          ),
+
           // 状态联动（2026-12-03）：逐项开关，默认全开。
           // 关掉不是卸载观察者，只是让 presenter 对那一路写 null —— 下次打开不需要重挂插槽。
           h(PrefGroup, { title: t('panel.live.title') },
@@ -1935,32 +1963,6 @@
                 h('span', null, t('panel.live.badgesOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.badgesNote'))
-            )
-          ),
-            h(Row, { label: t('panel.type.widthRow') },
-              // 非受控输入：边打字边裁剪会把「8」立刻变成「640」，用户只会觉得输不进去。
-              // 失焦或回车才提交，清空即恢复自适应。
-              h('input', {
-                type: 'number', className: 'zp-txt zp-num', min: 640, max: 1600, step: 10,
-                defaultValue: pref.chatWidth ? String(pref.chatWidth) : '',
-                placeholder: t('panel.type.widthPh'),
-                'aria-label': t('panel.type.widthAria'),
-                onBlur: function (ev) { commitChatWidth(ev.target.value); },
-                onKeyDown: function (ev) { if (ev.key === 'Enter') { try { ev.currentTarget.blur(); } catch (e) { /* ignore */ } } },
-              }),
-              h('span', { className: 'zp-hint' }, t('panel.type.widthHint'))
-            ),
-            h(Row, { label: t('panel.type.fontRow') },
-              // 受控下拉：只列包内真正 @font-face 注册过的族名。自由输入一旦写错，
-              // 浏览器会静默回落到系统默认，用户只会觉得「这个功能没用」。
-              h(Select, {
-                label: t('panel.type.fontAria'),
-                value: pref.uiFont || '',
-                options: FONT_CHOICES,
-                emptyLabel: t('panel.type.fontPh'),
-                onChange: function (v) { set({ uiFont: v === '__empty__' ? '' : v }); },
-              }),
-              h('span', { className: 'zp-hint' }, t('panel.type.fontHint'))
             )
           ),
 

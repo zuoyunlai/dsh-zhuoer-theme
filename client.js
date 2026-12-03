@@ -14728,6 +14728,34 @@ function applyTokens(theme, prefIn) {
               h('span', { className: 'zp-hint' }, t('panel.a11y.hitNote'))
             ),
 
+            h(Row, { label: t('panel.type.widthRow') },
+
+
+              h('input', {
+                type: 'number', className: 'zp-txt zp-num', min: 640, max: 1600, step: 10,
+                defaultValue: pref.chatWidth ? String(pref.chatWidth) : '',
+                placeholder: t('panel.type.widthPh'),
+                'aria-label': t('panel.type.widthAria'),
+                onBlur: function (ev) { commitChatWidth(ev.target.value); },
+                onKeyDown: function (ev) { if (ev.key === 'Enter') { try { ev.currentTarget.blur(); } catch (e) {              } } },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.widthHint'))
+            ),
+            h(Row, { label: t('panel.type.fontRow') },
+
+
+              h(Select, {
+                label: t('panel.type.fontAria'),
+                value: pref.uiFont || '',
+                options: FONT_CHOICES,
+                emptyLabel: t('panel.type.fontPh'),
+                onChange: function (v) { set({ uiFont: v === '__empty__' ? '' : v }); },
+              }),
+              h('span', { className: 'zp-hint' }, t('panel.type.fontHint'))
+            )
+          ),
+
+
 
           h(PrefGroup, { title: t('panel.live.title') },
             h(Row, { label: t('panel.live.breathRow') },
@@ -14779,32 +14807,6 @@ function applyTokens(theme, prefIn) {
                 h('span', null, t('panel.live.badgesOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.badgesNote'))
-            )
-          ),
-            h(Row, { label: t('panel.type.widthRow') },
-
-
-              h('input', {
-                type: 'number', className: 'zp-txt zp-num', min: 640, max: 1600, step: 10,
-                defaultValue: pref.chatWidth ? String(pref.chatWidth) : '',
-                placeholder: t('panel.type.widthPh'),
-                'aria-label': t('panel.type.widthAria'),
-                onBlur: function (ev) { commitChatWidth(ev.target.value); },
-                onKeyDown: function (ev) { if (ev.key === 'Enter') { try { ev.currentTarget.blur(); } catch (e) {              } } },
-              }),
-              h('span', { className: 'zp-hint' }, t('panel.type.widthHint'))
-            ),
-            h(Row, { label: t('panel.type.fontRow') },
-
-
-              h(Select, {
-                label: t('panel.type.fontAria'),
-                value: pref.uiFont || '',
-                options: FONT_CHOICES,
-                emptyLabel: t('panel.type.fontPh'),
-                onChange: function (v) { set({ uiFont: v === '__empty__' ? '' : v }); },
-              }),
-              h('span', { className: 'zp-hint' }, t('panel.type.fontHint'))
             )
           ),
 

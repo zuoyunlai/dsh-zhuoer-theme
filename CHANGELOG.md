@@ -63,6 +63,9 @@
 `aria-label` 只给目录名。`SessionSummary.cwd` 是可选字段，缺失时回落 `useWorkspaces` 的
 "sessionIds 含当前会话"的工作区 path——否则徽标会静默不出现。默认开，「状态联动 → 项目标记」可关。
 
+**面板分组修正**：「状态联动」原先被嵌在「排版」分组里（`h(PrefGroup...)` 插错位置，
+视觉上跟着排版走）。现在与 排版 / Markdown 精细化 / 强调色 同级，独立成组。
+
 **状态簇（计划 / 目标 / 团队）**：标题旁出现对应小标签，与项目标签同一个簇（`zp-proj-cluster`）。
 中性 chip：1px 边框取 `label-tertiary` 45% 混合，10px 字；**没激活时完全不渲染**，不占位也不闪。
 读取：`useProjection('plan')` / `('goal')` 有值即激活（`undefined` 是「未加载」，不等于关）；
