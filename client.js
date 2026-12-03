@@ -8127,7 +8127,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
       + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
       + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
-      + 'user-select:none;}';
+      + 'user-select:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}';
 
 
 
@@ -8240,6 +8240,20 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrProjectHueIndex(hash) {
       var n = ZR_PROJ_HUES.length;
       return ((hash >>> 0) % n + n) % n;
+    }
+
+
+
+
+
+
+
+
+    function zrProjectLabel(title, cwd) {
+      var t = String(title || '').trim();
+      if (t) return t;
+      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      return p.split(/[\\/]/).pop() || '';
     }
 
 
@@ -8465,24 +8479,30 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
         var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
         var cwd = '';
+        var wsTitle = '';
         try {
           var row = useSessionsFn && props.sessionId
             ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
             : undefined;
           cwd = (row && row.cwd) || '';
-          if (!cwd && useWorkspacesFn && props.sessionId) {
-            var items = useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [];
-            for (var wi = 0; wi < items.length && !cwd; wi++) {
-              var w = items[wi];
-              if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) cwd = w.path || '';
+
+          var items2 = useWorkspacesFn && props.sessionId
+            ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
+            : [];
+          for (var wi = 0; wi < items2.length; wi++) {
+            var w = items2[wi];
+            if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
+              wsTitle = w.title || '';
+              if (!cwd) cwd = w.path || '';
+              break;
             }
           }
-        } catch (e) { cwd = ''; }
+        } catch (e) { cwd = ''; wsTitle = ''; }
         if (!cwd) return null;
         var hsh = zrProjectHash(cwd);
         var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
-        var mono = zrProjectInitials(cwd);
-        var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
+        var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+        if (!name) return null;
 
         return h('span', {
           className: 'zp-proj-badge',
@@ -8490,7 +8510,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           'aria-label': name,
           role: 'img',
           style: { '--zp-hue': hue },
-        }, h('span', { className: 'zp-proj-mono' }, mono));
+        }, h('span', { className: 'zp-proj-mono' }, name));
       }
 
       try {
