@@ -96,9 +96,9 @@
 | 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-queue="1"`；输入框上沿 1px 品牌色发丝线（`color-mix(brand 55%, transparent)` 只画 0–1px），计数归零即移除；归在「运行态呼吸」开关下 | 开 |
 | 上下文压力 | `useProjection('contextPressure')` | 每步 | L2 | 超过 70% 时底纹 `opacity −0.06×比例`（下限 0.62），颗粒 `+8%`；≥85% 时顶栏右缘 2px 刻度点 | 开 |
 | 权限档 | `useProjection('permissions').currentValue`（`read-only` / `workspace-write` / `auto` / `danger-full-access`） | 低频 | L1 | **只改输入框 1px 内描边**：绿=read-only、琥珀=auto、红=full；workspace-write 不描边。不碰底色（底色会让输入框显厚重） | 开 |
-| 计划模式 | `useProjection('plan')` | 低频 | L2 | accent 的 `ΔC −0.02`；顶栏虚线 1px | 开 |
-| 目标激活 | `useProjection('goal')` | 低频 | L1 | 会话标题右侧 6px 圆点（`brand` 60%） | 可选 |
-| 团队 / 子代理 | `useSession(s => s.subagent)` + `useProjection('agentTeam')` | 低频 | L1 | 侧栏会话行左缘 3px 竖条，按层级 1/2/3 档透明度 | 可选 |
+| 计划模式 | `useProjection('plan')` | 低频 | L1 | 标题旁「计划」小标签（中性 chip） | 开 |
+| 目标激活 | `useProjection('goal')` | 低频 | L1 | 标题旁「目标」小标签 | 开 |
+| 团队 / 子代理 | `useSession(s => s.subagent)` + `useProjection('agentTeam')` | 低频 | L1 | 标题旁「团队」小标签 | 开 |
 | 项目 | `useSessions` → `SessionSummary.cwd`（缺失时回落 `useWorkspaces`） | 切会话 | L1 | 标题旁文字标签：**工作区名**（退回目录名、过长省略）+ 1px 色边框（9 个固定色相，往正文色混以跟明暗）；文字仍是三级色。哈希只用来分色相，不回写、不入日志 | 开（可关） |
 | 模型 | `useProjection('modelSelection')` | 低频 | L1 | `conversation.input.model.label` 里一行 11px 文字角标 | 默认关 |
 | 推理等级 | 同上 `reasoningEffort` | 低频 | — | **不做**（写回耦合 + 与主题身份冲突，§10） | 不做 |

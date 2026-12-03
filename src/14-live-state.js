@@ -45,6 +45,10 @@
       + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
       // 项目标签：文字 + 一圈色边框（不带图标）。边框色 = 固定色相往主题文字色混，
       // 亮度因此跟随主题的明暗，浅色/深色都能保持足够对比；色相只负责"是哪个项目"。
+      + '.zp-proj-cluster{display:inline-flex;align-items:center;gap:6px;}'
+      + '.zp-live-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
+      + 'border:1px solid color-mix(in srgb,var(--dsw-alias-label-tertiary) 45%,transparent);'
+      + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;user-select:none;}'
       + '.zp-proj-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;'
       + 'border:1px solid color-mix(in oklab,var(--zp-hue,#8a7f6a) 60%,var(--dsw-alias-label-primary));'
       + 'color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px;letter-spacing:.02em;'
@@ -83,11 +87,11 @@
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true }; }
     }
     /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -220,6 +224,9 @@
           'data-zr-perm': f.perm !== false ? permLevel : null,
           'data-zr-offline': off ? '1' : null,
           'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
+          'data-zr-plan': (f.badges !== false && state && state.plan === true) ? '1' : null,
+          'data-zr-goal': (f.badges !== false && state && state.goal === true) ? '1' : null,
+          'data-zr-team': (f.badges !== false && state && state.team === true) ? '1' : null,
         },
         vars: { '--zr-live-press': (f.press !== false && dim > 0) ? dim.toFixed(3) : null },
       };
@@ -383,55 +390,67 @@
         });
       }
 
-      // 项目徽标（A+B）：形状槽负责「扫一眼」，缩略字负责「唯一」。
-      // 挂在会话标题动作行（不占工具行，工具行已有 3 个占用者）。
-      function ProjectBadge(props) {
-        var flags2Tick = useState(0)[1];
+      // 项目标签 + 状态簇（计划 / 目标 / 团队）。
+      // 状态簇复用同一个槽：都是「会话级、一眼可见」的信息，不往工具行里挤。
+      function HeaderCluster(props) {
+        var tick = useState(0)[1];
         useEffect(function () {
-          var fn = function () { flags2Tick(function (v) { return v + 1; }); };
+          var fn = function () { tick(function (v) { return v + 1; }); };
           listeners.add(fn);
           return function () { listeners.delete(fn); };
         }, []);
-        if (!zrLiveFlags().project) return null;
-        // 取项目路径有两条路：① 会话行自带的 cwd；② 回落到「这个会话属于哪个工作区」。
-        // ② 是必须的：SessionSummary.cwd 是可选字段，宿主在部分路径（恢复/迁移/占位会话）
-        // 会省略它——只靠 ① 时徽标会静默不出现，且不报任何错。
-        // 两个钩子都无条件调用（props 在此期间稳定），避免条件调用改变 hook 顺序。
+        var flags = zrLiveFlags();
+        // 钩子无条件、同序调用：props 在挂载期稳定，条件调用会改变 hook 顺序。
         var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
         var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
-        var cwd = '';
-        var wsTitle = '';
-        try {
-          var row = useSessionsFn && props.sessionId
-            ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
-            : undefined;
-          cwd = (row && row.cwd) || '';
-          // 两个钩子都无条件调用（props 在此期间稳定），避免条件调用改变 hook 顺序。
-          var items2 = useWorkspacesFn && props.sessionId
-            ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
-            : [];
-          for (var wi = 0; wi < items2.length; wi++) {
-            var w = items2[wi];
+        var useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
+        var useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
+        var row = useSessionsFn && props.sessionId
+          ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
+          : undefined;
+        var items = useWorkspacesFn && props.sessionId
+          ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
+          : [];
+        var planV = useProjectionFn ? useProjectionFn('plan') : undefined;
+        var goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
+        var teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
+        var subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
+
+        var project = null;
+        if (flags.project !== false) {
+          var cwd = (row && row.cwd) || '';
+          var wsTitle = '';
+          for (var wi = 0; wi < items.length; wi++) {
+            var w = items[wi];
             if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
               wsTitle = w.title || '';
               if (!cwd) cwd = w.path || '';
               break;
             }
           }
-        } catch (e) { cwd = ''; wsTitle = ''; }
-        if (!cwd) return null;
-        var hsh = zrProjectHash(cwd);
-        var hue = ZR_PROJ_HUES[zrProjectHueIndex(hsh)];
-        var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
-        if (!name) return null;
-        // 全名 + 一圈色边框（照宿主 chip 的形态），不带图标。
-        return h('span', {
-          className: 'zp-proj-badge',
-          title: name,
-          'aria-label': name,
-          role: 'img',
-          style: { '--zp-hue': hue },
-        }, h('span', { className: 'zp-proj-mono' }, name));
+          var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+          if (name) {
+            project = h('span', {
+              className: 'zp-proj-badge',
+              title: name,
+              'aria-label': name,
+              role: 'img',
+              style: { '--zp-hue': ZR_PROJ_HUES[zrProjectHueIndex(zrProjectHash(cwd))] },
+            }, h('span', { className: 'zp-proj-mono' }, name));
+          }
+        }
+        var chips = [];
+        if (flags.badges !== false) {
+          // 计划 / 目标：投影有值即视为激活（未加载是 undefined，不等于「关」）。
+          if (planV !== undefined && planV !== null) chips.push([t('panel.live.chipPlan'), 'plan']);
+          if (goalV !== undefined && goalV !== null) chips.push([t('panel.live.chipGoal'), 'goal']);
+          if ((teamV && teamV.enabled === true) || subOn) chips.push([t('panel.live.chipTeam'), 'team']);
+        }
+        if (project === null && chips.length === 0) return null;
+        return h('span', { className: 'zp-proj-cluster' }, project,
+          chips.map(function (c, idx) {
+            return h('span', { key: 'zpchip' + idx, className: 'zp-live-chip', 'data-kind': c[1], title: c[0] }, c[0]);
+          }));
       }
 
       try {
@@ -452,7 +471,7 @@
             name: 'conversation.session.header.actions',
             id: 'dsh-zhuoer-theme-proj',
             order: 20,
-          }, function (props) { return h(ProjectBadge, props || {}); });
+          }, function (props) { return h(HeaderCluster, props || {}); });
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) { /* ignore */ }

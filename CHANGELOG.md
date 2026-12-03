@@ -63,6 +63,11 @@
 `aria-label` 只给目录名。`SessionSummary.cwd` 是可选字段，缺失时回落 `useWorkspaces` 的
 "sessionIds 含当前会话"的工作区 path——否则徽标会静默不出现。默认开，「状态联动 → 项目标记」可关。
 
+**状态簇（计划 / 目标 / 团队）**：标题旁出现对应小标签，与项目标签同一个簇（`zp-proj-cluster`）。
+中性 chip：1px 边框取 `label-tertiary` 45% 混合，10px 字；**没激活时完全不渲染**，不占位也不闪。
+读取：`useProjection('plan')` / `('goal')` 有值即激活（`undefined` 是「未加载」，不等于关）；
+团队用 `agentTeam.enabled` 或 `useSession(s => s.subagent)`。新开关「状态联动 → 计划/目标/团队」。
+
 **S2 契约对账**：`contracts/host-contract.json` 新增 `liveSignals` 段（2 个投影键 +
 1 个插槽名 + 2 个标准 props），`verify:host-drift` 把它们和类名片段一起对**本机 app.asar**
 做子串匹配（契约条目 38 → 43）。投影键必须按**调用形态**匹配（`useProjection(`permissions`)`，

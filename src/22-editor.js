@@ -1925,6 +1925,16 @@
                 h('span', null, t('panel.live.projOn'))
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.projNote'))
+            ),
+            h(Row, { label: t('panel.live.badgesRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveBadges !== false,
+                  onChange: function (ev) { set({ liveBadges: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.badgesOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.badgesNote'))
             )
           ),
             h(Row, { label: t('panel.type.widthRow') },
