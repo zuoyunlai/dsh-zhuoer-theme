@@ -289,6 +289,16 @@
           "engines": {
             "dsh": ">=0.2.0-0 <0.3.0"
           }
+        },
+        {
+          "version": "0.7.16",
+          "publishTimestamp": 1796298180,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.0-0 <0.3.0"
+          }
         }
       ]
     }
