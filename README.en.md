@@ -234,7 +234,7 @@ The theme only **reads state and repaints** — it writes nothing: no injected h
 | Signal | Behaviour |
 |---|---|
 | Session running | The texture breathes gently (one 4.2 s cycle; 30% swing for line-art, 10% for photos) and settles when it stops |
-| Queued / steering messages | A 1 px brand-coloured hairline along the composer top, removed when the queue empties |
+| Queued / steering messages | A short line inside the composer (10 px from the top, 16 px from the left) that breathes between 32 and 120 px over 2.4 s; removed when the queue empties. Static 64 px under reduced motion |
 | Context pressure ≥ 70% | The texture dims by up to 10% more and a small red dot appears in the tool row |
 | Permission preset | A 1 px composer outline: read-only = green, workspace-write = none, auto = amber, full access = red |
 | Connection lost | A 1 px dashed red composer outline |

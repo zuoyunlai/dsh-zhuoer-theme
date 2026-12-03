@@ -93,7 +93,7 @@
 | 信号 | 读法（已核实） | 变化频率（估） | 层 | 具体写入物 | 默认 |
 |---|---|---|---|---|---|
 | 运行中 | `useSession(s => s.running)` | 每轮 2 次 | L3 | `data-zr-live="run"`；底纹 `::before` 的 `opacity` = 基准 × `--zr-live-amp`，amp 在 **0.30↔1** 之间走 4.2s `ease-in-out` 交替（纹理档；照片档 0.90） | 开 |
-| 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-queue="1"`；输入框上沿 1px 品牌色发丝线（`color-mix(brand 55%, transparent)` 只画 0–1px），计数归零即移除；归在「运行态呼吸」开关下 | 开 |
+| 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-queue="1"`；卡片内左上角 64×2 短横线（背景图定位，避开宿主 `::after`），以 2.4 s 在 32↔120px 呼吸；归在「运行态呼吸」开关下；减少动态效果时静态 64px | 开 |
 | 上下文压力 | `useProjection('contextPressure')` | 每步 | L2 | 超过 70% 时底纹 `opacity −0.06×比例`（下限 0.62），颗粒 `+8%`；≥85% 时顶栏右缘 2px 刻度点 | 开 |
 | 权限档 | `useProjection('permissions').currentValue`（`read-only` / `workspace-write` / `auto` / `danger-full-access`） | 低频 | L1 | **只改输入框 1px 内描边**：绿=read-only、琥珀=auto、红=full；workspace-write 不描边。不碰底色（底色会让输入框显厚重） | 开 |
 | 计划模式 | `useProjection('plan')` | 低频 | L1 | 标题旁「计划」小标签（中性 chip） | 开 |
