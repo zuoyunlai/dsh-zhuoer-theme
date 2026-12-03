@@ -217,7 +217,7 @@ function findZrExtraSheet() {
     function importantDecls(tokens) {
       const dropped = [];
       const decls = [];
-      Object.keys(tokens || {}).forEach(function (k) {
+      Object.keys(tokens || {}).forEach((k) => {
         const v = tokens[k];
         const s = typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : '');
         if (!s || !/^--[A-Za-z0-9-]+$/.test(k) || /[\x7b\x7d\x3b]/.test(s)) { dropped.push(k); return; }
@@ -238,7 +238,7 @@ function findZrExtraSheet() {
 function extraCssFor() {
   // 宿主菜单的 class 是 CSS Modules 哈希（.Luqt-a_menu 之类），各组件命名不一致，
   // 只认一个形态会漏，所以三种子串都覆盖；排除宠物插件自己的菜单与本面板自己的类。
-  var menuFix =
+  const menuFix =
     '[role="menu"]:not(.dsh-pet-menu):not([class*="zp-"]),' +
     '[class*="_menu"]:not(.dsh-pet-menu):not([class*="zp-"]),' +
     '[class*="-menu"]:not(.dsh-pet-menu):not([class*="zp-"]):not([class*="dsh-pet"])' +
@@ -284,7 +284,7 @@ function zrMeasureBrandSize(pref) {
 }
 
 function brandCssFor(pref) {
-  var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
+  const src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
   // 品牌位是**两段** svg：左侧鲸鱼（[data-slot="sidebar.brand.mark"]）+ 右侧字标
   // （含 #dsh-wordmark-badge-clip）。原实现只换字标，于是上传纯文字图后鲸鱼还在
@@ -448,9 +448,9 @@ const glassFloorCache = new Map();
 // 副作用是默认观感变淡一档（默认 85% 时侧栏保留量 0.49 → 0.4165，从「主栏的 82%」变成
 // 恒定的玻璃比例 70%）。想回到今天的手感把「侧栏通透度」从 70 拉到 82，比值即回 82%。
 function zrGlassBaseAlpha(glass, floor, vis) {
-  var g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
-  var f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
-  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  const g = Math.max(0, Math.min(100, typeof glass === 'number' ? glass : 0)) / 100;
+  const f = Math.max(0, Math.min(1, typeof floor === 'number' ? floor : 0));
+  const v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
   return +(1 - g * (1 - f) * v).toFixed(3);
 }
 function zrGlassKeepRatio(glass, floor, vis) {
@@ -460,8 +460,8 @@ function zrGlassKeepRatio(glass, floor, vis) {
 // 只给**自铺底图**的面用（卡片/气泡/标签/斑马纹/右栏…），它们原来只表达「自己让出多少」，
 // 不含可见度；主栏 _centerCol 的压底色已是 1−vis×capMax，不能过这层。
 function zrFoldVisAlpha(alpha, vis) {
-  var a = Math.max(0, Math.min(1, typeof alpha === 'number' ? alpha : 0));
-  var v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
+  const a = Math.max(0, Math.min(1, typeof alpha === 'number' ? alpha : 0));
+  const v = (typeof vis === 'number') ? Math.max(0, Math.min(1, vis)) : 1;
   return +(1 - (1 - a) * v).toFixed(3);
 }
 // 上传/生成进来的底图该按哪种素材处理（纯函数，好让 test-bg-kind 钉住）。
@@ -604,7 +604,7 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
 }
 
 // markdown 容器的选择器前缀（bgCssFor 与 markdown 样式两处共用，改一处即可）。
-var ZR_MDC = 'html body [class*="_markdown_"]';
+const ZR_MDC = 'html body [class*="_markdown_"]';
 
 // 明暗两张底图怎么挑（0.7.7 抽成纯函数，便于无头断言——scripts/test-bg-pair.mjs）。
 //
@@ -616,14 +616,14 @@ var ZR_MDC = 'html body [class*="_markdown_"]';
 //   ③ **缺一张的回退是“用同一张”，不是“临时调色”**：保守，可预期。
 // 返回 { url, kind, invert }：kind 是被选中那张的类型（bgCssFor 靠它决定叠不叠混合模式）。
 function zrPickBgUrl(o) {
-  var scheme = o.scheme === 'light' ? 'light' : 'dark';
-  var kind = o.kind === 'texture' ? 'texture' : 'photo';
-  var kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
-  var darkUrl = o.darkUrl || '';
-  var lightUrl = o.lightUrl || '';
+  const scheme = o.scheme === 'light' ? 'light' : 'dark';
+  const kind = o.kind === 'texture' ? 'texture' : 'photo';
+  const kindLight = o.kindLight === 'texture' ? 'texture' : (o.kindLight === 'photo' ? 'photo' : '');
+  const darkUrl = o.darkUrl || '';
+  const lightUrl = o.lightUrl || '';
   // 浅色槽能不能用：标过类型就按类型用；没标的只在「深色槽是纹理」时可用（老纹理主题的正路）。
-  var lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
-  var usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
+  const lightKind = kindLight || (kind === 'texture' ? 'texture' : '');
+  const usableLight = (lightKind && lightUrl) ? { url: lightUrl, kind: lightKind } : null;
   if (scheme === 'light') {
     if (usableLight) return { url: usableLight.url, kind: usableLight.kind, invert: false };
     if (darkUrl) {
@@ -639,13 +639,13 @@ function zrPickBgUrl(o) {
   return { url: '', kind: kind, invert: false };
 }
 
-function bgCssFor(o) {  var bgUrl = o.bgUrl;
+function bgCssFor(o) {  const bgUrl = o.bgUrl;
   if (!bgUrl) return '';
-  var bgOpacity = o.bgOpacity;
-  var bgStyle = o.bgStyle;
-  var tokens = o.tokens;
+  const bgOpacity = o.bgOpacity;
+  const bgStyle = o.bgStyle;
+  const tokens = o.tokens;
   // 可见度滑块接到图片上：Zhuoer full-bleed 实测 opacity = 可见度 × 0.7（85% → 0.595）。
-  var vis = Math.max(0, Math.min(100, bgOpacity)) / 100;
+  const vis = Math.max(0, Math.min(100, bgOpacity)) / 100;
   // 内容压底：把 _root 从「全透明」换成「bg-base 的半透明压底」，
   // 底纹仍是页面背景，但内容面不再被它穿透。
 
@@ -657,7 +657,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 自定义底纹是满幅图（p50≈30，底色被烘焙进图里），opacity 0.7 会把整块底替换成图的颜色，
   // 面板的半透明层下面于是变成「图」而不是主题底色 —— 这就是琥珀没有、自定义有的差别。
   // 解法：先把图底对齐到 bg-base（R-01 归一化），再按方案决定要不要混合（见下）。
-  var isImageBg = !!o.bgIsImage;
+  const isImageBg = !!o.bgIsImage;
   // 混合方式按**方案**定（R-12 / R-13）：
   //   深色 lighten：只留比底色亮的像素。底色对齐后 max(底,底)=底，图底自动消失，亮线留下。
   //   浅色 **不加混合**。这里踩过一次坑，值得写死：multiply 对「图底 = 主题底色」的满幅图
@@ -667,28 +667,28 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   所以浅色用 normal + **深墨**：没有灰纱，也没有「亮墨只有 26 级余量」那个天花板。
   // 归一化的极性跟着合成方式走：浅色要暗墨、深色要亮墨（zrTexNormalizePixels 的 wantDark）。
   // blend / 反相只对**线稿纹理**生效；手动上传的照片整张显示，不加任何混合。
-  var isTexture = o.bgKind === 'texture';
+  const isTexture = o.bgKind === 'texture';
   // 底部交接只由**这一段**负责（见下方 seat 规则）：顶部斜率为 0 的二次缓入，
   // 覆盖宿主的 `linear-gradient(0 → 满值 @36px)`——那条 36px 陡梯是「交界线」的直接来源。
-  var baseRgbEarly = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-  var zrSeatGrad = (function () {
-    var ts = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1];
-    var parts = [];
-    for (var i = 0; i < ts.length; i++) {
-      var a = (0.95 * ts[i] * ts[i]).toFixed(3);   // 顶部斜率 0 → 起点没有硬边；越往下越实
+  const baseRgbEarly = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  const zrSeatGrad = (function () {
+    const ts = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1];
+    const parts = [];
+    for (let i = 0; i < ts.length; i++) {
+      const a = (0.95 * ts[i] * ts[i]).toFixed(3);   // 顶部斜率 0 → 起点没有硬边；越往下越实
       parts.push('rgba(' + baseRgbEarly[0] + ',' + baseRgbEarly[1] + ',' + baseRgbEarly[2] + ',' + a + ') ' + Math.round(ts[i] * 100) + '%');
     }
     return 'linear-gradient(180deg,' + parts.join(',') + ')';
   })();
-  var zrSeatCss = 'html[data-zr-state="session"] [data-composer-seat]{background-image:' + zrSeatGrad + ' !important;}'
+  const zrSeatCss = 'html[data-zr-state="session"] [data-composer-seat]{background-image:' + zrSeatGrad + ' !important;}'
     + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}';
-  var blendMode = o.scheme === 'light' ? 'normal' : 'lighten';
-  var blendCss = (isImageBg && isTexture && blendMode !== 'normal') ? ('mix-blend-mode:' + blendMode + ' !important;') : '';
+  const blendMode = o.scheme === 'light' ? 'normal' : 'lighten';
+  const blendCss = (isImageBg && isTexture && blendMode !== 'normal') ? ('mix-blend-mode:' + blendMode + ' !important;') : '';
   // 反相只用于「同一张图顶两个方案」的兜底（缺浅色图 / 缺深色图）：反相后极性正好相反。
-  var invertCss = (o.bgInvert && isTexture) ? 'filter:invert(1);' : '';
+  const invertCss = (o.bgInvert && isTexture) ? 'filter:invert(1);' : '';
   // 照片路径可能被限幅（L1b）：滑块 100% 时实际不透明度 = min(0.7, 解出的上限)。
-  var capMax = (typeof o.photoCap === 'number') ? Math.min(PHOTO_CAP_MAX, o.photoCap) : PHOTO_CAP_MAX;
-  var imgOpacity = +(vis * capMax).toFixed(3);
+  const capMax = (typeof o.photoCap === 'number') ? Math.min(PHOTO_CAP_MAX, o.photoCap) : PHOTO_CAP_MAX;
+  const imgOpacity = +(vis * capMax).toFixed(3);
   // 淡化：另加一层垂直渐隐遮罩做出「边缘化开」。
   //   底部收口（2026-11-29 改）——原来是两段线性：`#000 → (100%-320px) → 透明 (100%-60px)`。
   //   线性渐变在**两个端点都有斜率突变**，压在照片上就是一条看得见的横带；而终点 60px 又低于
@@ -705,30 +705,30 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   （用户原话：「侧边栏有透明度的时候，底部也有这个过渡，比这个效果好很多」）。
   //   所以：`全幅` 一律不加遮罩 —— 底部过渡只由宿主座位那条渐变负责（下方已改成真 S 形）；
   //        `淡化` 才保留遮罩（顾名思义就该有边缘渐隐）。
-  var isEmpty = o.empty === true;
-  var seatTop = (typeof o.seatPx === 'number' && o.seatPx > 60) ? Math.round(o.seatPx) : 190;
-  var ZR_FADE_TO = 8;
-  var ZR_FADE_FROM = seatTop + 40;
-  var zrMaskFor = function (mul) {
-    var span = ZR_FADE_FROM - ZR_FADE_TO;
-    var ts = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1];
-    var parts = [];
-    for (var i = 0; i < ts.length; i++) {
-      var s = 3 * ts[i] * ts[i] - 2 * ts[i] * ts[i] * ts[i];   // smoothstep：两端导数为 0
-      var a = (1 - s) * mul;
-      var d = Math.round(ZR_FADE_FROM - span * ts[i]);
+  const isEmpty = o.empty === true;
+  const seatTop = (typeof o.seatPx === 'number' && o.seatPx > 60) ? Math.round(o.seatPx) : 190;
+  const ZR_FADE_TO = 8;
+  const ZR_FADE_FROM = seatTop + 40;
+  const zrMaskFor = function (mul) {
+    const span = ZR_FADE_FROM - ZR_FADE_TO;
+    const ts = [0, 0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1];
+    const parts = [];
+    for (let i = 0; i < ts.length; i++) {
+      const s = 3 * ts[i] * ts[i] - 2 * ts[i] * ts[i] * ts[i];   // smoothstep：两端导数为 0
+      const a = (1 - s) * mul;
+      const d = Math.round(ZR_FADE_FROM - span * ts[i]);
       parts.push('rgba(0,0,0,' + (Math.round(a * 1000) / 1000) + ') calc(100% - ' + d + 'px)');
     }
     return 'linear-gradient(180deg,#000 0%,' + parts.join(',') + ')';
   };
-  var maskVal = bgStyle === 'fade' ? zrMaskFor(0.55) : 'none';
-  var fadeMask = maskVal === 'none' ? '' : ('-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;');
-  var mainSel = ':is([class*="_centerCol"],[class*="_mainPanel"],div:has(> [data-slot="main"]))';
+  const maskVal = bgStyle === 'fade' ? zrMaskFor(0.55) : 'none';
+  const fadeMask = maskVal === 'none' ? '' : ('-webkit-mask-image:' + maskVal + ' !important;mask-image:' + maskVal + ' !important;');
+  const mainSel = ':is([class*="_centerCol"],[class*="_mainPanel"],div:has(> [data-slot="main"]))';
   // 语义锚点兜底：真机实测 `[data-slot="main"]` 是 `_mainPanel` 的子节点且 display:contents（0×0，不能上色），
   // 只能 `:has(> …)` 反选回上色盒子；`_centerCol` 在它外面一层，没有等价锚点，所以三者并存于 `:is()`。
   // 用 `:is()` 而不是逗号列表：`:is()` 是宽容列表，老宿主不认 `:has()` 时只丢那一条分支，
   // 类名兜底仍然生效（逗号列表里一条无效会让整条规则作废）。
-  var hiddenInEmpty = function (sel) {
+  const hiddenInEmpty = function (sel) {
     return 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + sel + '::before,'
       + 'html[data-zr-state="session"][data-zr-bg-session="0"] ' + sel + '::before{display:none !important;}';
   };
@@ -741,7 +741,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    最内层最后绘制、压在其它层之上，一定看得见；且只有一处，不叠。
   //    玻璃分支早就是这么分的（见下方「蒙层只能上在最外层那一栏」），非玻璃分支之前漏了。
   //    用 `:not(:has(mainSel))` 取「没有同类后代」的那个 = 最内层，宿主换层序也自洽。
-  var innerSel = mainSel + ':not(:has(' + mainSel + '))';
+  const innerSel = mainSel + ':not(:has(' + mainSel + '))';
   // 状态联动 S1（2026-12-03）：把不透明度拆成「基准值 × 呼吸系数」。
   // --zr-live-base 由本规则写入（每套主题/可见度不同），--zr-live-amp 由
   // html[data-zr-live="run"] 上的 keyframes 动画插值（见 14-live-state.js 的 @property）。
@@ -751,9 +751,9 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 最终由用户在真机 A/B（0.62 / 0.45 / 0.30）选定 0.30，摆动约 13.7 级。
   // 这样呼吸只动自定义属性，不动 opacity 声明本身，因此**不需要**新增 !important
   // （!important 声明会压过动画，见 CSS Animations 规范）。
-  var liveLow = isTexture ? 0.3 : 0.9;
-  var photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1) * (1 - var(--zr-live-press,0))) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
-  var mainRules = function (sel) {
+  const liveLow = isTexture ? 0.3 : 0.9;
+  const photoDecl = 'content:"" !important;' + blendCss + 'position:absolute !important;inset:0 !important;background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 50% !important;background-repeat:no-repeat !important;--zr-live-base:' + imgOpacity + ';--zr-live-amp-low:' + liveLow + ';opacity:calc(var(--zr-live-base,0) * var(--zr-live-amp,1) * (1 - var(--zr-live-press,0))) !important;' + invertCss + fadeMask + 'pointer-events:none !important;z-index:0 !important;';
+  const mainRules = function (sel) {
     return sel + '{background-color:var(--dsw-alias-bg-base) !important;background-image:none !important;position:relative !important;isolation:isolate !important;}'
       + innerSel + '::before{' + photoDecl + '}'
       + sel + ' [class*="_root"]{background-color:transparent !important;}'
@@ -764,7 +764,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
       + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
       + hiddenInEmpty(sel);
   };
-  var glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
+  const glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
   if (glass <= 0) return mainRules(mainSel);
   // ⚠️ **底图缺失时不能走玻璃分支**（2026-12-01 真机坐实）。
   // 玻璃的语义是「透出底图」；没有底图时，玻璃分支会：
@@ -786,13 +786,13 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // 中间还夹着 `div[data-slot=sidebar]`（display:contents），所以清内层必须用**后代**选择器。
   // ⚠️ sideSel 必须是单个复合选择器（:is 包起来）：之前写成逗号列表再拼接，
   //    `html ` 前缀与后面的 ` [class*="_root"]` 都只作用到最后一段，等于没生效。
-  var sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
-  var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
+  const sideSel = ':is([class*="sidebarCol" i],[class*="sidebarSurface" i])';
+  const floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
   // 可见度在这里就折进侧栏底色（0.7.10）：侧栏保留量 = vis × g × (1−floor)。
   // 下面所有派生档位都从 glassAlpha 长出来，因此自动带上同一个 vis 因子 ——
   // 这条链是「可见度一改，侧栏/卡片/气泡/斑马纹一起变」的唯一实现点，别再各自乘一遍。
-  var glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
-  var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  const glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
+  const baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
   // 比接缝更碍眼。若以后又出现硬接缝，用更短的一段（≤80px）而不是 320px。
@@ -800,22 +800,22 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   // nV4vHZW_frame(1684×11379 的滚动容器)、以及一堆 240×131 的卡片。把图铺到 `[class*="_frame"]` 上，
   // 那一万多像素高的容器一 cover 就是「无限放大 + 色块 + 和侧栏错位」。
   // 按 skins ADR-0009 的结构化锚定：直接子元素里有 sidebarCol 的才是 AppFrame。
-  var appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
+  const appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
   // 内容面的半透明：滑块不只作用于侧栏，内容面也按面积分档跟着透（档位表见下方）。
   // 浮层 / 菜单 / 代码块 / 输入框一律不动。
   // 滑块 0 时根本不走这条分支（早返回原实现），所以「不透明 = 原先效果」是代码级保证。
-  var layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
-  var layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
-  var layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
-  var layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
+  const layer1Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-1']);
+  const layer2Rgb = parseHexColor(tokens['--dsw-alias-bg-layer-2']);
+  const layer1Alpha = +(1 - (1 - glassAlpha) * 0.55).toFixed(3);
+  const layer2Alpha = +(1 - (1 - glassAlpha) * 0.35).toFixed(3);
   // 卡片/气泡：宿主这两个面不读 layer-1/2（实测三档都是固定 rgb），只能按元素直接改。
-  var cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
+  const cardAlpha = +Math.max(0.35, 1 - (1 - glassAlpha) * 1.15).toFixed(3);
   // 小面积控件的 α（面积越小越实）。hover/active 令牌、标签、按钮、会话行、右栏工具条都用这一档。
-  var smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);  // 侧栏的悬停/选中态确实读这两个令牌（实测选中行 = --dsw-alias-interactive-bg-hover #271f1c，
+  const smallAlpha = +Math.max(0.55, 1 - (1 - glassAlpha) * 0.40).toFixed(3);  // 侧栏的悬停/选中态确实读这两个令牌（实测选中行 = --dsw-alias-interactive-bg-hover #271f1c，
   // 悬停态同源），所以直接把它们也换成带 α 的 rgba；「新会话」按钮不读令牌，单独按元素处理。
-  var hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
-  var activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
-  var hoverCss = (hoverRgb && activeRgb)
+  const hoverRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-hover']);
+  const activeRgb = parseHexColor(tokens['--dsw-alias-interactive-bg-active']);
+  const hoverCss = (hoverRgb && activeRgb)
     ? '--dsw-alias-interactive-bg-hover:rgba(' + hoverRgb[0] + ',' + hoverRgb[1] + ',' + hoverRgb[2] + ',' + smallAlpha + ') !important;'
       + '--dsw-alias-interactive-bg-active:rgba(' + activeRgb[0] + ',' + activeRgb[1] + ',' + activeRgb[2] + ',' + smallAlpha + ') !important;'
     : '';
@@ -831,7 +831,7 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //
   // ⚠️ 若将来又要动这里：先想清楚「少一次光栅化」值多少，再看接缝能不能接受。
   //   实测路径在 scripts/measure-glass-raster.mjs（合成页）与 measure-glass-raster-real.mjs（真客户端）。
-  var attach = 'fixed';
+  const attach = 'fixed';
   // ── 按面积分档（2026-11-29 定）────────────────────────────────────────────
   // 透明度的「观感一致」不只看 α，还看面积：同样 α 下，小控件会直接暴露它正下方那一小块照片，
   // 相邻两块一旦压到不同的亮度（天空 vs 山脊）就显得一亮一暗。所以面积越小越实：
@@ -842,37 +842,37 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //   | 中   | 1.15                              | 0.69   | 卡片、气泡、横幅、卡片眉头 |
   //   | 小   | 0.40（下限 0.55）                  | 0.89   | 标签容器/滑块/按钮、新会话、会话行、右栏工具条 |
   // 斑马纹比小控件更透一档：它是「条纹」不是「面」，要能看见底图、又要能与奇数行区分。
-  var zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
+  const zebraAlpha = +Math.max(0.25, 1 - (1 - glassAlpha) * 1.60).toFixed(3);
   // ⚠️ 上面这几档全部由 (1 − glassAlpha) 长出，而 glassAlpha 已折过 vis（见上面的注释）：
   //    保留量 = k × (1 − glassAlpha) = k × vis × g × (1 − floor)。所以可见度一改，这些面
   //    跟着一起变淡 —— 这正是 0.7.10 之前缺的那一环（当时每个面都自铺一张 100% 的 url 图，
   //    可见度 0 时主栏已经纯色，卡片和气泡里的底图还在）。别再单独乘 vis，否则双乘。
   //    max() 是「面积越小越实」的实度下限，只在高保留量端起作用，不会把低可见度撑回去。
   // 表头比斑马纹更实一档：它要能和紧邻的偶数行区分开（同档时表头与首行看起来是一块）。
-  var thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
+  const thAlpha = +Math.max(0.45, 1 - (1 - glassAlpha) * 1.20).toFixed(3);
   // 选中态专用：容器与按钮用同一个 surfRule 时两者像素级相同，选中就只剩字色/字重变化
   // （用户实测「底色无变化」）。这里在玻璃面上再叠一层品牌色微染（brand 16%），
   // 让选中块自己亮起来——继承我们既有的「选中用品牌色」语义，而不是引入新色。
-  var brandRgb = parseHexColor(tokens['--dsw-alias-brand-primary']) || [209, 60, 60];
-  var surfRuleTinted = function (sel, alpha, tintAlpha) {
-    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
-    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
-    var brand = 'rgba(' + brandRgb[0] + ',' + brandRgb[1] + ',' + brandRgb[2] + ',' + tintAlpha + ')';
+  const brandRgb = parseHexColor(tokens['--dsw-alias-brand-primary']) || [209, 60, 60];
+  const surfRuleTinted = function (sel, alpha, tintAlpha) {
+    const a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    const tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
+    const brand = 'rgba(' + brandRgb[0] + ',' + brandRgb[1] + ',' + brandRgb[2] + ',' + tintAlpha + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + brand + ',' + brand + '),'
       + 'linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:' + attach + ',' + attach + ',' + attach + ' !important;background-size:cover,cover,cover !important;'
       + 'background-position:50% 50%,50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat,no-repeat !important;}';
   };
-  var surfRule = function (sel, alpha) {
-    var a = (typeof alpha === 'number') ? alpha : cardAlpha;
-    var tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
+  const surfRule = function (sel, alpha) {
+    const a = (typeof alpha === 'number') ? alpha : cardAlpha;
+    const tint = 'rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + a + ')';
     return 'html ' + sel + '{background-color:transparent !important;'
       + 'background-image:linear-gradient(' + tint + ',' + tint + '),url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-attachment:' + attach + ',' + attach + ' !important;background-size:cover,cover !important;'
       + 'background-position:50% 50%,50% 50% !important;background-repeat:no-repeat,no-repeat !important;}';
   };
-  var surfacesCss = (layer1Rgb && layer2Rgb)
+  const surfacesCss = (layer1Rgb && layer2Rgb)
     // 宿主管自己有一条 [style*="--dsw-alias-"], [style*="--dsw-font-"]{… !important}，
     // 专门给带内联令牌的元素（body）重刷 token；属性选择器 (0,1,0) 会压过 html body (0,0,2)，
     // 所以这里必须再抬高一级：html body[style*="--dsw-alias-"] (0,1,2)。
@@ -993,11 +993,11 @@ function bgCssFor(o) {  var bgUrl = o.bgUrl;
   //    按棘轮的规矩抬特异性，不抬优先级。
   //    抽屉态由宿主自己的 `.frame[data-sidebar-drawer] .sidebarCol{position:absolute;z-index:71}`
   //    接管（特异性高于本条），所以抽屉里侧栏的定位与层序都不受这条影响。
-  var glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
+  const glassBlur = 'blur(' + GLASS_BLUR_PX + 'px) saturate(110%)';
   // 判据是**素材类型**：照片才糊。isTexture 由 bgKind 决定（'texture'），
   // 而 bgIsImage 只说明「图是从哪来的」（内置资产 / 自定义图片），两者不能互相顶替——
   // 对话生成的主题一律把线稿存成 source='image'，只看 bgIsImage 就会把线稿一起糊掉。
-  var sideGlass = (o.bgIsImage === true && isTexture !== true)
+  const sideGlass = (o.bgIsImage === true && isTexture !== true)
     ? 'html ' + sideSel + '{position:relative;}'
       + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
@@ -1201,10 +1201,10 @@ function applyTokens(theme, prefIn) {
       const effTheme = effectiveThemeId(pref);
       // 用户强调色：必须写进 tokens，否则 extra 的 * {…!important} 兜底层会把主题旧色压在按钮上
       const shape = SHAPES[effTheme];
-      if (shape) Object.keys(shape).forEach(function (k) { tokens[k] = shape[k]; });
+      if (shape) Object.keys(shape).forEach((k) => { tokens[k] = shape[k]; });
       const fnt = FONTS[effTheme];
       if (fnt && (fnt.body || fnt.chat)) {
-        Object.keys(tokens).forEach(function (k) {
+        Object.keys(tokens).forEach((k) => {
           if (!/^--dsw-font/.test(k)) return;
           const isMarkdown = /-markdown/.test(k);
           if (isMarkdown && fnt.chat) tokens[k] = swapFamily(tokens[k], fnt.chat);
@@ -1223,7 +1223,7 @@ function applyTokens(theme, prefIn) {
       // 它们不读宿主的三个角色变量，所以照旧按比例放大。
       const fsK = (pref.fontScale && pref.fontScale !== 100) ? (pref.fontScale / 100) : 1;
       if (fsK !== 1) {
-        Object.keys(tokens).forEach(function (key) {
+        Object.keys(tokens).forEach((key) => {
           if (!/^--dsw-font/.test(key)) return;
           // markdown 家族已由宿主 delta 统一缩放，这里不重复乘。
           if (/^--dsw-font-markdown/.test(key)) return;
@@ -1243,7 +1243,7 @@ function applyTokens(theme, prefIn) {
           const id = STYLE_ID + '-hosttext';
           const dropAll = function () {
             try { const o = document.getElementById(id); if (o && o.parentNode) o.parentNode.removeChild(o); } catch (e) { /* ignore */ }
-            try { document.querySelectorAll('style[data-zr-hosttext]').forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); } catch (e) { /* ignore */ }
+            try { document.querySelectorAll('style[data-zr-hosttext]').forEach((n) => { if (n.parentNode) n.parentNode.removeChild(n); }); } catch (e) { /* ignore */ }
           };
           if (!(k > 0) || k === 1) { dropAll(); HOST_TEXT_STATS = null; return; }
           if (!document.head) return;
@@ -1339,7 +1339,7 @@ function applyTokens(theme, prefIn) {
       // 自定义主题可单独指定字体（空则沿用 base 主题算出来的那一套）
       const csFont = customSpec(pref);
       if (csFont && csFont.font && (csFont.font.body || csFont.font.chat)) {
-        Object.keys(tokens).forEach(function (k) {
+        Object.keys(tokens).forEach((k) => {
           if (!/^--dsw-font/.test(k)) return;
           const isMd = /-markdown/.test(k);
           const fam = isMd ? csFont.font.chat : csFont.font.body;
@@ -1374,14 +1374,14 @@ function applyTokens(theme, prefIn) {
       })();
       tokens['--zr-card-radius'] = Math.round(panelBase * rScale) + 'px';
       if (rScale !== 1) {
-        Object.keys(RADIUS_BASE).forEach(function (k) {
+        Object.keys(RADIUS_BASE).forEach((k) => {
           const m = String(tokens[k] || '').match(/^(\d+(?:\.\d+)?)px$/);
           const base = m ? parseFloat(m[1]) : RADIUS_BASE[k];
           tokens[k] = Math.round(base * rScale * 10) / 10 + 'px';
         });
       }
       // 所有主题的字体统一接中文回退（含 themes.mjs 里已转好的 DM Sans / Lora / IBM Plex 等）
-      Object.keys(tokens).forEach(function (k) {
+      Object.keys(tokens).forEach((k) => {
         if (/^--dsw-font/.test(k)) tokens[k] = withCJK(tokens[k]);
       });
       // 桌面端标题栏（window titlebar）走 --dsw-specific-sidebar-fill；Zhuoer 的竖条色是
@@ -1395,7 +1395,7 @@ function applyTokens(theme, prefIn) {
          '--dsw-alias-brand-primary', '--dsw-alias-brand-text',
          '--dsw-alias-state-business-primary', '--dsw-alias-brand-primary-invert',
          '--dsw-alias-trajectory-accent', '--dsw-alias-onboarding-accent',
-         '--dsw-alias-brand-primary-new-colorprimary-new-color'].forEach(function (v) { tokens[v] = pref.accent; });
+         '--dsw-alias-brand-primary-new-colorprimary-new-color'].forEach((v) => { tokens[v] = pref.accent; });
       }
       // 强调色是在 buildCustomTokens 之后才写进 token 的，这里再收口一次（幂等）。
       ensureReadableOn(tokens);
@@ -1450,14 +1450,14 @@ function applyTokens(theme, prefIn) {
           // 只有恰好一张时才认领，避免把别的主题的图接过来。只影响显示，不改用户存档。
           if (specBg.source === 'image' && !specBg.key && !specBg.keyLight) {
             const used = {};
-            (pref.customThemes || []).forEach(function (tt) {
+            (pref.customThemes || []).forEach((tt) => {
               const b = tt && tt.bg;
               if (!b) return;
               if (b.key) used[b.key] = 1;
               if (b.keyLight) used[b.keyLight] = 1;
             });
             const orphans = [];
-            imageCache.forEach(function (v, k) { if (!used[k]) orphans.push(k); });
+            imageCache.forEach((v, k) => { if (!used[k]) orphans.push(k); });
             if (orphans.length === 1) {
               bgUrl = imageCache.get(orphans[0]) || '';
               bgKind = 'photo';
@@ -1508,7 +1508,7 @@ function applyTokens(theme, prefIn) {
       // （控制台会看到 "is a bare string — pass { light, dark }"）。我们按当前 scheme 已算好值，
       // 两槽写同一个值即可。
       const overrideMap = {};
-      Object.keys(tokens).forEach(function (k) {
+      Object.keys(tokens).forEach((k) => {
         overrideMap[k] = { light: tokens[k], dark: tokens[k] };
       });
       let overrideApplied = false;
@@ -2015,13 +2015,13 @@ function applyTokens(theme, prefIn) {
         //   深色主题正文是浅色 → 混出的色变亮。
         // 于是任何主题、任何明暗都读得清，同时保留色相；正文色是主题派生的，结果仍带主题气质。
         // 每条先写一次裸色值：浏览器不认 color-mix 时会回退到它（不会变成没颜色）。
-        var TEXTMIX = 'var(--dsw-alias-label-primary)';
-        var hueMix = function (token) {
+        const TEXTMIX = 'var(--dsw-alias-label-primary)';
+        const hueMix = function (token) {
           // 色相占 55%：实测 65% 时琥珀在浅底只有 2.87:1（门禁报红），
           // 55% 时最差 3.37:1，四个色相在明暗两档都 ≥3:1。
           return 'color:var(' + token + ');color:color-mix(in srgb,var(' + token + ') 55%,' + TEXTMIX + ');';
         };
-        var procCss = pref.procIconColor ? (
+        const procCss = pref.procIconColor ? (
           'html[data-zr-proc="1"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="thinking"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="tools"] [data-step-process-icon],'
@@ -2045,16 +2045,17 @@ function applyTokens(theme, prefIn) {
         // 这四处正是「看起来糙」的主要来源，而它们都可以只用**主题 token** 覆盖——
         // 颜色全部取自主题（border-l1/l2、bg-layer-1、brand-primary），
         // 所以明暗两档天然正确，不需要像上一版那样按明暗挑静态色档位。
-        var MDC = ZR_MDC;
-        var mdFine = '';
+        const MDC = ZR_MDC;
+        // let 而不是 const：下面按开关逐段 mdFine += … 追加规则（const 追加会抛 TypeError）。
+        let mdFine = '';
         if (pref.mdHeadSize === 'compact' || pref.mdHeadSize === 'clear') {
           // 标题字号策略。特异性 html body [class*="_markdown_"] hN = (0,1,3)，
           // 压过「排版节奏」的 (0,1,2) 与宿主的 (0,1,1) —— 后者用 font 简写，
           // 简写只重置 font-* 与 line-height，不涉及 color，所以颜色我们另管。
-          var hsz = pref.mdHeadSize === 'compact'
+          const hsz = pref.mdHeadSize === 'compact'
             ? [['h1', 1.24, 1.32], ['h2', 1.12, 1.34], ['h3', 1.04, 1.38], ['h4', 1, 1.4]]
             : [['h1', 1.62, 1.24], ['h2', 1.4, 1.28], ['h3', 1.2, 1.34], ['h4', 1.06, 1.38]];
-          hsz.forEach(function (t) {
+          hsz.forEach((t) => {
             mdFine += MDC + ' ' + t[0] + '{font-size:' + t[1] + 'em;line-height:' + t[2] + ';}';
           });
         }

@@ -15,35 +15,33 @@
     //   - 中文输入法组词中不抢（isComposing）：组词时的按键不是快捷键；
     //   - 已打开时按同一个键是「关闭」：符合「再按一次退出」的直觉。
     function zrMountQuickPick(ctx, ReactLib) {
-      const h = ReactLib.createElement;
-      const useState = ReactLib.useState;
-      const useEffect = ReactLib.useEffect;
+      const { createElement: h, useState, useEffect } = ReactLib;
       let disposed = false;
       // 浮层是否打开：用一个模块级状态驱动「开/关」。
       // 为什么不用 React state：浮层的开关由键盘事件驱动，而键盘监听在 effect 外；
       // 用模块级 setter + 一个订阅者把变化推给浮层组件，最省事。
       let open = false;
       const subs = new Set();
-      const notify = function () { subs.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } }); };
-      const setOpen = function (v) {
+      const notify = () => { subs.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } }); };
+      const setOpen = (v) => {
         open = v === true;
         notify();
       };
       // 速选的开关动作：官方快捷键与 DOM 兜底监听共用它，保证两条路径语义一致。
-      const toggle = function () { setOpen(!open); };
+      const toggle = () => setOpen(!open);
 
       // ---- 浮层组件（挂进 shell.overlay）----
       function PickOverlay(props) {
         const [on, setOn] = useState(open);
-        useEffect(function () {
-          const fn = function () { setOn(open); };
+        useEffect(() => {
+          const fn = () => setOn(open);
           subs.add(fn);
-          return function () { subs.delete(fn); };
+          return () => { subs.delete(fn); };
         }, []);
         // 诊断：把挂载与开合状态写到 html 属性上。
         // 为什么需要它：这个组件「关闭时返回 null」，DOM 里什么都看不到 ——
         // 真机排查时分不清「没挂载」和「挂载了但没打开」。一个属性把两者分开。
-        useEffect(function () {
+        useEffect(() => {
           try { document.documentElement.setAttribute('data-zr-pick-mounted', '1'); } catch (e) { /* ignore */ }
         }, []);
         try {
@@ -51,7 +49,7 @@
           document.documentElement.setAttribute('data-zr-pick-subs', String(subs.size));
         } catch (e) { /* ignore */ }
         if (!on) return null;
-        return h(QuickPick, { onClose: function () { setOpen(false); } });
+        return h(QuickPick, { onClose: () => setOpen(false) });
       }
 
       // ---- 样式注入（一次性）----
@@ -71,15 +69,13 @@
 
       // ---- 槽注册 ----
       try {
-        ctx.slots.inject('shell.overlay', function () {
+        ctx.slots.inject('shell.overlay', () => {
           return ctx.slots.register({
             name: 'shell.overlay',
             id: 'dsh-zhuoer-theme-pick',
             order: 310,
-            label: function () { return t('pick.title'); },
-          }, function (props) {
-            return h(PickOverlay, props || {});
-          });
+            label: () => t('pick.title'),
+          }, (props) => h(PickOverlay, props || {}));
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] quick pick failed to mount:', (e && e.message) || e); } catch (e2) { /* ignore */ }
@@ -98,7 +94,7 @@
       //  官方在冒泡阶段分发，收不到按键 → 两边都没反应）。所以这里换键，
       // 把 Cmd/Ctrl+K 还给宿主。详见 src/17a-shortcut.js 的说明。
       let domBound = false;
-      const onKey = function (ev) {
+      const onKey = (ev) => {
         try {
           if (!ev || ev.isComposing) return;
           const key = String(ev.key || '').toLowerCase();
@@ -114,12 +110,12 @@
           toggle();
         } catch (e) { /* ignore */ }
       };
-      const bindDom = function () {
+      const bindDom = () => {
         if (domBound) return;
         domBound = true;
         try { document.addEventListener('keydown', onKey, true); } catch (e) { /* ignore */ }
       };
-      const unbindDom = function () {
+      const unbindDom = () => {
         if (!domBound) return;
         domBound = false;
         try { document.removeEventListener('keydown', onKey, true); } catch (e) { /* ignore */ }
@@ -129,12 +125,12 @@
       // 官方注册：成功 → 撤掉 DOM 兜底；失败 → 保留 DOM。
       let disposeShortcut = null;
       try {
-        disposeShortcut = zrRegisterQuickPickShortcut(ctx, toggle, function (ok) {
+        disposeShortcut = zrRegisterQuickPickShortcut(ctx, toggle, (ok) => {
           if (ok) unbindDom();
         });
       } catch (e) { /* 官方注册失败不影响 DOM 兜底 */ }
 
-      return function () {
+      return () => {
         disposed = true;
         unbindDom();
         try { if (disposeShortcut) disposeShortcut(); } catch (e) { /* ignore */ }

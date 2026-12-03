@@ -139,10 +139,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 品牌位「主题自带」档：走官方 package-assets 通道（与底图同源）。
     // 用户上传的图存在 localStorage 里，优先级高于它。
     const BRAND_LOGO = ZR_PKG_ASSET_BASE + ZR_ASSET_MANIFEST['logo/zhuoer.svg'];
-    const fontFaceCss = FONT_FACES.map(function (f) {
-      let s = '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[1] + '") format("woff2");font-weight:' + (f[3] || '100 900') + ';font-style:normal;font-display:swap;}';
-      if (f[2]) s += '@font-face{font-family:"' + f[0] + '";src:url("' + FONT_BASE + f[2] + '") format("woff2");font-weight:100 900;font-style:italic;font-display:swap;}';
-      return s;
+    const fontFaceCss = FONT_FACES.map(function ([family, file, italic, weight]) {
+      const face = function (src, style) {
+        return '@font-face{font-family:"' + family + '";src:url("' + FONT_BASE + src + '") format("woff2");font-weight:'
+          + (style === 'italic' ? '100 900' : (weight || '100 900')) + ';font-style:' + style + ';font-display:swap;}';
+      };
+      return face(file, 'normal') + (italic ? face(italic, 'italic') : '');
     }).join('');
     // 把 font token 值里的字体族尾巴整段换掉（简写形如 600 24px/32px "X", ...）。
     function swapFamily(value, stack) {
@@ -165,12 +167,8 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       return String(css)
         // 主题里用的是 #0006 这类 4 位简写，必须先展开成 8 位，否则下面那条
         // 只认 6+2 的正则匹配不到，alpha 就不会被缩放（panel 档曾因此漏改）。
-        .replace(/#([0-9a-fA-F]{4})\b/g, function (m, h) {
-          return '#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
-        })
-        .replace(/#([0-9a-fA-F]{3})\b/g, function (m, h) {
-          return '#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-        })
+        .replace(/#([0-9a-fA-F]{4})\b/g, function (m, h) { return '#' + [...h].map(function (c) { return c + c; }).join(''); })
+        .replace(/#([0-9a-fA-F]{3})\b/g, function (m, h) { return '#' + [...h].map(function (c) { return c + c; }).join(''); })
         .replace(/rgba\(([^)]+)\)/g, function (m, body) {
           const p = body.split(',').map(function (s) { return s.trim(); });
           if (p.length < 4) return m;
@@ -231,18 +229,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       //（旧版本写的上限更高，或手工改过 localStorage）——它们不能被顺手删掉。
       if (Object.prototype.hasOwnProperty.call(p, 'customThemes')) {
         const visible = Array.isArray(p.customThemes) ? p.customThemes : [];
-        const seen = {};
-        for (let i = 0; i < visible.length; i++) {
-          const c = visible[i];
-          if (c && typeof c.id === 'string') seen[c.id] = 1;
-        }
         const rawList = Array.isArray(base.customThemes) ? base.customThemes : [];
         const limit = (typeof maxCount === 'number' && maxCount >= 0) ? maxCount : 0;
-        const keep = [];
-        for (let i = limit; i < rawList.length; i++) {
-          const c = rawList[i];
-          if (c && typeof c.id === 'string' && !seen[c.id]) keep.push(c);
-        }
+        const idOf = function (c) { return c && typeof c.id === 'string' ? c.id : ''; };
+        const seen = new Set(visible.map(idOf).filter(Boolean));
+        // 存档里从第 limit 套起、且 id 不在可见区的那几套原样保留。
+        const keep = rawList.slice(limit).filter(function (c) { const id = idOf(c); return id && !seen.has(id); });
         next.customThemes = visible.concat(keep);
       }
       return next;
@@ -257,19 +249,18 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // #region autoslot
     const AUTO_SLOT_FALLBACK = ['zhuoer', 'tide', 'manuscript'];
     const AUTO_SLOT_HOURS = [6, 12, 18];   // 左闭右开：[6,12) 晨 / [12,18) 昼 / 其余 夜
+    const zrFloorHour = function (hour) { return typeof hour === 'number' && isFinite(hour) ? Math.floor(hour) : 0; };
     function zrAutoSlotAt(hour) {
-      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
-      if (h >= AUTO_SLOT_HOURS[0] && h < AUTO_SLOT_HOURS[1]) return 0;
-      if (h >= AUTO_SLOT_HOURS[1] && h < AUTO_SLOT_HOURS[2]) return 1;
-      return 2;
+      const h = zrFloorHour(hour);
+      // 三个边界 6/12/18 各自左闭右开：已过的边界数 = 槽下标 + 1。
+      // h < 6 没过任何边界 → 落夜档（末档）。
+      const passed = AUTO_SLOT_HOURS.filter(function (b) { return h >= b; }).length;
+      return passed === 0 ? AUTO_SLOT_HOURS.length - 1 : passed - 1;
     }
     function zrAutoSlots(raw) {
       const out = AUTO_SLOT_FALLBACK.slice();
       if (!Array.isArray(raw)) return out;
-      for (let i = 0; i < out.length; i++) {
-        const id = raw[i];
-        if (typeof id === 'string' && THEME_IDS.indexOf(id) !== -1) out[i] = id;
-      }
+      out.forEach((id, i) => { if (typeof raw[i] === 'string' && THEME_IDS.includes(raw[i])) out[i] = raw[i]; });
       return out;
     }
     function zrAutoThemeFor(pref, hour) {
@@ -281,11 +272,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 下一次时段边界是几点（小时，0-23）。面板用它回答「下次几点切」。
     // 纯函数：给 hour 就能算，无头可测。
     function zrAutoNextBoundary(hour) {
-      const h = (typeof hour === 'number' && isFinite(hour)) ? Math.floor(hour) : 0;
-      for (let i = 0; i < AUTO_SLOT_HOURS.length; i++) {
-        if (AUTO_SLOT_HOURS[i] > h) return AUTO_SLOT_HOURS[i];
-      }
-      return AUTO_SLOT_HOURS[0];   // 跨天：下一个是明早 6 点
+      return AUTO_SLOT_HOURS.find(function (b) { return b > zrFloorHour(hour); }) ?? AUTO_SLOT_HOURS[0];   // 跨天：下一个是明早 6 点
     }
     // 「本次会话固定」：不落盘，刷新即失效。
     // 为什么要有它：自动换主题一旦打开，用户就永久失去手选权（边界一到就被替换）；
@@ -297,9 +284,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 只认仍然存在的主题：那期间用户可能把它删了，回到一个不存在的 id 会静默退回默认主题。
     function zrAutoRestoreOk(prev, themeIds, customIds) {
       if (typeof prev !== 'string' || !prev) return false;
-      if (Array.isArray(themeIds) && themeIds.indexOf(prev) !== -1) return true;
-      if (Array.isArray(customIds) && customIds.indexOf(prev) !== -1) return true;
-      return false;
+      return [themeIds, customIds].some(function (ids) { return Array.isArray(ids) && ids.includes(prev); });
     }
     // #endregion autoslot
 
@@ -340,10 +325,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       };
     }
     function normalizeSpec(customs) {
-      for (let i = 0; i < customs.length; i++) {
-        const bg = customs[i] && customs[i].bg;
-        if (!bg) continue;
-        if (bg.kind !== 'photo' && bg.kind !== 'texture') {
+      for (const c of customs) {
+        const bg = c && c.bg;
+        if (bg && bg.kind !== 'photo' && bg.kind !== 'texture') {
           bg.kind = bg.source === 'theme' ? 'texture' : 'photo';
         }
       }
@@ -367,10 +351,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // 只在本版本及更老的存档上归一；更新的存档归一会替别人解释形状（bg.kind 的语义可能已变）。
         if (!specFromNewer) normalizeSpec(customs);
         const dropped = rawCustoms.slice(CUSTOM_MAX).map(function (c) { return c && typeof c.id === 'string' ? c.id : ''; }).filter(Boolean);
-        const themeKnown = THEME_IDS.indexOf(p.theme) !== -1
+        const themeKnown = THEME_IDS.includes(p.theme)
           || customs.some(function (c) { return c.id === p.theme; });
         // 旧档迁移：0.7.10 及以前只有一个 mdDensity 管全部节奏，两轴都按它落地。
         const zrLegacyMd = p.mdDensity === 'compact' || p.mdDensity === 'roomy' ? p.mdDensity : 'normal';
+        // 状态联动（2026-12-03，逐项开关）：呼吸 / 权限点 / 上下文压力。
+        // 默认全开——都是纯装饰、无副作用；关掉只是回到完全静态。
+        // 老存档兼容：早期只有一个 liveState，它为 false 时全部都关。
+        const live = function (k) { return p[k] !== undefined ? p[k] === true : p.liveState !== false; };
         return {
           theme: themeKnown ? p.theme : 'zhuoer',
           customThemes: customs,
@@ -382,7 +370,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           editorWidth: zrClampEdW(p.editorWidth),
           droppedCustomIds: dropped,
           mode: p.mode === 'light' || p.mode === 'dark' ? p.mode : 'auto',
-          bgSource: ['none', 'theme', 'image'].indexOf(p.bgSource) !== -1 ? p.bgSource : 'none',
+          bgSource: ['none', 'theme', 'image'].includes(p.bgSource) ? p.bgSource : 'none',
           bgStyle: p.bgStyle === 'full' ? 'full' : 'fade',
           bgOpacity: typeof p.bgOpacity === 'number' && p.bgOpacity >= 0 && p.bgOpacity <= 100 ? p.bgOpacity : 85,
           sidebarGlass: typeof p.sidebarGlass === 'number' && p.sidebarGlass >= 0 && p.sidebarGlass <= 100 ? p.sidebarGlass : 0,
@@ -395,15 +383,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           sharp: p.sharp === true,
           // 可访问性：放大点击区（44×44）。默认关——会撑动布局，属于显式选择。
           a11yHit: p.a11yHit === true,
-          // 状态联动（2026-12-03，逐项开关）：呼吸 / 权限点 / 上下文压力。
-          // 默认全开——都是纯装饰、无副作用；关掉只是回到完全静态。
-          // 老存档兼容：早期只有一个 liveState，它为 false 时三项都关（见下方迁移）。
-          liveBreath: p.liveBreath !== undefined ? p.liveBreath === true : p.liveState !== false,
-          livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
-          livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
-          liveProject: p.liveProject !== undefined ? p.liveProject === true : p.liveState !== false,
-          liveBadges: p.liveBadges !== undefined ? p.liveBadges === true : p.liveState !== false,
-          liveQueue: p.liveQueue !== undefined ? p.liveQueue === true : p.liveState !== false,
+          liveBreath: live('liveBreath'),
+          livePermDot: live('livePermDot'),
+          livePress: live('livePress'),
+          liveProject: live('liveProject'),
+          liveBadges: live('liveBadges'),
+          liveQueue: live('liveQueue'),
           // Markdown 排版：行高与段距是两条独立轴（0.7.11 解耦，解码见 20-tokens.js 的 zrMdRhythm）。
           // 标题字号已交回宿主 token，这两轴只管「松紧」，不碰字号体系。
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -418,7 +403,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           // 标题配色：follow=跟随正文 / soft=品牌色淡化 / brand=品牌色。
           // 宿主没有「标题色」token，所以这一层由我们从 brand + label 推。
           mdHeading: p.mdHeading === 'follow' || p.mdHeading === 'brand' ? p.mdHeading : 'soft',
-          fontScale: [90, 100, 110, 125, 140].indexOf(p.fontScale) !== -1 ? p.fontScale : 100,
+          fontScale: [90, 100, 110, 125, 140].includes(p.fontScale) ? p.fontScale : 100,
           // 对话正文宽度（px）：0 = 跟随宿主（自适应），非 0 = 用户指定值。
           // 宿主自己的偏好键是 dsh.conversation.contentWidth（拖动写入），我们不复用它——
           // 那是宿主的存储契约，插件另存一份，互不覆盖。
@@ -483,7 +468,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     function zrPrefSettlePull(adopted) {
       zrPrefPullDone = true;
       try {
-        var p = zrMirrorPending;
+        const p = zrMirrorPending;
         zrMirrorPending = null;
         // 只有「本地本来就有用户存档、且没被镜像接管」时，压着的那笔才值得推。
         if (p && !adopted && ZR_LOCAL_STORE_AT_BOOT) zrPushPrefMirror(p);
@@ -504,14 +489,14 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         if (zrMirrorTimer) return;
         zrMirrorTimer = (window.setTimeout || setTimeout)(function () {
           zrMirrorTimer = 0;
-          var p = zrMirrorPending;
+          const p = zrMirrorPending;
           zrMirrorPending = null;
           if (!p) return;
           try {
-            var body = Object.assign({}, p, { savedAt: Date.now() });
-            var text = JSON.stringify(body);
-            var bytes = zrUtf8Bytes(text);
-            var plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
+            const body = Object.assign({}, p, { savedAt: Date.now() });
+            const text = JSON.stringify(body);
+            const bytes = zrUtf8Bytes(text);
+            const plan = zrMirrorPlan(bytes, ZR_PREF_MIRROR_MAX);
             // 超限就不发这个必败请求：服务端只会回 413、盘上那份保持旧值，
             // 而每敲一次设置就白发一次 512 KiB 请求。状态记下来给面板页脚看。
             if (plan !== 'ok') { zrMirrorSetState(plan, bytes); return; }
@@ -622,10 +607,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             return r.ok ? r.json() : null;
           })
           .then(function (remote) {
-            var adopted = false;
+            let adopted = false;
             try {
               if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return;
-              var localSaved = 0;
+              let localSaved = 0;
               try { localSaved = JSON.parse(window.localStorage.getItem(STORE) || '{}').savedAt || 0; } catch (e) { localSaved = 0; }
               // 本地更新 ⇒ 镜像过期，别覆盖用户刚改的（下一次写入会把本地推上去）。
               // 前提是**本地也记 savedAt**——现在 writePref 会落（见下），所以这条保护是真的。
@@ -668,13 +653,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     // 单一真源放这里，applyTokens 入口统一调用，五条路径一次都对。
     function zrEffectivePref(pref) {
       if (!pref || pref.pureColor !== true) return pref;
-      return Object.assign({}, pref, {
-        bgSource: 'none',
-        bgImage: '',
-        sidebarGlass: 0,
-        brandLogo: false,
-        pureColor: true,
-      });
+      return { ...pref, bgSource: 'none', bgImage: '', sidebarGlass: 0, brandLogo: false, pureColor: true };
     }
     function systemScheme() {
       try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'dark'; }

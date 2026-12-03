@@ -15,13 +15,13 @@
     // 效果：非玻璃分支的底纹 ::before 在运行中做 3.2s 呼吸（--zr-live-amp 在 0.92~1 之间）。
     //   玻璃分支把图铺在 _frame 的 background 上、不是伪元素，本版不接（报告 §4 / §9）。
     //   呼吸只动自定义属性，不动 opacity 声明本身——所以不必新增 !important（棘轮门保持不变）。
-    var ZR_LIVE_SLOT = 'conversation.input.right';
+    const ZR_LIVE_SLOT = 'conversation.input.right';
     // @property 注册后自定义属性才可插值；不支持的浏览器退化成「无呼吸」而不是跳变，
     // 因为 initial-value 就是静止值 1。
     // 振幅（low）不写死在这里，由 20-tokens 的 photoDecl 按**素材类型**给：
     //   线稿纹理低到 0.62（近不可见的线需要更大的相对摆幅才看得出来——1.6 级的摆动等于没做）；
     //   照片只到 0.90（照片本身有内容，10% 的明暗起伏已经够明显，再大就晃）。
-    var ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
+    const ZR_LIVE_CSS = '@property --zr-live-amp{syntax:"<number>";inherits:false;initial-value:1;}'
       + '@keyframes zr-live-breathe{from{--zr-live-amp:var(--zr-live-amp-low,.92);}to{--zr-live-amp:1;}}'
       + '@keyframes zr-queue-pulse{0%,100%{background-size:32px 2px;}50%{background-size:120px 2px;}}'
       // 状态点（S3）：权限危险档 / 上下文将满时进工具行。
@@ -72,7 +72,7 @@
      * @returns {number|null} 0..1，或 null。
      */
     function zrPressureRatio(v) {
-      var clamp01 = function (n) { return Math.max(0, Math.min(1, n)); };
+      const clamp01 = (n) => Math.max(0, Math.min(1, n));
       if (typeof v === 'number' && isFinite(v)) {
         if (v >= 0 && v <= 1) return v;
         if (v > 1 && v <= 100) return v / 100;
@@ -80,8 +80,8 @@
       }
       if (!v || typeof v !== 'object') return null;
       if (typeof v.ratio === 'number' && isFinite(v.ratio)) return clamp01(v.ratio);
-      var t = v.pressureTokens;
-      var w = v.contextWindow;
+      const t = v.pressureTokens;
+      const w = v.contextWindow;
       if (typeof t === 'number' && typeof w === 'number' && w > 0) return clamp01(t / w);
       return null;
     }
@@ -90,6 +90,11 @@
     // presenter 每次落状态都读一次 flags；关掉的那一路写 null —— 面板静态，观察者不卸载。
     let zrLiveApply = null;
     let zrLiveLast = null;
+    // 六路开关「全开」的回退值（读不到偏好、或读偏好抛错时用）。
+    // zrLiveFlags 原先在两处各写一份同样的字面量，合并到这里；每次返回新对象，与原先逐次新建字面量一致。
+    function zrLiveFlagsAll() {
+      return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
+    }
     /**
      * 三项独立开关。读不到偏好时全开（等于默认值）。
      * 兼容早期单一 liveState：它为 false 时三项都关。
@@ -98,11 +103,11 @@
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true, project: true, badges: true, queue: true };
+        if (!p) return zrLiveFlagsAll();
         const legacy = p.liveState;
-        const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
+        const pick = (v) => (v !== undefined ? v === true : legacy !== false);
         return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject), badges: pick(p.liveBadges), queue: pick(p.liveQueue) };
-      } catch (e) { return { breath: true, perm: true, press: true, project: true, badges: true, queue: true }; }
+      } catch (e) { return zrLiveFlagsAll(); }
     }
     /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -117,13 +122,9 @@
       if (!v) return 0;
       if (Array.isArray(v)) return v.length;
       if (typeof v !== 'object') return 0;
-      var n = 0;
-      for (var k in v) {
-        if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
-        var a = v[k];
-        if (Array.isArray(a)) n += a.length;
-        else if (a) n += 1;
-      }
+      let n = 0;
+      // Object.values 取的是同一组「自有可枚举」值（= 原先 for...in + hasOwnProperty 筛出的那组）；计数与顺序无关。
+      for (const a of Object.values(v)) n += Array.isArray(a) ? a.length : (a ? 1 : 0);
       return n;
     }
 
@@ -134,10 +135,10 @@
      * @returns {number} 无符号 32 位。
      */
     function zrProjectHash(cwd) {
-      var s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
+      let s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
       if (/^[A-Za-z]:\//.test(s)) s = s.toLowerCase();
-      var h = 0x811c9dc5;
-      for (var i = 0; i < s.length; i++) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) {
         h ^= s.charCodeAt(i);
         h = Math.imul(h, 16777619) >>> 0;
       }
@@ -151,12 +152,12 @@
      * @returns {string} 1–2 个字符。
      */
     function zrProjectInitials(cwd) {
-      var p = String(cwd || '').replace(/[\\/]+$/, '');
-      var base = p.split(/[\\/]/).pop() || '';
+      const p = String(cwd || '').replace(/[\\/]+$/, '');
+      const base = p.split(/[\\/]/).pop() || '';
       if (!base) return '';
-      var cjk = base.match(/[\u3400-\u9fff]/);
+      const cjk = base.match(/[\u3400-\u9fff]/);
       if (cjk) return cjk[0];
-      var words = base.split(/[\s._-]+/).filter(Boolean);
+      const words = base.split(/[\s._-]+/).filter(Boolean);
       if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
       return base.slice(0, 2).toUpperCase();
     }
@@ -174,7 +175,7 @@
      * @returns {number} 0..8。
      */
     function zrProjectHueIndex(hash) {
-      var n = ZR_PROJ_HUES.length;
+      const n = ZR_PROJ_HUES.length;
       return ((hash >>> 0) % n + n) % n;
     }
 
@@ -186,9 +187,9 @@
      * @returns {string} 展示用项目名。
      */
     function zrProjectLabel(title, cwd) {
-      var t = String(title || '').trim();
+      const t = String(title || '').trim();
       if (t) return t;
-      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      const p = String(cwd || '').replace(/[\\/]+$/, '');
       return p.split(/[\\/]/).pop() || '';
     }
 
@@ -205,29 +206,30 @@
      * @returns {{attrs: Object, vars: Object}} 属性与自定义变量的写入物。
      */
     function zrLiveOutput(state, flags) {
-      var f = flags || { breath: true, perm: true, press: true };
-      var running = !!(state && state.running === true);
+      const f = flags || { breath: true, perm: true, press: true };
+      const running = !!(state && state.running === true);
       // 权限：只有整窗级的危险档才提示。`auto` 也算——它的语义就是「不问就动手」。
-      var perm = String((state && state.permission) || '');
+      const perm = String((state && state.permission) || '');
       // 四档权限，各自一种边框色（宿主 preset id：read-only / workspace-write /
       // danger-full-access / auto）。workspace-write 是「正常」，不描边。
       // 用前缀匹配而不是全等：宿主给 id 加后缀（或改成 danger-full-access-2）时不至于失配。
-      var permLevel = !perm ? null
+      // startsWith(x) 与 indexOf(x) === 0 等价。
+      const permLevel = !perm ? null
         : perm === 'auto' ? 'auto'
-          : perm.indexOf('read') === 0 ? 'read'
-            : perm.indexOf('danger') === 0 ? 'full'
-              : perm.indexOf('workspace') === 0 ? 'write'
+          : perm.startsWith('read') ? 'read'
+            : perm.startsWith('danger') ? 'full'
+              : perm.startsWith('workspace') ? 'write'
                 : 'ok';
       // 上下文压力：70% 起线性压暗底纹，最多压 6%；0.85 以上再加深到 10%。
       // 只吃 0..1；读不到或不是数字就不写，宁可没效果也不猜量纲。
-      var p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
-      var dim = 0;
+      const p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
+      let dim = 0;
       if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
       if (state && state.offline === true) dim = Math.max(dim, 0.10);
-      var off = !!(state && state.offline === true);
+      const off = !!(state && state.offline === true);
       // 队列：有排队/转向中的消息时给输入框上沿一条 1px 品牌色发丝线。
       // 归在「运行态呼吸」那个开关下——两者是同一类「有活动」信号，不为它单独加一个开关。
-      var queued = !!(state && zrInboxCount(state.inbox) > 0);
+      const queued = !!(state && zrInboxCount(state.inbox) > 0);
       return {
         attrs: {
           'data-zr-live': (f.breath !== false && running) ? 'run' : null,
@@ -249,17 +251,17 @@
      * @returns {{set: Function, dispose: Function}} presenter 句柄。
      */
     function zrCreateLivePresenter() {
-      var root = document.documentElement;
-      var saved = Object.create(null);   // name -> { kind, value, priority? }
-      var lastSig = '';
-      var disposed = false;
-      var remember = function (kind, name) {
+      const root = document.documentElement;
+      let saved = Object.create(null);   // name -> { kind, value, priority? }
+      let lastSig = '';
+      let disposed = false;
+      const remember = (kind, name) => {
         if (saved[name]) return;
         saved[name] = kind === 'attr'
-          ? { kind: kind, value: root.getAttribute(name) }
-          : { kind: kind, value: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name) };
+          ? { kind, value: root.getAttribute(name) }
+          : { kind, value: root.style.getPropertyValue(name), priority: root.style.getPropertyPriority(name) };
       };
-      var write = function (kind, name, value) {
+      const write = (kind, name, value) => {
         remember(kind, name);
         if (kind === 'attr') {
           if (value === null) { if (root.hasAttribute(name)) root.removeAttribute(name); }
@@ -271,27 +273,27 @@
       };
       return {
         /** 幂等落状态：同一份写入物不重复写 DOM。 */
-        set: function (state, flags) {
+        set(state, flags) {
           if (disposed) return;
-          var out = zrLiveOutput(state, flags);
-          var sig = JSON.stringify([out.attrs, out.vars]);
+          const out = zrLiveOutput(state, flags);
+          const sig = JSON.stringify([out.attrs, out.vars]);
           if (sig === lastSig) return;
           lastSig = sig;
-          var k;
-          for (k in out.attrs) if (Object.prototype.hasOwnProperty.call(out.attrs, k)) write('attr', k, out.attrs[k]);
-          for (k in out.vars) if (Object.prototype.hasOwnProperty.call(out.vars, k)) write('var', k, out.vars[k]);
+          // attrs / vars 都是字面量对象：Object.keys = 自有可枚举键 = 原先 for...in + hasOwnProperty 筛出的那组，顺序相同。
+          for (const k of Object.keys(out.attrs)) write('attr', k, out.attrs[k]);
+          for (const k of Object.keys(out.vars)) write('var', k, out.vars[k]);
         },
         /** 卸载：把我们改过的属性与变量逐项还原（不是统一删掉——可能本来就有值）。 */
-        dispose: function () {
+        dispose() {
           if (disposed) return;
           disposed = true;
-          Object.keys(saved).forEach(function (name) {
-            var s = saved[name];
+          for (const name of Object.keys(saved)) {
+            const s = saved[name];
             if (s.kind === 'attr') {
               if (s.value === null) root.removeAttribute(name); else root.setAttribute(name, s.value);
             } else if (s.value === '') root.style.removeProperty(name);
             else root.style.setProperty(name, s.value, s.priority || '');
-          });
+          }
           saved = Object.create(null);
           lastSig = '';
         },
@@ -305,39 +307,48 @@
      * @returns {Function} 卸载函数。
      */
     function zrMountLiveState(ctx, ReactLib) {
-      var presenter = zrCreateLivePresenter();
+      const presenter = zrCreateLivePresenter();
       // 统一入口：所有状态写入都过这里，顺带把「逐项开关」与「断线」折进来。
       // 断线不是 React state（它来自连接层），所以在这里合并，不参与组件渲染。
-      var zrLiveOffline = false;
-      var apply = function (state) {
+      let zrLiveOffline = false;
+      const apply = (state) => {
         zrLiveLast = state;
-        var merged = state ? Object.assign({}, state, { offline: zrLiveOffline })
+        // { ...state, offline } 等价于原先的 Object.assign({}, state, { offline })：新对象、先抄 state 再覆盖 offline。
+        const merged = state ? { ...state, offline: zrLiveOffline }
           : (zrLiveOffline ? { offline: true } : null);
         presenter.set(merged, zrLiveFlags());
       };
       zrLiveApply = apply;
       // 断线：`ctx.connection.state` 是客户端**非 Remote** 的公开面（宿主文档：只有负责恢复的
       // 消费方才直接读它）。拿不到就静默跳过——不影响其余信号。
-      var disposeConn = function () {};
+      let disposeConn = function () {};
       try {
-        var conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
-        var st = conn && conn.state;
+        const conn = ctx.connection || (typeof ctx.get === 'function' ? ctx.get('connection') : null);
+        const st = conn && conn.state;
         if (st && typeof st.getSnapshot === 'function' && typeof st.subscribe === 'function') {
-          var readConn = function () {
+          const readConn = function () {
             try { zrLiveOffline = st.getSnapshot() !== 'connected'; } catch (e) { zrLiveOffline = false; }
           };
           readConn();
           disposeConn = st.subscribe(function () { readConn(); apply(zrLiveLast); }) || function () {};
         }
       } catch (e) { /* 没有 connection 面 → 断线不联动 */ }
-      var h = ReactLib.createElement;
-      var useEffect = ReactLib.useEffect;
-      var useState = ReactLib.useState;
+      const { createElement: h, useEffect, useState } = ReactLib;
+      // 订阅「开关变化」广播并触发一次重渲染：只做自增，不参与 token 重算。
+      // LiveObserver 与 HeaderCluster 原先各写一份完全相同的 effect，合并成这个自定义 hook：
+      // 它内部仍只调一次 useEffect，在组件里的调用位置不变，所以 hook 顺序不变。
+      function zrUseLiveFlagsTick(tick) {
+        useEffect(function () {
+          const fn = function () { tick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+      }
       // keyframes 是全局的、与选择器无关；绑定选择器的那条规则在 20-tokens 的 bgCssFor 里
       // （只有它知道 innerSel），这里只放 @property 与 keyframes，避免选择器两处维护。
       try {
-        var id = STYLE_ID + '-live';
-        var el = document.getElementById(id);
+        const id = STYLE_ID + '-live';
+        let el = document.getElementById(id);
         if (!el) {
           el = document.createElement('style');
           el.id = id;
@@ -347,8 +358,8 @@
       } catch (e) { /* 样式失败 → 没有呼吸，属性照写 */ }
 
       function LiveObserver(props) {
-        var hasHook = typeof props.useSession === 'function';
-        var running = false;
+        const hasHook = typeof props.useSession === 'function';
+        let running = false;
         try {
           running = hasHook
             ? props.useSession(function (snap) { return !!(snap && snap.running === true); }) === true
@@ -356,28 +367,24 @@
         } catch (e) { running = false; }
         // 投影在插槽标准 props 里；缺失就当作「这个信号不存在」，不是错误。
         // 钩子必须无条件、同序调用，所以先判 存在性（挂载期恒定）再调用。
-        var hasProj = typeof props.useProjection === 'function';
-        var perm = null;
-        var pressure = null;
-        var inbox = null;
+        const hasProj = typeof props.useProjection === 'function';
+        let perm = null;
+        let pressure = null;
+        let inbox = null;
         try {
           if (hasProj) {
-            var pv = props.useProjection('permissions');
+            const pv = props.useProjection('permissions');
             if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
             inbox = props.useProjection('inbox');
           }
         } catch (e) { /* 投影不可用 → 只留下 running */ }
-        var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
+        const ctxHi = typeof pressure === 'number' && pressure >= 0.7;
         // 开关变了要**立刻**反映到圆点上：订阅模块级 broadcast（listeners），
         // 只做一次自增触发重渲染，不参与 token 重算。
-        var flagsTick = useState(0)[1];
-        useEffect(function () {
-          var fn = function () { flagsTick(function (v) { return v + 1; }); };
-          listeners.add(fn);
-          return function () { listeners.delete(fn); };
-        }, []);
-        var flags = zrLiveFlags();
+        const flagsTick = useState(0)[1];
+        zrUseLiveFlagsTick(flagsTick);
+        const flags = zrLiveFlags();
         // 诊断：真机上要能分清「没挂载 / 挂载了但没有 hook / 挂载且有 hook」三种情形。
         // 没这条属性时，界面没变化到底是哪一步断的，只能靠猜。
         useEffect(function () {
@@ -388,10 +395,10 @@
           return function () { apply(null); };
         }, []);
       // 状态点（S3）：权限改成「输入区底色」后，这里只剩上下文压力一个信号。
-      var showCtx = ctxHi && flags.press !== false;
+      const showCtx = ctxHi && flags.press !== false;
       if (!showCtx) return null;
-      var dotColor = 'var(--dsw-alias-state-error-primary)';
-      var label = t('panel.live.badgeCtx');
+      const dotColor = 'var(--dsw-alias-state-error-primary)';
+      const label = t('panel.live.badgeCtx');
       return h('span', {
           className: 'zp-live-dot',
           role: 'img',
@@ -404,42 +411,38 @@
       // 项目标签 + 状态簇（计划 / 目标 / 团队）。
       // 状态簇复用同一个槽：都是「会话级、一眼可见」的信息，不往工具行里挤。
       function HeaderCluster(props) {
-        var tick = useState(0)[1];
-        useEffect(function () {
-          var fn = function () { tick(function (v) { return v + 1; }); };
-          listeners.add(fn);
-          return function () { listeners.delete(fn); };
-        }, []);
-        var flags = zrLiveFlags();
+        // 开关变化时自增一次触发重渲染（与 LiveObserver 同一个 hook）。
+        zrUseLiveFlagsTick(useState(0)[1]);
+        const flags = zrLiveFlags();
         // 钩子无条件、同序调用：props 在挂载期稳定，条件调用会改变 hook 顺序。
-        var useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
-        var useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
-        var useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
-        var useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
-        var row = useSessionsFn && props.sessionId
+        const useSessionsFn = typeof props.useSessions === 'function' ? props.useSessions : null;
+        const useWorkspacesFn = typeof props.useWorkspaces === 'function' ? props.useWorkspaces : null;
+        const useProjectionFn = typeof props.useProjection === 'function' ? props.useProjection : null;
+        const useSessionFn = typeof props.useSession === 'function' ? props.useSession : null;
+        const row = useSessionsFn && props.sessionId
           ? useSessionsFn(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; })
           : undefined;
-        var items = useWorkspacesFn && props.sessionId
+        const items = useWorkspacesFn && props.sessionId
           ? (useWorkspacesFn(function (s) { return s && s.items ? s.items : null; }) || [])
           : [];
-        var planV = useProjectionFn ? useProjectionFn('plan') : undefined;
-        var goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
-        var teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
-        var subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
+        const planV = useProjectionFn ? useProjectionFn('plan') : undefined;
+        const goalV = useProjectionFn ? useProjectionFn('goal') : undefined;
+        const teamV = useProjectionFn ? useProjectionFn('agentTeam') : undefined;
+        const subOn = useSessionFn ? useSessionFn(function (s) { return !!(s && s.subagent); }) === true : false;
 
-        var project = null;
+        let project = null;
         if (flags.project !== false) {
-          var cwd = (row && row.cwd) || '';
-          var wsTitle = '';
-          for (var wi = 0; wi < items.length; wi++) {
-            var w = items[wi];
-            if (w && w.sessionIds && w.sessionIds.indexOf(props.sessionId) !== -1) {
+          let cwd = (row && row.cwd) || '';
+          let wsTitle = '';
+          for (let wi = 0; wi < items.length; wi++) {
+            const w = items[wi];
+            if (w && w.sessionIds && w.sessionIds.includes(props.sessionId)) {
               wsTitle = w.title || '';
               if (!cwd) cwd = w.path || '';
               break;
             }
           }
-          var name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
+          const name = zrProjectLabel(wsTitle, cwd) || zrProjectInitials(cwd);
           if (name) {
             project = h('span', {
               className: 'zp-proj-badge',
@@ -450,7 +453,7 @@
             }, h('span', { className: 'zp-proj-mono' }, name));
           }
         }
-        var chips = [];
+        const chips = [];
         if (flags.badges !== false) {
           // 计划 / 目标：投影有值即视为激活（未加载是 undefined，不等于「关」）。
           if (planV !== undefined && planV !== null) chips.push([t('panel.live.chipPlan'), 'plan']);
@@ -459,14 +462,14 @@
         }
         if (project === null && chips.length === 0) return null;
         return h('span', { className: 'zp-proj-cluster' }, project,
-          chips.map(function (c, idx) {
-            return h('span', { key: 'zpchip' + idx, className: 'zp-live-chip', 'data-kind': c[1], title: c[0] }, c[0]);
-          }));
+          chips.map(([label, kind], idx) => h('span', { key: `zpchip${idx}`, className: 'zp-live-chip', 'data-kind': kind, title: label }, label)));
       }
 
+      // 卸载动作：「槽不可用、直接返回」与「注册成功后返回」两个出口共用同一份（原先两处各写一行）。
+      const zrLiveDispose = function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
-          return function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
+          return zrLiveDispose;
         }
         ctx.slots.inject(ZR_LIVE_SLOT, function () {
           return ctx.slots.register({
@@ -487,5 +490,5 @@
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) { /* ignore */ }
       }
-      return function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
+      return zrLiveDispose;
     }

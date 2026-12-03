@@ -61,8 +61,7 @@
       try {
         const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
         const src = snap && snap.fontSizes ? snap.fontSizes : null;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const v = src ? Number(src[role]) : NaN;
           out[role] = (isFinite(v) && v >= spec.min && v <= spec.max)
@@ -70,7 +69,7 @@
             : ZR_FONT_DEFAULTS[role];
         }
       } catch (e) {
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) out[ZR_FONT_ROLES[i]] = ZR_FONT_DEFAULTS[ZR_FONT_ROLES[i]];
+        for (const role of ZR_FONT_ROLES) out[role] = ZR_FONT_DEFAULTS[role];
       }
       return out;
     }
@@ -86,13 +85,12 @@
         const snap = theme && typeof theme.getTheme === 'function' ? theme.getTheme() : null;
         const src = snap && snap.fontSizes ? snap.fontSizes : null;
         if (!src) return false;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        // every 与原先「逐个检查、遇到不合格就 return false」同样短路；三个否定条件按德摩根逐项取反。
+        return ZR_FONT_ROLES.every((role) => {
           const spec = ZR_FONT_SPECS[role];
           const v = Number(src[role]);
-          if (!isFinite(v) || v < spec.min || v > spec.max) return false;
-        }
-        return true;
+          return isFinite(v) && v >= spec.min && v <= spec.max;
+        });
       } catch (e) { return false; }
     }
 
@@ -103,8 +101,7 @@
     function zrScaleFontSizes(hostSizes, scalePct) {
       const k = (Number(scalePct) || 100) / 100;
       const out = {};
-      for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-        const role = ZR_FONT_ROLES[i];
+      for (const role of ZR_FONT_ROLES) {
         const spec = ZR_FONT_SPECS[role];
         const base = isFinite(Number(hostSizes && hostSizes[role]))
           ? Number(hostSizes[role])
@@ -140,8 +137,7 @@
       try {
         const body = document.body;
         if (!body || !body.style) return written;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const px = Number(sizes && sizes[role]);
           if (!isFinite(px)) continue;
@@ -161,8 +157,7 @@
       try {
         const body = document.body;
         if (!body || !body.style) return;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          const role = ZR_FONT_ROLES[i];
+        for (const role of ZR_FONT_ROLES) {
           const spec = ZR_FONT_SPECS[role];
           const v = Number(hostSizes && hostSizes[role]);
           body.style.setProperty(spec.variable, (isFinite(v) ? Math.round(v) : ZR_FONT_DEFAULTS[role]) + 'px');
@@ -179,8 +174,8 @@
       try {
         const body = document.body;
         if (!body || !body.style) return;
-        for (let i = 0; i < ZR_FONT_ROLES.length; i++) {
-          body.style.removeProperty(ZR_FONT_SPECS[ZR_FONT_ROLES[i]].variable);
+        for (const role of ZR_FONT_ROLES) {
+          body.style.removeProperty(ZR_FONT_SPECS[role].variable);
         }
       } catch (e) { /* ignore */ }
     }
@@ -211,7 +206,8 @@
     //
     // 纯函数：给定 token 值，返回还原后的值。
     function zrUnfreezeFontDelta(value) {
-      let v = String(value == null ? '' : value);
+      // value ?? '' 与原先的 value == null ? '' : value 判的是同一组空值（null / undefined）。
+      let v = String(value ?? '');
       if (!v) return v;
       // ① 表格那一族：次级字号 + 次级 delta（整段，含中间的 "/calc(22px + …)"）
       v = v.replace(

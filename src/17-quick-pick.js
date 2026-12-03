@@ -23,36 +23,28 @@
     // 速选面板的行：每行一个动作。动作类型决定写哪个偏好字段。
     // 纯数据 + 纯函数，好测。
     function zrPickRows(pref) {
-      const rows = [];
       const p = pref || {};
       const customs = Array.isArray(p.customThemes) ? p.customThemes : [];
       // ① 主题（内置）
-      for (let i = 0; i < THEME_IDS.length; i++) {
-        const id = THEME_IDS[i];
+      const themeRows = THEME_IDS.map((id) => {
         const def = THEMES[id];
         const raw = String((def && def.label) || id);
         const label = raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
-        rows.push({ kind: 'theme', id: id, label: label, group: 'theme', on: p.theme === id });
-      }
+        return { kind: 'theme', id: id, label: label, group: 'theme', on: p.theme === id };
+      });
       // ② 自定义主题
-      for (let i = 0; i < customs.length; i++) {
-        const c = customs[i];
-        if (!c || !c.id) continue;
-        rows.push({ kind: 'theme', id: c.id, label: c.label || c.id, group: 'custom', on: p.theme === c.id });
-      }
+      const customRows = customs.filter((c) => c && c.id).map((c) => ({ kind: 'theme', id: c.id, label: c.label || c.id, group: 'custom', on: p.theme === c.id }));
       // ③ 明暗三态
-      const modes = [['light', 'panel.theme.optLight'], ['dark', 'panel.theme.optDark'], ['auto', 'panel.theme.optAuto']];
-      for (let i = 0; i < modes.length; i++) {
-        rows.push({ kind: 'mode', value: modes[i][0], label: t(modes[i][1]), group: 'mode', on: p.mode === modes[i][0] });
-      }
+      const modeRows = [
+        ['light', 'panel.theme.optLight'],
+        ['dark', 'panel.theme.optDark'],
+        ['auto', 'panel.theme.optAuto'],
+      ].map((m) => ({ kind: 'mode', value: m[0], label: t(m[1]), group: 'mode', on: p.mode === m[0] }));
       // ④ 纯配色模式（开关）
-      rows.push({ kind: 'pureColor', value: !p.pureColor, label: t('panel.pure.title'), group: 'toggle', on: p.pureColor === true });
+      const pureRow = { kind: 'pureColor', value: !p.pureColor, label: t('panel.pure.title'), group: 'toggle', on: p.pureColor === true };
       // ⑤ 字号档
-      for (let i = 0; i < ZR_FONT_SCALES.length; i++) {
-        const v = ZR_FONT_SCALES[i];
-        rows.push({ kind: 'fontScale', value: v, label: t('panel.type.sizeRow') + ' ' + v + '%', group: 'font', on: p.fontScale === v });
-      }
-      return rows;
+      const fontRows = ZR_FONT_SCALES.map((v) => ({ kind: 'fontScale', value: v, label: t('panel.type.sizeRow') + ' ' + v + '%', group: 'font', on: p.fontScale === v }));
+      return [...themeRows, ...customRows, ...modeRows, pureRow, ...fontRows];
     }
 
     // 速选里的模糊过滤：子序列匹配（按顺序出现即可，不要求连续）。
@@ -61,28 +53,27 @@
     function zrPickFilter(rows, query) {
       const q = String(query || '').trim().toLowerCase();
       if (!q) return rows;
-      const out = [];
-      for (let i = 0; i < rows.length; i++) {
-        const hay = String(rows[i].label || '').toLowerCase();
+      // 子序列匹配：逐字往后找，任一字找不到就淘汰这一行。
+      return rows.filter((row) => {
+        const hay = String(row.label || '').toLowerCase();
         let pos = 0;
-        let ok = true;
         for (let k = 0; k < q.length; k++) {
           const at = hay.indexOf(q[k], pos);
-          if (at < 0) { ok = false; break; }
+          if (at < 0) return false;
           pos = at + 1;
         }
-        if (ok) out.push(rows[i]);
-      }
-      return out;
+        return true;
+      });
     }
 
     // 行 → 偏好补丁（纯函数，好测）。
     // 返回 null 表示这一行不产生偏好变更。
     function zrPickAction(row) {
       if (!row) return null;
-      if (row.kind === 'theme') return { theme: row.id };
-      if (row.kind === 'mode') return { mode: row.value };
-      if (row.kind === 'pureColor') return { pureColor: row.value === true };
-      if (row.kind === 'fontScale') return { fontScale: row.value };
+      const kind = row.kind;
+      if (kind === 'theme') return { theme: row.id };
+      // pureColor 只认布尔真（行里的 value 是「切换后的目标值」）；其余按原值写入。
+      if (kind === 'pureColor') return { pureColor: row.value === true };
+      if (kind === 'mode' || kind === 'fontScale') return { [kind]: row.value };
       return null;
     }

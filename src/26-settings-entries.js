@@ -27,69 +27,61 @@
       function zrThemeNameOf(id) {
         try {
           if (!id) return '';
-          var pref = readPref();
-          var list = (pref && pref.customThemes) || [];
-          for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].id === id) return list[i].label || id;
-          }
-          var def = THEMES[id];
-          var raw = String((def && def.label) || id);
+          const pref = readPref();
+          const list = (pref && pref.customThemes) || [];
+          // 自定义主题优先：命中就显示用户起的名字，否则回落到内置主题的标签。
+          const hit = (Array.isArray(list) ? list : []).find((c) => c && c.id === id);
+          if (hit) return hit.label || id;
+          const def = THEMES[id];
+          const raw = String((def && def.label) || id);
           return raw.charAt(0) === '@' ? t('theme.' + raw.slice(7)) : raw;
         } catch (e) { return ''; }
       }
 
-      try {
-        ctx.slots.inject('settings.section', function () {
-          return ctx.slots.register({
-            name: 'settings.section',
-            id: 'zhuoer-theme',
-            order: 4,
-            label: function () { return t('panel.section.title'); },
-            inject: function () { return {}; },
-          }, function (props) { return h(PanelBoundary, null, h(SkinSettings, props)); });
-        });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] settings.section registration failed', (e && e.message) || e); } catch (e2) { /* ignore */ }
+      // 三处入口的注册形状一样（inject → register(spec, render)），只有槽名、
+      // 载荷与渲染不同：统一走这一个，省掉三份重复的 try/catch 与兜底 warn。
+      function zrRegisterSlot(slotName, spec, render) {
+        try {
+          ctx.slots.inject(slotName, () => ctx.slots.register(spec, render));
+        } catch (e) {
+          try { console.warn('[zhuoer-theme] ' + slotName + ' registration failed', (e && e.message) || e); } catch (e2) { /* ignore */ }
+        }
       }
 
-      try {
-        ctx.slots.inject('settings.section.icon', function () {
-          return ctx.slots.register({
-            name: 'settings.section.icon',
-            id: 'zhuoer-theme',
-          }, function (props) {
-            var size = (props && props.size) || 16;
-            return h('img', {
-              src: BRAND_LOGO,
-              width: size,
-              height: size,
-              alt: '',
-              'aria-hidden': 'true',
-              style: { display: 'block', borderRadius: Math.max(2, Math.round(size / 8)) + 'px' },
-            });
-          });
-        });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] settings.section.icon registration failed', (e && e.message) || e); } catch (e2) { /* ignore */ }
-      }
+      zrRegisterSlot('settings.section', {
+        name: 'settings.section',
+        id: 'zhuoer-theme',
+        order: 4,
+        label: () => t('panel.section.title'),
+        inject: () => ({}),
+      }, (props) => h(PanelBoundary, null, h(SkinSettings, props)));
 
-      try {
-        ctx.slots.inject('plugins.bundle.config', function () {
-          return ctx.slots.register({
-            name: 'plugins.bundle.config',
-            key: 'dsh-zhuoer-theme',
-          }, function (props) {
-            var view = (props && props.view) || 'page';
-            if (view === 'summary') {
-              var name = zrThemeNameOf((readPref() || {}).theme);
-              return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
-            }
-            // page：复用设置页的同一个面板。两处读同一份 pref，写路径都会 emitChange，
-            // 所以一边改了另一边会跟着重渲染，不存在两份独立状态。
-            return h(PanelBoundary, null, h(SkinSettings, props));
-          });
+      zrRegisterSlot('settings.section.icon', {
+        name: 'settings.section.icon',
+        id: 'zhuoer-theme',
+      }, (props) => {
+        const size = (props && props.size) || 16;
+        return h('img', {
+          src: BRAND_LOGO,
+          width: size,
+          height: size,
+          alt: '',
+          'aria-hidden': 'true',
+          style: { display: 'block', borderRadius: Math.max(2, Math.round(size / 8)) + 'px' },
         });
-      } catch (e) {
-        try { console.warn('[zhuoer-theme] plugins.bundle.config registration failed', (e && e.message) || e); } catch (e2) { /* ignore */ }
-      }
+      });
+
+      zrRegisterSlot('plugins.bundle.config', {
+        name: 'plugins.bundle.config',
+        key: 'dsh-zhuoer-theme',
+      }, (props) => {
+        const view = (props && props.view) || 'page';
+        if (view === 'summary') {
+          const name = zrThemeNameOf((readPref() || {}).theme);
+          return h('span', null, name ? t('panel.section.title') + ' · ' + name : t('panel.section.title'));
+        }
+        // page：复用设置页的同一个面板。两处读同一份 pref，写路径都会 emitChange，
+        // 所以一边改了另一边会跟着重渲染，不存在两份独立状态。
+        return h(PanelBoundary, null, h(SkinSettings, props));
+      });
     }
