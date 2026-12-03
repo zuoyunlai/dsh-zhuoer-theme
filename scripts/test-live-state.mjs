@@ -113,4 +113,23 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(f.writes.attr, before, 'dispose 之后 set 必须是无操作');
 }
 
-console.log('OK    live-state：映射 12 例 / 压力 6 例 / 断线 2 例 / 幂等与还原 4 例，全绿');
+// ⑥ 逐项开关：关哪一路就只清哪一路（其余照旧）
+{
+  const all = zr.zrLiveOutput({ running: true, permission: 'auto', pressure: 0.9 });
+  assert.equal(all.attrs['data-zr-live'], 'run');
+  assert.equal(all.attrs['data-zr-perm'], 'danger');
+  assert.equal(all.attrs['data-zr-ctx'], 'hi');
+
+  const breathOff = zr.zrLiveOutput({ running: true, permission: 'auto' }, { breath: false });
+  assert.equal(breathOff.attrs['data-zr-live'], null, '关呼吸 → 不写 run');
+  assert.equal(breathOff.attrs['data-zr-perm'], 'danger', '关呼吸不影响权限点');
+
+  const permOff = zr.zrLiveOutput({ permission: 'auto' }, { perm: false });
+  assert.equal(permOff.attrs['data-zr-perm'], null, '关权限点 → 不写 perm');
+
+  const pressOff = zr.zrLiveOutput({ pressure: 0.9 }, { press: false });
+  assert.equal(pressOff.attrs['data-zr-ctx'], null, '关压力 → 不写档位');
+  assert.equal(pressOff.vars['--zr-live-press'], null, '关压力 → 不压暗');
+}
+
+console.log('OK    live-state：映射 12 例 / 压力 6 例 / 断线 2 例 / 幂等还原 4 例 / 逐项开关 6 例，全绿');

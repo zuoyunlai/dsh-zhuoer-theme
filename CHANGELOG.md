@@ -30,9 +30,10 @@
 `contracts/host-contract.json` 的 `own.attributes` 补了 `data-zr-live` 与 `data-zr-live-hook`
 （后者供真机判断「挂载了但没有 useSession」这种半死状态）。
 
-**设置开关**：面板「类型 → 运行态呼吸」一行（默认开）。关掉时 presenter 写 `null`
-（底纹回到完全静态），观察者**不卸载**——再打开不需要重挂插槽。偏好走既有的广播，
-不触发 `applyTokens`。
+**设置开关**：面板新增「状态联动」分组，**三项独立开关**（运行态呼吸 / 权限提示点 / 上下文压力），默认全开。
+关掉某一路时 presenter 只对那一路写 `null`（底纹或圆点回到静态），观察者**不卸载**——再打开不需要重挂插槽。
+老存档里只有一个 `liveState` 的，它为 `false` 时三项都关（迁移在 `normalizeSpec`）。开关走既有广播
+（`listeners.add(zrLiveRefresh)`），不触发 `applyTokens`；圆点的显隐还会即时重渲染，不用等下一次状态变化。
 
 **S3 状态点**：权限为 `auto` / `danger-*`、或上下文压力 ≥70% 时，`conversation.input.right`
 的工具行出现一个 6px 圆点（琥珀=权限、红=上下文），`title`/`aria-label` 即原因（8 语言）。

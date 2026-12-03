@@ -1883,18 +1883,40 @@
               ),
               h('span', { className: 'zp-hint' }, t('panel.a11y.hitNote'))
             ),
-            // 状态联动（S1）：默认开。关掉不是卸载插件，只是让 presenter 写 null —— 
-            // 底纹回到完全静态，观察者仍然挂着（下次打开开关不需要重挂插槽）。
-            h(Row, { label: t('panel.live.row') },
+          // 状态联动（2026-12-03）：逐项开关，默认全开。
+          // 关掉不是卸载观察者，只是让 presenter 对那一路写 null —— 下次打开不需要重挂插槽。
+          h(PrefGroup, { title: t('panel.live.title') },
+            h(Row, { label: t('panel.live.breathRow') },
               h('label', { className: 'zp-chk' },
                 h('input', {
-                  type: 'checkbox', checked: pref.liveState !== false,
-                  onChange: function (ev) { set({ liveState: Boolean(ev.target.checked) }); },
+                  type: 'checkbox', checked: pref.liveBreath !== false,
+                  onChange: function (ev) { set({ liveBreath: Boolean(ev.target.checked) }); },
                 }),
-                h('span', null, t('panel.live.on'))
+                h('span', null, t('panel.live.breathOn'))
               ),
-              h('span', { className: 'zp-hint' }, t('panel.live.note'))
+              h('span', { className: 'zp-hint' }, t('panel.live.breathNote'))
             ),
+            h(Row, { label: t('panel.live.permRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.livePermDot !== false,
+                  onChange: function (ev) { set({ livePermDot: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.permOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.permNote'))
+            ),
+            h(Row, { label: t('panel.live.pressRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.livePress !== false,
+                  onChange: function (ev) { set({ livePress: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.pressOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.pressNote'))
+            )
+          ),
             h(Row, { label: t('panel.type.widthRow') },
               // 非受控输入：边打字边裁剪会把「8」立刻变成「640」，用户只会觉得输不进去。
               // 失焦或回车才提交，清空即恢复自适应。

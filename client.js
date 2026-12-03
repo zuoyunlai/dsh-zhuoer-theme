@@ -885,11 +885,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落/列表/引用/表格的间距与内边距',
         'panel.a11y.hitOn': '放大到 44×44',
         'panel.a11y.hitNote': '图标按钮最小 44px，触屏更稳；会略微撑开布局',
-        'panel.live.row': '运行态呼吸',
-        'panel.live.on': '底纹随运行起伏',
-        'panel.live.note': '生成时底纹轻微起伏；关掉后完全静态',
         'panel.live.badgeDanger': '权限为自动/全放，模型可自行执行',
         'panel.live.badgeCtx': '上下文接近上限',
+        'panel.live.title': '状态联动',
+        'panel.live.breathRow': '运行态呼吸',
+        'panel.live.breathOn': '底纹随运行起伏',
+        'panel.live.breathNote': '生成时底纹轻微起伏；关掉后完全静态',
+        'panel.live.permRow': '权限提示点',
+        'panel.live.permOn': '自动/全放时显示',
+        'panel.live.permNote': '权限为自动或完全放开时，输入框旁出现琥珀色圆点',
+        'panel.live.pressRow': '上下文压力',
+        'panel.live.pressOn': '70% 起压暗',
+        'panel.live.pressNote': '上下文接近上限时底纹压暗，并出现红色圆点',
         'panel.type.pxHint': '正文约 {px}px',
         'panel.type.scaleMiss': '界面文字缩放未生效：没从宿主样式表里读到可缩放的 font-size 规则（把这条告诉我，我来补通路）',
         'panel.type.widthRow': '对话宽度',
@@ -1413,11 +1420,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Spacing and padding for paragraphs, lists, quotes and tables',
         'panel.a11y.hitOn': 'Enlarge to 44×44',
         'panel.a11y.hitNote': 'Icon buttons get a 44px floor for touch; layout widens slightly',
-        'panel.live.row': 'Live breathing',
-        'panel.live.on': 'Breathe while running',
-        'panel.live.note': 'The texture gently pulses while the model runs; off = fully static',
         'panel.live.badgeDanger': 'Permission is auto/full — the model may act without asking',
         'panel.live.badgeCtx': 'Context is near its limit',
+        'panel.live.title': 'Live state',
+        'panel.live.breathRow': 'Live breathing',
+        'panel.live.breathOn': 'Pulse while running',
+        'panel.live.breathNote': 'The texture gently pulses while the model runs; off = fully static',
+        'panel.live.permRow': 'Permission dot',
+        'panel.live.permOn': 'Show for auto/full',
+        'panel.live.permNote': 'An amber dot appears by the composer when permission is auto or full access',
+        'panel.live.pressRow': 'Context pressure',
+        'panel.live.pressOn': 'Dim from 70%',
+        'panel.live.pressNote': 'Near the context limit the texture dims and a red dot appears',
         'panel.type.pxHint': '≈{px}px body text',
         'panel.type.scaleMiss': 'UI text scaling did not take effect: no scalable font-size rule was found in the host stylesheets (please report this line)',
         'panel.type.widthRow': 'Transcript width',
@@ -1948,11 +1962,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Abstände und Innenabstände für Absätze, Listen, Zitate und Tabellen',
         'panel.a11y.hitOn': 'Auf 44×44 vergrößern',
         'panel.a11y.hitNote': 'Symbolschalter bekommen eine Mindestgröße von 44 px fürs Tippen; das Layout wird etwas breiter',
-        'panel.live.row': 'Atmung im Lauf',
-        'panel.live.on': 'Textur atmet beim Laufen',
-        'panel.live.note': 'Die Textur pulsiert leicht, während das Modell läuft; aus = völlig statisch',
         'panel.live.badgeDanger': 'Berechtigung steht auf Auto/Voll — das Modell handelt ggf. ohne Nachfrage',
         'panel.live.badgeCtx': 'Kontext nähert sich dem Limit',
+        'panel.live.title': 'Live-Zustand',
+        'panel.live.breathRow': 'Atmung im Lauf',
+        'panel.live.breathOn': 'Pulsieren beim Laufen',
+        'panel.live.breathNote': 'Die Textur pulsiert leicht, während das Modell läuft; aus = völlig statisch',
+        'panel.live.permRow': 'Berechtigungspunkt',
+        'panel.live.permOn': 'Bei Auto/Voll anzeigen',
+        'panel.live.permNote': 'Bei Auto- oder Vollzugriff erscheint ein bernsteinfarbener Punkt am Eingabefeld',
+        'panel.live.pressRow': 'Kontextdruck',
+        'panel.live.pressOn': 'Abdunkeln ab 70 %',
+        'panel.live.pressNote': 'Nahe dem Kontextlimit dunkelt die Textur ab und ein roter Punkt erscheint',
         'panel.type.pxHint': 'Text ≈ {px} px',
         'panel.type.scaleMiss': 'Die Skalierung des Oberflächentexts hat nicht gegriffen: In den Stylesheets des Hosts wurde keine skalierbare font-size-Regel gefunden (bitte diese Zeile melden)',
         'panel.type.widthRow': 'Breite des Verlaufs',
@@ -2483,11 +2504,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaciado y relleno de párrafos, listas, citas y tablas',
         'panel.a11y.hitOn': 'Ampliar a 44×44',
         'panel.a11y.hitNote': 'Los botones de icono ganan un mínimo de 44 px para el tacto; el diseño se ensancha un poco',
-        'panel.live.row': 'Respiración en ejecución',
-        'panel.live.on': 'La textura respira al ejecutar',
-        'panel.live.note': 'La textura pulsa suavemente mientras el modelo ejecuta; desactivado = totalmente estática',
         'panel.live.badgeDanger': 'Permiso en automático/total: el modelo puede actuar sin preguntar',
         'panel.live.badgeCtx': 'El contexto está cerca del límite',
+        'panel.live.title': 'Estado en vivo',
+        'panel.live.breathRow': 'Respiración en ejecución',
+        'panel.live.breathOn': 'Pulso al ejecutar',
+        'panel.live.breathNote': 'La textura pulsa suavemente mientras el modelo ejecuta; desactivado = totalmente estática',
+        'panel.live.permRow': 'Punto de permiso',
+        'panel.live.permOn': 'Mostrar en automático/total',
+        'panel.live.permNote': 'Con permiso automático o total aparece un punto ámbar junto al compositor',
+        'panel.live.pressRow': 'Presión de contexto',
+        'panel.live.pressOn': 'Atenuar desde 70 %',
+        'panel.live.pressNote': 'Cerca del límite del contexto la textura se atenúa y aparece un punto rojo',
         'panel.type.pxHint': 'Texto ≈{px} px',
         'panel.type.scaleMiss': 'El escalado del texto de la interfaz no ha tenido efecto: no se ha encontrado ninguna regla de font-size ampliable en las hojas de estilo del host (informa de esta línea)',
         'panel.type.widthRow': 'Ancho de la conversación',
@@ -3018,11 +3046,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espacements et marges internes des paragraphes, listes, citations et tableaux',
         'panel.a11y.hitOn': 'Agrandir à 44×44',
         'panel.a11y.hitNote': 'Les boutons d\'icône gagnent un minimum de 44 px pour le tactile ; la mise en page s\'élargit un peu',
-        'panel.live.row': 'Respiration en cours',
-        'panel.live.on': 'La texture respire pendant l’exécution',
-        'panel.live.note': 'La texture pulse doucement pendant l’exécution ; désactivé = totalement statique',
         'panel.live.badgeDanger': 'Permission auto/totale : le modèle peut agir sans demander',
         'panel.live.badgeCtx': 'Le contexte approche de sa limite',
+        'panel.live.title': 'État en direct',
+        'panel.live.breathRow': 'Respiration en cours',
+        'panel.live.breathOn': 'Pulsation pendant l’exécution',
+        'panel.live.breathNote': 'La texture pulse doucement pendant l’exécution ; désactivé = totalement statique',
+        'panel.live.permRow': 'Point de permission',
+        'panel.live.permOn': 'Afficher en auto/total',
+        'panel.live.permNote': 'Avec une permission auto ou totale, un point ambre apparaît près du compositeur',
+        'panel.live.pressRow': 'Pression du contexte',
+        'panel.live.pressOn': 'Assombrir dès 70 %',
+        'panel.live.pressNote': 'Près de la limite du contexte, la texture s’assombrit et un point rouge apparaît',
         'panel.type.pxHint': 'Texte ≈ {px} px',
         'panel.type.scaleMiss': 'La mise à l\'échelle du texte de l\'interface n\'a pas pris effet : aucune règle de font-size agrandissable n\'a été trouvée dans les feuilles de style de l\'hôte (merci de signaler cette ligne)',
         'panel.type.widthRow': 'Largeur de la discussion',
@@ -3553,11 +3588,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': '段落・リスト・引用・表の余白と内側の余白',
         'panel.a11y.hitOn': '44×44 に拡大',
         'panel.a11y.hitNote': 'アイコンボタンの最小サイズを 44px に。レイアウトはわずかに広がります',
-        'panel.live.row': '実行中の呼吸',
-        'panel.live.on': '実行中は背景が呼吸',
-        'panel.live.note': 'モデル実行中だけ背景がゆっくり明滅します。オフで完全に静止',
         'panel.live.badgeDanger': '権限が自動/全許可：確認なしで実行される場合があります',
         'panel.live.badgeCtx': 'コンテキストが上限に近づいています',
+        'panel.live.title': '実行中の状態',
+        'panel.live.breathRow': '実行中の呼吸',
+        'panel.live.breathOn': '実行中は脈動',
+        'panel.live.breathNote': 'モデル実行中だけ背景がゆっくり明滅します。オフで完全に静止',
+        'panel.live.permRow': '権限の表示点',
+        'panel.live.permOn': '自動/全許可で表示',
+        'panel.live.permNote': '権限が自動または全許可のとき、入力欄の横に琥珀色の点が出ます',
+        'panel.live.pressRow': 'コンテキスト負荷',
+        'panel.live.pressOn': '70% から暗く',
+        'panel.live.pressNote': 'コンテキストが上限に近づくと背景が暗くなり、赤い点が出ます',
         'panel.type.pxHint': '本文 ≈{px}px',
         'panel.type.scaleMiss': 'UI の文字拡大が効いていません：ホストのスタイルシートに拡大可能な font-size ルールが見つかりません（この行を報告してください）',
         'panel.type.widthRow': '本文の幅',
@@ -4088,11 +4130,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Espaçamento e preenchimento de parágrafos, listas, citações e tabelas',
         'panel.a11y.hitOn': 'Aumentar para 44×44',
         'panel.a11y.hitNote': 'Os botões de ícone ganham um mínimo de 44 px para o toque; o desenho alarga-se um pouco',
-        'panel.live.row': 'Respiração em execução',
-        'panel.live.on': 'A textura respira ao executar',
-        'panel.live.note': 'A textura pulsa suavemente enquanto o modelo executa; desligado = totalmente estática',
         'panel.live.badgeDanger': 'Permissão em automático/total: o modelo pode agir sem perguntar',
         'panel.live.badgeCtx': 'O contexto está perto do limite',
+        'panel.live.title': 'Estado ao vivo',
+        'panel.live.breathRow': 'Respiração em execução',
+        'panel.live.breathOn': 'Pulsar ao executar',
+        'panel.live.breathNote': 'A textura pulsa suavemente enquanto o modelo executa; desligado = totalmente estática',
+        'panel.live.permRow': 'Ponto de permissão',
+        'panel.live.permOn': 'Mostrar em automático/total',
+        'panel.live.permNote': 'Com permissão automática ou total surge um ponto âmbar junto ao compositor',
+        'panel.live.pressRow': 'Pressão de contexto',
+        'panel.live.pressOn': 'Escurecer a partir de 70%',
+        'panel.live.pressNote': 'Perto do limite do contexto a textura escurece e surge um ponto vermelho',
         'panel.type.pxHint': 'Texto ≈ {px} px',
         'panel.type.scaleMiss': 'O dimensionamento do texto da interface não teve efeito: não foi encontrada nenhuma regra de font-size escalável nas folhas de estilo do host (envie esta linha, por favor)',
         'panel.type.widthRow': 'Largura da conversa',
@@ -4623,11 +4672,18 @@ window.__ModuleLoader__.load({
         'panel.type.gapNote': 'Отступы и внутренние поля абзацев, списков, цитат и таблиц',
         'panel.a11y.hitOn': 'Увеличить до 44×44',
         'panel.a11y.hitNote': 'У кнопок-иконок появляется минимум 44 px для касания; вёрстка немного расширяется',
-        'panel.live.row': 'Дыхание при работе',
-        'panel.live.on': 'Текстура дышит при работе',
-        'panel.live.note': 'Пока модель работает, текстура плавно пульсирует; выкл. — полностью статична',
         'panel.live.badgeDanger': 'Права: авто/полные — модель может действовать без запроса',
         'panel.live.badgeCtx': 'Контекст близок к пределу',
+        'panel.live.title': 'Состояние в работе',
+        'panel.live.breathRow': 'Дыхание при работе',
+        'panel.live.breathOn': 'Пульсация при работе',
+        'panel.live.breathNote': 'Пока модель работает, текстура плавно пульсирует; выкл. — полностью статична',
+        'panel.live.permRow': 'Точка прав',
+        'panel.live.permOn': 'Показывать при авто/полных',
+        'panel.live.permNote': 'При авто- или полных правах рядом с полем ввода появляется янтарная точка',
+        'panel.live.pressRow': 'Давление контекста',
+        'panel.live.pressOn': 'Затемнять с 70%',
+        'panel.live.pressNote': 'У предела контекста текстура темнеет и появляется красная точка',
         'panel.type.pxHint': 'Текст ≈ {px} px',
         'panel.type.scaleMiss': 'Масштабирование текста интерфейса не сработало: в таблицах стилей хоста не найдено масштабируемого правила font-size (сообщите, пожалуйста, эту строку)',
         'panel.type.widthRow': 'Ширина переписки',
@@ -5595,7 +5651,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
 
-        liveState: true,
+        liveBreath: true, livePermDot: true, livePress: true,
 
 
         introSeen: false,
@@ -5660,7 +5716,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           a11yHit: p.a11yHit === true,
 
 
-          liveState: p.liveState !== false,
+
+          liveBreath: p.liveBreath !== undefined ? p.liveBreath === true : p.liveState !== false,
+          livePermDot: p.livePermDot !== undefined ? p.livePermDot === true : p.liveState !== false,
+          livePress: p.livePress !== undefined ? p.livePress === true : p.liveState !== false,
 
 
           mdLineHeight: mdAxisOf(p.mdLineHeight, zrLegacyMd),
@@ -8057,11 +8116,19 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
     let zrLiveApply = null;
     let zrLiveLast = null;
-    function zrLiveEnabledNow() {
+
+
+
+
+
+    function zrLiveFlags() {
       try {
         const p = readPref();
-        return !p || p.liveState !== false;
-      } catch (e) { return true; }
+        if (!p) return { breath: true, perm: true, press: true };
+        const legacy = p.liveState;
+        const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress) };
+      } catch (e) { return { breath: true, perm: true, press: true }; }
     }
 
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -8077,7 +8144,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-    function zrLiveOutput(state) {
+
+    function zrLiveOutput(state, flags) {
+      var f = flags || { breath: true, perm: true, press: true };
       var running = !!(state && state.running === true);
 
       var perm = String((state && state.permission) || '');
@@ -8091,12 +8160,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       var off = !!(state && state.offline === true);
       return {
         attrs: {
-          'data-zr-live': running ? 'run' : null,
-          'data-zr-perm': danger ? 'danger' : (perm ? 'ok' : null),
+          'data-zr-live': (f.breath !== false && running) ? 'run' : null,
+          'data-zr-perm': f.perm !== false ? (danger ? 'danger' : (perm ? 'ok' : null)) : null,
           'data-zr-offline': off ? '1' : null,
-          'data-zr-ctx': p < 0 ? null : (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')),
+          'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
         },
-        vars: { '--zr-live-press': dim > 0 ? dim.toFixed(3) : null },
+        vars: { '--zr-live-press': (f.press !== false && dim > 0) ? dim.toFixed(3) : null },
       };
     }
 
@@ -8128,9 +8197,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       };
       return {
 
-        set: function (state) {
+        set: function (state, flags) {
           if (disposed) return;
-          var out = zrLiveOutput(state);
+          var out = zrLiveOutput(state, flags);
           var sig = JSON.stringify([out.attrs, out.vars]);
           if (sig === lastSig) return;
           lastSig = sig;
@@ -8166,11 +8235,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
       var apply = function (state) {
         zrLiveLast = state;
-        presenter.set(zrLiveEnabledNow() ? state : null);
+        presenter.set(state, zrLiveFlags());
       };
       zrLiveApply = apply;
       var h = ReactLib.createElement;
       var useEffect = ReactLib.useEffect;
+      var useState = ReactLib.useState;
 
 
       try {
@@ -8208,6 +8278,15 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         var ctxHi = typeof pressure === 'number' && pressure >= 0.7;
 
 
+        var flagsTick = useState(0)[1];
+        useEffect(function () {
+          var fn = function () { flagsTick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+        var flags = zrLiveFlags();
+
+
         useEffect(function () {
           try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) {              }
         }, []);
@@ -8215,10 +8294,12 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         useEffect(function () {
           return function () { apply(null); };
         }, []);
-        if (!danger && !ctxHi) return null;
+        var showPerm = danger && flags.perm !== false;
+        var showCtx = ctxHi && flags.press !== false;
+        if (!showPerm && !showCtx) return null;
 
-        var dotColor = danger ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
-        var label = danger ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
+        var dotColor = showPerm ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-error-primary)';
+        var label = showPerm ? t('panel.live.badgeDanger') : t('panel.live.badgeCtx');
         return h('span', {
           className: 'zp-live-dot',
           role: 'img',
@@ -14367,16 +14448,38 @@ function applyTokens(theme, prefIn) {
             ),
 
 
-            h(Row, { label: t('panel.live.row') },
+          h(PrefGroup, { title: t('panel.live.title') },
+            h(Row, { label: t('panel.live.breathRow') },
               h('label', { className: 'zp-chk' },
                 h('input', {
-                  type: 'checkbox', checked: pref.liveState !== false,
-                  onChange: function (ev) { set({ liveState: Boolean(ev.target.checked) }); },
+                  type: 'checkbox', checked: pref.liveBreath !== false,
+                  onChange: function (ev) { set({ liveBreath: Boolean(ev.target.checked) }); },
                 }),
-                h('span', null, t('panel.live.on'))
+                h('span', null, t('panel.live.breathOn'))
               ),
-              h('span', { className: 'zp-hint' }, t('panel.live.note'))
+              h('span', { className: 'zp-hint' }, t('panel.live.breathNote'))
             ),
+            h(Row, { label: t('panel.live.permRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.livePermDot !== false,
+                  onChange: function (ev) { set({ livePermDot: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.permOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.permNote'))
+            ),
+            h(Row, { label: t('panel.live.pressRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.livePress !== false,
+                  onChange: function (ev) { set({ livePress: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.pressOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.pressNote'))
+            )
+          ),
             h(Row, { label: t('panel.type.widthRow') },
 
 
