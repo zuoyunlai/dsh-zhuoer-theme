@@ -253,6 +253,36 @@ function extraCssFor() {
 // SVG 子节点只认 fill / stroke，不认 background，也没法塞文字 —— 换图只有一条路：
 // 内部节点置透明，再给 <svg> 这个 HTML 盒子铺背景图。
 // 来源优先级：用户上传 > 主题自带 logo；开了但没选图 = 用自带的，不是「不生效」。
+// 品牌图的铺法按**宽高比**分两档（纯函数，便于单测）：
+//   宽图（≥4:1，典型是"图标+字标"或纯字标）→ '100% auto'，宽度撑满可用区域，
+//     上下允许 1–3px 裁切——这是用户要的"填满"，而不是缩在 156×24 盒子里；
+//   方图/竖图（主题自带 Z、方形 logo）→ contain，24×24 不放大（cover 会把方图放大到裁切）。
+// 不能用单一值：cover 对方图会放大到只剩一角（真机实测），contain 对宽图又填不满。
+function zrBrandSizeFor(ratio) {
+  return (typeof ratio === 'number' && isFinite(ratio) && ratio >= 4) ? '100% auto' : 'contain';
+}
+
+// 异步量一次图片宽高比，把结果写到 --zr-brand-size（同一张图只量一次）。
+let zrBrandMeasuredSrc = '';
+function zrMeasureBrandSize(pref) {
+  try {
+    if (!pref || !pref.brandLogo) return;
+    const src = pref.brandImage || BRAND_LOGO;
+    if (!src || src === zrBrandMeasuredSrc) return;
+    zrBrandMeasuredSrc = src;
+    const img = new Image();
+    img.onload = function () {
+      try {
+        document.documentElement.style.setProperty(
+          '--zr-brand-size',
+          zrBrandSizeFor(img.naturalWidth / Math.max(1, img.naturalHeight)),
+        );
+      } catch (e) { /* ignore */ }
+    };
+    img.src = src;
+  } catch (e) { /* ignore */ }
+}
+
 function brandCssFor(pref) {
   var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
@@ -265,7 +295,7 @@ function brandCssFor(pref) {
   return 'html [data-slot="sidebar.brand.mark"] svg{display:none;}'
     + 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
     + 'html svg:has(#dsh-wordmark-badge-clip){background-image:url("' + cssUrl(src) + '") !important;'
-    + 'background-size:contain !important;background-position:left center !important;'
+    + 'background-size:var(--zr-brand-size,contain) !important;background-position:left center !important;'
     + 'background-repeat:no-repeat !important;}';
 }
 
@@ -1549,6 +1579,7 @@ function applyTokens(theme, prefIn) {
         // 盒子尺寸由宿主的 width/height 决定，用 contain + 贴左居中：比例不匹配时留白，不会裁切。
         // 来源优先级：用户上传的图 > 主题自带 logo。开但没选图 = 用自带的，不是「不生效」。
         const brandCss = brandCssFor(pref);
+        try { zrMeasureBrandSize(pref); } catch (e) { /* ignore */ }
         // 照片：按采样解出对比度上限；底纹：恒 0.7（lighten 只留亮线，实测侵蚀极小）。
         const photoCap = zrPhotoCapFor(bgUrl, tokens['--dsw-alias-label-primary'], tokens['--dsw-alias-bg-base'], bgKind);
         currentPhotoCap = photoCap;

@@ -193,4 +193,17 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(off.attrs['data-zr-team'], null);
 }
 
-console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 / 状态簇 6 例，全绿');
+// ⑩ 品牌位铺法：宽图撑满、方图 contain
+{
+  const tok = readFileSync(join(root, 'src', '20-tokens.js'), 'utf8');
+  const m = /function zrBrandSizeFor\([^)]*\) \{[\s\S]*?\n\}/m.exec(tok);
+  assert.ok(m, '抽不到 zrBrandSizeFor');
+  const sizeFor = new Function(m[0] + '\nreturn zrBrandSizeFor;')();
+  assert.equal(sizeFor(1), 'contain', '方图不放大');
+  assert.equal(sizeFor(3.9), 'contain', '低于 4:1 仍 contain');
+  assert.equal(sizeFor(4), '100% auto', '≥4:1 撑满宽度');
+  assert.equal(sizeFor(8), '100% auto');
+  assert.equal(sizeFor(NaN), 'contain', '读不到比例时保守');
+}
+
+console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 / 状态簇 6 / 品牌铺法 5 例，全绿');
