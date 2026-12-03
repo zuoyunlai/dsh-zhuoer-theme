@@ -11,7 +11,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.12**, MIT.
+- Current version **0.7.13**, MIT.
 
 ## At a glance
 
@@ -141,10 +141,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.12
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.13
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.12
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.13
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -180,7 +180,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (21 entries today: 0.7.12 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (22 entries today: 0.7.13 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 
@@ -226,6 +226,26 @@ Settings → **Zhuoer 主题**.
 - **Mode**: light / dark / follow system — the same preference as the host's Settings → Appearance, synced both ways.
 - **Message text size / accent colour / UI font / right-sidebar quick nav**: apply immediately, no restart.
 - **Custom theme cards**: Edit colours / Duplicate / Delete.
+
+## Live state
+
+The theme only **reads state and repaints** — it writes nothing: no injected host service, no storage, no model calls, no permission changes. It reads what the host already hands the client: slot standard props (`useSession` / `useProjection` / `useSessions` / `useWorkspaces`) and session projections. Zero service dependencies, so a missing signal only makes that one cue disappear — it never errors and never takes the theme down.
+
+| Signal | Behaviour |
+|---|---|
+| Session running | The texture breathes gently (one 4.2 s cycle; 30% swing for line-art, 10% for photos) and settles when it stops |
+| Queued / steering messages | A 1 px brand-coloured hairline along the composer top, removed when the queue empties |
+| Context pressure ≥ 70% | The texture dims by up to 10% more and a small red dot appears in the tool row |
+| Permission preset | A 1 px composer outline: read-only = green, workspace-write = none, auto = amber, full access = red |
+| Connection lost | A 1 px dashed red composer outline |
+| Project | A chip beside the title: the workspace name (ellipsised) with a per-project coloured border |
+| Plan / goal / team | Neutral chips beside the title; not rendered at all when inactive |
+
+Each can be switched off individually under **Settings → Live state** (all on by default). Three boundaries:
+
+- **Colour never encodes state**: the 12 built-in accents sit as close as 1° apart, so a hue-based state cue would collide with a neighbour. State uses shape, border and lightness; colour is reserved for project identity (9 fixed hues mixed toward the body text colour, so they follow light/dark).
+- **Glass mode skips the breathing**: in that branch the texture lives on `_frame` and per-surface `background`s, not on a pseudo-element, so there is no animatable layer.
+- **No model badge**: the composer's bottom-right already shows the current model.
 
 ## Light–dark sync with the host
 
