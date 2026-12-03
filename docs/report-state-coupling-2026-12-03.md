@@ -100,7 +100,7 @@
 | 目标激活 | `useProjection('goal')` | 低频 | L1 | 标题旁「目标」小标签 | 开 |
 | 团队 / 子代理 | `useSession(s => s.subagent)` + `useProjection('agentTeam')` | 低频 | L1 | 标题旁「团队」小标签 | 开 |
 | 项目 | `useSessions` → `SessionSummary.cwd`（缺失时回落 `useWorkspaces`） | 切会话 | L1 | 标题旁文字标签：**工作区名**（退回目录名、过长省略）+ 1px 色边框（9 个固定色相，往正文色混以跟明暗）；文字仍是三级色。哈希只用来分色相，不回写、不入日志 | 开（可关） |
-| 模型 | `useProjection('modelSelection')` | 低频 | L1 | `conversation.input.model.label` 里一行 11px 文字角标 | 默认关 |
+| 模型 | `useProjection('modelSelection')` | 低频 | — | **不做**：宿主对话框右下角已显示当前模型，重复信息 | 不做 |
 | 推理等级 | 同上 `reasoningEffort` | 低频 | — | **不做**（写回耦合 + 与主题身份冲突，§10） | 不做 |
 | 断线 | `ctx.connection.state`（ConnectionStateSource，非 Remote 面） | 事件级 | L2 | `data-zr-offline="1"`：输入框 1px 红色虚线描边 + 底纹压暗 10% | 开 |
 | 用量统计 | `tokenUsage` / `sessionStats` | 每步 | — | **不做**（没有视觉语义，做了就是噪音） | 不做 |
@@ -193,9 +193,8 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 
 **已落地（2026-12-03 02:30）**：1 运行态、2 权限警示点、3 上下文压力、7 断线（映射与纯函数就位，
 信号源尚缺——客户端没有公开的「连接是否断开」快照，`connection/reset` 只报**重连成功**，不报断开）。
-面板开关（默认开）已上线。**延后**：4 项目色（hue 与 12 套主题的色相会撞，见 §5.2，需要先定一种
-不靠 hue 的项目身份表达）、5 计划/目标/团队状态点（需要更多可见控件，先不做，避免把工具行塞满）、
-6 模型角标（默认关才合理，价值低于成本）。三项已记入 `docs/backlog.md`。
+面板开关（默认开）已上线。**后续**：4 项目色已改成「项目标签」落地（正名 + 色边框）；5 计划/目标/团队已改成标题旁中性 chip 落地；
+6 模型角标**判定不做**——宿主对话框右下角已显示当前模型，再挂一个角标是重复信息。
 
 ## 10. 不抄（含理由）
 
