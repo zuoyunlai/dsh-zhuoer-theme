@@ -256,7 +256,14 @@ function extraCssFor() {
 function brandCssFor(pref) {
   var src = pref.brandLogo ? (pref.brandImage || BRAND_LOGO) : '';
   if (!src) return '';
-  return 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
+  // 品牌位是**两段** svg：左侧鲸鱼（[data-slot="sidebar.brand.mark"]）+ 右侧字标
+  // （含 #dsh-wordmark-badge-clip）。原实现只换字标，于是上传纯文字图后鲸鱼还在
+  // （真机反馈）。这里把 mark 一并隐藏：
+  //   · 不能对 [data-slot="sidebar.brand.mark"] 本身写 display:none —— 它是
+  //     display:contents 的内联样式，普通声明压不过；而隐藏它内部的 svg 不需要
+  //     !important（svg 没有内联样式），也不新增棘轮计数。
+  return 'html [data-slot="sidebar.brand.mark"] svg{display:none;}'
+    + 'html svg:has(#dsh-wordmark-badge-clip)>*{opacity:0 !important;}'
     + 'html svg:has(#dsh-wordmark-badge-clip){background-image:url("' + cssUrl(src) + '") !important;'
     + 'background-size:contain !important;background-position:left center !important;'
     + 'background-repeat:no-repeat !important;}';
