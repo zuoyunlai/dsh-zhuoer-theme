@@ -194,7 +194,7 @@
   "panel.live.title": "Estado en vivo",
   "panel.live.breathRow": "Respiración en ejecución",
   "panel.live.breathOn": "Pulso al ejecutar",
-  "panel.live.breathNote": "La textura pulsa mientras el modelo ejecuta; con mensajes en cola aparece una línea corta que respira dentro del compositor; desactivado = todo estático",
+  "panel.live.breathNote": "La textura pulsa suavemente mientras el modelo ejecuta; desactivado = totalmente estática",
   "panel.live.permRow": "Aviso de permiso",
   "panel.live.permOn": "Borde de 1 px en el compositor",
   "panel.live.permNote": "Solo lectura = verde, espacio de trabajo = sin borde, automático = ámbar, acceso total = rojo; solo el borde, sin fondo",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "Frío",
   "panel.tag.neutral": "Neutro",
   "panel.foot.mirrorTooBig": "El espejo de preferencias no se sincronizó: el contenido ocupa {n} KB y supera el límite de 512 KiB (normalmente un fondo global demasiado grande). Funciona en este equipo pero no viajará con usted.",
-  "panel.foot.mirrorFailed": "El espejo de preferencias no se sincronizó: el endpoint del host se está reiniciando o no está disponible. Funciona en local y se reintentará."
+  "panel.foot.mirrorFailed": "El espejo de preferencias no se sincronizó: el endpoint del host se está reiniciando o no está disponible. Funciona en local y se reintentará.",
+  "panel.live.queueRow": "Línea de cola",
+  "panel.live.queueOn": "Mostrar con cola",
+  "panel.live.queueNote": "Con mensajes en cola aparece una línea corta que respira dentro del compositor; al vaciarse desaparece"
 }

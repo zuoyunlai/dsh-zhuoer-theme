@@ -194,7 +194,7 @@
   "panel.live.title": "Live-Zustand",
   "panel.live.breathRow": "Atmung im Lauf",
   "panel.live.breathOn": "Pulsieren beim Laufen",
-  "panel.live.breathNote": "Während das Modell läuft, pulsiert die Textur; bei wartenden Nachrichten erscheint eine atmende kurze Linie im Eingabefeld; aus = alles statisch",
+  "panel.live.breathNote": "Die Textur pulsiert leicht, während das Modell läuft; aus = völlig statisch",
   "panel.live.permRow": "Berechtigungs-Hinweis",
   "panel.live.permOn": "1-px-Rahmen am Eingabefeld",
   "panel.live.permNote": "Nur lesen = grün, Arbeitsbereich = kein Rahmen, Auto = bernstein, Vollzugriff = rot; nur Rahmen, kein Hintergrund",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "Kühl",
   "panel.tag.neutral": "Neutral",
   "panel.foot.mirrorTooBig": "Einstellungs-Spiegel nicht synchronisiert: der Inhalt ist {n} KB groß und überschreitet das Limit von 512 KiB (meist ein zu großes globales Hintergrundbild). Lokal wirkt es, wandert aber nicht mit.",
-  "panel.foot.mirrorFailed": "Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt."
+  "panel.foot.mirrorFailed": "Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt.",
+  "panel.live.queueRow": "Warteschlangen-Linie",
+  "panel.live.queueOn": "Bei Warteschlange zeigen",
+  "panel.live.queueNote": "Bei wartenden Nachrichten erscheint eine kurze atmende Linie im Eingabefeld; Queue leer = weg"
 }

@@ -1924,6 +1924,16 @@
               ),
               h('span', { className: 'zp-hint' }, t('panel.live.breathNote'))
             ),
+            h(Row, { label: t('panel.live.queueRow') },
+              h('label', { className: 'zp-chk' },
+                h('input', {
+                  type: 'checkbox', checked: pref.liveQueue !== false,
+                  onChange: function (ev) { set({ liveQueue: Boolean(ev.target.checked) }); },
+                }),
+                h('span', null, t('panel.live.queueOn'))
+              ),
+              h('span', { className: 'zp-hint' }, t('panel.live.queueNote'))
+            ),
             h(Row, { label: t('panel.live.permRow') },
               h('label', { className: 'zp-chk' },
                 h('input', {

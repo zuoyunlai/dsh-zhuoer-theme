@@ -194,7 +194,7 @@
   "panel.live.title": "Live state",
   "panel.live.breathRow": "Live breathing",
   "panel.live.breathOn": "Pulse while running",
-  "panel.live.breathNote": "The texture pulses while the model runs, and a short breathing line appears inside the composer while messages are queued; off = everything static",
+  "panel.live.breathNote": "The texture gently pulses while the model runs; off = fully static",
   "panel.live.permRow": "Permission cue",
   "panel.live.permOn": "1 px composer outline",
   "panel.live.permNote": "read-only = green, workspace-write = none, auto = amber, full access = red; border only, no background tint",
@@ -546,5 +546,8 @@
   "panel.tag.cool": "Cool",
   "panel.tag.neutral": "Neutral",
   "panel.foot.mirrorTooBig": "Preference mirror not synced: the payload is {n} KB, over the 512 KiB limit (usually a large global background). It still works on this machine but will not travel with you.",
-  "panel.foot.mirrorFailed": "Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later."
+  "panel.foot.mirrorFailed": "Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later.",
+  "panel.live.queueRow": "Queue line",
+  "panel.live.queueOn": "Show while queued",
+  "panel.live.queueNote": "A short breathing line appears inside the composer while messages are queued or steering; removed when the queue empties"
 }
