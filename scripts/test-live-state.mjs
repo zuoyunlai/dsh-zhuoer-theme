@@ -31,8 +31,8 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio');
-const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio };');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount');
+const factory = new Function('document', scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -142,4 +142,17 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(pressOff.vars['--zr-live-press'], null, '关压力 → 不压暗');
 }
 
-console.log('OK    live-state：映射 12 例 / 压力 6 例 / 断线 2 例 / 幂等还原 4 例 / 逐项开关 6 例，全绿');
+// ⑦ 队列：inbox 的几种形态 + 发丝线开关
+{
+  assert.equal(zr.zrInboxCount(null), 0);
+  assert.equal(zr.zrInboxCount([]), 0);
+  assert.equal(zr.zrInboxCount([1, 2]), 2);
+  assert.equal(zr.zrInboxCount({ 'next-step': [1, 2], queued: [] }), 2);
+  assert.equal(zr.zrInboxCount({ steering: { id: 'm1' } }), 1);
+  assert.equal(zr.zrInboxCount('x'), 0, '读不懂不猜');
+  assert.equal(zr.zrLiveOutput({ inbox: [] }).attrs['data-zr-queue'], null, '空队列不写属性');
+  assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }).attrs['data-zr-queue'], '1', '有队列写 1');
+  assert.equal(zr.zrLiveOutput({ inbox: { queued: [1] } }, { breath: false }).attrs['data-zr-queue'], null, '关活动开关 → 不写队列');
+}
+
+console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 例，全绿');

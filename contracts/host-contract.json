@@ -415,7 +415,8 @@
       "data-zr-perm",
       "data-zr-offline",
       "data-zr-ctx",
-      "data-shortcut-modal"
+      "data-shortcut-modal",
+      "data-zr-queue"
     ]
   },
   "$todoPlaceholders": 0,

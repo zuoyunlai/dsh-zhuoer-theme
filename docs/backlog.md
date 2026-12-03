@@ -614,6 +614,6 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 2. **计划 / 目标 / 团队状态点**：都需要往 `conversation.input.right` 再加可见控件。工具行已有
    3 个占用者（图片、工作室、宠物），再加会挤。等真机有「想一眼看到」的需求再做。
 3. **模型角标**：只在低频切换时有用，默认必须关；价值低于维护成本。
-4. **断线的信号源**（S3 的后半）：`src/14-live-state.js` 的映射已支持 `offline`，但客户端没有
-   公开的「连接是否断开」快照——`connection/reset` 只报重连**成功**。需要先从
-   `ctx.connection.state`（非标准 props）或宿主事件里找到可靠来源，再接线。
+4. ~~断线的信号源~~ **已解决（2026-12-03）**：`ctx.connection.state`（ConnectionStateSource）
+   有 `getSnapshot()`/`subscribe()`，客户端可直接读；已接线为 `data-zr-offline` + 红色虚线描边。
+   注意这是宿主说的「非 Remote」公开面，只该由负责恢复的消费方读——我们只读不改。

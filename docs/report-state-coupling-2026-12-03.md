@@ -93,7 +93,7 @@
 | 信号 | 读法（已核实） | 变化频率（估） | 层 | 具体写入物 | 默认 |
 |---|---|---|---|---|---|
 | 运行中 | `useSession(s => s.running)` | 每轮 2 次 | L3 | `data-zr-live="run"`；底纹 `::before` 的 `opacity` = 基准 × `--zr-live-amp`，amp 在 **0.30↔1** 之间走 4.2s `ease-in-out` 交替（纹理档；照片档 0.90） | 开 |
-| 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-live="queued"`；输入框上沿 1px 渐变线（`color-mix(brand 40%, transparent)`），计数归零即移除 | 开 |
+| 队列消息 | `useProjection('inbox')` 非空计数 | 每条消息 | L1 | `data-zr-queue="1"`；输入框上沿 1px 品牌色发丝线（`color-mix(brand 55%, transparent)` 只画 0–1px），计数归零即移除；归在「运行态呼吸」开关下 | 开 |
 | 上下文压力 | `useProjection('contextPressure')` | 每步 | L2 | 超过 70% 时底纹 `opacity −0.06×比例`（下限 0.62），颗粒 `+8%`；≥85% 时顶栏右缘 2px 刻度点 | 开 |
 | 权限档 | `useProjection('permissions').currentValue`（`read-only` / `workspace-write` / `auto` / `danger-full-access`） | 低频 | L1 | **只改输入框 1px 内描边**：绿=read-only、琥珀=auto、红=full；workspace-write 不描边。不碰底色（底色会让输入框显厚重） | 开 |
 | 计划模式 | `useProjection('plan')` | 低频 | L2 | accent 的 `ΔC −0.02`；顶栏虚线 1px | 开 |
@@ -102,7 +102,7 @@
 | 项目 | `useSessions` → `SessionSummary.cwd` | 切会话 | L2 | `--zr-project-dl`（ΔL ±0.02）作用于 accent 与选中态；**不写路径、不写名字**（只写 8 位 hash） | opt-in |
 | 模型 | `useProjection('modelSelection')` | 低频 | L1 | `conversation.input.model.label` 里一行 11px 文字角标 | 默认关 |
 | 推理等级 | 同上 `reasoningEffort` | 低频 | — | **不做**（写回耦合 + 与主题身份冲突，§10） | 不做 |
-| 断线 | `ctx.on('connection/reset')` + 连接态 | 事件级 | L2 | `html[data-zr-live="offline"]`：整体 `saturate(0.85)`、底纹 `opacity −0.10` | 开 |
+| 断线 | `ctx.connection.state`（ConnectionStateSource，非 Remote 面） | 事件级 | L2 | `data-zr-offline="1"`：输入框 1px 红色虚线描边 + 底纹压暗 10% | 开 |
 | 用量统计 | `tokenUsage` / `sessionStats` | 每步 | — | **不做**（没有视觉语义，做了就是噪音） | 不做 |
 
 ## 5. 效果档位与数值预算（这段决定「精细」）
@@ -260,6 +260,7 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | 设置开关 | [src/10-themes.js](../src/10-themes.js)（`liveState` 默认 true）、[src/22-editor.js](../src/22-editor.js)（面板行）、[src/14-live-state.js](../src/14-live-state.js)（`zrLiveEnabledNow`）、[src/30-quicknav.js](../src/30-quicknav.js)（`listeners.add(zrLiveRefresh)`） | 关掉写 null、观察者不卸载；改开关只走广播，不跑 `applyTokens` |
 | S3 权限提示 | `data-zr-perm` 四值（read/write/auto/full）+ 三条 outline 规则；圆点只剩上下文一路 | 真机实测底色恒为 `#251d1a`，描边绿/无/琥珀/红四态，撤属性即还原 |
 | S4 上下文压力 | `zrPressureRatio`（4 种量纲）+ `--zr-live-press` 进 `photoDecl` 的 `calc` | 70% 起压暗，上限 10%；读不懂量纲返回 null |
+| 队列 / 断线 | 队列：`inbox` 投影计数 → 上沿 1px 发丝线；断线：`ctx.connection.state.subscribe` → 虚线描边 | 真机实测：`queue=1` 出现渐变线、`offline=1` 变虚线，撤属性即还原；连接正常时启动无该属性 |
 | S2 契约对账 | [contracts/host-contract.json](../contracts/host-contract.json) 新增 `liveSignals`（2 投影键 + 1 插槽 + 2 props）；[scripts/verify-host-drift.mjs](../scripts/verify-host-drift.mjs) 扩到 43 条 | 键按调用形态匹配；负向：改成 `permissionsBogus` → 门红 exit 1 |
 | 基线 | `verify-css-text.mjs --update`（2 个 fixture 的底纹声明按预期变化） | 改动点只落在 `--zr-live-base`/`calc` 与动画规则，glass 三个 fixture 未动 |
 | 门禁 | `npm run build` → `npm run verify:all` exit 0 → `npm test` exit 0 | 见下方「本轮真值」 |
