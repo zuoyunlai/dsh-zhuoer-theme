@@ -99,7 +99,7 @@
 | 计划模式 | `useProjection('plan')` | 低频 | L2 | accent 的 `ΔC −0.02`；顶栏虚线 1px | 开 |
 | 目标激活 | `useProjection('goal')` | 低频 | L1 | 会话标题右侧 6px 圆点（`brand` 60%） | 可选 |
 | 团队 / 子代理 | `useSession(s => s.subagent)` + `useProjection('agentTeam')` | 低频 | L1 | 侧栏会话行左缘 3px 竖条，按层级 1/2/3 档透明度 | 可选 |
-| 项目 | `useSessions` → `SessionSummary.cwd` | 切会话 | L2 | `--zr-project-dl`（ΔL ±0.02）作用于 accent 与选中态；**不写路径、不写名字**（只写 8 位 hash） | opt-in |
+| 项目 | `useSessions` → `SessionSummary.cwd` | 切会话 | L1 | 标题旁 8px 形状徽标（6 形 × 实心/半透）+ 2 字缩略；**不用色相**（见 §5.2）。哈希只用来分槽，不回写、不入日志 | 开（可关） |
 | 模型 | `useProjection('modelSelection')` | 低频 | L1 | `conversation.input.model.label` 里一行 11px 文字角标 | 默认关 |
 | 推理等级 | 同上 `reasoningEffort` | 低频 | — | **不做**（写回耦合 + 与主题身份冲突，§10） | 不做 |
 | 断线 | `ctx.connection.state`（ConnectionStateSource，非 Remote 面） | 事件级 | L2 | `data-zr-offline="1"`：输入框 1px 红色虚线描边 + 底纹压暗 10% | 开 |
@@ -261,6 +261,7 @@ beacon 42° · phosphor 142° · tide 196° · manuscript 221° · crt（无彩�
 | S3 权限提示 | `data-zr-perm` 四值（read/write/auto/full）+ 三条 outline 规则；圆点只剩上下文一路 | 真机实测底色恒为 `#251d1a`，描边绿/无/琥珀/红四态，撤属性即还原 |
 | S4 上下文压力 | `zrPressureRatio`（4 种量纲）+ `--zr-live-press` 进 `photoDecl` 的 `calc` | 70% 起压暗，上限 10%；读不懂量纲返回 null |
 | 队列 / 断线 | 队列：`inbox` 投影计数 → 上沿 1px 发丝线；断线：`ctx.connection.state.subscribe` → 虚线描边 | 真机实测：`queue=1` 出现渐变线、`offline=1` 变虚线，撤属性即还原；连接正常时启动无该属性 |
+| 项目徽标 | `conversation.session.header.actions` 注册 `dsh-zhuoer-theme-proj`；形状/实心由 `zrProjectHash` 决定，缩略由 `zrProjectInitials` | 宿主 Slots 实测已占用该槽（order 20）；形状/字号/颜色在真机读到 8px + 10px + label-tertiary |
 | S2 契约对账 | [contracts/host-contract.json](../contracts/host-contract.json) 新增 `liveSignals`（2 投影键 + 1 插槽 + 2 props）；[scripts/verify-host-drift.mjs](../scripts/verify-host-drift.mjs) 扩到 43 条 | 键按调用形态匹配；负向：改成 `permissionsBogus` → 门红 exit 1 |
 | 基线 | `verify-css-text.mjs --update`（2 个 fixture 的底纹声明按预期变化） | 改动点只落在 `--zr-live-base`/`calc` 与动画规则，glass 三个 fixture 未动 |
 | 门禁 | `npm run build` → `npm run verify:all` exit 0 → `npm test` exit 0 | 见下方「本轮真值」 |

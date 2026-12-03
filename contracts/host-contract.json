@@ -416,7 +416,9 @@
       "data-zr-offline",
       "data-zr-ctx",
       "data-shortcut-modal",
-      "data-zr-queue"
+      "data-zr-queue",
+      "data-shape",
+      "data-fill"
     ]
   },
   "$todoPlaceholders": 0,
@@ -439,6 +441,11 @@
         "name": "conversation.input.right",
         "usedFor": "状态观察者的挂载点",
         "breaksIfMissing": "整套状态联动不生效（html 上没有 data-zr-live-hook）"
+      },
+      {
+        "name": "conversation.session.header.actions",
+        "usedFor": "项目徽标的挂载点（会话标题动作行）",
+        "breaksIfMissing": "项目徽标不显示，其余联动不受影响"
       }
     ],
     "props": [
@@ -451,6 +458,11 @@
         "name": "useProjection",
         "usedFor": "读会话投影（权限 / 压力）",
         "breaksIfMissing": "S3/S4 信号全部消失"
+      },
+      {
+        "name": "useSessions",
+        "usedFor": "从会话列表读 cwd（项目哈希与缩略字）",
+        "breaksIfMissing": "徽标不显示"
       }
     ]
   }

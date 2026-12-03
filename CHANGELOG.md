@@ -54,6 +54,14 @@
   拿不到 connection 面时静默跳过，不影响其余信号。
   真机实测：启动时连接正常 → 无 `data-zr-offline`；强制置位 → 虚线；撤掉即还原。
 
+**项目标记（A+B）**：会话标题动作行注册一个 8px 徽标——**6 种形状 × 实心/半透 = 12 槽**，
+由 `hash(cwd)` 决定；旁边 2 字缩略（中文首字 / 英文首字母）负责唯一（9 个工作区放 12 槽必然重复）。
+**完全不用色相**：12 套主题的 accent 相邻只差 1°，加色会撞邻居；明度/彩度又已被上下文压力与权限档占用。
+形状用 `clip-path` polygon + 一个 `border-radius`，颜色一律 `currentColor`，换主题不用改。
+哈希只用来分槽：cwd 先规范化（Windows 小写、去尾斜杠），不回写、不入日志；`aria-label` 只给目录名。
+默认开，「状态联动 → 项目标记」可关。宿主 Slots 实测该槽已有 6 个占用者，我们的 `dsh-zhuoer-theme-proj`
+以 order 20 落在 `subagent-catalog` 之后。
+
 **S2 契约对账**：`contracts/host-contract.json` 新增 `liveSignals` 段（2 个投影键 +
 1 个插槽名 + 2 个标准 props），`verify:host-drift` 把它们和类名片段一起对**本机 app.asar**
 做子串匹配（契约条目 38 → 43）。投影键必须按**调用形态**匹配（`useProjection(`permissions`)`，

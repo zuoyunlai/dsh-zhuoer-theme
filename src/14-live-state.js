@@ -42,7 +42,18 @@
       + 'background-repeat:no-repeat;}'
       // 断线：虚线描边（与权限的实线区分）。放最后，断线优先于权限色。
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
-      + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}';
+      + 'outline:1px dashed color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent);outline-offset:-1px;}'
+      // 项目徽标（A+B）：形状 6 档 × 实心/半透 2 档 = 12 槽，缩略字负责唯一。
+      // 全部走 currentColor，换主题不用改；尺寸 8px + 10px 字，压到"扫得到但不抢眼"。
+      + '.zp-proj-badge{display:inline-flex;align-items:center;gap:4px;color:var(--dsw-alias-label-tertiary);'
+      + 'font-size:10px;line-height:1;opacity:.85;letter-spacing:.02em;user-select:none;pointer-events:none;}'
+      + '.zp-proj-mark{display:inline-block;width:8px;height:8px;flex:0 0 auto;background:currentColor;}'
+      + '.zp-proj-badge[data-fill="0"] .zp-proj-mark{opacity:.45;}'
+      + '.zp-proj-badge[data-shape="0"] .zp-proj-mark{border-radius:50%;}'
+      + '.zp-proj-badge[data-shape="2"] .zp-proj-mark{transform:rotate(45deg) scale(.86);}'
+      + '.zp-proj-badge[data-shape="3"] .zp-proj-mark{clip-path:polygon(50% 0,100% 100%,0 100%);}'
+      + '.zp-proj-badge[data-shape="4"] .zp-proj-mark{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);}'
+      + '.zp-proj-badge[data-shape="5"] .zp-proj-mark{clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%);}';
 
     /**
      * 上下文压力归一：宿主可能给比例、也可能给 {pressureTokens, contextWindow}。
@@ -77,11 +88,11 @@
     function zrLiveFlags() {
       try {
         const p = readPref();
-        if (!p) return { breath: true, perm: true, press: true };
+        if (!p) return { breath: true, perm: true, press: true, project: true };
         const legacy = p.liveState;
         const pick = function (v) { return v !== undefined ? v === true : legacy !== false; };
-        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress) };
-      } catch (e) { return { breath: true, perm: true, press: true }; }
+        return { breath: pick(p.liveBreath), perm: pick(p.livePermDot), press: pick(p.livePress), project: pick(p.liveProject) };
+      } catch (e) { return { breath: true, perm: true, press: true, project: true }; }
     }
     /** 偏好变化后重放一次最后状态（由 30-quicknav 的 listeners 调用）。 */
     function zrLiveRefresh() { if (zrLiveApply) zrLiveApply(zrLiveLast); }
@@ -104,6 +115,40 @@
         else if (a) n += 1;
       }
       return n;
+    }
+
+    /**
+     * 项目哈希：cwd 规范化后算 32 位 FNV-1a。只用来分形状槽，**不回写、不入日志**。
+     * Windows 路径不区分大小写，统一小写；去掉尾部斜杠，否则同一项目会长不一样。
+     * @param {string} cwd - 会话工作目录。
+     * @returns {number} 无符号 32 位。
+     */
+    function zrProjectHash(cwd) {
+      var s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
+      if (/^[A-Za-z]:\//.test(s)) s = s.toLowerCase();
+      var h = 0x811c9dc5;
+      for (var i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    /**
+     * 项目缩略：目录名里含中文就取第一个汉字；否则取 2 个字符（多词取首字母）。
+     * 形状负责「扫一眼」，缩略负责「唯一」——9 个工作区放 12 个形状槽必然撞。
+     * @param {string} cwd - 会话工作目录。
+     * @returns {string} 1–2 个字符。
+     */
+    function zrProjectInitials(cwd) {
+      var p = String(cwd || '').replace(/[\\/]+$/, '');
+      var base = p.split(/[\\/]/).pop() || '';
+      if (!base) return '';
+      var cjk = base.match(/[\u3400-\u9fff]/);
+      if (cjk) return cjk[0];
+      var words = base.split(/[\s._-]+/).filter(Boolean);
+      if (words.length >= 2) return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+      return base.slice(0, 2).toUpperCase();
     }
 
     /**
@@ -312,6 +357,40 @@
         });
       }
 
+      // 项目徽标（A+B）：形状槽负责「扫一眼」，缩略字负责「唯一」。
+      // 挂在会话标题动作行（不占工具行，工具行已有 3 个占用者）。
+      function ProjectBadge(props) {
+        var flags2Tick = useState(0)[1];
+        useEffect(function () {
+          var fn = function () { flags2Tick(function (v) { return v + 1; }); };
+          listeners.add(fn);
+          return function () { listeners.delete(fn); };
+        }, []);
+        if (!zrLiveFlags().project) return null;
+        var cwd = '';
+        try {
+          if (typeof props.useSessions === 'function' && props.sessionId) {
+            var row = props.useSessions(function (s) { return s && s.byId ? s.byId[props.sessionId] : undefined; });
+            cwd = (row && row.cwd) || '';
+          }
+        } catch (e) { cwd = ''; }
+        if (!cwd) return null;
+        var hsh = zrProjectHash(cwd);
+        var shape = hsh % 6;
+        var fill = ((hsh >>> 8) & 1) ? 1 : 0;
+        var mono = zrProjectInitials(cwd);
+        var name = cwd.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || cwd;
+        return h('span', {
+          className: 'zp-proj-badge',
+          'data-shape': String(shape),
+          'data-fill': String(fill),
+          title: name,
+          'aria-label': name,
+          role: 'img',
+        }, h('i', { className: 'zp-proj-mark', 'aria-hidden': 'true' }),
+          mono ? h('span', { className: 'zp-proj-mono' }, mono) : null);
+      }
+
       try {
         if (!ctx || !ctx.slots || typeof ctx.slots.inject !== 'function') {
           return function () { zrLiveApply = null; try { disposeConn(); } catch (e) { /* ignore */ } presenter.dispose(); };
@@ -322,6 +401,15 @@
             id: 'dsh-zhuoer-theme-live',
             order: 900,
           }, function (props) { return h(LiveObserver, props || {}); });
+        });
+        // 项目徽标走另一个槽：会话标题动作行（session 作用域、list 型）。
+        // 单独 inject 的好处是：这个槽在未来宿主里缺席时，只掉徽标，不拖累呼吸。
+        ctx.slots.inject('conversation.session.header.actions', function () {
+          return ctx.slots.register({
+            name: 'conversation.session.header.actions',
+            id: 'dsh-zhuoer-theme-proj',
+            order: 20,
+          }, function (props) { return h(ProjectBadge, props || {}); });
         });
       } catch (e) {
         try { console.warn('[zhuoer-theme] live observer not mounted:', (e && e.message) || e); } catch (e2) { /* ignore */ }
