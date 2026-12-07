@@ -37,9 +37,9 @@ const start = src.indexOf('// #region derive');
 const end = src.indexOf('// #endregion derive');
 if (start < 0 || end < start) throw new Error('client.js 里找不到 #region derive 标记');
 const region = src.slice(start, end);
-const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('zrMixHex'), grabFn('zrNormalizeSemanticLadder'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
+const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('zrMixHex'), grabFn('zrNormalizeSemanticLadder'), grabFn('zrLiftInk'), grabFn('zrEnsureInk'), grabFn('zrEnsureKeycap'), grabFn('zrNormalizeInverseSurfaces'), grabFn('zrNormalizeHovercardInk'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
 const make = new Function('THEMES', 'THEME_IDS',
-  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast, zrNormalizeSemanticLadder };');
+  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast, zrNormalizeSemanticLadder, zrNormalizeInverseSurfaces, zrNormalizeHovercardInk };');
 const api = make(THEMES, THEME_IDS);
 
 // 亮度与对比度不再在脚本里重算一遍：直接用产物里的唯一实现（08-color.js），
@@ -150,10 +150,101 @@ if (!/zrNormalizeSemanticLadder\(tokens\)/.test(src)) {
   bad.push('语义色阶梯没接进注入路径：client.js 里找不到 zrNormalizeSemanticLadder(tokens) 调用（函数在但没人用）');
 }
 
+const PRESET_BASES = ['zhuoer', 'vintage-paper', 'beacon'];
+
+// 1e) 反色面（tooltip / toast）：宿主拿 token 当「深色小面板」，底跟着底色平移、字抄自主题源，
+// 实测 9/12 套深色主题的 tooltip 字只有 1.1–1.4:1（2026-12-06 用户报侧栏「归档」提示看不清）。
+// 这三对以前不在任何地板表里：tooltip-label 的注释写着「跟的是 tooltip-bg」，
+// 但没有一条门真的量过它。现在按注入路径的真实顺序（先字、再键帽、再 toast）量。
+const INVERSE_PAIRS = [
+  ['tooltip 字@底', '--dsw-alias-tooltip-label', '--dsw-alias-tooltip-bg'],
+  ['tooltip 字@键帽', '--dsw-alias-tooltip-label', '--dsw-alias-tooltip-key-bg'],
+  ['toast 字@底', '--dsw-alias-toast-label', '--dsw-alias-toast-bg'],
+  ['toast 动作@底', '--dsw-alias-toast-action', '--dsw-alias-toast-bg'],
+];
+for (const id of THEME_IDS) {
+  for (const scheme of ['light', 'dark']) {
+    const raw = THEMES[id] && THEMES[id][scheme];
+    if (!raw) continue;
+    // 复制再归一化：THEMES 是共享对象，就地改会污染后面的预设检查。
+    const t = api.zrNormalizeInverseSurfaces(Object.assign({}, raw));
+    for (const [name, fgK, bgK] of INVERSE_PAIRS) {
+      if (!t[fgK] || !t[bgK]) continue;
+      check(id + '/' + scheme + ' ' + name, t[fgK], t[bgK]);
+    }
+  }
+}
+
+// 自定义主题走的是同一条注入路径，但它们按 base 抄 token 后再平移底（tooltip-bg 在平移组里），
+// 所以必须用 buildCustomTokens 的真实输出来量 —— 只量内置主题会漏掉「换个底色就塌」。
+for (const p of api.STYLE_PRESETS) {
+  for (const base of PRESET_BASES) for (const scheme of ['light', 'dark']) {
+    const spec = { base, light: p.light, autoDark: true };
+    const t = api.zrNormalizeInverseSurfaces(api.buildCustomTokens(spec, scheme));
+    for (const [name, fgK, bgK] of INVERSE_PAIRS) {
+      if (!t[fgK] || !t[bgK]) continue;
+      check('预设:' + p.id + '/' + base + '/' + scheme + ' ' + name, t[fgK], t[bgK]);
+    }
+  }
+}
+
+// 接线断言（与语义阶梯同一条教训）：函数算得对 ≠ 注入路径真的用了它。
+if (!/zrNormalizeInverseSurfaces\(tokens\)/.test(src)) {
+  bad.push('反色面归一化没接进注入路径：client.js 里找不到 zrNormalizeInverseSurfaces(tokens) 调用（函数在但没人用）');
+}
+
+// 1f) 悬停卡三档文字：卡底是普通面（浅色主题里最浅的那档之一），旧地板表只量 bg-base，量不到它。
+// 实测（2026-12-06）：第三档 20/24 态低于 4.5（浅色最差 2.77），第二档 zhuoer/light 4.46。
+// 分档目标（2026-12-07 用户要求「保住层次」）：primary ≥4.5（本来就 8 档）、secondary ≥5.5、
+// tertiary ≥4.6。只按 4.5 统一处理时，浅色下 secondary 4.46→4.52、tertiary 2.77→4.52，
+// 两档几乎同色，层次丢了——所以这里钉的是「档次」而不是单一地板。
+const HV_TARGET = { primary: 4.5, secondary: 5.5, tertiary: 4.6 };
+const hvMeasure = (where, t, raw) => {
+  const bg = t['--dsw-alias-hovercard-bg'];
+  const rawBg = raw && raw['--dsw-alias-hovercard-bg'];
+  if (!bg) return;
+  const r = {};
+  const rawR = {};
+  for (const k of ['primary', 'secondary', 'tertiary']) {
+    const fg = t['--dsw-alias-hovercard-label-' + k];
+    if (!fg) continue;
+    const v = ratio(fg, bg);
+    r[k] = v;
+    const rf = raw && raw['--dsw-alias-hovercard-label-' + k];
+    if (rf && rawBg) { const rv = ratio(rf, rawBg); if (rv !== null) rawR[k] = rv; }
+    const lc = Math.round(api.apcaContrast(fg, bg) * 100) / 100;
+    measurements.push({ key: where + ' 悬停卡 ' + k, fg, bg, ratio: Number(v.toFixed(3)), lc, decor: false });
+    if (!(v >= HV_TARGET[k])) bad.push(where + ' 悬停卡 ' + k + ' ' + v.toFixed(2) + ':1（目标 ' + HV_TARGET[k] + ':1）');
+  }
+  // 层次断言只在「两档都是我们抬上来的」时判：主题原本就把 tertiary 定得比 secondary 强
+  // 的那些（vintage-paper 系的预设），我们只抬不压，不该硬掰成主>次>三。
+  const liftedBoth = rawR.secondary !== undefined && rawR.tertiary !== undefined
+    && rawR.secondary < HV_TARGET.secondary && rawR.tertiary < HV_TARGET.tertiary;
+  if (liftedBoth && r.secondary !== undefined && r.tertiary !== undefined && !(r.secondary - r.tertiary >= 0.4)) {
+    bad.push(where + ' 悬停卡三档没拉开（secondary ' + r.secondary.toFixed(2) + ' / tertiary ' + r.tertiary.toFixed(2) + '）');
+  }
+};
+for (const id of THEME_IDS) {
+  for (const scheme of ['light', 'dark']) {
+    const raw = THEMES[id] && THEMES[id][scheme];
+    if (!raw) continue;
+    hvMeasure(id + '/' + scheme, api.zrNormalizeHovercardInk(Object.assign({}, raw)), raw);
+  }
+}
+for (const p of api.STYLE_PRESETS) {
+  for (const base of PRESET_BASES) for (const scheme of ['light', 'dark']) {
+    const spec = { base, light: p.light, autoDark: true };
+    const hvRaw = api.buildCustomTokens(spec, scheme);
+    hvMeasure('预设:' + p.id + '/' + base + '/' + scheme, api.zrNormalizeHovercardInk(Object.assign({}, hvRaw)), hvRaw);
+  }
+}
+if (!/zrNormalizeHovercardInk\(tokens\)/.test(src)) {
+  bad.push('悬停卡文字归一化没接进注入路径：client.js 里找不到 zrNormalizeHovercardInk(tokens) 调用（函数在但没人用）');
+}
+
 // 2) 12 套风格预设 × 深浅两态（走真实的 buildCustomTokens）
 // 预设只覆盖 7 个锚点，其余锚点仍取自 base 主题——所以必须按多个 base 抽测，
 // 只按 zhuoer 测会漏掉「在深底主题上预设按钮不可读」这类组合。
-const PRESET_BASES = ['zhuoer', 'vintage-paper', 'beacon'];
 for (const p of api.STYLE_PRESETS) {
   for (const base of PRESET_BASES) for (const scheme of ['light', 'dark']) {
     const spec = { base, light: p.light, autoDark: true };

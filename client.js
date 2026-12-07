@@ -458,7 +458,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    const PVERSION = '0.7.17';
+    const PVERSION = '0.7.18';
 
 
 
@@ -5245,6 +5245,137 @@ window.__ModuleLoader__.load({
       const info = t['--dsw-alias-button-info-fill'];
       if (info) t['--dsw-specific-sidebar-nav-item-active-accent'] = zrMixHex(info, bg, 0.14);
       t['--dsw-alias-label-primary-inverted'] = bg;
+      return t;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function zrLiftInk(fg, bg, min) {
+      const hsl = hexHsl(fg);
+      const bgLum = zrHexLum(bg);
+      if (!hsl || bgLum === null) return null;
+      const towardWhite = bgLum < 0.2;
+
+
+
+
+      let lo = towardWhite ? hsl[2] : 0;
+      let hi = towardWhite ? 1 : hsl[2];
+      let best = null;
+      for (let i = 0; i < 26; i++) {
+        const mid = (lo + hi) / 2;
+        const c = hslHex(hsl[0], hsl[1], mid);
+        if (zrContrast(c, bg) >= min) {
+          best = c;
+          if (towardWhite) hi = mid; else lo = mid;
+        } else if (towardWhite) lo = mid; else hi = mid;
+      }
+      return best || (towardWhite ? '#ffffff' : '#000000');
+    }
+
+
+
+
+
+    function zrEnsureInk(t, fgKey, bgKey, min, keepHue) {
+      const bg = t[bgKey], fg = t[fgKey];
+      if (!bg || !fg) return false;
+      const r = zrContrast(fg, bg);
+      if (r !== null && r >= min) return false;
+      const primary = t['--dsw-alias-label-primary'];
+      const primaryOk = primary ? (zrContrast(primary, bg) || 0) >= min : false;
+      if (!keepHue && primaryOk) { t[fgKey] = primary; return true; }
+      const lifted = zrLiftInk(fg, bg, min);
+      if (lifted) { t[fgKey] = lifted; return true; }
+      if (primaryOk) { t[fgKey] = primary; return true; }
+      return false;
+    }
+
+
+
+
+
+
+    function zrEnsureKeycap(t, min) {
+      const label = t['--dsw-alias-tooltip-label'];
+      const key = t['--dsw-alias-tooltip-key-bg'];
+      const bg = t['--dsw-alias-tooltip-bg'];
+      if (!label || !key) return false;
+      const r = zrContrast(label, key);
+      if (r !== null && r >= min) return false;
+      const labelLum = zrHexLum(label), keyLum = zrHexLum(key);
+      if (labelLum === null || keyLum === null) return false;
+      const away = labelLum > keyLum ? '#000000' : '#ffffff';
+      for (let w = 0.08; w <= 0.6; w += 0.04) {
+        const c = zrMixHex(away, key, w);
+        if ((zrContrast(label, c) || 0) >= min) { t['--dsw-alias-tooltip-key-bg'] = c; return true; }
+      }
+      t['--dsw-alias-tooltip-key-bg'] = zrMixHex(away, bg || key, 0.5);
+      return true;
+    }
+
+
+
+
+
+    function zrNormalizeInverseSurfaces(t) {
+      if (!t || typeof t !== 'object') return t;
+      const min = 4.5;
+      zrEnsureInk(t, '--dsw-alias-tooltip-label', '--dsw-alias-tooltip-bg', min, false);
+      zrEnsureKeycap(t, min);
+      zrEnsureInk(t, '--dsw-alias-toast-label', '--dsw-alias-toast-bg', min, false);
+      zrEnsureInk(t, '--dsw-alias-toast-action', '--dsw-alias-toast-bg', min, true);
+      return t;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function zrNormalizeHovercardInk(t) {
+      if (!t || typeof t !== 'object') return t;
+      if (!t['--dsw-alias-hovercard-bg']) return t;
+      const TARGET = { primary: 4.5, secondary: 5.5, tertiary: 4.6 };
+      for (const level of ['primary', 'secondary', 'tertiary']) {
+        zrEnsureInk(t, '--dsw-alias-hovercard-label-' + level, '--dsw-alias-hovercard-bg', TARGET[level], true);
+      }
       return t;
     }
 
@@ -10810,7 +10941,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
       + surfRule('[class*="_card"]:not([data-composer-seat] *)')
 
-      + surfRule('[class*="_bubble"]')
+
+
+
+
+
+      + surfRule('[class*="_bubble"]:not([role="tooltip"])')
       + surfRule('[class*="bannerWrap"]')
 
 
@@ -11088,6 +11224,14 @@ function applyTokens(theme, prefIn) {
 
 
       zrNormalizeSemanticLadder(tokens);
+
+
+
+
+      zrNormalizeInverseSurfaces(tokens);
+
+
+      zrNormalizeHovercardInk(tokens);
 
 
 

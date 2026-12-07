@@ -43,6 +43,14 @@ function zrGrabFn(name) {
 const ZR_NORMALIZE = new Function(
   zrGrabFn('parseHexColor') + '\n' + zrGrabFn('toHexColor') + '\n' + zrGrabFn('zrMixHex') + '\n' + zrGrabFn('zrNormalizeSemanticLadder')
   + '\nreturn zrNormalizeSemanticLadder;')()
+// 反色面（tooltip / toast）的字同样是「注入时现算」的一族：这是 2026-12-06 之后新增的，
+// 与语义色阶梯同一性质 —— 基线里的值必须等于归一化后的真值，不能拿 themes.mjs 的字面量比。
+const ZR_INVERSE = new Function(
+  ['zrLin', 'parseHexColor', 'toHexColor', 'zrMixHex', 'hexHsl', 'hslHex', 'zrHexLum', 'zrRatio', 'zrContrast', 'zrLiftInk', 'zrEnsureInk', 'zrEnsureKeycap', 'zrNormalizeInverseSurfaces', 'zrNormalizeHovercardInk']
+    .map(zrGrabFn).join('\n') + '\nreturn zrNormalizeInverseSurfaces;')()
+const ZR_HOVERCARD = new Function(
+  ['zrLin', 'parseHexColor', 'toHexColor', 'zrMixHex', 'hexHsl', 'hslHex', 'zrHexLum', 'zrRatio', 'zrContrast', 'zrLiftInk', 'zrEnsureInk', 'zrNormalizeHovercardInk']
+    .map(zrGrabFn).join('\n') + '\nreturn zrNormalizeHovercardInk;')()
 const baselineDir = join(root, 'contracts', 'css-snapshot')
 const currentDir = join(root, 'visual', 'css-current')
 const manifestPath = join(baselineDir, 'manifest.json')
@@ -169,12 +177,18 @@ function verify() {
       // 所以这里不能拿字面量比 —— 但**不是放行**：下面单独按归一化后的真值校验。
       const NORMALIZED = (k) => k === '--dsw-alias-label-primary-inverted'
         || k === '--dsw-specific-sidebar-nav-item-active-accent'
+        || k === '--dsw-alias-tooltip-label' || k === '--dsw-alias-tooltip-key-bg'
+        || k === '--dsw-alias-toast-label' || k === '--dsw-alias-toast-action'
+        || /^--dsw-alias-hovercard-label-(primary|secondary|tertiary)$/.test(k)
         || /^--dsw-alias-state-(error|success|warn|idle|done|business)-(secondary|tertiary|label)$/.test(k)
       const runtimeOwned = (k) => /^--dsw-font-/.test(k) || /^--dsw-elevation-/.test(k)
         || k === '--dsw-specific-sidebar-fill' || NORMALIZED(k)
       const miss = Object.keys(t).filter((k) => !runtimeOwned(k) && !want[scheme].includes(k + ':' + t[k] + ' !important'))
       // 归一化那批：基线里的值必须等于「归一化后的 themes.mjs」，否则说明阶梯没生效或被手改过。
+      // 顺序与注入路径一致：先语义色阶梯、再反色面（后者要读前者重建后的 label-primary 与底色）。
       const norm = ZR_NORMALIZE(Object.assign({}, t))
+      ZR_INVERSE(norm)
+      ZR_HOVERCARD(norm)
       const normMiss = Object.keys(t).filter(NORMALIZED).filter((k) => norm[k] && !want[scheme].includes(k + ':' + norm[k] + ' !important'))
       if (normMiss.length) {
         console.error('FAIL  ' + scheme + ' 基线里有 ' + normMiss.length + ' 个语义色阶梯与归一化真值不一致（首个：' + normMiss[0] + '）')

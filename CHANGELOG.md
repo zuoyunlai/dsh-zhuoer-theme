@@ -2,6 +2,89 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.18（2026-12-06）· 反色小面板的文字看不清（tooltip / toast）
+
+**现象**：侧栏会话行把鼠标移到「归档」图标上，弹出的提示气泡「文字和底色对比太弱，看不清楚」（用户实测）。
+最初只按 token 对比度查，浅色复现后才发现是**两层**问题叠在一起：一层是玻璃面规则的类名撞车（主因，浅色致命），
+一层是反色 token 的字底分叉（次因，深色致命）。
+
+**主因：玻璃面规则命中了提示气泡。** 宿主的提示气泡与聊天气泡共用 `_bubble` 类名前缀：
+
+- `._bubble_gm1ra_1` —— 提示气泡（`role="tooltip"`，`background: var(--dsw-alias-tooltip-bg)`、`color: var(--dsw-alias-tooltip-label)`）
+- `._bubble_1sgyj_1` —— 聊天消息气泡（`background: var(--dsw-specific-bubble)`）
+
+插件为了让聊天气泡透出底图，写了一条 `html [class*="_bubble"]{background-color:transparent !important; background-image:…}`。
+`[class*="_bubble"]` 把**提示气泡也一起接管**了：底色被换成「半透明底色 + 底图」，字仍是 `tooltip-label`。
+深色主题里这层半透明底还是深的，白字勉强压得住；**浅色主题里底色变浅，白字直接浮在侧栏上**
+（2026-12-06 用户浅色截图取证：气泡区域没有底色，白字笔画只有 ~180 亮度，等于 1.4:1）。
+修法：`[class*="_bubble"]:not([role="tooltip"])`——按 role 排除，聊天气泡不受影响。
+
+**次因：反色 token 的字与底分叉。** 宿主的提示气泡与 toast 是「跟正文相反的深色小面板」，
+底跟着底色平移、字却抄自主题源，两边一旦分叉就整片读不出。
+
+**取证**（app.asar 里的宿主 CSS，不是猜的）：
+
+- `[role="tooltip"] { background: var(--dsw-alias-tooltip-bg); color: var(--dsw-alias-tooltip-label) }`
+- `._key_ { background: var(--dsw-alias-tooltip-key-bg) }` —— 同一块底上的快捷键小块
+- `._toast_ { background: var(--dsw-alias-toast-bg); color: var(--dsw-alias-toast-label) }`，动作按钮 `color: var(--dsw-alias-toast-action)`
+
+`12-theme-derive.js` 的 `ANCHOR_GROUPS` 把 `--dsw-alias-tooltip-bg` 放进「跟着底色走」那一组，
+而 `--dsw-alias-tooltip-label` **不在任何地板表里**（注释写的是「跟的是 tooltip-bg」，但没有一条门量过它）。
+于是 9/12 套深色主题把 tooltip 字写成了浅色主题的墨色：
+
+| 主题/态 | 字 on 底 | 比值 |
+| --- | --- | --- |
+| rose/dark | #3f2224 on #333140 | 1.13:1 |
+| miami/dark | #3c0a24 on #2e293a | 1.19:1 |
+| crt/dark | #111111 on #232423 | 1.21:1 |
+| dash/dark（用户当前主题的 base） | #1a1210 on #352b28 | 1.34:1 |
+| absolutely/dark | #241f1b on #363634 | 1.35:1 |
+
+顺带扫出两处同源问题：**键帽** 20/24 套只有 1.0–1.3:1（浅色主题把给浅底配的浅色键帽放到了深气泡上）、
+**浅色主题的 toast 动作** 1.17–1.30:1（深色动作字压在反色的深 toast 上，如 dash/light #8a512c on #625244 = 1.17）。
+
+**修法**：不写回 `themes.mjs` 的九张表——自定义主题会按 base 再抄一遍，抄了就再断。
+新增 `08-color.js` 的 `zrNormalizeInverseSurfaces()`，在注入前（与语义色阶梯同一位置）把三对钉到 4.5:1：
+
+1. 原色已达标 → 一个字节都不动（保住每套主题自己的暖/冷调）；
+2. 不达标 → 先用该主题的 `label-primary`（它本来就是「反色面上的字」）；
+3. 还不达标 → **保色相**抬/压明度（不换成纯白纯黑，免得所有主题的提示都长一个样）。
+
+键帽单独一条：塌了要改**键帽底**、不能改字——第一版改字把已经合格的「字对底」又破坏了一次
+（浅色主题实测 6.57 → 1.67，当场回退）。
+
+**门禁**：`verify:contrast` 新增 **7 对**（反色面 4 + 悬停卡 3）×（内置 24 态 + 预设 12×3 base×2 态），台账 **897 → 1569 组**，
+并补一条接线断言（函数在但没接进注入路径 = 红）——这是「语义色阶梯」那条教训的直接复用。
+`verify:css-text` 加一条**类名撞车哨兵**：凡是以 `_bubble` 起头的选择器必须排除 `[role="tooltip"]`，
+否则判红——这条是用户浅色复现后才能写出来的，它锁住的是「玻璃规则别再去接管提示气泡」这件事本身，
+而不是某个具体色值。`verify:css-snapshot` 把四个反色 token 归入「注入时现算」白名单并按归一化真值对账，基线按真实实现重采。
+
+**影响面**：内置 12 套 ×2 态、预设 12 套 ×3 base ×2 态全部 ≥ 4.5:1；键帽与 toast 动作一并修好。
+用户当前自定义主题「墨韵宣纸」（base=dash）的 tooltip 字由 #1a1210 变为 #ece6da（1.30 → 11.2:1）。
+对照图：深色 `docs/images/tooltip-contrast-2026-12-06.png`、浅色 `docs/images/tooltip-contrast-light-2026-12-06.png`（同一份宿主 CSS 规则，只换 token / 规则）。
+
+**同日第二轮：悬停卡三档文字也抬到 4.5:1。** 悬停卡是**普通面**（浅色主题里就是最浅那张卡），
+旧地板表只量 `bg-base` 上的字，量不到卡面。实测第三档（时间戳/角标）**20/24 态不达标**：
+浅色最差 2.77（zhuoer/light `#908b83` on `#ebe8e3`）、深色 3.38（zhuoer/dark `#72727b` on `#1f2126`），
+第二档 zhuoer/light 4.46 也差一点。新增 `zrNormalizeHovercardInk()`：**分档定目标**（primary ≥4.5、
+secondary ≥5.5、tertiary ≥4.6），**保色相抬/压明度**而不是拿 `label-primary` 兜底——后者会让三档塌成同一个字色。
+为什么不是统一 4.5：先按 4.5 统一处理过一版，结果浅色下 secondary 4.46→4.52、tertiary 2.77→4.52，
+两档几乎同色、层次丢了（用户当场指出）。现在 zhuoer/light 是 8.97 / 5.50 / 4.60 三档，差距看得见。
+门禁里同时钉「层次」：当两档**都是引擎抬上来的**时，要求 secondary − tertiary ≥ 0.4；
+主题原本就把 tertiary 定得比 secondary 强的那些组合（vintage-paper 系预设）不硬掰——引擎只抬不压。
+
+修这一条时顺带抓到抬亮函数的一个端点写反：`zrLiftInk` 的二分初值写成 `lo=原色 / hi=0`，
+压暗方向每轮都往更黑走，最后把文字推成**纯黑**（比值达标、层次塌掉）。修正后
+zhuoer/light 的 secondary/tertiary 是 `#6d6860` / `#6d6861`（4.52:1），不再是没描述的黑。
+台账里有 4 处 `vintage-paper/light` 预设的 toast 动作从 20.5:1 变成 4.5x —— 原来那个 20.5 就是纯黑，
+属于**有意改动**，已按台账流程重采并在提交信息里说明。
+
+**顺带扫了、这次没动的**（同一轮排查的真实产出，避免下一轮重扫）：
+
+- **悬停卡第三档文字**：已在同日第二轮抬到 4.5:1（见上），不再是缺口。
+- 语义色阶梯（警告条 / 推荐徽标 / 规划 chip）此前已由 `zrNormalizeSemanticLadder` 兜住，本次按宿主真实 CSS 配对复核**无新缺口**。
+- 按键帽 / toast 动作的同类扫描口径已并入 `verify:contrast`，以后这两族塌了会直接判红，不用等用户报。
+
 ## 0.7.17（2026-12-03）· 全仓语法现代化 + 审计修订
 
 本版两批：①全仓语法现代化与重复样板收敛（只改写法，输出逐字节不变）；

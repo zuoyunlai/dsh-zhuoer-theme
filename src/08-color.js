@@ -76,6 +76,137 @@
       return t;
     }
 
+    /**
+     * 反色面（tooltip / toast）上的文字。
+     *
+     * 宿主把这两面做成「跟正文相反的深色小面板」，底与字分属两个来源（app.asar 取证）：
+     *   [role="tooltip"] { background: var(--dsw-alias-tooltip-bg); color: var(--dsw-alias-tooltip-label) }
+     *     ._key_          { background: var(--dsw-alias-tooltip-key-bg) }   ← 同一块底上的快捷键小块
+     *   ._toast_          { background: var(--dsw-alias-toast-bg);  color: var(--dsw-alias-toast-label) }
+     *   ._toastAction_    { color: var(--dsw-alias-toast-action) }            ← 同一块底上的「撤销」按钮
+     *
+     * 麻烦在于 themes.mjs 里**底跟底色平移、字却是抄来的**：tooltip-bg 在 ANCHOR_GROUPS
+     * 里跟着底色走，tooltip-label 不在任何地板表里（它跟的是底，不是 bg-base）。
+     * 于是 9/12 套深色主题把 tooltip 字写成了浅色主题的墨色：
+     *   dash/dark #1a1210 on #352b28 = 1.34:1、rose/dark 1.13:1、miami/dark 1.19:1。
+     * 键帽更普遍：20/24 套的 tooltip-key-bg 是给浅底配的浅色（1.0–1.3:1）。
+     * 浅色主题的 toast 动作则反过来：深字压在反色的深 toast 上（1.17–1.30:1）。
+     *
+     * 实测来源：2026-12-06 用户报侧栏「归档」图标的提示气泡「文字和底色对比太弱」。
+     * 修法不写回 themes.mjs 的九张表 —— 自定义主题会按 base 再抄一遍，抄了就再断；
+     * 统一在注入前把这三对钉到与正文同一口径（4.5:1），顺序：
+     *   ① 原色已达标 → 一个字节都不动（保住每套主题自己的暖/冷调）
+     *   ② 不达标 → 先用该主题的 label-primary（它本来就是「反色面上的字」）
+     *   ③ 还不达标 → 保色相抬/压明度，不换成纯白纯黑，免得所有主题的提示都长一个样
+     */
+
+    /** 保色相把 fg 调到与 bg 至少 min：1 深底抬亮 / 浅底压暗，二分找最小改动。 */
+    function zrLiftInk(fg, bg, min) {
+      const hsl = hexHsl(fg);
+      const bgLum = zrHexLum(bg);
+      if (!hsl || bgLum === null) return null;
+      const towardWhite = bgLum < 0.2;
+      // 端点方向：抬亮时「原色（偏暗，不达标）→ 白（达标）」；压暗时反过来。
+      // 这里踩过一次：初值写反（lo=原色/hi=0）时二分每轮都往更黑走，
+      // 结果 tertiary 被推成纯黑 —— 比值达标但三档文字塌成一个色。端点必须落在
+      // 「可能不达标的那端 = 原色」和「必然达标的那端 = 黑/白」之间，二分才收敛到最小改动。
+      let lo = towardWhite ? hsl[2] : 0;
+      let hi = towardWhite ? 1 : hsl[2];
+      let best = null;
+      for (let i = 0; i < 26; i++) {
+        const mid = (lo + hi) / 2;
+        const c = hslHex(hsl[0], hsl[1], mid);
+        if (zrContrast(c, bg) >= min) {
+          best = c;
+          if (towardWhite) hi = mid; else lo = mid;
+        } else if (towardWhite) lo = mid; else hi = mid;
+      }
+      return best || (towardWhite ? '#ffffff' : '#000000');
+    }
+
+    /**
+     * 把 fgKey 调到在 bgKey 上可读。keepHue=true 时先保色相（强调色/动作色用），
+     * false 时先借 label-primary（纯文字用）。返回是否改动。
+     */
+    function zrEnsureInk(t, fgKey, bgKey, min, keepHue) {
+      const bg = t[bgKey], fg = t[fgKey];
+      if (!bg || !fg) return false;
+      const r = zrContrast(fg, bg);
+      if (r !== null && r >= min) return false;
+      const primary = t['--dsw-alias-label-primary'];
+      const primaryOk = primary ? (zrContrast(primary, bg) || 0) >= min : false;
+      if (!keepHue && primaryOk) { t[fgKey] = primary; return true; }
+      const lifted = zrLiftInk(fg, bg, min);
+      if (lifted) { t[fgKey] = lifted; return true; }
+      if (primaryOk) { t[fgKey] = primary; return true; }
+      return false;
+    }
+
+    /**
+     * 键帽是「同一块提示底上的小色块」，所以塌了要改**键帽底**、不能改字：
+     * 改字会把已经合格的「字对底」再破坏一次（这是第一版实测踩到的坑，浅色主题 6.57 → 1.67）。
+     * 方向与字相反：字在键帽上偏亮就把键帽压暗，偏暗就提亮，逐步加码到 4.5。
+     */
+    function zrEnsureKeycap(t, min) {
+      const label = t['--dsw-alias-tooltip-label'];
+      const key = t['--dsw-alias-tooltip-key-bg'];
+      const bg = t['--dsw-alias-tooltip-bg'];
+      if (!label || !key) return false;
+      const r = zrContrast(label, key);
+      if (r !== null && r >= min) return false;
+      const labelLum = zrHexLum(label), keyLum = zrHexLum(key);
+      if (labelLum === null || keyLum === null) return false;
+      const away = labelLum > keyLum ? '#000000' : '#ffffff';
+      for (let w = 0.08; w <= 0.6; w += 0.04) {
+        const c = zrMixHex(away, key, w);
+        if ((zrContrast(label, c) || 0) >= min) { t['--dsw-alias-tooltip-key-bg'] = c; return true; }
+      }
+      t['--dsw-alias-tooltip-key-bg'] = zrMixHex(away, bg || key, 0.5);
+      return true;
+    }
+
+    /**
+     * 注入前统一把反色面的字钉到 4.5:1（就地写 tokens）。
+     * 三对比宿主真实 CSS 一一对应，顺序也有讲究：先定 tooltip 字，再修键帽（键帽要对着最终的字量）。
+     */
+    function zrNormalizeInverseSurfaces(t) {
+      if (!t || typeof t !== 'object') return t;
+      const min = 4.5;
+      zrEnsureInk(t, '--dsw-alias-tooltip-label', '--dsw-alias-tooltip-bg', min, false);
+      zrEnsureKeycap(t, min);
+      zrEnsureInk(t, '--dsw-alias-toast-label', '--dsw-alias-toast-bg', min, false);
+      zrEnsureInk(t, '--dsw-alias-toast-action', '--dsw-alias-toast-bg', min, true);
+      return t;
+    }
+
+    /**
+     * 悬停卡（session 预览卡）的三档文字。
+     *
+     * 宿主用法：`._hovercard_ { background: var(--dsw-alias-hovercard-bg) }` + 三档 `hovercard-label-*`。
+     * 这是**普通面**（浅色主题里就是浅卡），不走反色逻辑，所以单独一条。
+     *
+     * 实测（2026-12-06）：第三档（时间戳/角标）20/24 态不达标，浅色最差 2.77（zhuoer/light
+     * #908b83 on #ebe8e3）、深色 3.38；第二档 zhuoer/light 4.46 也差一点。
+     * 为什么以前没人发现：悬停卡底不等于 bg-base，旧的地板表只量 bg-base 上的字；
+     * 而 hovercard-bg 是浅色主题里最浅的那一档面之一，灰字压上去必掉。
+     *
+     * 修法：**分档定目标**，都用保色相抬/压明度（keepHue=true），不拿 label-primary 兜底
+     * （兜底会让三档塌成同一个字色，层次就没了）：
+     *   primary   8 档强对比，原值本来就够，只保证 ≥ 4.5
+     *   secondary 目标 5.5 —— 和 tertiary 拉开一档（2026-12-07 用户要求「保住层次」）
+     *   tertiary  目标 4.6 —— 过线即可，是「能读但明显更淡」的那一档
+     * 只按 4.5 统一处理时，浅色下 secondary 4.46 → 4.52、tertiary 2.77 → 4.52，两档会几乎同色。
+     */
+    function zrNormalizeHovercardInk(t) {
+      if (!t || typeof t !== 'object') return t;
+      if (!t['--dsw-alias-hovercard-bg']) return t;
+      const TARGET = { primary: 4.5, secondary: 5.5, tertiary: 4.6 };
+      for (const level of ['primary', 'secondary', 'tertiary']) {
+        zrEnsureInk(t, '--dsw-alias-hovercard-label-' + level, '--dsw-alias-hovercard-bg', TARGET[level], true);
+      }
+      return t;
+    }
+
     /** hex → WCAG 相对亮度；认不出返回 null。 */
     function zrHexLum(hex) {
       const c = parseHexColor(hex);

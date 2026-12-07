@@ -887,7 +887,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       //   linear-gradient(底色@α) 叠在 url(图) 上，attachment:fixed 保证与整窗图同一取景，接缝不错位。
       + surfRule('[class*="_card"]:not([data-composer-seat] *)')
 
-      + surfRule('[class*="_bubble"]')
+      // ⚠ 必须排掉 role="tooltip"：宿主的提示气泡类名是 `._bubble_gm1ra_1`（(role=tooltip,
+      //   背景 var(--dsw-alias-tooltip-bg)、字 var(--dsw-alias-tooltip-label)），与聊天气泡
+      //   `._bubble_1sgyj_1` 共用 `_bubble` 前缀。2026-12-06 真机取证：这条规则把气泡底换成
+      //   「半透明底色 + 底图」后，深色主题里白字还压得住，**浅色主题直接变成白字压浅底**
+      //   （实测浅色截图里气泡没有底色、白字浮在侧栏上）。按 role 排除，聊天气泡不受影响。
+      + surfRule('[class*="_bubble"]:not([role="tooltip"])')
       + surfRule('[class*="bannerWrap"]')
       // 卡片眉头：真机 DOM 是 `_bannerWrap_<hash>_<n> > div._header_<hash>_<n>[data-code-block-banner="true"]`，
       // 外层 bannerWrap 透了不等于它透——内层 header 自己还刷一层底色。用 data 属性锚定（比 hash 类名稳）。
@@ -1165,6 +1170,14 @@ function applyTokens(theme, prefIn) {
       // 2026-12-02 实测：不重建时 22/24 个主题的警告条 / 推荐徽标 / 规划 chip / 用户气泡
       // 全是 1.00:1（底和字同色）。见 08-color.js 的 zrNormalizeSemanticLadder。
       zrNormalizeSemanticLadder(tokens);
+      // 反色面（tooltip / toast）的字与底分属两个来源：底跟着底色平移、字抄自主题源。
+      // 实测 9/12 套深色主题的 tooltip 字是浅色主题的墨色（dash/dark 1.34:1），
+      // 键帽 20/24 套、浅色主题的 toast 动作 1.17–1.30:1 同样读不出。
+      // 2026-12-06 用户实测侧栏「归档」提示看不清后统一钉到 4.5:1。见 08-color.js 的 zrNormalizeInverseSurfaces。
+      zrNormalizeInverseSurfaces(tokens);
+      // 悬停卡（session 预览卡）三档文字：卡底不等于 bg-base，旧地板表量不到；
+      // 实测第三档 20/24 态只有 2.77–4.05（浅色最差 2.77）。按正文口径 4.5:1 兜住。
+      zrNormalizeHovercardInk(tokens);
       // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
       // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
       // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色

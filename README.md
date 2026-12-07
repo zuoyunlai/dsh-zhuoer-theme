@@ -11,7 +11,7 @@
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.17**，MIT。
+- 当前版本 **0.7.18**，MIT。
 
 ## 一眼看清
 
@@ -22,7 +22,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 ![12 套内置主题 · 各自一套配色语言](docs/images/theme-grid.png)
 
 - **12 套内置 + 12 套风格预设**，每套都出明/暗两档（深色不是由浅色反算）。
-- **对比度有台账**：897 组正文/提示/语义色/宿主组件面在两档底色上 ≥ 4.5:1，`npm run coverage` 可复核。
+- **对比度有台账**：1569 组正文/提示/语义色/宿主组件面（含 tooltip / toast 反色小面板、悬停卡三档文字）在两档底色上 ≥ 4.5:1，`npm run coverage` 可复核。
 - **主题工程，不是皮肤包**：8 组锚点派生 156 个 token，另有两个**关系倍率**（层次分离 / 遮罩浓度）管色值表达不了的东西；能按图本地取色、能在对话框里一句话生成。
 - **可访问性**：统一焦点环、尊重系统「减少动画」、可选的 44px 点击区下限。
 - **Markdown 精细化**：标题字号（跟随主题 / 紧凑 / 分级明显）、代码块（无边框 / 细边框 / 卡片）、表格（默认 / 带线 / 斑马纹）、引用块（默认 / 加重）。
@@ -48,7 +48,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 
 > 两列含义不同：**内置主题是「实测」**（设计师定的，各不相同，次级最差 4.53）；**派生地板**只约束自定义主题（改锚点时由 `enforceTextFloor` 兜住，正文 7:1、次级 6:1）。上一版这里把两列混写了，已更正。
 
-`npm run verify:contrast` 还会额外量预设主题与按钮前景色，合计 **897 组**，只升不降（台账在 `contracts/` 里）。
+`npm run verify:contrast` 还会额外量预设主题与按钮前景色，合计 **1569 组**，只升不降（台账在 `contracts/` 里）。
 
 ### 三层判据：声明式 / 合成 / 像素
 
@@ -138,10 +138,10 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # 需要可复现的固定版本时（把 x.y.z 换成你要的版本）
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.17
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.18
 
 # 从 GitHub 安装（锁定带 provenance 的发布 tag）
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.17
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.18
 ```
 
 `<profile>` 换成你在用的那个，例如 `desktop` 或 `web`（对应 `~/.dsh/profiles/<profile>`）。装完**重启 DSH** 生效。
@@ -179,7 +179,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引列出已发布过的版本（当前 26 条：0.7.17 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
+索引列出已发布过的版本（当前 27 条：0.7.18 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题

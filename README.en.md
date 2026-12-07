@@ -11,7 +11,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.17**, MIT.
+- Current version **0.7.18**, MIT.
 
 ## At a glance
 
@@ -22,7 +22,7 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 ![12 built-in themes · each with its own colour language](docs/images/theme-grid.png)
 
 - **12 built-in themes + 12 style presets**, each with its own light and dark set (dark is authored, not derived from light).
-- **Contrast is measured**: 897 body/hint/semantic pairs (now including host-component surfaces) clear 4.5:1 on both backgrounds — reproducible via `npm run coverage`.
+- **Contrast is measured**: 1569 body/hint/semantic pairs (including inverted mini-surfaces such as tooltip/toast and the three hover-card text levels) clear 4.5:1 on both backgrounds — reproducible via `npm run coverage`.
 - **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens, plus two **relationship multipliers** (layer separation / scrim strength) for what colour values cannot express; sample colours from a picture locally, or generate a theme from a chat message.
 - **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, and an optional 44px minimum hit target.
 - **Markdown refinement**: heading size (follow theme / compact / clear levels), code blocks (none / thin border / card), tables (default / bordered / zebra), quotes (default / strong).
@@ -48,7 +48,7 @@ Body text is held to the widely used **Lc ≥ 60** line by the gate; the other r
 
 > The two columns mean different things: built-in themes are **measured** (hand-tuned, worst secondary 4.53), while the floor only constrains **custom** themes derived from anchors (`enforceTextFloor`: body 7:1, secondary 6:1). The previous version conflated them; corrected.
 
-`npm run verify:contrast` additionally measures preset themes and button foregrounds — **897 pairs** in total, ratchet-only (ledger lives in `contracts/`).
+`npm run verify:contrast` additionally measures preset themes and button foregrounds — **1569 pairs** in total, ratchet-only (ledger lives in `contracts/`).
 
 ### Three layers: declared / composited / measured
 
@@ -141,10 +141,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.17
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.18
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.17
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.18
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -180,7 +180,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (26 entries today: 0.7.17 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (27 entries today: 0.7.18 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 

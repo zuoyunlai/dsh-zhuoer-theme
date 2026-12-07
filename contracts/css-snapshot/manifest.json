@@ -5,12 +5,12 @@
     {
       "file": "plugin-dark.css",
       "bytes": 72850,
-      "sha256": "e0947d1c48ce79e029ace8c8ccbd4ea25b6eecb2a3f1251d5872bf2cac023e0f"
+      "sha256": "3fd22d48d5a7082dbef617a934f45c11ce192e69e290472c57d92b61df769deb"
     },
     {
       "file": "plugin-light.css",
       "bytes": 72850,
-      "sha256": "447c71833e2ea18afef1efdf38e59f303768501c41a6abdc13cae3dbccb86de7"
+      "sha256": "5dfb79884efffdfa8b9fbf245e59011050fa47e75c74fa485b5ec4a0df5a5460"
     }
   ]
 }

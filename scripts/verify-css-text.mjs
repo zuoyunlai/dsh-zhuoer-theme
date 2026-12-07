@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * 注入 CSS 文本门（2026-11-29，评审 M5 / 真机 N3+N5）。
  *
@@ -294,6 +294,19 @@ function main() {
       process.exit(1)
     }
     if (!css.length) { console.error('FAIL  fixture ' + name + ' 的注入 CSS 是空的'); process.exit(1) }
+    // 玻璃面规则的「类名撞车」哨兵（2026-12-06 用户实测浅色气泡看不见）。
+    // 宿主的提示气泡与聊天气泡共用 `_bubble` 前缀（._bubble_gm1ra_1 / ._bubble_1sgyj_1），
+    // 而把我们那条「半透明底 + 底图」的玻璃规则套到气泡上，浅色主题就变成白字压浅底。
+    // 这里断言：凡是以 _bubble 起头的选择器，必须按 role 排掉 tooltip。
+    {
+      const bubbleSels = css.match(/[^{}]*\[class\*="_bubble"\][^{}]*\{/g) || []
+      const leak = bubbleSels.filter((s) => !/:not\(\[role="tooltip"\]\)/.test(s))
+      if (leak.length) {
+        console.error('FAIL  fixture ' + name + ' 的玻璃面规则会命中提示气泡（' + bubbleSels.length + ' 条里 ' + leak.length + ' 条没排除 role=tooltip）')
+        console.error('      示例：' + leak[0].slice(0, 120))
+        process.exit(1)
+      }
+    }
     if (css.length > CSS_TEXT_MAX) oversize.push(name + '=' + css.length + ' B')
     // 自毁模式：故意改坏 1 个字节，证明这道门会红
     if (has('--mutate')) {

@@ -1,7 +1,7 @@
 {
   "note": "由 npm run contrast:update 生成。ratio 是实测 WCAG 对比度；lc 是 APCA 副指标（Lc/100，只展示不设门槛）。门禁要求 ratio 与 lc 都不得退步。",
   "min": 4.5,
-  "count": 897,
+  "count": 1569,
   "pairs": [
     {
       "key": "zhuoer/light 正文",
@@ -4417,6 +4417,5382 @@
       "bg": "#ece5d8",
       "ratio": 11.884,
       "lc": 86.77,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#605d56",
+      "ratio": 6.568,
+      "lc": -87.6,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#72706e",
+      "ratio": 4.932,
+      "lc": -79.59,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light toast 字@底",
+      "fg": "#f4f1ec",
+      "bg": "#5b5750",
+      "ratio": 6.375,
+      "lc": -80.85,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light toast 动作@底",
+      "fg": "#eec3bc",
+      "bg": "#5b5750",
+      "ratio": 4.503,
+      "lc": -58.09,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#26282d",
+      "ratio": 14.749,
+      "lc": -104.44,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#1a1c21",
+      "ratio": 17.046,
+      "lc": -106.3,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark toast 字@底",
+      "fg": "#bcbcc0",
+      "bg": "#23252a",
+      "ratio": 8.1,
+      "lc": -63.57,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark toast 动作@底",
+      "fg": "#db6868",
+      "bg": "#23252a",
+      "ratio": 4.521,
+      "lc": -37.92,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#585854",
+      "ratio": 7.146,
+      "lc": -89.73,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#737272",
+      "ratio": 4.796,
+      "lc": -78.74,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light toast 字@底",
+      "fg": "#f7f6f5",
+      "bg": "#52524e",
+      "ratio": 7.271,
+      "lc": -86.14,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light toast 动作@底",
+      "fg": "#dcbeb1",
+      "bg": "#52524e",
+      "ratio": 4.501,
+      "lc": -55.09,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark tooltip 字@底",
+      "fg": "#ddddd7",
+      "bg": "#363634",
+      "ratio": 8.88,
+      "lc": -79.09,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark tooltip 字@键帽",
+      "fg": "#ddddd7",
+      "bg": "#292927",
+      "ratio": 10.688,
+      "lc": -82.14,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark toast 字@底",
+      "fg": "#ddddd7",
+      "bg": "#323231",
+      "ratio": 9.411,
+      "lc": -80.17,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark toast 动作@底",
+      "fg": "#dc8163",
+      "bg": "#323231",
+      "ratio": 4.5,
+      "lc": -41.89,
+      "decor": false
+    },
+    {
+      "key": "beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2d2d2d",
+      "ratio": 13.772,
+      "lc": -103.43,
+      "decor": false
+    },
+    {
+      "key": "beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#727272",
+      "ratio": 4.811,
+      "lc": -78.83,
+      "decor": false
+    },
+    {
+      "key": "beacon/light toast 字@底",
+      "fg": "#f8f8f8",
+      "bg": "#252525",
+      "ratio": 14.433,
+      "lc": -100.34,
+      "decor": false
+    },
+    {
+      "key": "beacon/light toast 动作@底",
+      "fg": "#bc7f00",
+      "bg": "#252525",
+      "ratio": 4.507,
+      "lc": -37.61,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#242424",
+      "ratio": 15.523,
+      "lc": -105.14,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#121212",
+      "ratio": 18.734,
+      "lc": -107.31,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark toast 字@底",
+      "fg": "#ffffff",
+      "bg": "#1f1f1f",
+      "ratio": 16.483,
+      "lc": -105.9,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark toast 动作@底",
+      "fg": "#ffc233",
+      "bg": "#1f1f1f",
+      "ratio": 10.217,
+      "lc": -73.68,
+      "decor": false
+    },
+    {
+      "key": "crt/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#595959",
+      "ratio": 7.005,
+      "lc": -89.23,
+      "decor": false
+    },
+    {
+      "key": "crt/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#717171",
+      "ratio": 4.881,
+      "lc": -79.27,
+      "decor": false
+    },
+    {
+      "key": "crt/light toast 字@底",
+      "fg": "#f4f4f4",
+      "bg": "#535353",
+      "ratio": 6.994,
+      "lc": -84.27,
+      "decor": false
+    },
+    {
+      "key": "crt/light toast 动作@底",
+      "fg": "#c6c6c6",
+      "bg": "#535353",
+      "ratio": 4.503,
+      "lc": -55.75,
+      "decor": false
+    },
+    {
+      "key": "crt/dark tooltip 字@底",
+      "fg": "#c6c6c6",
+      "bg": "#232423",
+      "ratio": 9.12,
+      "lc": -69.42,
+      "decor": false
+    },
+    {
+      "key": "crt/dark tooltip 字@键帽",
+      "fg": "#c6c6c6",
+      "bg": "#161716",
+      "ratio": 10.524,
+      "lc": -71.13,
+      "decor": false
+    },
+    {
+      "key": "crt/dark toast 字@底",
+      "fg": "#c6c6c6",
+      "bg": "#202120",
+      "ratio": 9.458,
+      "lc": -69.89,
+      "decor": false
+    },
+    {
+      "key": "crt/dark toast 动作@底",
+      "fg": "#e8e8e8",
+      "bg": "#202120",
+      "ratio": 13.186,
+      "lc": -90.7,
+      "decor": false
+    },
+    {
+      "key": "dash/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#675749",
+      "ratio": 6.917,
+      "lc": -88.89,
+      "decor": false
+    },
+    {
+      "key": "dash/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#777371",
+      "ratio": 4.693,
+      "lc": -78.06,
+      "decor": false
+    },
+    {
+      "key": "dash/light toast 字@底",
+      "fg": "#ebe5e0",
+      "bg": "#625244",
+      "ratio": 5.985,
+      "lc": -74.53,
+      "decor": false
+    },
+    {
+      "key": "dash/light toast 动作@底",
+      "fg": "#e5c2ac",
+      "bg": "#625244",
+      "ratio": 4.5,
+      "lc": -56.67,
+      "decor": false
+    },
+    {
+      "key": "dash/dark tooltip 字@底",
+      "fg": "#d8c8b8",
+      "bg": "#352b28",
+      "ratio": 8.428,
+      "lc": -70.28,
+      "decor": false
+    },
+    {
+      "key": "dash/dark tooltip 字@键帽",
+      "fg": "#d8c8b8",
+      "bg": "#271f1c",
+      "ratio": 9.91,
+      "lc": -72.54,
+      "decor": false
+    },
+    {
+      "key": "dash/dark toast 字@底",
+      "fg": "#d8c8b8",
+      "bg": "#312824",
+      "ratio": 8.82,
+      "lc": -70.96,
+      "decor": false
+    },
+    {
+      "key": "dash/dark toast 动作@底",
+      "fg": "#cf8b4d",
+      "bg": "#312824",
+      "ratio": 5.106,
+      "lc": -44.08,
+      "decor": false
+    },
+    {
+      "key": "knot/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#5b5b63",
+      "ratio": 6.728,
+      "lc": -88.21,
+      "decor": false
+    },
+    {
+      "key": "knot/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#727273",
+      "ratio": 4.806,
+      "lc": -78.8,
+      "decor": false
+    },
+    {
+      "key": "knot/light toast 字@底",
+      "fg": "#f4f4f7",
+      "bg": "#56565d",
+      "ratio": 6.631,
+      "lc": -83.08,
+      "decor": false
+    },
+    {
+      "key": "knot/light toast 动作@底",
+      "fg": "#f5bec4",
+      "bg": "#56565d",
+      "ratio": 4.522,
+      "lc": -57.9,
+      "decor": false
+    },
+    {
+      "key": "knot/dark tooltip 字@底",
+      "fg": "#fafafa",
+      "bg": "#232323",
+      "ratio": 15.058,
+      "lc": -101.99,
+      "decor": false
+    },
+    {
+      "key": "knot/dark tooltip 字@键帽",
+      "fg": "#fafafa",
+      "bg": "#151516",
+      "ratio": 17.484,
+      "lc": -103.74,
+      "decor": false
+    },
+    {
+      "key": "knot/dark toast 字@底",
+      "fg": "#c6c6cb",
+      "bg": "#1f1f1f",
+      "ratio": 9.687,
+      "lc": -70.36,
+      "decor": false
+    },
+    {
+      "key": "knot/dark toast 动作@底",
+      "fg": "#e15767",
+      "bg": "#1f1f1f",
+      "ratio": 4.522,
+      "lc": -36.47,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#545046",
+      "ratio": 8.037,
+      "lc": -92.53,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#706f6c",
+      "ratio": 5.025,
+      "lc": -80.15,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light toast 字@底",
+      "fg": "#f1f0ea",
+      "bg": "#4f4a40",
+      "ratio": 7.708,
+      "lc": -84.62,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light toast 动作@底",
+      "fg": "#a6bae3",
+      "bg": "#4f4a40",
+      "ratio": 4.507,
+      "lc": -51.59,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark tooltip 字@底",
+      "fg": "#d8d0bc",
+      "bg": "#3b372f",
+      "ratio": 7.707,
+      "lc": -71.2,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark tooltip 字@键帽",
+      "fg": "#d8d0bc",
+      "bg": "#2e2a23",
+      "ratio": 9.288,
+      "lc": -74.39,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark toast 字@底",
+      "fg": "#d8d0bc",
+      "bg": "#37332c",
+      "ratio": 8.173,
+      "lc": -72.34,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark toast 动作@底",
+      "fg": "#8fa8e0",
+      "bg": "#37332c",
+      "ratio": 5.289,
+      "lc": -49.31,
+      "decor": false
+    },
+    {
+      "key": "miami/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#5d5564",
+      "ratio": 7.121,
+      "lc": -89.63,
+      "decor": false
+    },
+    {
+      "key": "miami/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#737072",
+      "ratio": 4.896,
+      "lc": -79.37,
+      "decor": false
+    },
+    {
+      "key": "miami/light toast 字@底",
+      "fg": "#f6f2f5",
+      "bg": "#584f5f",
+      "ratio": 7.018,
+      "lc": -83.93,
+      "decor": false
+    },
+    {
+      "key": "miami/light toast 动作@底",
+      "fg": "#f0b4d4",
+      "bg": "#584f5f",
+      "ratio": 4.515,
+      "lc": -55.59,
+      "decor": false
+    },
+    {
+      "key": "miami/dark tooltip 字@底",
+      "fg": "#cfc7e8",
+      "bg": "#2e293a",
+      "ratio": 8.691,
+      "lc": -71.12,
+      "decor": false
+    },
+    {
+      "key": "miami/dark tooltip 字@键帽",
+      "fg": "#cfc7e8",
+      "bg": "#211c2c",
+      "ratio": 10.25,
+      "lc": -73.35,
+      "decor": false
+    },
+    {
+      "key": "miami/dark toast 字@底",
+      "fg": "#cfc7e8",
+      "bg": "#2a2536",
+      "ratio": 9.17,
+      "lc": -71.89,
+      "decor": false
+    },
+    {
+      "key": "miami/dark toast 动作@底",
+      "fg": "#f472b6",
+      "bg": "#2a2536",
+      "ratio": 5.598,
+      "lc": -47.5,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#4e574f",
+      "ratio": 7.5,
+      "lc": -90.9,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#707170",
+      "ratio": 4.901,
+      "lc": -79.4,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light toast 字@底",
+      "fg": "#f1f4f1",
+      "bg": "#485249",
+      "ratio": 7.349,
+      "lc": -85.04,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light toast 动作@底",
+      "fg": "#22dd7a",
+      "bg": "#485249",
+      "ratio": 4.534,
+      "lc": -54.95,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark tooltip 字@底",
+      "fg": "#cfe0cf",
+      "bg": "#262c26",
+      "ratio": 10.347,
+      "lc": -81.08,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark tooltip 字@键帽",
+      "fg": "#cfe0cf",
+      "bg": "#181e18",
+      "ratio": 12.294,
+      "lc": -83.36,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark toast 字@底",
+      "fg": "#cfe0cf",
+      "bg": "#222822",
+      "ratio": 10.911,
+      "lc": -81.83,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark toast 动作@底",
+      "fg": "#4ade80",
+      "bg": "#222822",
+      "ratio": 8.641,
+      "lc": -68.3,
+      "decor": false
+    },
+    {
+      "key": "rose/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#5e5971",
+      "ratio": 6.681,
+      "lc": -88.02,
+      "decor": false
+    },
+    {
+      "key": "rose/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#706f6d",
+      "ratio": 5.02,
+      "lc": -80.12,
+      "decor": false
+    },
+    {
+      "key": "rose/light toast 字@底",
+      "fg": "#f1eeea",
+      "bg": "#59536d",
+      "ratio": 6.299,
+      "lc": -79.28,
+      "decor": false
+    },
+    {
+      "key": "rose/light toast 动作@底",
+      "fg": "#e1c4cd",
+      "bg": "#59536d",
+      "ratio": 4.502,
+      "lc": -57.55,
+      "decor": false
+    },
+    {
+      "key": "rose/dark tooltip 字@底",
+      "fg": "#d5d2eb",
+      "bg": "#333140",
+      "ratio": 8.613,
+      "lc": -75.06,
+      "decor": false
+    },
+    {
+      "key": "rose/dark tooltip 字@键帽",
+      "fg": "#d5d2eb",
+      "bg": "#262432",
+      "ratio": 10.318,
+      "lc": -77.81,
+      "decor": false
+    },
+    {
+      "key": "rose/dark toast 字@底",
+      "fg": "#d5d2eb",
+      "bg": "#302d3c",
+      "ratio": 9.096,
+      "lc": -75.96,
+      "decor": false
+    },
+    {
+      "key": "rose/dark toast 动作@底",
+      "fg": "#ebbcba",
+      "bg": "#302d3c",
+      "ratio": 7.939,
+      "lc": -67.94,
+      "decor": false
+    },
+    {
+      "key": "tide/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#555d65",
+      "ratio": 6.688,
+      "lc": -88.06,
+      "decor": false
+    },
+    {
+      "key": "tide/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#707172",
+      "ratio": 4.891,
+      "lc": -79.34,
+      "decor": false
+    },
+    {
+      "key": "tide/light toast 字@底",
+      "fg": "#f1f3f5",
+      "bg": "#50575f",
+      "ratio": 6.579,
+      "lc": -82.23,
+      "decor": false
+    },
+    {
+      "key": "tide/light toast 动作@底",
+      "fg": "#9cd3ea",
+      "bg": "#50575f",
+      "ratio": 4.502,
+      "lc": -57.46,
+      "decor": false
+    },
+    {
+      "key": "tide/dark tooltip 字@底",
+      "fg": "#c9d2da",
+      "bg": "#2a2f36",
+      "ratio": 8.801,
+      "lc": -73.72,
+      "decor": false
+    },
+    {
+      "key": "tide/dark tooltip 字@键帽",
+      "fg": "#c9d2da",
+      "bg": "#1d2228",
+      "ratio": 10.456,
+      "lc": -76.16,
+      "decor": false
+    },
+    {
+      "key": "tide/dark toast 字@底",
+      "fg": "#c9d2da",
+      "bg": "#262c32",
+      "ratio": 9.212,
+      "lc": -74.41,
+      "decor": false
+    },
+    {
+      "key": "tide/dark toast 动作@底",
+      "fg": "#5ab6d8",
+      "bg": "#262c32",
+      "ratio": 6.124,
+      "lc": -52.79,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#5f544a",
+      "ratio": 6.521,
+      "lc": -81.31,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#524840",
+      "ratio": 7.885,
+      "lc": -85.7,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light toast 字@底",
+      "fg": "#4a3f35",
+      "bg": "#fffcf5",
+      "ratio": 9.98,
+      "lc": 92.04,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light toast 动作@底",
+      "fg": "#7e5e3e",
+      "bg": "#fffcf5",
+      "ratio": 5.761,
+      "lc": 77.74,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#423c37",
+      "ratio": 8.673,
+      "lc": -82.59,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#5c5753",
+      "ratio": 5.696,
+      "lc": -73.22,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark toast 字@底",
+      "fg": "#ece5d8",
+      "bg": "#3a322c",
+      "ratio": 10.024,
+      "lc": -85.44,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark toast 动作@底",
+      "fg": "#c0a080",
+      "bg": "#3a322c",
+      "ratio": 5.131,
+      "lc": -47.9,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#305f8e",
+      "ratio": 6.66,
+      "lc": -87.74,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#6d7276",
+      "ratio": 4.862,
+      "lc": -79.16,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light toast 字@底",
+      "fg": "#becfdf",
+      "bg": "#5b5750",
+      "ratio": 4.508,
+      "lc": -58.11,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light toast 动作@底",
+      "fg": "#baceef",
+      "bg": "#5b5750",
+      "ratio": 4.502,
+      "lc": -58.05,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#1b354f",
+      "ratio": 12.584,
+      "lc": -101.82,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#212931",
+      "ratio": 14.725,
+      "lc": -104.4,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark toast 字@底",
+      "fg": "#c5d4e3",
+      "bg": "#23252a",
+      "ratio": 10.15,
+      "lc": -76.42,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark toast 动作@底",
+      "fg": "#5c8cd8",
+      "bg": "#23252a",
+      "ratio": 4.526,
+      "lc": -37.6,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#2e5b88",
+      "ratio": 6.269,
+      "lc": -80.14,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#285077",
+      "ratio": 7.431,
+      "lc": -84.19,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light toast 字@底",
+      "fg": "#1e2b38",
+      "bg": "#fffcf5",
+      "ratio": 14.058,
+      "lc": 99.43,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light toast 动作@底",
+      "fg": "#3a73d0",
+      "bg": "#fffcf5",
+      "ratio": 4.511,
+      "lc": 70.04,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#19334c",
+      "ratio": 10.354,
+      "lc": -85.88,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#274e74",
+      "ratio": 6.905,
+      "lc": -77.55,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark toast 字@底",
+      "fg": "#c5d4e3",
+      "bg": "#3a322c",
+      "ratio": 8.311,
+      "lc": -73.35,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark toast 动作@底",
+      "fg": "#739cde",
+      "bg": "#3a322c",
+      "ratio": 4.508,
+      "lc": -42.29,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#212931",
+      "ratio": 14.725,
+      "lc": -104.4,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#6c7075",
+      "ratio": 4.986,
+      "lc": -79.92,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light toast 字@底",
+      "fg": "#628fbc",
+      "bg": "#252525",
+      "ratio": 4.507,
+      "lc": -37.37,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light toast 动作@底",
+      "fg": "#5c8cd8",
+      "bg": "#252525",
+      "ratio": 4.524,
+      "lc": -37.6,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark tooltip 字@底",
+      "fg": "#c3d4e5",
+      "bg": "#214161",
+      "ratio": 6.958,
+      "lc": -69.58,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark tooltip 字@键帽",
+      "fg": "#c3d4e5",
+      "bg": "#182f46",
+      "ratio": 9.042,
+      "lc": -74.55,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark toast 字@底",
+      "fg": "#c5d4e3",
+      "bg": "#1f1f1f",
+      "ratio": 10.911,
+      "lc": -77.35,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark toast 动作@底",
+      "fg": "#5386d6",
+      "bg": "#1f1f1f",
+      "ratio": 4.512,
+      "lc": -35.79,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light tooltip 字@底",
+      "fg": "#0a0a0a",
+      "bg": "#b38109",
+      "ratio": 5.714,
+      "lc": 41.94,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light tooltip 字@键帽",
+      "fg": "#0a0a0a",
+      "bg": "#fdf3db",
+      "ratio": 17.931,
+      "lc": 99.03,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light toast 字@底",
+      "fg": "#dec8c8",
+      "bg": "#5b5750",
+      "ratio": 4.515,
+      "lc": -58.21,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light toast 动作@底",
+      "fg": "#ffbea9",
+      "bg": "#5b5750",
+      "ratio": 4.511,
+      "lc": -58.26,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#644907",
+      "ratio": 8.407,
+      "lc": -93.38,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#332e20",
+      "ratio": 13.527,
+      "lc": -103.14,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark toast 字@底",
+      "fg": "#f5f5f5",
+      "bg": "#23252a",
+      "ratio": 14.065,
+      "lc": -98.38,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark toast 动作@底",
+      "fg": "#ff480e",
+      "bg": "#23252a",
+      "ratio": 4.516,
+      "lc": -38.89,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light tooltip 字@底",
+      "fg": "#0a0a0a",
+      "bg": "#ab7c09",
+      "ratio": 5.297,
+      "lc": 39.2,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light tooltip 字@键帽",
+      "fg": "#0a0a0a",
+      "bg": "#9d781c",
+      "ratio": 4.843,
+      "lc": 36.01,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light toast 字@底",
+      "fg": "#0b0909",
+      "bg": "#fffcf5",
+      "ratio": 19.385,
+      "lc": 104.16,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light toast 动作@底",
+      "fg": "#dc3500",
+      "bg": "#fffcf5",
+      "ratio": 4.502,
+      "lc": 68.67,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#58430e",
+      "ratio": 7.538,
+      "lc": -79.53,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#825f07",
+      "ratio": 4.671,
+      "lc": -67.82,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark toast 字@底",
+      "fg": "#f8f2f2",
+      "bg": "#3a322c",
+      "ratio": 11.345,
+      "lc": -94.2,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark toast 动作@底",
+      "fg": "#ff6e40",
+      "bg": "#3a322c",
+      "ratio": 4.518,
+      "lc": -43.09,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2e2b22",
+      "ratio": 14.143,
+      "lc": -103.83,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#797466",
+      "ratio": 4.664,
+      "lc": -77.86,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light toast 动作@底",
+      "fg": "#ff480e",
+      "bg": "#252525",
+      "ratio": 4.515,
+      "lc": -38.89,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark tooltip 字@底",
+      "fg": "#f5f5f5",
+      "bg": "#7c5a07",
+      "ratio": 5.797,
+      "lc": -79.79,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark tooltip 字@键帽",
+      "fg": "#f5f5f5",
+      "bg": "#493b16",
+      "ratio": 10.03,
+      "lc": -92.52,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark toast 字@底",
+      "fg": "#f5f5f5",
+      "bg": "#1f1f1f",
+      "ratio": 15.119,
+      "lc": -99.32,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark toast 动作@底",
+      "fg": "#ff3d00",
+      "bg": "#1f1f1f",
+      "ratio": 4.646,
+      "lc": -38.45,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#655b5b",
+      "ratio": 6.561,
+      "lc": -87.57,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#747171",
+      "ratio": 4.835,
+      "lc": -78.99,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light toast 字@底",
+      "fg": "#dec8c8",
+      "bg": "#5b5750",
+      "ratio": 4.515,
+      "lc": -58.21,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light toast 动作@底",
+      "fg": "#fdbdc0",
+      "bg": "#5b5750",
+      "ratio": 4.52,
+      "lc": -58.36,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#393131",
+      "ratio": 12.669,
+      "lc": -102.06,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#2e2424",
+      "ratio": 15.065,
+      "lc": -104.72,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark toast 字@底",
+      "fg": "#e6e4e4",
+      "bg": "#23252a",
+      "ratio": 12.108,
+      "lc": -87.75,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark toast 动作@底",
+      "fg": "#fa4a54",
+      "bg": "#23252a",
+      "ratio": 4.507,
+      "lc": -38.58,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#675151",
+      "ratio": 6.478,
+      "lc": -81.12,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#5a4747",
+      "ratio": 7.667,
+      "lc": -85.06,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light toast 字@底",
+      "fg": "#1c1818",
+      "bg": "#fffcf5",
+      "ratio": 17.176,
+      "lc": 102.72,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light toast 动作@底",
+      "fg": "#e30613",
+      "bg": "#fffcf5",
+      "ratio": 4.764,
+      "lc": 69.32,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#372e2e",
+      "ratio": 10.527,
+      "lc": -86.27,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#514a4a",
+      "ratio": 6.904,
+      "lc": -77.74,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark toast 字@底",
+      "fg": "#eedcdc",
+      "bg": "#3a322c",
+      "ratio": 9.51,
+      "lc": -81.9,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark toast 动作@底",
+      "fg": "#fb6d75",
+      "bg": "#3a322c",
+      "ratio": 4.512,
+      "lc": -42.93,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2a2a2a",
+      "ratio": 14.353,
+      "lc": -104.05,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#717171",
+      "ratio": 4.881,
+      "lc": -79.27,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light toast 动作@底",
+      "fg": "#fa4a54",
+      "bg": "#252525",
+      "ratio": 4.505,
+      "lc": -38.58,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark tooltip 字@底",
+      "fg": "#e5e5e5",
+      "bg": "#414141",
+      "ratio": 8.104,
+      "lc": -80.93,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark tooltip 字@键帽",
+      "fg": "#e5e5e5",
+      "bg": "#2f2f2f",
+      "ratio": 10.628,
+      "lc": -86.13,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark toast 字@底",
+      "fg": "#e5e5e5",
+      "bg": "#1f1f1f",
+      "ratio": 13.085,
+      "lc": -89.05,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark toast 动作@底",
+      "fg": "#fa3944",
+      "bg": "#1f1f1f",
+      "ratio": 4.5,
+      "lc": -37.17,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#8b7135",
+      "ratio": 4.655,
+      "lc": -77.7,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#76746e",
+      "ratio": 4.673,
+      "lc": -77.93,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light toast 字@底",
+      "fg": "#dbcac1",
+      "bg": "#5b5750",
+      "ratio": 4.525,
+      "lc": -58.34,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light toast 动作@底",
+      "fg": "#f3c1c1",
+      "bg": "#5b5750",
+      "ratio": 4.518,
+      "lc": -58.29,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#4d3e1e",
+      "ratio": 10.379,
+      "lc": -98.06,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#332d20",
+      "ratio": 13.663,
+      "lc": -103.3,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark toast 字@底",
+      "fg": "#ebe7e5",
+      "bg": "#23252a",
+      "ratio": 12.482,
+      "lc": -89.83,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark toast 动作@底",
+      "fg": "#e57474",
+      "bg": "#23252a",
+      "ratio": 5.171,
+      "lc": -43.11,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light tooltip 字@底",
+      "fg": "#f7f4ea",
+      "bg": "#856d33",
+      "ratio": 4.509,
+      "lc": -72.39,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f7f4ea",
+      "bg": "#755f2c",
+      "ratio": 5.564,
+      "lc": -78.38,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light toast 字@底",
+      "fg": "#181716",
+      "bg": "#fffcf5",
+      "ratio": 17.472,
+      "lc": 102.96,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light toast 动作@底",
+      "fg": "#8b1a1a",
+      "bg": "#fffcf5",
+      "ratio": 9.067,
+      "lc": 88.26,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#4a3c1c",
+      "ratio": 8.579,
+      "lc": -82.3,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#715b2b",
+      "ratio": 5.185,
+      "lc": -70.75,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark toast 字@底",
+      "fg": "#f0e5e0",
+      "bg": "#3a322c",
+      "ratio": 10.158,
+      "lc": -86.34,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark toast 动作@底",
+      "fg": "#e67c7c",
+      "bg": "#3a322c",
+      "ratio": 4.507,
+      "lc": -42.56,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#352e1f",
+      "ratio": 13.445,
+      "lc": -103.04,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#75736c",
+      "ratio": 4.746,
+      "lc": -78.41,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light toast 字@底",
+      "fg": "#8d8d77",
+      "bg": "#252525",
+      "ratio": 4.532,
+      "lc": -37.47,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light toast 动作@底",
+      "fg": "#e26363",
+      "bg": "#252525",
+      "ratio": 4.525,
+      "lc": -38.08,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark tooltip 字@底",
+      "fg": "#ebe7e5",
+      "bg": "#5e4c25",
+      "ratio": 6.739,
+      "lc": -78,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark tooltip 字@键帽",
+      "fg": "#ebe7e5",
+      "bg": "#45371a",
+      "ratio": 9.421,
+      "lc": -85.12,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark toast 字@底",
+      "fg": "#ebe7e5",
+      "bg": "#1f1f1f",
+      "ratio": 13.417,
+      "lc": -90.77,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark toast 动作@底",
+      "fg": "#e57474",
+      "bg": "#1f1f1f",
+      "ratio": 5.559,
+      "lc": -44.05,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#7a6542",
+      "ratio": 5.574,
+      "lc": -83.11,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#74726e",
+      "ratio": 4.8,
+      "lc": -78.76,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light toast 字@底",
+      "fg": "#d6ccb9",
+      "bg": "#5b5750",
+      "ratio": 4.513,
+      "lc": -58.18,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light toast 动作@底",
+      "fg": "#dbcbad",
+      "bg": "#5b5750",
+      "ratio": 4.5,
+      "lc": -58.02,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#453a26",
+      "ratio": 11.133,
+      "lc": -99.52,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#332c20",
+      "ratio": 13.799,
+      "lc": -103.45,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark toast 字@底",
+      "fg": "#e8e6e3",
+      "bg": "#23252a",
+      "ratio": 12.31,
+      "lc": -88.88,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark toast 动作@底",
+      "fg": "#b59657",
+      "bg": "#23252a",
+      "ratio": 5.451,
+      "lc": -44.9,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#75613f",
+      "ratio": 5.259,
+      "lc": -75.73,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#665437",
+      "ratio": 6.442,
+      "lc": -80.97,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light toast 字@底",
+      "fg": "#1b1a18",
+      "bg": "#fffcf5",
+      "ratio": 16.972,
+      "lc": 102.55,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light toast 动作@底",
+      "fg": "#8b713d",
+      "bg": "#fffcf5",
+      "ratio": 4.527,
+      "lc": 70.44,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#423724",
+      "ratio": 9.296,
+      "lc": -83.94,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#655437",
+      "ratio": 5.828,
+      "lc": -73.73,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark toast 字@底",
+      "fg": "#eee7dd",
+      "bg": "#3a322c",
+      "ratio": 10.23,
+      "lc": -86.83,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark toast 动作@底",
+      "fg": "#b59758",
+      "bg": "#3a322c",
+      "ratio": 4.504,
+      "lc": -42.21,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2e2a22",
+      "ratio": 14.281,
+      "lc": -103.97,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#73716c",
+      "ratio": 4.875,
+      "lc": -79.24,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light toast 字@底",
+      "fg": "#8d8d77",
+      "bg": "#252525",
+      "ratio": 4.532,
+      "lc": -37.47,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light toast 动作@底",
+      "fg": "#a8894a",
+      "bg": "#252525",
+      "ratio": 4.629,
+      "lc": -38.37,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark tooltip 字@底",
+      "fg": "#e8e6e3",
+      "bg": "#54462f",
+      "ratio": 7.349,
+      "lc": -79.33,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark tooltip 字@键帽",
+      "fg": "#e8e6e3",
+      "bg": "#3d3322",
+      "ratio": 9.946,
+      "lc": -85.54,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark toast 字@底",
+      "fg": "#e8e6e3",
+      "bg": "#1f1f1f",
+      "ratio": 13.233,
+      "lc": -89.81,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark toast 动作@底",
+      "fg": "#b59657",
+      "bg": "#1f1f1f",
+      "ratio": 5.859,
+      "lc": -45.83,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#70633e",
+      "ratio": 5.927,
+      "lc": -84.83,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#71706b",
+      "ratio": 4.962,
+      "lc": -79.77,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light toast 字@底",
+      "fg": "#c3d2af",
+      "bg": "#5b5750",
+      "ratio": 4.5,
+      "lc": -58.02,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light toast 动作@底",
+      "fg": "#c2d2b6",
+      "bg": "#5b5750",
+      "ratio": 4.51,
+      "lc": -58.15,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#463e27",
+      "ratio": 10.613,
+      "lc": -98.55,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#36301f",
+      "ratio": 13.13,
+      "lc": -102.66,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark toast 字@底",
+      "fg": "#d6dad1",
+      "bg": "#23252a",
+      "ratio": 10.813,
+      "lc": -80.34,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark toast 动作@底",
+      "fg": "#a0b88d",
+      "bg": "#23252a",
+      "ratio": 7.109,
+      "lc": -56.92,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#6b5f3b",
+      "ratio": 5.596,
+      "lc": -77.41,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#5c5233",
+      "ratio": 6.867,
+      "lc": -82.52,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light toast 字@底",
+      "fg": "#2a3023",
+      "bg": "#fffcf5",
+      "ratio": 13.261,
+      "lc": 98.39,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light toast 动作@底",
+      "fg": "#5a7247",
+      "bg": "#fffcf5",
+      "ratio": 5.211,
+      "lc": 74.84,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#433b25",
+      "ratio": 8.866,
+      "lc": -83.01,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#655939",
+      "ratio": 5.513,
+      "lc": -72.37,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark toast 字@底",
+      "fg": "#d7e4c7",
+      "bg": "#3a322c",
+      "ratio": 9.454,
+      "lc": -81.51,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark toast 动作@底",
+      "fg": "#a0b88d",
+      "bg": "#3a322c",
+      "ratio": 5.821,
+      "lc": -53.86,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#23221f",
+      "ratio": 15.908,
+      "lc": -105.46,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#706e69",
+      "ratio": 5.093,
+      "lc": -80.55,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light toast 字@底",
+      "fg": "#7b9362",
+      "bg": "#252525",
+      "ratio": 4.52,
+      "lc": -37.4,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light toast 动作@底",
+      "fg": "#75955c",
+      "bg": "#252525",
+      "ratio": 4.533,
+      "lc": -37.54,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark tooltip 字@底",
+      "fg": "#d6dbd0",
+      "bg": "#554b30",
+      "ratio": 6.119,
+      "lc": -69.88,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark tooltip 字@键帽",
+      "fg": "#d6dbd0",
+      "bg": "#3e3723",
+      "ratio": 8.393,
+      "lc": -76.5,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark toast 字@底",
+      "fg": "#d6dad1",
+      "bg": "#1f1f1f",
+      "ratio": 11.623,
+      "lc": -81.28,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark toast 动作@底",
+      "fg": "#a0b88d",
+      "bg": "#1f1f1f",
+      "ratio": 7.641,
+      "lc": -57.86,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#62524a",
+      "ratio": 7.433,
+      "lc": -90.67,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#797674",
+      "ratio": 4.51,
+      "lc": -76.81,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light toast 字@底",
+      "fg": "#dcc9c0",
+      "bg": "#5b5750",
+      "ratio": 4.5,
+      "lc": -58.02,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light toast 动作@底",
+      "fg": "#dac9c9",
+      "bg": "#5b5750",
+      "ratio": 4.507,
+      "lc": -58.11,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#3e342f",
+      "ratio": 12.089,
+      "lc": -101.17,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#302925",
+      "ratio": 14.29,
+      "lc": -103.98,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark toast 字@底",
+      "fg": "#cdc8c5",
+      "bg": "#23252a",
+      "ratio": 9.247,
+      "lc": -70.9,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark toast 动作@底",
+      "fg": "#aa8181",
+      "bg": "#23252a",
+      "ratio": 4.503,
+      "lc": -37.27,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#5d4e47",
+      "ratio": 7.032,
+      "lc": -83.09,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#50433d",
+      "ratio": 8.414,
+      "lc": -87.11,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light toast 字@底",
+      "fg": "#3f342d",
+      "bg": "#fffcf5",
+      "ratio": 11.776,
+      "lc": 95.89,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light toast 动作@底",
+      "fg": "#996868",
+      "bg": "#fffcf5",
+      "ratio": 4.52,
+      "lc": 70.36,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#3b322d",
+      "ratio": 9.979,
+      "lc": -85.35,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#594c45",
+      "ratio": 6.589,
+      "lc": -76.67,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark toast 字@底",
+      "fg": "#dcc4b6",
+      "bg": "#3a322c",
+      "ratio": 7.542,
+      "lc": -67.62,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark toast 动作@底",
+      "fg": "#b59393",
+      "bg": "#3a322c",
+      "ratio": 4.52,
+      "lc": -42.31,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#221f1e",
+      "ratio": 16.371,
+      "lc": -105.82,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#777473",
+      "ratio": 4.636,
+      "lc": -77.68,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light toast 动作@底",
+      "fg": "#aa8181",
+      "bg": "#252525",
+      "ratio": 4.501,
+      "lc": -37.27,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark tooltip 字@底",
+      "fg": "#cdc8c5",
+      "bg": "#4b403a",
+      "ratio": 6.049,
+      "lc": -63.33,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark tooltip 字@键帽",
+      "fg": "#cdc8c5",
+      "bg": "#372e2a",
+      "ratio": 7.981,
+      "lc": -68.72,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark toast 字@底",
+      "fg": "#cdc8c5",
+      "bg": "#1f1f1f",
+      "ratio": 9.94,
+      "lc": -71.83,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark toast 动作@底",
+      "fg": "#a67b7b",
+      "bg": "#1f1f1f",
+      "ratio": 4.506,
+      "lc": -35.57,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#6a6350",
+      "ratio": 5.977,
+      "lc": -85.09,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#73726f",
+      "ratio": 4.811,
+      "lc": -78.83,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light toast 字@底",
+      "fg": "#d6ccb7",
+      "bg": "#5b5750",
+      "ratio": 4.508,
+      "lc": -58.11,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light toast 动作@底",
+      "fg": "#c8cdd8",
+      "bg": "#5b5750",
+      "ratio": 4.508,
+      "lc": -58.1,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#3d3a2e",
+      "ratio": 11.394,
+      "lc": -100.01,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#2f2d24",
+      "ratio": 13.8,
+      "lc": -103.46,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark toast 字@底",
+      "fg": "#e0dfdd",
+      "bg": "#23252a",
+      "ratio": 11.514,
+      "lc": -84.39,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark toast 动作@底",
+      "fg": "#97a2b5",
+      "bg": "#23252a",
+      "ratio": 5.952,
+      "lc": -48.61,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#655f4d",
+      "ratio": 5.643,
+      "lc": -77.66,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#585343",
+      "ratio": 6.808,
+      "lc": -82.34,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light toast 字@底",
+      "fg": "#22211f",
+      "bg": "#fffcf5",
+      "ratio": 15.701,
+      "lc": 101.35,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light toast 动作@底",
+      "fg": "#4a5568",
+      "bg": "#fffcf5",
+      "ratio": 7.345,
+      "lc": 84.45,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#3a372c",
+      "ratio": 9.511,
+      "lc": -84.42,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#595443",
+      "ratio": 6.044,
+      "lc": -74.65,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark toast 字@底",
+      "fg": "#eae2d3",
+      "bg": "#3a322c",
+      "ratio": 9.756,
+      "lc": -83.6,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark toast 动作@底",
+      "fg": "#97a2b5",
+      "bg": "#3a322c",
+      "ratio": 4.874,
+      "lc": -45.55,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2b2923",
+      "ratio": 14.541,
+      "lc": -104.23,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#71706e",
+      "ratio": 4.947,
+      "lc": -79.68,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light toast 动作@底",
+      "fg": "#7e8ca3",
+      "bg": "#252525",
+      "ratio": 4.502,
+      "lc": -37.22,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark tooltip 字@底",
+      "fg": "#e0dfdd",
+      "bg": "#4a4639",
+      "ratio": 7.083,
+      "lc": -75.53,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark tooltip 字@键帽",
+      "fg": "#e0dfdd",
+      "bg": "#363329",
+      "ratio": 9.485,
+      "lc": -81.44,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark toast 字@底",
+      "fg": "#e0dfdd",
+      "bg": "#1f1f1f",
+      "ratio": 12.377,
+      "lc": -85.33,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark toast 动作@底",
+      "fg": "#97a2b5",
+      "bg": "#1f1f1f",
+      "ratio": 6.398,
+      "lc": -49.55,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light tooltip 字@底",
+      "fg": "#0a1a0e",
+      "bg": "#0abb39",
+      "ratio": 7.009,
+      "lc": 53.17,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light tooltip 字@键帽",
+      "fg": "#0a1a0e",
+      "bg": "#e3feea",
+      "ratio": 16.822,
+      "lc": 100.01,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light toast 字@底",
+      "fg": "#a5d9b2",
+      "bg": "#5b5750",
+      "ratio": 4.503,
+      "lc": -58.11,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light toast 动作@底",
+      "fg": "#00ec67",
+      "bg": "#5b5750",
+      "ratio": 4.512,
+      "lc": -59.08,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#096120",
+      "ratio": 7.658,
+      "lc": -90.9,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#213125",
+      "ratio": 13.719,
+      "lc": -103.34,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark toast 字@底",
+      "fg": "#e6f4e9",
+      "bg": "#23252a",
+      "ratio": 13.495,
+      "lc": -95.35,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark toast 动作@底",
+      "fg": "#7affb4",
+      "bg": "#23252a",
+      "ratio": 12.26,
+      "lc": -88.9,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light tooltip 字@底",
+      "fg": "#0a1a0e",
+      "bg": "#09b437",
+      "ratio": 6.508,
+      "lc": 50.05,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light tooltip 字@键帽",
+      "fg": "#0a1a0e",
+      "bg": "#089e30",
+      "ratio": 5.093,
+      "lc": 40.5,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light toast 字@底",
+      "fg": "#111311",
+      "bg": "#fffcf5",
+      "ratio": 18.216,
+      "lc": 103.51,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light toast 动作@底",
+      "fg": "#00853a",
+      "bg": "#fffcf5",
+      "ratio": 4.641,
+      "lc": 70.63,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#0f5621",
+      "ratio": 7.064,
+      "lc": -77.85,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#067623",
+      "ratio": 4.627,
+      "lc": -67.18,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark toast 字@底",
+      "fg": "#e6f4e9",
+      "bg": "#3a322c",
+      "ratio": 11.05,
+      "lc": -92.28,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark toast 动作@底",
+      "fg": "#7affb4",
+      "bg": "#3a322c",
+      "ratio": 10.039,
+      "lc": -85.84,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#1b3e24",
+      "ratio": 11.924,
+      "lc": -100.76,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#6b796e",
+      "ratio": 4.58,
+      "lc": -77.29,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light toast 字@底",
+      "fg": "#449d5a",
+      "bg": "#252525",
+      "ratio": 4.537,
+      "lc": -37.8,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light toast 动作@底",
+      "fg": "#00a146",
+      "bg": "#252525",
+      "ratio": 4.516,
+      "lc": -38.08,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark tooltip 字@底",
+      "fg": "#fafdfb",
+      "bg": "#067b25",
+      "ratio": 5.302,
+      "lc": -79.95,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark tooltip 字@键帽",
+      "fg": "#fafdfb",
+      "bg": "#174723",
+      "ratio": 10.453,
+      "lc": -96.67,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark toast 字@底",
+      "fg": "#e6f4e9",
+      "bg": "#1f1f1f",
+      "ratio": 14.506,
+      "lc": -96.29,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark toast 动作@底",
+      "fg": "#7affb4",
+      "bg": "#1f1f1f",
+      "ratio": 13.179,
+      "lc": -89.84,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2e4193",
+      "ratio": 9.156,
+      "lc": -95.11,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#6e7077",
+      "ratio": 4.945,
+      "lc": -79.67,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light toast 字@底",
+      "fg": "#c7cce5",
+      "bg": "#5b5750",
+      "ratio": 4.513,
+      "lc": -58.18,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light toast 动作@底",
+      "fg": "#d0c7f5",
+      "bg": "#5b5750",
+      "ratio": 4.504,
+      "lc": -58.08,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#192351",
+      "ratio": 14.994,
+      "lc": -104.49,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#212431",
+      "ratio": 15.426,
+      "lc": -105.04,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark toast 字@底",
+      "fg": "#c1c6e2",
+      "bg": "#23252a",
+      "ratio": 9.086,
+      "lc": -69.9,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark toast 动作@底",
+      "fg": "#917be8",
+      "bg": "#23252a",
+      "ratio": 4.529,
+      "lc": -37.63,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#2c3e8d",
+      "ratio": 8.532,
+      "lc": -87.08,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#27367b",
+      "ratio": 9.794,
+      "lc": -89.97,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light toast 字@底",
+      "fg": "#1d223e",
+      "bg": "#fffcf5",
+      "ratio": 15.174,
+      "lc": 100.71,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light toast 动作@底",
+      "fg": "#6a4ce0",
+      "bg": "#fffcf5",
+      "ratio": 5.505,
+      "lc": 75.89,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#18214d",
+      "ratio": 12.296,
+      "lc": -88.4,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#253376",
+      "ratio": 9.244,
+      "lc": -83.56,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark toast 字@底",
+      "fg": "#c1c6e2",
+      "bg": "#3a322c",
+      "ratio": 7.44,
+      "lc": -66.83,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark toast 动作@底",
+      "fg": "#a18eeb",
+      "bg": "#3a322c",
+      "ratio": 4.535,
+      "lc": -42.54,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#1e2337",
+      "ratio": 15.547,
+      "lc": -105.12,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#6c6e76",
+      "ratio": 5.085,
+      "lc": -80.51,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light toast 字@底",
+      "fg": "#768ac4",
+      "bg": "#252525",
+      "ratio": 4.528,
+      "lc": -37.5,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light toast 动作@底",
+      "fg": "#917be8",
+      "bg": "#252525",
+      "ratio": 4.527,
+      "lc": -37.62,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark tooltip 字@底",
+      "fg": "#bfc5e4",
+      "bg": "#1f2b63",
+      "ratio": 7.779,
+      "lc": -66.98,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark tooltip 字@键帽",
+      "fg": "#bfc5e4",
+      "bg": "#171f47",
+      "ratio": 9.311,
+      "lc": -69.66,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark toast 字@底",
+      "fg": "#c1c6e2",
+      "bg": "#1f1f1f",
+      "ratio": 9.767,
+      "lc": -70.83,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark toast 动作@底",
+      "fg": "#8b74e7",
+      "bg": "#1f1f1f",
+      "ratio": 4.513,
+      "lc": -35.8,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#665c5c",
+      "ratio": 6.461,
+      "lc": -87.17,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#747171",
+      "ratio": 4.835,
+      "lc": -78.99,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light toast 字@底",
+      "fg": "#cbcbe1",
+      "bg": "#5b5750",
+      "ratio": 4.504,
+      "lc": -58.06,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light toast 动作@底",
+      "fg": "#ffc351",
+      "bg": "#5b5750",
+      "ratio": 4.507,
+      "lc": -58.29,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#393131",
+      "ratio": 12.669,
+      "lc": -102.06,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#2e2424",
+      "ratio": 15.065,
+      "lc": -104.72,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark toast 字@底",
+      "fg": "#d8d8db",
+      "bg": "#23252a",
+      "ratio": 10.781,
+      "lc": -80.16,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark toast 动作@底",
+      "fg": "#ffcf75",
+      "bg": "#23252a",
+      "ratio": 10.539,
+      "lc": -78.86,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#695151",
+      "ratio": 6.424,
+      "lc": -80.91,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#5c4747",
+      "ratio": 7.603,
+      "lc": -84.87,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light toast 字@底",
+      "fg": "#232328",
+      "bg": "#fffcf5",
+      "ratio": 15.266,
+      "lc": 100.89,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light toast 动作@底",
+      "fg": "#8a5a00",
+      "bg": "#fffcf5",
+      "ratio": 5.784,
+      "lc": 77.62,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#372e2e",
+      "ratio": 10.527,
+      "lc": -86.27,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#514a4a",
+      "ratio": 6.904,
+      "lc": -77.74,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark toast 字@底",
+      "fg": "#cdcde6",
+      "bg": "#3a322c",
+      "ratio": 8.054,
+      "lc": -71.46,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark toast 动作@底",
+      "fg": "#ffcf75",
+      "bg": "#3a322c",
+      "ratio": 8.63,
+      "lc": -75.79,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#2b2b2b",
+      "ratio": 14.159,
+      "lc": -103.85,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#717171",
+      "ratio": 4.881,
+      "lc": -79.27,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light toast 动作@底",
+      "fg": "#c07d00",
+      "bg": "#252525",
+      "ratio": 4.507,
+      "lc": -37.64,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark tooltip 字@底",
+      "fg": "#d9d9da",
+      "bg": "#414141",
+      "ratio": 7.237,
+      "lc": -73.49,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark tooltip 字@键帽",
+      "fg": "#d9d9da",
+      "bg": "#2f2f2f",
+      "ratio": 9.492,
+      "lc": -78.7,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark toast 字@底",
+      "fg": "#d9d9da",
+      "bg": "#1f1f1f",
+      "ratio": 11.686,
+      "lc": -81.61,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark toast 动作@底",
+      "fg": "#ffcf75",
+      "bg": "#1f1f1f",
+      "ratio": 11.329,
+      "lc": -79.79,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#575769",
+      "ratio": 7.065,
+      "lc": -89.44,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#717174",
+      "ratio": 4.865,
+      "lc": -79.18,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light toast 字@底",
+      "fg": "#cbcbe1",
+      "bg": "#5b5750",
+      "ratio": 4.504,
+      "lc": -58.06,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light toast 动作@底",
+      "fg": "#bacef2",
+      "bg": "#5b5750",
+      "ratio": 4.514,
+      "lc": -58.21,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#30303a",
+      "ratio": 13.047,
+      "lc": -102.57,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#24242e",
+      "ratio": 15.364,
+      "lc": -104.99,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark toast 字@底",
+      "fg": "#e1e1e5",
+      "bg": "#23252a",
+      "ratio": 11.758,
+      "lc": -85.78,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark toast 动作@底",
+      "fg": "#5b8ae1",
+      "bg": "#23252a",
+      "ratio": 4.503,
+      "lc": -37.45,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light tooltip 字@底",
+      "fg": "#f5f1e6",
+      "bg": "#515167",
+      "ratio": 6.834,
+      "lc": -82.43,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light tooltip 字@键帽",
+      "fg": "#f5f1e6",
+      "bg": "#47475a",
+      "ratio": 8.031,
+      "lc": -86.11,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light toast 字@底",
+      "fg": "#1a1a1e",
+      "bg": "#fffcf5",
+      "ratio": 16.932,
+      "lc": 102.51,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light toast 动作@底",
+      "fg": "#2f6ad9",
+      "bg": "#fffcf5",
+      "ratio": 4.898,
+      "lc": 72.47,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark tooltip 字@底",
+      "fg": "#ece5d8",
+      "bg": "#2e2e37",
+      "ratio": 10.733,
+      "lc": -86.59,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark tooltip 字@键帽",
+      "fg": "#ece5d8",
+      "bg": "#464655",
+      "ratio": 7.393,
+      "lc": -79.24,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark toast 字@底",
+      "fg": "#d9d9ed",
+      "bg": "#3a322c",
+      "ratio": 9.027,
+      "lc": -78.51,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark toast 动作@底",
+      "fg": "#739be5",
+      "bg": "#3a322c",
+      "ratio": 4.514,
+      "lc": -42.36,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light tooltip 字@底",
+      "fg": "#ffffff",
+      "bg": "#26262e",
+      "ratio": 15.01,
+      "lc": -104.68,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light tooltip 字@键帽",
+      "fg": "#ffffff",
+      "bg": "#707072",
+      "ratio": 4.942,
+      "lc": -79.65,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light toast 字@底",
+      "fg": "#8c8c8c",
+      "bg": "#252525",
+      "ratio": 4.558,
+      "lc": -37.68,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light toast 动作@底",
+      "fg": "#5b8ae1",
+      "bg": "#252525",
+      "ratio": 4.502,
+      "lc": -37.44,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark tooltip 字@底",
+      "fg": "#e1e1e5",
+      "bg": "#3b3b47",
+      "ratio": 8.464,
+      "lc": -80.19,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark tooltip 字@键帽",
+      "fg": "#e1e1e5",
+      "bg": "#2b2b33",
+      "ratio": 10.764,
+      "lc": -84.53,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark toast 字@底",
+      "fg": "#e1e1e5",
+      "bg": "#1f1f1f",
+      "ratio": 12.639,
+      "lc": -86.72,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark toast 动作@底",
+      "fg": "#5384e0",
+      "bg": "#1f1f1f",
+      "ratio": 4.509,
+      "lc": -35.8,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 悬停卡 primary",
+      "fg": "#403c35",
+      "bg": "#ebe8e3",
+      "ratio": 8.97,
+      "lc": 81.96,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 悬停卡 secondary",
+      "fg": "#605b54",
+      "bg": "#ebe8e3",
+      "ratio": 5.505,
+      "lc": 69.76,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/light 悬停卡 tertiary",
+      "fg": "#6b6760",
+      "bg": "#ebe8e3",
+      "ratio": 4.602,
+      "lc": 64.71,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 悬停卡 primary",
+      "fg": "#bcbcc0",
+      "bg": "#1f2126",
+      "ratio": 8.508,
+      "lc": -64.21,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 悬停卡 secondary",
+      "fg": "#97979f",
+      "bg": "#1f2126",
+      "ratio": 5.555,
+      "lc": -44.2,
+      "decor": false
+    },
+    {
+      "key": "zhuoer/dark 悬停卡 tertiary",
+      "fg": "#898991",
+      "bg": "#1f2126",
+      "ratio": 4.641,
+      "lc": -37.14,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 悬停卡 primary",
+      "fg": "#353531",
+      "bg": "#edeceb",
+      "ratio": 10.439,
+      "lc": 86.92,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 悬停卡 secondary",
+      "fg": "#5e5e58",
+      "bg": "#edeceb",
+      "ratio": 5.531,
+      "lc": 71.18,
+      "decor": false
+    },
+    {
+      "key": "absolutely/light 悬停卡 tertiary",
+      "fg": "#6a6a66",
+      "bg": "#edeceb",
+      "ratio": 4.604,
+      "lc": 65.93,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 悬停卡 primary",
+      "fg": "#ddddd7",
+      "bg": "#2e2e2d",
+      "ratio": 9.967,
+      "lc": -81.1,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 悬停卡 secondary",
+      "fg": "#a6a59e",
+      "bg": "#2e2e2d",
+      "ratio": 5.5,
+      "lc": -48.73,
+      "decor": false
+    },
+    {
+      "key": "absolutely/dark 悬停卡 tertiary",
+      "fg": "#979791",
+      "bg": "#2e2e2d",
+      "ratio": 4.629,
+      "lc": -41.29,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 悬停卡 primary",
+      "fg": "#000000",
+      "bg": "#ececec",
+      "ratio": 17.776,
+      "lc": 94.77,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 悬停卡 secondary",
+      "fg": "#3a3a3a",
+      "bg": "#ececec",
+      "ratio": 9.628,
+      "lc": 85,
+      "decor": false
+    },
+    {
+      "key": "beacon/light 悬停卡 tertiary",
+      "fg": "#696969",
+      "bg": "#ececec",
+      "ratio": 4.647,
+      "lc": 66.17,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 悬停卡 primary",
+      "fg": "#ffffff",
+      "bg": "#191919",
+      "ratio": 17.582,
+      "lc": -106.66,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 悬停卡 secondary",
+      "fg": "#c9c9c9",
+      "bg": "#191919",
+      "ratio": 10.617,
+      "lc": -72.67,
+      "decor": false
+    },
+    {
+      "key": "beacon/dark 悬停卡 tertiary",
+      "fg": "#a1a1a1",
+      "bg": "#191919",
+      "ratio": 6.805,
+      "lc": -50.17,
+      "decor": false
+    },
+    {
+      "key": "crt/light 悬停卡 primary",
+      "fg": "#373737",
+      "bg": "#ebebeb",
+      "ratio": 9.986,
+      "lc": 85.47,
+      "decor": false
+    },
+    {
+      "key": "crt/light 悬停卡 secondary",
+      "fg": "#5d5d5d",
+      "bg": "#ebebeb",
+      "ratio": 5.523,
+      "lc": 70.76,
+      "decor": false
+    },
+    {
+      "key": "crt/light 悬停卡 tertiary",
+      "fg": "#696969",
+      "bg": "#ebebeb",
+      "ratio": 4.605,
+      "lc": 65.58,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 悬停卡 primary",
+      "fg": "#c6c6c6",
+      "bg": "#1c1d1c",
+      "ratio": 9.9,
+      "lc": -70.45,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 悬停卡 secondary",
+      "fg": "#999999",
+      "bg": "#1c1d1c",
+      "ratio": 5.935,
+      "lc": -45.52,
+      "decor": false
+    },
+    {
+      "key": "crt/dark 悬停卡 tertiary",
+      "fg": "#868686",
+      "bg": "#1c1d1c",
+      "ratio": 4.644,
+      "lc": -35.98,
+      "decor": false
+    },
+    {
+      "key": "dash/light 悬停卡 primary",
+      "fg": "#4a3828",
+      "bg": "#e3dcd7",
+      "ratio": 8.204,
+      "lc": 75.83,
+      "decor": false
+    },
+    {
+      "key": "dash/light 悬停卡 secondary",
+      "fg": "#645143",
+      "bg": "#e3dcd7",
+      "ratio": 5.53,
+      "lc": 66.2,
+      "decor": false
+    },
+    {
+      "key": "dash/light 悬停卡 tertiary",
+      "fg": "#6b5e55",
+      "bg": "#e3dcd7",
+      "ratio": 4.612,
+      "lc": 61.32,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 悬停卡 primary",
+      "fg": "#d8c8b8",
+      "bg": "#2d2421",
+      "ratio": 9.289,
+      "lc": -71.69,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 悬停卡 secondary",
+      "fg": "#aa998b",
+      "bg": "#2d2421",
+      "ratio": 5.512,
+      "lc": -45.63,
+      "decor": false
+    },
+    {
+      "key": "dash/dark 悬停卡 tertiary",
+      "fg": "#9b8b7f",
+      "bg": "#2d2421",
+      "ratio": 4.613,
+      "lc": -38.42,
+      "decor": false
+    },
+    {
+      "key": "knot/light 悬停卡 primary",
+      "fg": "#3a3a42",
+      "bg": "#ebebee",
+      "ratio": 9.47,
+      "lc": 84.32,
+      "decor": false
+    },
+    {
+      "key": "knot/light 悬停卡 secondary",
+      "fg": "#5d5c64",
+      "bg": "#ebebee",
+      "ratio": 5.55,
+      "lc": 70.97,
+      "decor": false
+    },
+    {
+      "key": "knot/light 悬停卡 tertiary",
+      "fg": "#69686f",
+      "bg": "#ebebee",
+      "ratio": 4.632,
+      "lc": 65.83,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 悬停卡 primary",
+      "fg": "#c6c6cb",
+      "bg": "#1b1b1b",
+      "ratio": 10.122,
+      "lc": -70.88,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 悬停卡 secondary",
+      "fg": "#91919a",
+      "bg": "#1b1b1b",
+      "ratio": 5.512,
+      "lc": -41.98,
+      "decor": false
+    },
+    {
+      "key": "knot/dark 悬停卡 tertiary",
+      "fg": "#84848c",
+      "bg": "#1b1b1b",
+      "ratio": 4.643,
+      "lc": -35.51,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 悬停卡 primary",
+      "fg": "#322d22",
+      "bg": "#e7e6e0",
+      "ratio": 10.947,
+      "lc": 85.36,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 悬停卡 secondary",
+      "fg": "#635948",
+      "bg": "#e7e6e0",
+      "ratio": 5.5,
+      "lc": 68.9,
+      "decor": false
+    },
+    {
+      "key": "manuscript/light 悬停卡 tertiary",
+      "fg": "#6c655a",
+      "bg": "#e7e6e0",
+      "ratio": 4.605,
+      "lc": 63.94,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 悬停卡 primary",
+      "fg": "#d8d0bc",
+      "bg": "#333028",
+      "ratio": 8.574,
+      "lc": -73.16,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 悬停卡 secondary",
+      "fg": "#b2a78e",
+      "bg": "#333028",
+      "ratio": 5.527,
+      "lc": -49.9,
+      "decor": false
+    },
+    {
+      "key": "manuscript/dark 悬停卡 tertiary",
+      "fg": "#a19884",
+      "bg": "#333028",
+      "ratio": 4.604,
+      "lc": -41.87,
+      "decor": false
+    },
+    {
+      "key": "miami/light 悬停卡 primary",
+      "fg": "#3c3244",
+      "bg": "#ede8ec",
+      "ratio": 10.021,
+      "lc": 84.91,
+      "decor": false
+    },
+    {
+      "key": "miami/light 悬停卡 secondary",
+      "fg": "#64586c",
+      "bg": "#ede8ec",
+      "ratio": 5.502,
+      "lc": 70.09,
+      "decor": false
+    },
+    {
+      "key": "miami/light 悬停卡 tertiary",
+      "fg": "#6e6474",
+      "bg": "#ede8ec",
+      "ratio": 4.643,
+      "lc": 65.3,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 悬停卡 primary",
+      "fg": "#cfc7e8",
+      "bg": "#272132",
+      "ratio": 9.621,
+      "lc": -72.55,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 悬停卡 secondary",
+      "fg": "#9e94c2",
+      "bg": "#272132",
+      "ratio": 5.533,
+      "lc": -45.04,
+      "decor": false
+    },
+    {
+      "key": "miami/dark 悬停卡 tertiary",
+      "fg": "#8f87ab",
+      "bg": "#272132",
+      "ratio": 4.609,
+      "lc": -37.73,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 悬停卡 primary",
+      "fg": "#2a352b",
+      "bg": "#e7eae7",
+      "ratio": 10.545,
+      "lc": 85.97,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 悬停卡 secondary",
+      "fg": "#4e614f",
+      "bg": "#e7eae7",
+      "ratio": 5.504,
+      "lc": 70.02,
+      "decor": false
+    },
+    {
+      "key": "phosphor/light 悬停卡 tertiary",
+      "fg": "#5e6b5f",
+      "bg": "#e7eae7",
+      "ratio": 4.626,
+      "lc": 65.12,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 悬停卡 primary",
+      "fg": "#cfe0cf",
+      "bg": "#1e241e",
+      "ratio": 11.473,
+      "lc": -82.5,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 悬停卡 secondary",
+      "fg": "#93ac95",
+      "bg": "#1e241e",
+      "ratio": 6.466,
+      "lc": -51.33,
+      "decor": false
+    },
+    {
+      "key": "phosphor/dark 悬停卡 tertiary",
+      "fg": "#7b907c",
+      "bg": "#1e241e",
+      "ratio": 4.616,
+      "lc": -37.37,
+      "decor": false
+    },
+    {
+      "key": "rose/light 悬停卡 primary",
+      "fg": "#3e3857",
+      "bg": "#e8e5e3",
+      "ratio": 8.777,
+      "lc": 80.39,
+      "decor": false
+    },
+    {
+      "key": "rose/light 悬停卡 secondary",
+      "fg": "#5d547b",
+      "bg": "#e8e5e3",
+      "ratio": 5.547,
+      "lc": 69,
+      "decor": false
+    },
+    {
+      "key": "rose/light 悬停卡 tertiary",
+      "fg": "#6a6181",
+      "bg": "#e8e5e3",
+      "ratio": 4.601,
+      "lc": 63.81,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 悬停卡 primary",
+      "fg": "#d5d2eb",
+      "bg": "#2c2a38",
+      "ratio": 9.528,
+      "lc": -76.68,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 悬停卡 secondary",
+      "fg": "#a39fba",
+      "bg": "#2c2a38",
+      "ratio": 5.501,
+      "lc": -47.76,
+      "decor": false
+    },
+    {
+      "key": "rose/dark 悬停卡 tertiary",
+      "fg": "#9591a7",
+      "bg": "#2c2a38",
+      "ratio": 4.605,
+      "lc": -40.25,
+      "decor": false
+    },
+    {
+      "key": "tide/light 悬停卡 primary",
+      "fg": "#333c45",
+      "bg": "#e8eaec",
+      "ratio": 9.296,
+      "lc": 83.31,
+      "decor": false
+    },
+    {
+      "key": "tide/light 悬停卡 secondary",
+      "fg": "#535e67",
+      "bg": "#e8eaec",
+      "ratio": 5.502,
+      "lc": 70.22,
+      "decor": false
+    },
+    {
+      "key": "tide/light 悬停卡 tertiary",
+      "fg": "#616972",
+      "bg": "#e8eaec",
+      "ratio": 4.616,
+      "lc": 65.25,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 悬停卡 primary",
+      "fg": "#c9d2da",
+      "bg": "#22282e",
+      "ratio": 9.72,
+      "lc": -75.19,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 悬停卡 secondary",
+      "fg": "#9dabb9",
+      "bg": "#22282e",
+      "ratio": 6.35,
+      "lc": -52.5,
+      "decor": false
+    },
+    {
+      "key": "tide/dark 悬停卡 tertiary",
+      "fg": "#85919c",
+      "bg": "#22282e",
+      "ratio": 4.626,
+      "lc": -38.97,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 悬停卡 primary",
+      "fg": "#4a3f35",
+      "bg": "#fffcf5",
+      "ratio": 9.98,
+      "lc": 92.04,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 悬停卡 secondary",
+      "fg": "#756451",
+      "bg": "#fffcf5",
+      "ratio": 5.542,
+      "lc": 76.69,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/light 悬停卡 tertiary",
+      "fg": "#746350",
+      "bg": "#fffcf5",
+      "ratio": 5.625,
+      "lc": 77.12,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 悬停卡 primary",
+      "fg": "#ece5d8",
+      "bg": "#3a322c",
+      "ratio": 10.024,
+      "lc": -85.44,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 悬停卡 secondary",
+      "fg": "#c5bcac",
+      "bg": "#3a322c",
+      "ratio": 6.674,
+      "lc": -60.84,
+      "decor": false
+    },
+    {
+      "key": "vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#ccc3b4",
+      "bg": "#3a322c",
+      "ratio": 7.194,
+      "lc": -64.94,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light 悬停卡 primary",
+      "fg": "#1e2b38",
+      "bg": "#e1ebf5",
+      "ratio": 11.938,
+      "lc": 88.52,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light 悬停卡 secondary",
+      "fg": "#385877",
+      "bg": "#e1ebf5",
+      "ratio": 6.149,
+      "lc": 73.06,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/light 悬停卡 tertiary",
+      "fg": "#466b92",
+      "bg": "#e1ebf5",
+      "ratio": 4.606,
+      "lc": 65.04,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark 悬停卡 primary",
+      "fg": "#c5d4e3",
+      "bg": "#1b344d",
+      "ratio": 8.45,
+      "lc": -73.53,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark 悬停卡 secondary",
+      "fg": "#9bb5cf",
+      "bg": "#1b344d",
+      "ratio": 6.021,
+      "lc": -54.88,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#7c9fc1",
+      "bg": "#1b344d",
+      "ratio": 4.612,
+      "lc": -42.66,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light 悬停卡 primary",
+      "fg": "#1e2b38",
+      "bg": "#f5faff",
+      "ratio": 13.719,
+      "lc": 97.74,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light 悬停卡 secondary",
+      "fg": "#375573",
+      "bg": "#f5faff",
+      "ratio": 7.382,
+      "lc": 83.43,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#324e69",
+      "bg": "#f5faff",
+      "ratio": 8.233,
+      "lc": 86.19,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark 悬停卡 primary",
+      "fg": "#c5d4e3",
+      "bg": "#2a343e",
+      "ratio": 8.378,
+      "lc": -73.49,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#9ab6d0",
+      "bg": "#2a343e",
+      "ratio": 6.013,
+      "lc": -55.2,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#97b2cd",
+      "bg": "#2a343e",
+      "ratio": 5.765,
+      "lc": -53.13,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light 悬停卡 primary",
+      "fg": "#1e2b38",
+      "bg": "#dde8f3",
+      "ratio": 11.6,
+      "lc": 86.7,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light 悬停卡 secondary",
+      "fg": "#385777",
+      "bg": "#dde8f3",
+      "ratio": 6.044,
+      "lc": 71.55,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/light 悬停卡 tertiary",
+      "fg": "#43698f",
+      "bg": "#dde8f3",
+      "ratio": 4.626,
+      "lc": 64.19,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark 悬停卡 primary",
+      "fg": "#c5d4e3",
+      "bg": "#1b3651",
+      "ratio": 8.21,
+      "lc": -72.99,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark 悬停卡 secondary",
+      "fg": "#9eb8d1",
+      "bg": "#1b3651",
+      "ratio": 6.043,
+      "lc": -55.96,
+      "decor": false
+    },
+    {
+      "key": "预设:glass/beacon/dark 悬停卡 tertiary",
+      "fg": "#80a1c2",
+      "bg": "#1b3651",
+      "ratio": 4.604,
+      "lc": -43.27,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light 悬停卡 primary",
+      "fg": "#0b0909",
+      "bg": "#fdf2d7",
+      "ratio": 17.837,
+      "lc": 98.49,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light 悬停卡 secondary",
+      "fg": "#3a3333",
+      "bg": "#fdf2d7",
+      "ratio": 11.085,
+      "lc": 90.77,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/light 悬停卡 tertiary",
+      "fg": "#5e5454",
+      "bg": "#fdf2d7",
+      "ratio": 6.566,
+      "lc": 78.04,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark 悬停卡 primary",
+      "fg": "#f5f5f5",
+      "bg": "#4e3f1b",
+      "ratio": 9.393,
+      "lc": -91.18,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark 悬停卡 secondary",
+      "fg": "#cac6c6",
+      "bg": "#4e3f1b",
+      "ratio": 6.049,
+      "lc": -62.51,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#b2adad",
+      "bg": "#4e3f1b",
+      "ratio": 4.62,
+      "lc": -48.37,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light 悬停卡 primary",
+      "fg": "#0b0909",
+      "bg": "#fffcf5",
+      "ratio": 19.385,
+      "lc": 104.16,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light 悬停卡 secondary",
+      "fg": "#3e2a2a",
+      "bg": "#fffcf5",
+      "ratio": 13.059,
+      "lc": 98.04,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#352424",
+      "bg": "#fffcf5",
+      "ratio": 14.34,
+      "lc": 99.77,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark 悬停卡 primary",
+      "fg": "#f8f2f2",
+      "bg": "#403a28",
+      "ratio": 10.235,
+      "lc": -92.18,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#d5c2c2",
+      "bg": "#403a28",
+      "ratio": 6.648,
+      "lc": -64.27,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#dbcbcb",
+      "bg": "#403a28",
+      "ratio": 7.237,
+      "lc": -69.2,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light 悬停卡 primary",
+      "fg": "#0a0a0a",
+      "bg": "#fdf0d1",
+      "ratio": 17.499,
+      "lc": 97.41,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light 悬停卡 secondary",
+      "fg": "#444444",
+      "bg": "#fdf0d1",
+      "ratio": 8.609,
+      "lc": 84.18,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/light 悬停卡 tertiary",
+      "fg": "#6c6c6c",
+      "bg": "#fdf0d1",
+      "ratio": 4.641,
+      "lc": 67.67,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark 悬停卡 primary",
+      "fg": "#f5f5f5",
+      "bg": "#684b05",
+      "ratio": 7.416,
+      "lc": -85.88,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark 悬停卡 secondary",
+      "fg": "#dedede",
+      "bg": "#684b05",
+      "ratio": 6.01,
+      "lc": -71.23,
+      "decor": false
+    },
+    {
+      "key": "预设:brutal/beacon/dark 悬停卡 tertiary",
+      "fg": "#c4c4c4",
+      "bg": "#684b05",
+      "ratio": 4.636,
+      "lc": -55.53,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light 悬停卡 primary",
+      "fg": "#1c1818",
+      "bg": "#efe9e9",
+      "ratio": 14.668,
+      "lc": 92.16,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light 悬停卡 secondary",
+      "fg": "#4b4242",
+      "bg": "#efe9e9",
+      "ratio": 8.114,
+      "lc": 80.32,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/light 悬停卡 tertiary",
+      "fg": "#6f6363",
+      "bg": "#efe9e9",
+      "ratio": 4.807,
+      "lc": 66.61,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark 悬停卡 primary",
+      "fg": "#e6e4e4",
+      "bg": "#3a2e2e",
+      "ratio": 10.299,
+      "lc": -85.33,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark 悬停卡 secondary",
+      "fg": "#b9b4b4",
+      "bg": "#3a2e2e",
+      "ratio": 6.366,
+      "lc": -57.05,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#a19a9a",
+      "bg": "#3a2e2e",
+      "ratio": 4.723,
+      "lc": -43.17,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light 悬停卡 primary",
+      "fg": "#1c1818",
+      "bg": "#fff5f5",
+      "ratio": 16.453,
+      "lc": 99.75,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light 悬停卡 secondary",
+      "fg": "#513737",
+      "bg": "#fff5f5",
+      "ratio": 10.06,
+      "lc": 90.2,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#483131",
+      "bg": "#fff5f5",
+      "ratio": 11.159,
+      "lc": 92.62,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark 悬停卡 primary",
+      "fg": "#eedcdc",
+      "bg": "#3c2c2c",
+      "ratio": 10.012,
+      "lc": -82.75,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#c7b0b0",
+      "bg": "#3c2c2c",
+      "ratio": 6.461,
+      "lc": -57.34,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#ceb8b8",
+      "bg": "#3c2c2c",
+      "ratio": 7.032,
+      "lc": -61.75,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light 悬停卡 primary",
+      "fg": "#1a1a1a",
+      "bg": "#e9e9e9",
+      "ratio": 14.335,
+      "lc": 91.25,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light 悬停卡 secondary",
+      "fg": "#545454",
+      "bg": "#e9e9e9",
+      "ratio": 6.237,
+      "lc": 73.33,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/light 悬停卡 tertiary",
+      "fg": "#676767",
+      "bg": "#e9e9e9",
+      "ratio": 4.659,
+      "lc": 65.3,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark 悬停卡 primary",
+      "fg": "#e5e5e5",
+      "bg": "#363636",
+      "ratio": 9.593,
+      "lc": -84.32,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark 悬停卡 secondary",
+      "fg": "#b7b7b7",
+      "bg": "#363636",
+      "ratio": 6.025,
+      "lc": -56.76,
+      "decor": false
+    },
+    {
+      "key": "预设:swiss/beacon/dark 悬停卡 tertiary",
+      "fg": "#a0a0a0",
+      "bg": "#363636",
+      "ratio": 4.621,
+      "lc": -44.16,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light 悬停卡 primary",
+      "fg": "#181716",
+      "bg": "#f5efe3",
+      "ratio": 15.634,
+      "lc": 95.44,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light 悬停卡 secondary",
+      "fg": "#4b413c",
+      "bg": "#f5efe3",
+      "ratio": 8.648,
+      "lc": 83.76,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/light 悬停卡 tertiary",
+      "fg": "#72625a",
+      "bg": "#f5efe3",
+      "ratio": 5.08,
+      "lc": 69.87,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark 悬停卡 primary",
+      "fg": "#ebe7e5",
+      "bg": "#4c3d1d",
+      "ratio": 8.579,
+      "lc": -83.23,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark 悬停卡 secondary",
+      "fg": "#cbc2bc",
+      "bg": "#4c3d1d",
+      "ratio": 6.014,
+      "lc": -61.17,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#b6a9a1",
+      "bg": "#4c3d1d",
+      "ratio": 4.607,
+      "lc": -47.46,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light 悬停卡 primary",
+      "fg": "#181716",
+      "bg": "#fffcf5",
+      "ratio": 17.472,
+      "lc": 102.96,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light 悬停卡 secondary",
+      "fg": "#4d3d35",
+      "bg": "#fffcf5",
+      "ratio": 10.074,
+      "lc": 92.24,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#44362f",
+      "bg": "#fffcf5",
+      "ratio": 11.295,
+      "lc": 94.92,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark 悬停卡 primary",
+      "fg": "#f0e5e0",
+      "bg": "#403928",
+      "ratio": 9.264,
+      "lc": -84.54,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#cabbb3",
+      "bg": "#403928",
+      "ratio": 6.146,
+      "lc": -59.55,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#d1c2bb",
+      "bg": "#403928",
+      "ratio": 6.623,
+      "lc": -63.65,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light 悬停卡 primary",
+      "fg": "#181716",
+      "bg": "#f3eddf",
+      "ratio": 15.337,
+      "lc": 94.18,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light 悬停卡 secondary",
+      "fg": "#5b4e47",
+      "bg": "#f3eddf",
+      "ratio": 6.852,
+      "lc": 77.24,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/light 悬停卡 tertiary",
+      "fg": "#78675f",
+      "bg": "#f3eddf",
+      "ratio": 4.608,
+      "lc": 66.32,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark 悬停卡 primary",
+      "fg": "#ebe7e5",
+      "bg": "#4f401e",
+      "ratio": 8.2,
+      "lc": -82.3,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark 悬停卡 secondary",
+      "fg": "#cfc6c2",
+      "bg": "#4f401e",
+      "ratio": 6.001,
+      "lc": -62.66,
+      "decor": false
+    },
+    {
+      "key": "预设:editorial/beacon/dark 悬停卡 tertiary",
+      "fg": "#b9ada6",
+      "bg": "#4f401e",
+      "ratio": 4.601,
+      "lc": -48.63,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light 悬停卡 primary",
+      "fg": "#1b1a18",
+      "bg": "#f0ece4",
+      "ratio": 14.76,
+      "lc": 93.16,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light 悬停卡 secondary",
+      "fg": "#4c4740",
+      "bg": "#f0ece4",
+      "ratio": 7.808,
+      "lc": 80.13,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/light 悬停卡 tertiary",
+      "fg": "#70695e",
+      "bg": "#f0ece4",
+      "ratio": 4.604,
+      "lc": 65.98,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark 悬停卡 primary",
+      "fg": "#e8e6e3",
+      "bg": "#443825",
+      "ratio": 9.172,
+      "lc": -83.94,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark 悬停卡 secondary",
+      "fg": "#c0bcb5",
+      "bg": "#443825",
+      "ratio": 6.04,
+      "lc": -58.68,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#a9a499",
+      "bg": "#443825",
+      "ratio": 4.601,
+      "lc": -45.32,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light 悬停卡 primary",
+      "fg": "#1b1a18",
+      "bg": "#fffbf5",
+      "ratio": 16.868,
+      "lc": 102.12,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light 悬停卡 secondary",
+      "fg": "#504637",
+      "bg": "#fffbf5",
+      "ratio": 8.964,
+      "lc": 89.18,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#473e31",
+      "bg": "#fffbf5",
+      "ratio": 10.178,
+      "lc": 92.22,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark 悬停卡 primary",
+      "fg": "#eee7dd",
+      "bg": "#403828",
+      "ratio": 9.431,
+      "lc": -85.24,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#c8beb0",
+      "bg": "#403828",
+      "ratio": 6.31,
+      "lc": -60.6,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#cfc6b8",
+      "bg": "#403828",
+      "ratio": 6.847,
+      "lc": -65.14,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light 悬停卡 primary",
+      "fg": "#1b1a18",
+      "bg": "#eee9e0",
+      "ratio": 14.382,
+      "lc": 91.5,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light 悬停卡 secondary",
+      "fg": "#5b554c",
+      "bg": "#eee9e0",
+      "ratio": 6.097,
+      "lc": 72.88,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/light 悬停卡 tertiary",
+      "fg": "#6d675d",
+      "bg": "#eee9e0",
+      "ratio": 4.633,
+      "lc": 65.27,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark 悬停卡 primary",
+      "fg": "#e8e6e3",
+      "bg": "#463b27",
+      "ratio": 8.802,
+      "lc": -83.12,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark 悬停卡 secondary",
+      "fg": "#c4c0b8",
+      "bg": "#463b27",
+      "ratio": 6.046,
+      "lc": -60.12,
+      "decor": false
+    },
+    {
+      "key": "预设:luxe/beacon/dark 悬停卡 tertiary",
+      "fg": "#ada89e",
+      "bg": "#463b27",
+      "ratio": 4.632,
+      "lc": -46.69,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light 悬停卡 primary",
+      "fg": "#2a2e25",
+      "bg": "#ebe7db",
+      "ratio": 11.205,
+      "lc": 86.3,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light 悬停卡 secondary",
+      "fg": "#505846",
+      "bg": "#ebe7db",
+      "ratio": 6.012,
+      "lc": 71.68,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/light 悬停卡 tertiary",
+      "fg": "#606a54",
+      "bg": "#ebe7db",
+      "ratio": 4.607,
+      "lc": 64.34,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark 悬停卡 primary",
+      "fg": "#d6dad1",
+      "bg": "#453d26",
+      "ratio": 7.6,
+      "lc": -74.24,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark 悬停卡 secondary",
+      "fg": "#bdc4b4",
+      "bg": "#453d26",
+      "ratio": 6.014,
+      "lc": -60.44,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#a3ad97",
+      "bg": "#453d26",
+      "ratio": 4.609,
+      "lc": -46.93,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light 悬停卡 primary",
+      "fg": "#2a3023",
+      "bg": "#fffcf2",
+      "ratio": 13.237,
+      "lc": 98.27,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light 悬停卡 secondary",
+      "fg": "#515e41",
+      "bg": "#fffcf2",
+      "ratio": 6.758,
+      "lc": 82.16,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#4d5a3e",
+      "bg": "#fffcf2",
+      "ratio": 7.184,
+      "lc": 83.79,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark 悬停卡 primary",
+      "fg": "#d7e4c7",
+      "bg": "#443c27",
+      "ratio": 8.229,
+      "lc": -78.76,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#b8c5ab",
+      "bg": "#443c27",
+      "ratio": 6.044,
+      "lc": -60.23,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#b5c2a5",
+      "bg": "#443c27",
+      "ratio": 5.842,
+      "lc": -58.39,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light 悬停卡 primary",
+      "fg": "#2a2e25",
+      "bg": "#e9e4d7",
+      "ratio": 10.913,
+      "lc": 84.65,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light 悬停卡 secondary",
+      "fg": "#4f5645",
+      "bg": "#e9e4d7",
+      "ratio": 6.017,
+      "lc": 70.74,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/light 悬停卡 tertiary",
+      "fg": "#5f6854",
+      "bg": "#e9e4d7",
+      "ratio": 4.602,
+      "lc": 63.42,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark 悬停卡 primary",
+      "fg": "#d6dad1",
+      "bg": "#473f28",
+      "ratio": 7.369,
+      "lc": -73.61,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark 悬停卡 secondary",
+      "fg": "#c0c7b7",
+      "bg": "#473f28",
+      "ratio": 6.018,
+      "lc": -61.56,
+      "decor": false
+    },
+    {
+      "key": "预设:organic/beacon/dark 悬停卡 tertiary",
+      "fg": "#a5b099",
+      "bg": "#473f28",
+      "ratio": 4.613,
+      "lc": -47.8,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light 悬停卡 primary",
+      "fg": "#3b3531",
+      "bg": "#e7e0dd",
+      "ratio": 9.258,
+      "lc": 80.16,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light 悬停卡 secondary",
+      "fg": "#57504c",
+      "bg": "#e7e0dd",
+      "ratio": 6.061,
+      "lc": 69.96,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/light 悬停卡 tertiary",
+      "fg": "#69615d",
+      "bg": "#e7e0dd",
+      "ratio": 4.643,
+      "lc": 62.79,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark 悬停卡 primary",
+      "fg": "#cdc8c5",
+      "bg": "#3d332e",
+      "ratio": 7.4,
+      "lc": -67.39,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark 悬停卡 secondary",
+      "fg": "#bab5b1",
+      "bg": "#3d332e",
+      "ratio": 6.037,
+      "lc": -56.36,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#a59d98",
+      "bg": "#3d332e",
+      "ratio": 4.602,
+      "lc": -43.59,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light 悬停卡 primary",
+      "fg": "#3f342d",
+      "bg": "#fff5f0",
+      "ratio": 11.245,
+      "lc": 92.72,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light 悬停卡 secondary",
+      "fg": "#675347",
+      "bg": "#fff5f0",
+      "ratio": 6.737,
+      "lc": 80.2,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#695448",
+      "bg": "#fff5f0",
+      "ratio": 6.607,
+      "lc": 79.68,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark 悬停卡 primary",
+      "fg": "#dcc4b6",
+      "bg": "#3c342f",
+      "ratio": 7.315,
+      "lc": -67.04,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#c3b3aa",
+      "bg": "#3c342f",
+      "ratio": 6.002,
+      "lc": -56.31,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#b8a396",
+      "bg": "#3c342f",
+      "ratio": 5.055,
+      "lc": -48,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light 悬停卡 primary",
+      "fg": "#3a3532",
+      "bg": "#e3dedb",
+      "ratio": 9.07,
+      "lc": 78.82,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light 悬停卡 secondary",
+      "fg": "#564f4c",
+      "bg": "#e3dedb",
+      "ratio": 6.01,
+      "lc": 68.94,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/light 悬停卡 tertiary",
+      "fg": "#68605c",
+      "bg": "#e3dedb",
+      "ratio": 4.607,
+      "lc": 61.82,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark 悬停卡 primary",
+      "fg": "#cdc8c5",
+      "bg": "#3f3530",
+      "ratio": 7.182,
+      "lc": -66.81,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark 悬停卡 secondary",
+      "fg": "#bdb7b3",
+      "bg": "#3f3530",
+      "ratio": 6.005,
+      "lc": -57.04,
+      "decor": false
+    },
+    {
+      "key": "预设:morandi/beacon/dark 悬停卡 tertiary",
+      "fg": "#a7a09b",
+      "bg": "#3f3530",
+      "ratio": 4.619,
+      "lc": -44.48,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light 悬停卡 primary",
+      "fg": "#22211f",
+      "bg": "#edebe5",
+      "ratio": 13.495,
+      "lc": 91.21,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light 悬停卡 secondary",
+      "fg": "#524f48",
+      "bg": "#edebe5",
+      "ratio": 6.852,
+      "lc": 76.43,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/light 悬停卡 tertiary",
+      "fg": "#6c6861",
+      "bg": "#edebe5",
+      "ratio": 4.647,
+      "lc": 65.85,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark 悬停卡 primary",
+      "fg": "#e0dfdd",
+      "bg": "#3c382d",
+      "ratio": 8.781,
+      "lc": -79.95,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark 悬停卡 secondary",
+      "fg": "#bbbab6",
+      "bg": "#3c382d",
+      "ratio": 6.021,
+      "lc": -57.77,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#a4a39e",
+      "bg": "#3c382d",
+      "ratio": 4.628,
+      "lc": -45.03,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light 悬停卡 primary",
+      "fg": "#22211f",
+      "bg": "#fffcf5",
+      "ratio": 15.701,
+      "lc": 101.35,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light 悬停卡 secondary",
+      "fg": "#584f3d",
+      "bg": "#fffcf5",
+      "ratio": 7.88,
+      "lc": 86.26,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#4f4737",
+      "bg": "#fffcf5",
+      "ratio": 8.954,
+      "lc": 89.44,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark 悬停卡 primary",
+      "fg": "#eae2d3",
+      "bg": "#3b392d",
+      "ratio": 9.02,
+      "lc": -82.08,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#c2baa9",
+      "bg": "#3b392d",
+      "ratio": 6.02,
+      "lc": -58.01,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#c9c1b0",
+      "bg": "#3b392d",
+      "ratio": 6.489,
+      "lc": -62.04,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light 悬停卡 primary",
+      "fg": "#22211f",
+      "bg": "#e9e8e3",
+      "ratio": 13.113,
+      "lc": 89.38,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light 悬停卡 secondary",
+      "fg": "#575551",
+      "bg": "#e9e8e3",
+      "ratio": 6.062,
+      "lc": 72.19,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/light 悬停卡 tertiary",
+      "fg": "#696762",
+      "bg": "#e9e8e3",
+      "ratio": 4.605,
+      "lc": 64.6,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark 悬停卡 primary",
+      "fg": "#e0dfdd",
+      "bg": "#3e3b2f",
+      "ratio": 8.426,
+      "lc": -79.13,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark 悬停卡 secondary",
+      "fg": "#bfbeba",
+      "bg": "#3e3b2f",
+      "ratio": 6.033,
+      "lc": -59.24,
+      "decor": false
+    },
+    {
+      "key": "预设:paper/beacon/dark 悬停卡 tertiary",
+      "fg": "#a8a6a0",
+      "bg": "#3e3b2f",
+      "ratio": 4.61,
+      "lc": -45.9,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light 悬停卡 primary",
+      "fg": "#111311",
+      "bg": "#e0fde8",
+      "ratio": 17.23,
+      "lc": 99.7,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light 悬停卡 secondary",
+      "fg": "#265832",
+      "bg": "#e0fde8",
+      "ratio": 7.679,
+      "lc": 82.99,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/light 悬停卡 tertiary",
+      "fg": "#357d48",
+      "bg": "#e0fde8",
+      "ratio": 4.639,
+      "lc": 68.97,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark 悬停卡 primary",
+      "fg": "#e6f4e9",
+      "bg": "#1b4d29",
+      "ratio": 8.636,
+      "lc": -87.1,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark 悬停卡 secondary",
+      "fg": "#a5d8b2",
+      "bg": "#1b4d29",
+      "ratio": 6.105,
+      "lc": -64.52,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#82c994",
+      "bg": "#1b4d29",
+      "ratio": 5.014,
+      "lc": -53.71,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light 悬停卡 primary",
+      "fg": "#111311",
+      "bg": "#f5fff8",
+      "ratio": 18.258,
+      "lc": 103.67,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light 悬停卡 secondary",
+      "fg": "#245430",
+      "bg": "#f5fff8",
+      "ratio": 8.61,
+      "lc": 88.38,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#1f4a2a",
+      "bg": "#f5fff8",
+      "ratio": 9.918,
+      "lc": 91.81,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark 悬停卡 primary",
+      "fg": "#e6f4e9",
+      "bg": "#2a3e2f",
+      "ratio": 10.107,
+      "lc": -90.51,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#acdbb8",
+      "bg": "#2a3e2f",
+      "ratio": 7.426,
+      "lc": -70.2,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#b6e0c1",
+      "bg": "#2a3e2f",
+      "ratio": 7.887,
+      "lc": -73.87,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light 悬停卡 primary",
+      "fg": "#111311",
+      "bg": "#dafde3",
+      "ratio": 17.013,
+      "lc": 98.85,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light 悬停卡 secondary",
+      "fg": "#2d683c",
+      "bg": "#dafde3",
+      "ratio": 6.063,
+      "lc": 76.28,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/light 悬停卡 tertiary",
+      "fg": "#357c47",
+      "bg": "#dafde3",
+      "ratio": 4.64,
+      "lc": 68.52,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark 悬停卡 primary",
+      "fg": "#e6f4e9",
+      "bg": "#06661f",
+      "ratio": 6.312,
+      "lc": -79.64,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark 悬停卡 secondary",
+      "fg": "#dcf0e1",
+      "bg": "#06661f",
+      "ratio": 6.009,
+      "lc": -76.14,
+      "decor": false
+    },
+    {
+      "key": "预设:cyber/beacon/dark 悬停卡 tertiary",
+      "fg": "#aadbb6",
+      "bg": "#06661f",
+      "ratio": 4.616,
+      "lc": -59.07,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light 悬停卡 primary",
+      "fg": "#1d223e",
+      "bg": "#e3e6f6",
+      "ratio": 12.524,
+      "lc": 88,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light 悬停卡 secondary",
+      "fg": "#39447b",
+      "bg": "#e3e6f6",
+      "ratio": 7.397,
+      "lc": 76.6,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/light 悬停卡 tertiary",
+      "fg": "#4f5eaa",
+      "bg": "#e3e6f6",
+      "ratio": 4.814,
+      "lc": 65.28,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark 悬停卡 primary",
+      "fg": "#c1c6e2",
+      "bg": "#1b244d",
+      "ratio": 8.849,
+      "lc": -69.41,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark 悬停卡 secondary",
+      "fg": "#a6add6",
+      "bg": "#1b244d",
+      "ratio": 6.806,
+      "lc": -55.58,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#8a95c9",
+      "bg": "#1b244d",
+      "ratio": 5.137,
+      "lc": -42.99,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light 悬停卡 primary",
+      "fg": "#1d223e",
+      "bg": "#f5f7ff",
+      "ratio": 14.535,
+      "lc": 97.74,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light 悬停卡 secondary",
+      "fg": "#374278",
+      "bg": "#f5f7ff",
+      "ratio": 8.871,
+      "lc": 87.14,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#333c6d",
+      "bg": "#f5f7ff",
+      "ratio": 9.777,
+      "lc": 89.47,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark 悬停卡 primary",
+      "fg": "#c1c6e2",
+      "bg": "#2a2e3e",
+      "ratio": 7.983,
+      "lc": -68,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#a5acd5",
+      "bg": "#2a2e3e",
+      "ratio": 6.07,
+      "lc": -53.63,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#929ccd",
+      "bg": "#2a2e3e",
+      "ratio": 5.042,
+      "lc": -45.15,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light 悬停卡 primary",
+      "fg": "#1d223e",
+      "bg": "#dee2f5",
+      "ratio": 12.071,
+      "lc": 85.7,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light 悬停卡 secondary",
+      "fg": "#424e8d",
+      "bg": "#dee2f5",
+      "ratio": 6.025,
+      "lc": 70.08,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/light 悬停卡 tertiary",
+      "fg": "#505eac",
+      "bg": "#dee2f5",
+      "ratio": 4.608,
+      "lc": 62.79,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark 悬停卡 primary",
+      "fg": "#c1c6e2",
+      "bg": "#1a2452",
+      "ratio": 8.775,
+      "lc": -69.25,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark 悬停卡 secondary",
+      "fg": "#9da6d2",
+      "bg": "#1a2452",
+      "ratio": 6.219,
+      "lc": -51.55,
+      "decor": false
+    },
+    {
+      "key": "预设:aurora/beacon/dark 悬停卡 tertiary",
+      "fg": "#828ec5",
+      "bg": "#1a2452",
+      "ratio": 4.671,
+      "lc": -39.37,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light 悬停卡 primary",
+      "fg": "#232328",
+      "bg": "#f0eaea",
+      "ratio": 13.156,
+      "lc": 90.92,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light 悬停卡 secondary",
+      "fg": "#4c4c58",
+      "bg": "#f0eaea",
+      "ratio": 7.116,
+      "lc": 77.48,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/light 悬停卡 tertiary",
+      "fg": "#686875",
+      "bg": "#f0eaea",
+      "ratio": 4.617,
+      "lc": 65.75,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark 悬停卡 primary",
+      "fg": "#d8d8db",
+      "bg": "#3a2e2e",
+      "ratio": 9.17,
+      "lc": -77.73,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark 悬停卡 secondary",
+      "fg": "#b0b0b5",
+      "bg": "#3a2e2e",
+      "ratio": 6.039,
+      "lc": -54.41,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#99999f",
+      "bg": "#3a2e2e",
+      "ratio": 4.603,
+      "lc": -42.09,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light 悬停卡 primary",
+      "fg": "#232328",
+      "bg": "#fff5f5",
+      "ratio": 14.623,
+      "lc": 97.92,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light 悬停卡 secondary",
+      "fg": "#41415e",
+      "bg": "#fff5f5",
+      "ratio": 9.163,
+      "lc": 88.04,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#3b3b55",
+      "bg": "#fff5f5",
+      "ratio": 10.105,
+      "lc": 90.36,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark 悬停卡 primary",
+      "fg": "#cdcde6",
+      "bg": "#3c2c2c",
+      "ratio": 8.479,
+      "lc": -72.31,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#adadc5",
+      "bg": "#3c2c2c",
+      "ratio": 6.018,
+      "lc": -53.8,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#aaaac5",
+      "bg": "#3c2c2c",
+      "ratio": 5.832,
+      "lc": -52.29,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light 悬停卡 primary",
+      "fg": "#252526",
+      "bg": "#eaeaea",
+      "ratio": 12.73,
+      "lc": 89.81,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light 悬停卡 secondary",
+      "fg": "#565659",
+      "bg": "#eaeaea",
+      "ratio": 6.08,
+      "lc": 73,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/light 悬停卡 tertiary",
+      "fg": "#68686b",
+      "bg": "#eaeaea",
+      "ratio": 4.617,
+      "lc": 65.34,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark 悬停卡 primary",
+      "fg": "#d9d9da",
+      "bg": "#363636",
+      "ratio": 8.567,
+      "lc": -76.89,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark 悬停卡 secondary",
+      "fg": "#b7b7b9",
+      "bg": "#363636",
+      "ratio": 6.035,
+      "lc": -56.84,
+      "decor": false
+    },
+    {
+      "key": "预设:devterm/beacon/dark 悬停卡 tertiary",
+      "fg": "#a0a0a1",
+      "bg": "#363636",
+      "ratio": 4.625,
+      "lc": -44.19,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light 悬停卡 primary",
+      "fg": "#1a1a1e",
+      "bg": "#e9e9ef",
+      "ratio": 14.348,
+      "lc": 91.46,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light 悬停卡 secondary",
+      "fg": "#44444d",
+      "bg": "#e9e9ef",
+      "ratio": 7.967,
+      "lc": 79.58,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/light 悬停卡 tertiary",
+      "fg": "#646472",
+      "bg": "#e9e9ef",
+      "ratio": 4.814,
+      "lc": 66.38,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark 悬停卡 primary",
+      "fg": "#e1e1e5",
+      "bg": "#2e2e3a",
+      "ratio": 10.269,
+      "lc": -83.8,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark 悬停卡 secondary",
+      "fg": "#b0b0b9",
+      "bg": "#2e2e3a",
+      "ratio": 6.222,
+      "lc": -55.02,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/zhuoer/dark 悬停卡 tertiary",
+      "fg": "#9797a3",
+      "bg": "#2e2e3a",
+      "ratio": 4.637,
+      "lc": -41.73,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light 悬停卡 primary",
+      "fg": "#1a1a1e",
+      "bg": "#f5f5ff",
+      "ratio": 16.017,
+      "lc": 98.69,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light 悬停卡 secondary",
+      "fg": "#393953",
+      "bg": "#f5f5ff",
+      "ratio": 10.29,
+      "lc": 90.22,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/light 悬停卡 tertiary",
+      "fg": "#33334a",
+      "bg": "#f5f5ff",
+      "ratio": 11.317,
+      "lc": 92.43,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark 悬停卡 primary",
+      "fg": "#d9d9ed",
+      "bg": "#2c2c3c",
+      "ratio": 9.851,
+      "lc": -79.95,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark 悬停卡 secondary",
+      "fg": "#adadc6",
+      "bg": "#2c2c3c",
+      "ratio": 6.244,
+      "lc": -54.43,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/vintage-paper/dark 悬停卡 tertiary",
+      "fg": "#b5b5cd",
+      "bg": "#2c2c3c",
+      "ratio": 6.822,
+      "lc": -58.86,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light 悬停卡 primary",
+      "fg": "#1a1a1e",
+      "bg": "#e7e7eb",
+      "ratio": 14.068,
+      "lc": 90.21,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light 悬停卡 secondary",
+      "fg": "#50505c",
+      "bg": "#e7e7eb",
+      "ratio": 6.442,
+      "lc": 73.56,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/light 悬停卡 tertiary",
+      "fg": "#656574",
+      "bg": "#e7e7eb",
+      "ratio": 4.644,
+      "lc": 64.66,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark 悬停卡 primary",
+      "fg": "#e1e1e5",
+      "bg": "#31313b",
+      "ratio": 9.861,
+      "lc": -83.14,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark 悬停卡 secondary",
+      "fg": "#b1b1ba",
+      "bg": "#31313b",
+      "ratio": 6.042,
+      "lc": -54.91,
+      "decor": false
+    },
+    {
+      "key": "预设:deepspace/beacon/dark 悬停卡 tertiary",
+      "fg": "#9a9aa5",
+      "bg": "#31313b",
+      "ratio": 4.617,
+      "lc": -42.59,
       "decor": false
     },
     {
