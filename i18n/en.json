@@ -277,6 +277,7 @@
   "panel.theme.deleteWarn": "Its background will be deleted too, and cannot be recovered",
   "panel.alert.imgMax": "Image must be under 3 MiB",
   "panel.alert.imgStore": "The browser storage quota (IndexedDB) is full and cannot hold this image; pick a smaller one, or delete some old backgrounds first.",
+  "panel.alert.prefStore": "Browser storage is full, so this change was not saved. Delete some custom themes or backgrounds, then try again.",
   "anchor.bg": "Background",
   "anchor.text": "Text",
   "anchor.border": "Border",

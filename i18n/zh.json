@@ -284,6 +284,7 @@
   "panel.theme.deleteWarn": "底图会一并清除，且不可恢复",
   "panel.alert.imgMax": "图片不能超过 3 MiB",
   "panel.alert.imgStore": "浏览器存储（IndexedDB）配额不足，放不下这张图；请换一张更小的，或先删掉旧底图。",
+  "panel.alert.prefStore": "浏览器存储已满，这次修改没有保存。请删掉一些自定义主题或底图后重试。",
   "anchor.bg": "底色",
   "anchor.text": "文字",
   "anchor.border": "边框",

@@ -317,7 +317,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 多语言（中文 / English）
 
-界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 526 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
+界面文案走一份共享词典 `src/05-i18n.js`（`I18N.zh` / `I18N.en`，当前 552 条 × 8 语言），取词统一用 `t('键', { 占位 })`：
 
 - 语言来源是宿主 locale 服务；**非 `zh*` 一律回落英文**（面向国际用户）；
 - 宿主里改语言会实时切换，不需要刷新页面；
@@ -330,7 +330,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme
 
 ## 开发
 
-改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 22 片并**剥掉注释**，`verify:build` 做字节比对）。剥注释时**行号不变**（注释换成等量空格、换行全保留），所以浏览器堆栈指向 `client.js:12345` 就等于 `src/` 里同一行；调试要带注释的产物用 `node build.mjs --keep-comments`。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
+改代码只改 `src/`，`client.js` 是构建产物（`npm run build` 拼接 23 片并**剥掉注释**，`verify:build` 做字节比对）。剥注释时**行号不变**（注释换成等量空格、换行全保留），所以浏览器堆栈指向 `client.js:12345` 就等于 `src/` 里同一行；调试要带注释的产物用 `node build.mjs --keep-comments`。主题色的唯一真源是 `themes.mjs`，`src/10-themes.js` 的 `THEMES` / `SHADOWS` 由它生成——**改主题只改 `themes.mjs`**，`npm run check:themes` 会拦住只改副本的情况。
 
 ```sh
 npm run build                 # src/*.js → client.js

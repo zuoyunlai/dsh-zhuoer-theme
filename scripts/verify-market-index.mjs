@@ -68,6 +68,20 @@ export function zrMarketEnginesDrift(idx, pkg) {
   return ''
 }
 
+// 版本数组必须按 semver 严格降序：宿主取 versions[] 里最高版本，顺序不影响功能，
+// 但历史上追加式写入导致 0.7.13–0.7.17 排到 0.6.29 后面，读起来像漏版。
+export function zrMarketOrderProblems(me) {
+  const problems = []
+  const vs = (me && me.versions) || []
+  for (let i = 1; i < vs.length; i++) {
+    if (cmpSemver(vs[i - 1].version, vs[i].version) <= 0) {
+      problems.push('versions 未按 semver 降序：' + vs[i - 1].version + ' 后出现 ' + vs[i].version)
+      break
+    }
+  }
+  return problems
+}
+
 export function zrMarketConsistency(idx, pkg, opts = {}) {
   const problems = []
   const me = (idx.plugins || []).find((p) => p && p.name === pkg.name)
@@ -118,6 +132,7 @@ function main() {
     if (p.repository !== undefined && !(p.repository && /^https?:\/\//.test(String(p.repository.url || '')))) fail(at + '.repository.url 不是 http(s) URL')
     if (typeof p.icon === 'string' && p.icon.startsWith('data:') && p.icon.length > 32 * 1024) fail(at + '.icon 内联 data URL 超过 32 KiB')
     if (!Array.isArray(p.versions) || !p.versions.length) { fail(at + '.versions 必须非空'); continue }
+    for (const m of zrMarketOrderProblems(p)) fail(at + ' ' + m)
     const seen = new Set()
     for (const [j, v] of p.versions.entries()) {
       const vat = at + '.versions[' + j + ']'

@@ -277,6 +277,7 @@
   "panel.theme.deleteWarn": "Der Hintergrund wird mitgelöscht und kann nicht wiederhergestellt werden",
   "panel.alert.imgMax": "Das Bild muss kleiner als 3 MiB sein",
   "panel.alert.imgStore": "Das Browser-Speicher-Kontingent (IndexedDB) ist voll und fasst dieses Bild nicht; bitte ein kleineres wählen oder zuerst alte Hintergründe löschen.",
+  "panel.alert.prefStore": "Der Browserspeicher ist voll; diese Änderung wurde nicht gespeichert. Löschen Sie einige eigene Themes oder Hintergründe und versuchen Sie es erneut.",
   "anchor.bg": "Hintergrund",
   "anchor.text": "Text",
   "anchor.border": "Rahmen",

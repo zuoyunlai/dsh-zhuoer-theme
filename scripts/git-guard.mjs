@@ -15,7 +15,8 @@
  *   node scripts/git-guard.mjs --root <dir>    # 指定仓库根（自测用）
  *   node scripts/git-guard.mjs --dry-run       # 只取证不修复
  *
- * 退出码：0 健康或已修好 / 1 命中但修复失败（或 --dry-run 命中）
+ * 退出码：0 健康 / 1 命中（修复失败、--dry-run，或**修好也要人复核**）
+ * 修好仍返回 1 是刻意的：元数据消失是事故，不能因为自动修复静默通过门禁。
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -163,5 +164,6 @@ if (criticalGone.some((n) => after.missing.includes(n))) {
   process.exit(1)
 }
 tag('OK', '已就地修复：HEAD ' + (after.head || '?') + '，已跟踪 ' + after.tracked + ' 个文件')
-tag('HINT', '跑 git status / npm run verify:all 复核，再 git push 与远端比对')
-process.exit(0)
+tag('HINT', '复核 git status / npm run verify:all，与远端比对后再继续')
+tag('WARN', '修复成功但仍按 1 退出：事故需要人确认，下次重跑才是绿')
+process.exit(1)

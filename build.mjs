@@ -40,7 +40,14 @@ export function buildClient(opts = {}) {
   const dir = join(root, 'src');
   const files = readdirSync(dir).filter((f) => f.endsWith('.js')).sort();
   if (!files.length) throw new Error('src/ 下没有分片');
-  const raw = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('');
+  // **每个分片必须以换行收尾再拼接**，否则行号映射在边界处少一行：
+  // 分片结尾没换行时，下一个分片的第一行会被粘到上一分片的最后一行，
+  // client.js:12345 就再也对不回 src/ 的第 12345 行。
+  const parts = files.map((f) => {
+    const text = readFileSync(join(dir, f), 'utf8');
+    return text.endsWith('\n') ? text : text + '\n';
+  });
+  const raw = parts.join('');
   const head = files[0];
   if (head !== '00-core.js') throw new Error('第一个分片必须是 00-core.js，实际是 ' + head);
   if (!raw.includes('const THEMES = ')) throw new Error('产物里缺少 THEMES（10-themes.js 是否还在？）');
@@ -53,6 +60,29 @@ export function buildClient(opts = {}) {
     // 也不能把代码剥没：产物仍必须包含 THEMES 与结尾。
     if (!code.includes('const THEMES = ')) throw new Error('剥注释把 THEMES 剥没了');
     if (!code.trimEnd().endsWith('});')) throw new Error('剥注释后产物结尾异常');
+  }
+  // 锚点行映射：每个分片里第一个 `// #region` 标记，在产物中必须落在预期行。
+  // 这条门检查的是「拼接 + 剥注释」两件事合起来之后，src 行号仍可反查。
+  {
+    const lineStarts = [];
+    for (let i = 0, line = 1; i < parts.length; i++) {
+      lineStarts.push(line);
+      for (let k = 0; k < parts[i].length; k++) if (parts[i].charCodeAt(k) === 10) line++;
+    }
+    const codeLines = code.split('\n');
+    for (let i = 0; i < files.length; i++) {
+      const srcLines = parts[i].split('\n');
+      for (let j = 0; j < srcLines.length; j++) {
+        const t = srcLines[j].trim();
+        if (!/^\/\/\s*#(?:end)?region\b/.test(t)) continue;
+        const at = lineStarts[i] - 1 + j;
+        if (codeLines[at] === undefined || codeLines[at].trim() !== t) {
+          throw new Error('行号映射断裂：' + files[i] + ':' + (j + 1)
+            + ' 的 region 标记不在 client.js 第 ' + (at + 1) + ' 行');
+        }
+        break;
+      }
+    }
   }
   return { code, files, raw };
 }

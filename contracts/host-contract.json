@@ -410,6 +410,7 @@
       "data-zr-font-branch",
       "data-zr-font-known",
       "data-zr-font-taken",
+      "data-zr-apply-error",
       "data-zr-live",
       "data-zr-live-hook",
       "data-zr-perm",

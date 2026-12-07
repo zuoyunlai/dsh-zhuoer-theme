@@ -1303,6 +1303,17 @@
             try { disposeQuickPick(); } catch (e) { /* ignore */ }
             try { disposeLiveState(); } catch (e) { /* ignore */ }
             try { listeners.delete(zrLiveRefresh); } catch (e) { /* ignore */ }
+            // 字号接管也要还原：非 100% 档卸载/热更新后，body 行内的缩放字号不能留着
+            // （宿主只在下次 theme/change 时才可能覆盖，那只是碰巧）。
+            try {
+              if (zrFontTakenOver) {
+                try {
+                  if (zrHostFontsKnown(themeRef)) zrRestoreFontSizes(zrHostFontSizes(themeRef));
+                  else zrClearFontSizes();
+                } finally { zrFontTakenOver = false; }
+                try { document.documentElement.setAttribute('data-zr-font-taken', '0'); } catch (e) { /* ignore */ }
+              }
+            } catch (e) { /* ignore */ }
             try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) { /* ignore */ }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) { /* ignore */ }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) { /* ignore */ }
@@ -1325,7 +1336,6 @@
         // 它们归主题自身（src/26-settings-entries.js 的 zrRegisterSettingsEntries），
         // 不再寄生在本模块上——本模块是「可缺失」的（服务不到位就整个不激活），
         // 主题的设置入口不该跟着导航一起消失。
-      },
-    };
+      }
   },
 });

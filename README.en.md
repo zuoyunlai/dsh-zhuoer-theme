@@ -316,7 +316,7 @@ Source: follow global / theme built-in / custom image / none.
 
 ## Multilingual (Chinese / English)
 
-All UI copy comes from a shared dictionary in `src/05-i18n.js` (`I18N.zh` / `I18N.en`, 526 keys × 8 languages), read through `t('key', { vars })`:
+All UI copy comes from a shared dictionary in `src/05-i18n.js` (`I18N.zh` / `I18N.en`, 552 keys × 8 languages), read through `t('key', { vars })`:
 
 - The language comes from the host locale service; **anything not `zh*` falls back to English**.
 - Changing the language in the host switches the UI live, no reload.
@@ -327,7 +327,7 @@ To add a string: put it in both dictionaries, call `t('panel.xxx')`, then run `n
 
 ## Development
 
-Edit `src/` only: `client.js` is a build artifact (`npm run build` concatenates 22 shards, and `verify:build` byte-compares the result). The single source of truth for theme colours is `themes.mjs`; `THEMES` / `SHADOWS` in `src/10-themes.js` are generated from it — **change `themes.mjs`, not the copy**, and `npm run check:themes` will catch a copy that drifted.
+Edit `src/` only: `client.js` is a build artifact (`npm run build` concatenates 23 shards, and `verify:build` byte-compares the result). The single source of truth for theme colours is `themes.mjs`; `THEMES` / `SHADOWS` in `src/10-themes.js` are generated from it — **change `themes.mjs`, not the copy**, and `npm run check:themes` will catch a copy that drifted.
 
 ```sh
 npm run build                 # src/*.js -> client.js

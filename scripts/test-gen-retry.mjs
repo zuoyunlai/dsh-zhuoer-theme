@@ -8,7 +8,7 @@
  *  2) 原始输出要带在错误上，且截断到上限（排障够用，又不会把整段输出塞进文件）；
  *  3) 只在「模型侧抖了」时重试；finish 明确报错不重试（那只会多烧一次额度）。
  */
-import { zrGenShouldRetry, zrGenParseFailure, ZR_GEN_RAW_MAX, parseThemeSpec } from '../theme-gen.js'
+import { zrGenShouldRetry, zrGenParseFailure, ZR_GEN_RAW_MAX, parseThemeSpec, generateThemeSpec } from '../theme-gen.js'
 import assert from 'node:assert/strict'
 
 let n = 0
@@ -82,6 +82,32 @@ ok('坏 finish 值不抛错（finish 是宿主给的，形状不可控）', () =
   assert.doesNotThrow(() => zrGenParseFailure('bad-json', 'x', weird))
   assert.equal(zrGenParseFailure('bad-json', 'x', weird).finish, null)
 })
+
+// 硬超时：模型流不理 signal 时必须还能返回（Promise.race），错误码要能映射成 504。
+// 用「永不 resolve 的 async iterator」模拟宿主实现差异——只有计时器能救场。
+{
+  let captured = null
+  const hang = {
+    [Symbol.asyncIterator]() {
+      return { next: () => new Promise(() => {}) }
+    },
+  }
+  const ctx = {
+    get: (n) => (n === 'llm' ? { stream: (r) => { captured = r.signal; return hang } } : null),
+  }
+  const t0 = Date.now()
+  let err = null
+  try {
+    await generateThemeSpec(ctx, '暖砂', { timeoutMs: 25 })
+  } catch (e) { err = e }
+  const spent = Date.now() - t0
+  assert.ok(err, '挂死的流也必须以错误结束，不能一直挂着')
+  assert.equal(err.code, 'timeout', '错误码应为 timeout（端点据此回 504），实得 ' + err.code)
+  assert.ok(spent >= 20 && spent < 2000, '应在预算附近返回，实际 ' + spent + 'ms')
+  assert.ok(captured && captured.aborted === true, '到点应对 AbortSignal 发起 abort')
+  n++
+  console.log('ok    硬超时：挂死的流按预算返回，code=timeout，signal 已 abort')
+}
 
 console.log('')
 console.log('OK    生成解析诊断：' + n + ' 例通过（raw 上限 ' + ZR_GEN_RAW_MAX + ' 字符）')

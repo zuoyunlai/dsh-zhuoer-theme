@@ -230,8 +230,19 @@ export async function generateThemeSpec(ctx, prompt, opts) {
   if (typeof provider === 'string' && provider.trim()) route.provider = provider.trim();
   if (typeof model === 'string' && model.trim()) route.model = model.trim();
 
+  const budget = (opts && Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0) ? opts.timeoutMs : 60000;
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = setTimeout(() => { try { if (ac) ac.abort(); } catch (e) { /* ignore */ } }, 60000);
+  // 硬超时：signal 只是「请停下来」，模型流如果不理 signal（宿主实现差异），
+  // 调用方会一直挂着。Promise.race 保证到点一定有结果，端点回 504 而不是空响应。
+  let timer = null;
+  const hard = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { if (ac) ac.abort(); } catch (e) { /* ignore */ }
+      const err = new Error('theme generation timed out after ' + budget + 'ms');
+      err.code = 'timeout';
+      reject(err);
+    }, budget);
+  });
   const consume = async (r) => {
     const stream = llm.stream({
       ...r,
@@ -249,7 +260,7 @@ export async function generateThemeSpec(ctx, prompt, opts) {
     }
     return { out, fin };
   };
-  try {
+  const work = (async () => {
     let { out: body, fin } = await consume(route);
     if (!body && fin && fin.kind === 'error' && fin.failure && fin.failure.code === 'NO_ADAPTER'
         && !route.provider && !route.model) {
@@ -273,6 +284,9 @@ export async function generateThemeSpec(ctx, prompt, opts) {
     // text 一并返回：调用方（/api/gen-theme）要把它带给客户端做排查展示，
     // 同时保证「两条路径用的是同一份原文、同一个解析器」。
     return { spec, text: body, finish: fin, retried };
+  })();
+  try {
+    return await Promise.race([work, hard]);
   } finally {
     clearTimeout(timer);
   }

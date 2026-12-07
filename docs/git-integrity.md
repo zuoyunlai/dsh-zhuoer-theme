@@ -131,9 +131,11 @@ git push origin main        # 与远端比对，确认没有本地改动被吞
 scripts/git-guard.mjs 把上面两件事自动化：
 
 ```bash
-node scripts/git-guard.mjs            # 健康则完全静默（exit 0）；命中则先落证据再修好
+node scripts/git-guard.mjs            # 健康则完全静默（exit 0）；命中则先落证据再修好，修好也 exit 1（待人复核）
 node scripts/git-guard.mjs --dry-run  # 只取证不修复（exit 1）
 ```
+
+- **修好也返回 1**：自动修复不应让事故静默通过门禁；复核后重跑一次才是绿。
 
 - **健康时零输出**，放在 verify:all 最前面不会污染 20 步门禁日志。
 - 命中时把现场写进 docs/git-incidents/<UTC 时间戳>.json（缺哪些、哪些还在、存活项 mtime、

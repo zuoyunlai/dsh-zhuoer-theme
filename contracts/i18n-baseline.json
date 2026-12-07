@@ -19,7 +19,8 @@
     "src/19-quick-pick-mount.js": 0,
     "src/20-tokens.js": 1,
     "src/21-panel.js": 0,
-    "src/22-editor.js": 2,
+    "src/22-editor.js": 1,
+    "src/23-runtime.js": 1,
     "src/25-chat-card.js": 0,
     "src/26-settings-entries.js": 0,
     "src/30-quicknav.js": 10

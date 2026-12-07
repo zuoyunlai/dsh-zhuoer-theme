@@ -32,6 +32,25 @@ export function regexAllowedAfter(prev) {
   return '([{,;:=!&|?+-*%~^<>'.includes(prev)
 }
 
+// 结尾关键字之后也允许正则：`return /re/`、`typeof /re/`、`case /re/:` 都很常见。
+// 只看「前一个非空白字符」做不到这件事（前一个字符是字母），会把 `return /a\/b/` 的
+// 斜杠当除号、把 `//` 当行注释 —— 静默吞掉本行剩余代码。
+// 只认**整词**，`xreturn` / `myReturn` 不算；`)`、`]`、`}` 之后仍按除号处理：
+// 放宽它们会把 `(a) / b` 这类真除法误判成正则，风险更大。
+const ZR_REGEX_PREFIX_WORDS = /^(?:return|typeof|instanceof|in|of|new|delete|void|do|else|yield|await|case|throw)$/
+export function zrRegexAllowedAtEnd(out) {
+  let k = out.length - 1
+  while (k >= 0 && /\s/.test(out[k])) k--
+  if (k < 0) return true
+  const ch = out[k]
+  if ('([{,;:=!&|?+-*%~^<>'.includes(ch)) return true
+  let j = k
+  while (j >= 0 && /[A-Za-z0-9_$]/.test(out[j])) j--
+  // `a.in / 2`、`x.return / 2`：点号后面是属性名，不是关键字。
+  if (j >= 0 && (out[j] === '.' || out[j] === '?')) return false
+  return ZR_REGEX_PREFIX_WORDS.test(out.slice(j + 1, k + 1))
+}
+
 /**
  * 去掉「不在字符串里」的行尾空白。
  *
@@ -76,10 +95,7 @@ export function trimTrailingOutsideStrings(s) {
       continue
     }
     if (c === '/') {
-      let k = out.length - 1
-      while (k >= 0 && /\s/.test(out[k])) k--
-      const prev = k >= 0 ? out[k] : ''
-      if (regexAllowedAfter(prev)) {
+      if (zrRegexAllowedAtEnd(out)) {
         let j = i + 1
         let inClass = false
         while (j < n) {
@@ -170,10 +186,7 @@ export function stripCommentsKeepCode(s) {
     if (c === '"' || c === "'" || c === '`') { quote = c; out += c; i++; continue }
     // 正则字面量：整段保留（内部若含 // 或 /* 不当注释处理）。
     if (c === '/') {
-      let k = out.length - 1
-      while (k >= 0 && /\s/.test(out[k])) k--
-      const prev = k >= 0 ? out[k] : ''
-      if (regexAllowedAfter(prev)) {
+      if (zrRegexAllowedAtEnd(out)) {
         out += c              // 正则的**开头斜杠**必须写进输出（漏写会把 /re/ 变成 re）
         let j = i + 1
         let inClass = false

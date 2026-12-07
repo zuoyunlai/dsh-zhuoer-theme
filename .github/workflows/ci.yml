@@ -26,8 +26,15 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 矩阵覆盖两种宿主环境：Linux CI 与业主实际在用的 Windows；Node 22/24 都在 engines 里。
+    # fail-fast: false —— 一个格子红不该掩盖另一个格子里的新问题。
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,10 +43,25 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
 
       - name: Toolchain
         run: node -v && npm -v
 
+      # npm test 里已包含 verify:pack（npm pack --dry-run 清单快照）与 verify:manifest。
       - name: Gates + tests
         run: npm test
+
+  coverage:
+    # 覆盖率只做可视化（无阈值），跑一遍完整 npm test 再汇总，单开一格省矩阵时间。
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Function coverage by shard
+        run: npm run coverage:src

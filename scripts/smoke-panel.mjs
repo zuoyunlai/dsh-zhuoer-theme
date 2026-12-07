@@ -199,6 +199,7 @@ const attrs = []
 // 静态门与渲染冒烟全绿，用户点「新建主题」却抛 ReferenceError（面板毫无反应）。
 // 这里额外点一次这个按钮，把「事件处理里才会炸的错」也纳入门禁。
 const clicks = []
+const saves = []
 function walk(node, depth) {
   if (node === null || node === undefined || node === false || node === true) return
   if (typeof node === 'string' || typeof node === 'number') { texts.push(String(node)); return }
@@ -208,6 +209,7 @@ function walk(node, depth) {
     const v = node.props && node.props[k]
     if (typeof v === 'string' && v) attrs.push(k + '=' + v)
   }
+  if (node.props && typeof node.props.onSave === 'function' && node.props.spec) saves.push(node)
   const t = node.type
   // <style> 的整块 CSS 已经由 verify:csssnap 逐字节把关；放进文案快照只会让任何样式改动
   // 都显示成「文案变了」，把真正的文案回归淹掉。
@@ -249,8 +251,19 @@ if (dumpPath) {
   process.exit(0)
 }
 
-// 点击冒烟：只点「新建自定义主题」这一颗——它会走 writePref + emitChange + applyTokens，
-// 覆盖「存储写入 / 状态通知 / token 重算」整条链路，是在不弹真窗口的前提下能点的最重的一颗。
+// 点击冒烟：只点「新建自定义主题」这一颗。按现行契约（C3 修订）：
+//   新建 = 只进内存的草稿（setPref + schedulePreview），**不落盘**；
+//   保存才 writePref —— 所以这里先断言「点完存储里没有新增」，再在下一步模拟保存。
+const maxCustoms = () => {
+  let n = 0
+  for (const k of store.keys()) {
+    try {
+      const parsed = JSON.parse(store.get(k))
+      if (parsed && Array.isArray(parsed.customThemes)) n = Math.max(n, parsed.customThemes.length)
+    } catch (e) { /* 非 JSON 条目跳过 */ }
+  }
+  return n
+}
 if (clicks.length === 0) {
   console.error('FAIL  没找到「新建主题」按钮：点击冒烟无法进行（按钮类名可能被改）')
   process.exit(1)
@@ -264,16 +277,8 @@ for (const btn of clicks.slice(0, 1)) {
     process.exit(1)
   }
 }
-// 不猜存储键名：扫全部 localStorage 条目，找带 customThemes 的那一份
-let added = 0
-for (const k of store.keys()) {
-  try {
-    const parsed = JSON.parse(store.get(k))
-    if (parsed && Array.isArray(parsed.customThemes)) added = Math.max(added, parsed.customThemes.length)
-  } catch (e) { /* 非 JSON 条目跳过 */ }
-}
-if (added < 1) {
-  console.error('FAIL  点击「新建主题」后存储里没有新增自定义主题（customThemes=' + added + '）')
+if (maxCustoms() !== 0) {
+  console.error('FAIL  「新建主题」不应立即落盘（草稿契约），实际 customThemes=' + maxCustoms())
   process.exit(1)
 }
 
@@ -293,9 +298,17 @@ try {
   clicks[clicks.length - 1].props.onClick({ preventDefault() {}, stopPropagation() {} })
   hookReset()
   const textsBefore = texts.length
+  saves.length = 0
   walk(panel.render({ id: 'zhuoer-theme' }), 0)
   const opened = texts.slice(textsBefore).some((s) => /压平第三方插件/.test(String(s)))
   if (!opened) throw new Error('点「新建主题」后编辑器没渲染出来（第三方控件那行没出现）')
+  // 保存才落盘：直接触发编辑器的 onSave（与点「保存」同一入口），
+  // 断言草稿真的写出了 customThemes —— 这条链路不再由「新建」按钮顺带覆盖。
+  const editorEl = saves[0]
+  if (!editorEl) throw new Error('编辑器元素没找到：onSave 无法触发')
+  editorEl.props.onSave(editorEl.props.spec)
+  const savedN = maxCustoms()
+  if (savedN !== 1) throw new Error('保存后没有落盘（customThemes=' + savedN + '）')
 } catch (e) {
   console.error('FAIL  新建主题 → 编辑器渲染抛出：' + (e && e.message))
   console.error(String((e && e.stack) || '').split('\n').slice(0, 5).join('\n'))

@@ -149,18 +149,47 @@ const b64 = img.toString('base64')
   ok('两个 key 指向同一个文件', /^[a-f0-9]{16}\.jpg$/.test(j.file || ''), j.file)
 }
 
-// ---- 7) 清理 ----
+// ---- 7) SVG：带脚本的拒收，纯线稿收下且响应带沙箱头 ----
+const safeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+  + '<rect width="10" height="10" fill="#000000"/></svg>'
+const badSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+  + '<script>alert(1)</script></svg>'
+{
+  const r = await fetch(base + '/dsh-zhuoer-theme/api/user-image', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...own },
+    body: JSON.stringify({ key: 'img_badsvg003', mime: 'image/svg+xml', data: Buffer.from(badSvg).toString('base64') }),
+  })
+  const j = await r.json()
+  ok('带 script 的 SVG 被拒（400 bad-svg）', r.status === 400 && j.error === 'bad-svg', JSON.stringify(j))
+  ok('被拒的 SVG 不落盘', readdirSync(join(dataDir, 'user-images')).length === 1)
+}
+{
+  const r = await fetch(base + '/dsh-zhuoer-theme/api/user-image', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...own },
+    body: JSON.stringify({ key: 'img_safesvg004', mime: 'image/svg+xml', data: Buffer.from(safeSvg).toString('base64') }),
+  })
+  const j = await r.json()
+  ok('纯线稿 SVG 被收下', r.status === 200 && j.ok === true && /^[a-f0-9]{16}\.svg$/.test(j.file || ''), JSON.stringify(j))
+  const g = await fetch(base + '/dsh-zhuoer-theme/api/user-image?key=img_safesvg004', { headers: { ...own } })
+  ok('SVG GET content-type 正确', (g.headers.get('content-type') || '').includes('image/svg+xml'), g.headers.get('content-type'))
+  ok('SVG GET 带 CSP 沙箱头', /sandbox/.test(g.headers.get('content-security-policy') || ''), g.headers.get('content-security-policy'))
+  ok('SVG GET 带 nosniff', g.headers.get('x-content-type-options') === 'nosniff', g.headers.get('x-content-type-options'))
+}
+
+// ---- 8) 清理 ----
 {
   const r = await fetch(base + '/dsh-zhuoer-theme/api/user-image', { method: 'DELETE', headers: { ...own } })
   const j = await r.json()
-  ok('DELETE 报告删了几张', j.ok === true && j.removed === 1, JSON.stringify(j))
+  ok('DELETE 报告删了几张', j.ok === true && j.removed === 2, JSON.stringify(j))
   const left = existsSync(join(dataDir, 'user-images')) ? readdirSync(join(dataDir, 'user-images')).length : 0
   ok('DELETE 后文件没了', left === 0)
   const map = JSON.parse(readFileSync(join(dataDir, 'user-images.json'), 'utf8'))
   ok('DELETE 后映射表清空', !map.images || Object.keys(map.images).length === 0)
 }
 
-// ---- 8) 真实 ~/.dsh 没被碰（快照比对，不假设用户没传过图）----
+// ---- 9) 真实 ~/.dsh 没被碰（快照比对，不假设用户没传过图）----
 {
   ok('真实数据目录这一轮没被改动（快照逐字节相同）', realSnapshot() === realBefore, realDir)
   let leaked = false

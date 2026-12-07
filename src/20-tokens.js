@@ -51,6 +51,8 @@ let lateProbeTimer = 0;
 let zrSkinDispose = null;
 let zrSkinObs = null;
 let zrSkinT = 0;
+// 最近一次已探过的底图 URL：诊断打开时也只在换图后探一次，不在每次 apply 重发。
+let zrBgProbedUrl = '';
 // A2：插件自己那张 extra 样式表 + 它的缓存键。原来挂在 window.__zrExtraSheet /
 // window.__zrExtraText 上，热更新时新旧闭包会互相踩（旧闭包写一次文本键，新闭包就跳过
 // replaceSync，样式停在上一份且无任何提示）。改为模块作用域 + sheet 对象上的标记：
@@ -1055,55 +1057,10 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','
     + 'html[data-zr-state="session"][data-zr-bg-session="0"] ' + appFrame + '{background-image:none !important;}';
-  /* 旧实现（保留参考）
-  var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
-  // floor=1 是「这张图太小、整窗铺必糊」的信号，由 zrGlassFloorFor 采样后置上：
-  // 这一档直接退回原实现（图只铺主栏），滑块等于不生效——宁可无效果，也不给一张糊图。
-  if (floor >= 0.99) return mainRules(mainSel);
-  var glassAlpha = +(1 - (glass / 100) * (1 - floor)).toFixed(2);
-  var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-  // 桌面壳的侧栏是 dshDesktopSidebarSurface 一类（不含 sidebarCol），所以两条都带上、并加 i 忽略大小写；
-  // 只认「侧栏表面」这两个后缀，不用 [class*="sidebar"] 一把梭（会连侧栏里的行/项一起染）。
-  var sideSel = '[class*="sidebarCol" i],[class*="sidebarSurface" i]';
-  // 底部渐隐：旧实现用 mask 淡出，但 mask 会连子元素一起遮（挂在 frame 上就等于把界面切掉）。
-  // 改成在同一个 background 栈里叠一层「透明 → 底色」的渐变：它只影响图，不影响内容，也就没有硬线。
-  var baseRgba1 = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',1)';
-  var fadeLayer = 'linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 320px),' + baseRgba1 + ' calc(100% - 60px))';
-  return 'html [class*="_frame"]{background-image:' + fadeLayer + ',url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-size:cover,cover !important;'
-      + 'background-position:50% 50%,50% 50% !important;'
-      + 'background-repeat:no-repeat,no-repeat !important;}'
-    + mainSel + '::before{display:none !important;}'
-    // 主栏用「底色半透明」把自己压回原来的可见度：等价于旧实现的 opacity=imgOpacity，
-    // 否则整窗图以 100% 亮度出现在正文下面，文字直接读不了（实测：标题与输入框提示全糊）。
-    + mainSel + '{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
-    // 用后代而不是 `>`：真机 DOM 是 `_sidebarCol > div[data-slot=sidebar](contents) > _root`，
-    // 直接子元素选择器永远匹配不到内层那个真正刷底色的 _root，侧栏就一直不透明。
-    + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
-    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
-      + 'background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
-    + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
-    + hiddenInEmpty('html ' + sideSel);
-  /* 旧实现（保留行号参考）
-  var floor = (typeof o.glassFloor === 'number') ? Math.min(0.9, Math.max(0.05, o.glassFloor)) : GLASS_FLOOR_FALLBACK;
-  var glassAlpha = +(1 - (glass / 100) * (1 - floor)).toFixed(2);
-  var baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-  var sideSel = '[class*="sidebarCol"]';
-  var blurCss = 'backdrop-filter:blur(' + GLASS_BLUR_PX + 'px) saturate(110%) !important;';
-  // 底图层挂 body::before，**不能**用 [class*="_frame"]::before：桌面端标题条已经占着那个伪元素
-  // （z-index:2 的色带），同一伪元素再铺一张 fixed 全窗图，标题条会被图盖住、整条顶部变糊。
-  return 'html body::before{content:"" !important;' + blendCss + 'position:fixed !important;inset:0 !important;'
-      + 'background-image:url("' + cssUrl(bgUrl) + '") !important;background-size:cover !important;background-position:50% 0% !important;'
-      + 'background-repeat:no-repeat !important;opacity:' + imgOpacity + ' !important;' + invertCss + fadeMask
-      + 'pointer-events:none !important;z-index:0 !important;}'
-    + mainSel + '{background-color:transparent !important;background-image:none !important;}'
-    + mainSel + '::before{display:none !important;}'
-    + mainSel + ' [class*="_root"]{background-color:transparent !important;}'
-    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;' + blurCss + '}'
-    + 'html ' + sideSel + ' [class*="_root"]{background-color:transparent !important;}'
-    + hiddenInEmpty('html body') + 'html[data-zr-state="empty"] [data-composer-seat]{background-image:none !important;}'
-    + hiddenInEmpty('html ' + sideSel);
-  */
+  /*
+   * 旧实现（两版）已移除：它们只存在于注释里，构建产物还会为每行留一个空行。
+   * 需要考古时看 git 历史，不要在这里留第二份会漂移的副本。
+   */
 }
 
 // 表格精细化的 CSS 片段（抽成纯函数，便于无头断言首末列内边距必须补回来）。
@@ -2086,36 +2043,7 @@ function applyTokens(theme, prefIn) {
             + 'border-radius:0 var(--dsw-radius-sm) var(--dsw-radius-sm) 0;}';
         }
         const nextCss = css + extra + bgCss + fxCss + brandCss + a11yCss + mdCss + headCss + procCss + mdFine;
-        const styleEl = ensureStyle();
-        if (styleEl.__zrCss !== nextCss) {
-          styleEl.textContent = nextCss;
-      // 照片采样是异步的：记住重算入口，采样回来后再算一遍（值稳定后不再触发）。
-      zrReapply = function () { try { applyTokens(theme, pref); } catch (e) { /* ignore */ } };
-        // 样式表写完后再量图标颜色：否则量到的是注入前的继承色。
-        try { zrIconProbe(); } catch (e) { /* ignore */ }
-          styleEl.__zrCss = nextCss;
-        }
-        // extra（菜单 / 代码块定向修正）最容易被别的插件压掉：各自 <style> 后插入就赢。
-        // adoptedStyleSheets 排在文档样式表之后，同优先级稳定胜出；不支持的环境退回 <style>。
-        try {
-          if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
-            // A2：这张表不再挂 window（理由见文件头 zrExtraSheet 的声明处）。
-            // 认领上一任闭包留下的表：同一文档里它还在，直接接管，避免重复注入。
-            if (!zrExtraSheet || zrExtraSheet.__zrMark !== ZR_SHEET_MARK) zrExtraSheet = findZrExtraSheet();
-            if (!zrExtraSheet) {
-              zrExtraSheet = new CSSStyleSheet();
-              try { zrExtraSheet.__zrMark = ZR_SHEET_MARK; } catch (e2) { /* ignore */ }
-              document.adoptedStyleSheets = document.adoptedStyleSheets.concat([zrExtraSheet]);
-            }
-            // 缓存键 = 文本 + 宿主戳。只比文本会漏掉「文本没变但宿主换了」的情形
-            // （宿主升级、切明暗都可能让同一段 extra 落到不同语境）。
-            const zrExtraKey = extra + '|' + HOST_ASAR_STAMP;
-            if (zrExtraKey !== zrExtraCached) {
-              zrExtraSheet.replaceSync(extra);
-              zrExtraCached = zrExtraKey;
-            }
-          }
-        } catch (e) { /* 老 Chromium 没有 adoptedStyleSheets */ }
+        zrCommitCss(nextCss, extra, theme, pref);
         // 背景显示开关：标注当前是「空态」还是「会话中」，供上面的 CSS 选择器使用
         try {
           const rootEl = document.documentElement;
@@ -2145,6 +2073,11 @@ function applyTokens(theme, prefIn) {
           };
           // 状态标注与观察器只服务底图相关的 CSS（data-zr-state / bg 开关）；
           // 没开底图时它们纯属白付成本，直接跳过。
+          // 关掉底图时还要把已经挂上的观察器断开：否则 AI 流式输出每 200ms 都会触发一次回调。
+          if (!bgUrl && zrSkinObs) {
+            try { zrSkinObs.disconnect(); } catch (e) { /* ignore */ }
+            zrSkinObs = null;
+          }
           if (bgUrl) markState();
           if (bgUrl && !zrSkinObs) {
             zrSkinObs = new MutationObserver(function () {
@@ -2167,24 +2100,6 @@ function applyTokens(theme, prefIn) {
             zrSkinObs.observe(document.body, { childList: true, subtree: true });
           }
         } catch (e) { /* 状态标注失败不影响主题 */ }
-        // 同步注入 open shadow root（closed 的无法访问，只能靠继承）。
-        // 全 DOM 扫描不便宜：只在 debug 下跑。生产路径靠 CSS 变量继承，
-        // shadow host 拿不到的是个别组件，代价不值得每次 apply 都扫一遍。
-        let shadowInjected = 0;
-        try {
-          for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
-            const sr = host.shadowRoot;
-            if (!sr) continue;
-            let s = sr.getElementById ? sr.getElementById(STYLE_ID) : null;
-            if (!s) {
-              s = document.createElement('style');
-              s.id = STYLE_ID;
-              sr.appendChild(s);
-              shadowInjected++;
-            }
-            s.textContent = ':host, :host *{' + decls + '}';
-          }
-        } catch (e) { /* ignore */ }
         document.documentElement.setAttribute('data-dsh-zhuoer', pref.theme + ':' + scheme);
         // 自定义主题的 marker 是它自己的 id，但 SHAPES / 边线这类「按主题特性」的规则
         // 要按它克隆的 base 生效，否则自定义一个 beacon base 的主题就拿不到灯塔那套提亮边线。
@@ -2204,165 +2119,9 @@ function applyTokens(theme, prefIn) {
           if (sharp) document.documentElement.setAttribute('data-zr-sharp', '1');
           else document.documentElement.removeAttribute('data-zr-sharp');
         } catch (e) { /* 读不到计算值就当非硬边，宁可不改 */ }
-        // 探针：底图到底有没有落到计算样式里。
-        // 查的元素必须与实际挂载点一致：底图挂在 [class*="_centerCol"]::before 上
-        //（见上面 bgCss），此前这里查的是 body::before —— 永远查不到，于是底图
-        // 即使 404 也看不出问题。
-        try {
-          const bgHost = document.querySelector('[class*="_centerCol"]') || document.body;
-          const bcs = getComputedStyle(bgHost, '::before');
-          const styleEl = document.getElementById(STYLE_ID);
-          report({
-            phase: 'bg-verify',
-            probeHost: bgHost === document.body ? 'body' : 'centerCol',
-            beforeImg: String(bcs.backgroundImage || '').slice(0, 48),
-            beforeOpacity: bcs.opacity,
-            beforeContent: bcs.content,
-            styleLen: styleEl ? String(styleEl.textContent || '').length : -1,
-            bgImageLen: pref.bgImage ? pref.bgImage.length : 0,
-            opaque: (function () {
-              // 找出盖住底图的不透明大块容器
-              const out = [];
-              const vw = window.innerWidth, vh = window.innerHeight;
-              for (const el of (zrDebug() ? document.querySelectorAll('*') : [])) {
-                let cs;
-                try { cs = getComputedStyle(el); } catch (e) { continue; }
-                const m = String(cs.backgroundColor).match(/[\d.]+/g);
-                if (!m || m.length < 4) continue;
-                if (Number(m[3]) < 0.85) continue;
-                const r = el.getBoundingClientRect();
-                if (r.width * r.height < vw * vh * 0.25) continue;
-                out.push({ tag: el.tagName, cls: String(el.className || '').slice(0, 36), bg: String(cs.backgroundColor).slice(0, 24) });
-                if (out.length >= 6) break;
-              }
-              return out;
-            })(),
-          });
-        } catch (e) { report({ phase: 'bg-verify-failed', message: String((e && e.message) || e) }); }
-        // 探针：确认当前协议下能否取到主题底图（dsh-app:// 与 http:// 的路由行为可能不同）
-        if (bgUrl) {
-          try {
-            fetch(bgUrl).then(function (resp) {
-              report({ phase: 'bg-probe', url: bgUrl, status: resp.status, contentType: String(resp.headers.get('content-type') || '') });
-            }).catch(function (err) {
-              report({ phase: 'bg-probe', url: bgUrl, error: String((err && err.message) || err) });
-            });
-          } catch (e) { /* ignore */ }
-        }
-        report({ phase: 'applied', theme: pref.theme, scheme: scheme, mode: pref.mode, bgSource: pref.bgSource, bgUrl: bgUrl, bgStyle: pref.bgStyle, bgOpacity: pref.bgOpacity, dshPref: (function () { try { const t = theme.getTheme(); return t && (t.preference || t.mode || t.scheme); } catch (e) { return null; } })(), tokens: Object.keys(tokens).length, cssBytes: css.length, styleInDom: Boolean(document.getElementById(STYLE_ID)) });
-        // 注入后实测：变量算出来的值 vs 元素真实渲染色，用来判断「变量生效但没被使用」还是「变量被覆盖」
-        try {
-          const rootCs = getComputedStyle(document.documentElement);
-          const bodyCs = getComputedStyle(document.body);
-          const sampleSelectors = ['[class*="sidebarCol"]', '[class*="sidebar"]', 'main'];
-          const samples = {};
-          for (const sel of sampleSelectors) {
-            try {
-              const el = document.querySelector(sel);
-              if (el) {
-                const cs2 = getComputedStyle(el);
-                samples[sel] = { bg: cs2.backgroundColor, color: cs2.color, font: String(cs2.fontFamily).slice(0, 40) };
-              }
-            } catch (e) {}
-          }
-          let varCount = 0;
-          for (const p of rootCs) if (p.startsWith('--dsw-')) varCount++;
-          const styleEls = [...document.querySelectorAll('style')].map((s) => ({ id: s.id, len: (s.textContent || '').length }));
-          // 逐层探变量：如果某个祖先容器上另有定义，组件读到的是那份
-          const chain = [];
-          let el = document.body;
-          for (let d = 0; el && d < 5; d++) {
-            try {
-              const cs3 = getComputedStyle(el);
-              chain.push({
-                tag: el.tagName,
-                cls: String(el.className || '').slice(0, 40),
-                bgBase: String(cs3.getPropertyValue('--dsw-alias-bg-base')).trim(),
-                fontBase: String(cs3.getPropertyValue('--dsw-font-family')).slice(0, 30),
-                selfBg: cs3.backgroundColor,
-              });
-            } catch (e) {}
-            el = el.firstElementChild;
-          }
-          report({ phase: 'chain', chain: chain });
-          // 代码块探针：找出 DSH 实际用哪个变量画代码块底色
-          try {
-            // 穿透 shadow DOM 找 code/kbd，并记录所在根是否 shadow
-            const visit = (rootEl, depth) => {
-              const list = [];
-              if (depth > 6 || !zrDebug()) return list;
-              for (const el of rootEl.querySelectorAll('*')) {
-                const tag = String(el.tagName).toLowerCase();
-                const cls = String(el.className || '');
-                if (tag === 'code' || tag === 'kbd' || /inline|code|tag/i.test(cls)) {
-                  const cs4 = getComputedStyle(el);
-                  list.push({
-                    tag: tag,
-                    cls: cls.slice(0, 60),
-                    bg: cs4.backgroundColor,
-                    color: cs4.color,
-                    text: String(el.textContent || '').slice(0, 20),
-                    inShadow: Boolean(el.getRootNode() && el.getRootNode().host),
-                  });
-                }
-                if (el.shadowRoot) list.push.apply(list, visit(el.shadowRoot, depth + 1));
-                if (list.length > 10) return list;
-              }
-              return list;
-            };
-            const codes = visit(document, 0);
-            // 是否存在 shadow host
-            const shadowHosts = [...(zrDebug() ? document.querySelectorAll('*') : [])].filter((el) => el.shadowRoot).map((el) => String(el.tagName) + '.' + String(el.className || '').slice(0, 30)).slice(0, 5);
-            report({ phase: 'shadow-scan', hosts: shadowHosts, codeCount: codes.length });
-            // 全面扫描：iframe / shadow root 内部样式 / markdown 相关 CSS 规则
-            try {
-              const iframes = [...document.querySelectorAll('iframe')].map((f) => String(f.src || '').slice(0, 80));
-              const shadowInfo = [];
-              for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
-                if (!host.shadowRoot) continue;
-                const sr = host.shadowRoot;
-                const styles = [...sr.querySelectorAll('style')].map((s) => String(s.textContent || '').slice(0, 400));
-                const hasCode = sr.querySelectorAll('code, kbd, [class*="code"]').length;
-                shadowInfo.push({ host: String(host.tagName) + '.' + String(host.className || '').slice(0, 30), styleCount: styles.length, hasCode, styles: styles.slice(0, 2) });
-                if (shadowInfo.length > 3) break;
-              }
-              const cssHits = [];
-              // 全 CSSOM 扫描最贵（每条规则一次正则），只在排障时跑。
-              for (const sheet of (zrDebug() ? document.styleSheets : [])) {
-                let rules;
-                try { rules = sheet.cssRules; } catch (e) { continue; }
-                for (const r of rules) {
-                  const t = String(r.cssText || '');
-                  if (/markdown|inline|\bcode\b|kbd/i.test(t) && /background/i.test(t)) cssHits.push(t.slice(0, 220));
-                  if (cssHits.length > 12) break;
-                }
-                if (cssHits.length > 12) break;
-              }
-              report({ phase: 'deep-scan', iframes: iframes, shadowInfo: shadowInfo, cssHits: cssHits });
-            } catch (e) { report({ phase: 'deep-scan-failed', message: String((e && e.message) || e) }); }
-            report({
-              phase: 'code-probe',
-              varCodeBlock: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block')).trim(),
-              varCodeBanner: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block-banner')).trim(),
-              varTag: String(rootCs.getPropertyValue('--dsw-alias-markdown-tag')).trim(),
-              els: codes,
-            });
-          } catch (e) { report({ phase: 'code-probe-failed', message: String((e && e.message) || e) }); }
-          report({
-            phase: 'verify',
-            shadowInjected: shadowInjected,
-            rootBgBase: String(rootCs.getPropertyValue('--dsw-alias-bg-base')).trim(),
-            rootBrand: String(rootCs.getPropertyValue('--dsw-alias-brand-primary')).trim(),
-            rootFontBase: String(rootCs.getPropertyValue('--dsw-font-base-16')).slice(0, 50),
-            bodyBg: bodyCs.backgroundColor,
-            bodyFont: String(bodyCs.fontFamily).slice(0, 50),
-            varCount: varCount,
-            samples: samples,
-            styleCount: styleEls.length,
-            ourStyleIndex: styleEls.findIndex((s) => s.id === STYLE_ID),
-            styleEls: styleEls.slice(-4),
-          });
-        } catch (e) { report({ phase: 'verify-failed', message: String((e && e.message) || e) }); }
+        // 探针与采样整段收进独立函数：report() 在生产里是空操作，但参数会先求值，
+        // 只在 zrDebug() 下调用（审计 R1/R2）。
+        if (zrDebug()) zrDiagProbe(decls, pref, scheme, tokens, bgUrl, css);
         try {
           // 自检口：控制台/自动化都能一眼看出 overrideTokens 这条路径是否真的生效了。
           window.__dshOpenclawSkin = {
@@ -2374,7 +2133,232 @@ function applyTokens(theme, prefIn) {
           // 收进调试闸门：每次 apply 都打一行，生产环境属于噪声。
           if (zrDebug()) console.info('[zhuoer-theme] applied', pref.theme, scheme, Object.keys(tokens).length, 'tokens · overrideTokens', overrideApplied ? 'ok' : 'skipped');
         } catch (e3) { /* ignore */ }
-      } catch (e2) { /* ignore */ }
+        try { document.documentElement.removeAttribute('data-zr-apply-error'); } catch (e3) { /* ignore */ }
+      } catch (e2) {
+        // 以前整段静默：主题不落地、面板却显示新选中项，用户感知只是「点了没反应」。
+        // 留一条控制台与 DOM 标记，排障时能直接区分「没应用」和「应用了但被覆盖」。
+        const msg = String((e2 && e2.message) || e2);
+        try { console.warn('[zhuoer-theme] applyTokens failed:', msg); } catch (e3) { /* ignore */ }
+        try { document.documentElement.setAttribute('data-zr-apply-error', msg.slice(0, 200)); } catch (e3) { /* ignore */ }
+        try { report({ phase: 'apply-failed', message: msg }); } catch (e3) { /* ignore */ }
+      }
       return dispose;
     }
 
+    // 样式提交（2026-12-07 从 applyTokens 抽出）：<style> 写入 + extra 定向表接管。
+    // 输入只有「拼好的 CSS」与「extra 段」，不再与上游上百个局部变量纠缠。
+    function zrCommitCss(nextCss, extra, theme, pref) {
+      const styleEl = ensureStyle();
+      if (styleEl.__zrCss !== nextCss) {
+        styleEl.textContent = nextCss;
+        // 照片采样是异步的：记住重算入口，采样回来后再算一遍（值稳定后不再触发）。
+        zrReapply = function () { try { applyTokens(theme, pref); } catch (e) { /* ignore */ } };
+        // 样式表写完后再量图标颜色：否则量到的是注入前的继承色。
+        try { zrIconProbe(); } catch (e) { /* ignore */ }
+        styleEl.__zrCss = nextCss;
+      }
+      // extra（菜单 / 代码块定向修正）最容易被别的插件压掉：各自 <style> 后插入就赢。
+      // adoptedStyleSheets 排在文档样式表之后，同优先级稳定胜出；不支持的环境退回 <style>。
+      try {
+        if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
+          // A2：这张表不再挂 window（理由见文件头 zrExtraSheet 的声明处）。
+          // 认领上一任闭包留下的表：同一文档里它还在，直接接管，避免重复注入。
+          if (!zrExtraSheet || zrExtraSheet.__zrMark !== ZR_SHEET_MARK) zrExtraSheet = findZrExtraSheet();
+          if (!zrExtraSheet) {
+            zrExtraSheet = new CSSStyleSheet();
+            try { zrExtraSheet.__zrMark = ZR_SHEET_MARK; } catch (e2) { /* ignore */ }
+            document.adoptedStyleSheets = document.adoptedStyleSheets.concat([zrExtraSheet]);
+          }
+          // 缓存键 = 文本 + 宿主戳。只比文本会漏掉「文本没变但宿主换了」的情形
+          // （宿主升级、切明暗都可能让同一段 extra 落到不同语境）。
+          const zrExtraKey = extra + '|' + HOST_ASAR_STAMP;
+          if (zrExtraKey !== zrExtraCached) {
+            zrExtraSheet.replaceSync(extra);
+            zrExtraCached = zrExtraKey;
+          }
+        }
+      } catch (e) { /* 老 Chromium 没有 adoptedStyleSheets */ }
+    }
+    // 诊断探针（2026-12-07 从 applyTokens 抽出）：shadow 注入 + 一轮 report 采样。
+    // 只在 zrDebug() 下调用——report 的参数会先求值，扫描与计算都不便宜（审计 R1/R2）。
+    function zrDiagProbe(decls, pref, scheme, tokens, bgUrl, css) {
+      // 同步注入 open shadow root（closed 的无法访问，只能靠继承）。
+      // 全 DOM 扫描不便宜：只在 debug 下跑。生产路径靠 CSS 变量继承，
+      // shadow host 拿不到的是个别组件，代价不值得每次 apply 都扫一遍。
+      let shadowInjected = 0;
+      try {
+        for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
+          const sr = host.shadowRoot;
+          if (!sr) continue;
+          let s = sr.getElementById ? sr.getElementById(STYLE_ID) : null;
+          if (!s) {
+            s = document.createElement('style');
+            s.id = STYLE_ID;
+            sr.appendChild(s);
+            shadowInjected++;
+          }
+          s.textContent = ':host, :host *{' + decls + '}';
+        }
+      } catch (e) { /* ignore */ }
+      // 探针：底图到底有没有落到计算样式里。
+      // 查的元素必须与实际挂载点一致：底图挂在 [class*="_centerCol"]::before 上
+      //（见上面 bgCss），此前这里查的是 body::before —— 永远查不到，于是底图
+      // 即使 404 也看不出问题。
+      try {
+        const bgHost = document.querySelector('[class*="_centerCol"]') || document.body;
+        const bcs = getComputedStyle(bgHost, '::before');
+        const styleEl = document.getElementById(STYLE_ID);
+        report({
+          phase: 'bg-verify',
+          probeHost: bgHost === document.body ? 'body' : 'centerCol',
+          beforeImg: String(bcs.backgroundImage || '').slice(0, 48),
+          beforeOpacity: bcs.opacity,
+          beforeContent: bcs.content,
+          styleLen: styleEl ? String(styleEl.textContent || '').length : -1,
+          bgImageLen: pref.bgImage ? pref.bgImage.length : 0,
+          opaque: (function () {
+            // 找出盖住底图的不透明大块容器
+            const out = [];
+            const vw = window.innerWidth, vh = window.innerHeight;
+            for (const el of (zrDebug() ? document.querySelectorAll('*') : [])) {
+              let cs;
+              try { cs = getComputedStyle(el); } catch (e) { continue; }
+              const m = String(cs.backgroundColor).match(/[\d.]+/g);
+              if (!m || m.length < 4) continue;
+              if (Number(m[3]) < 0.85) continue;
+              const r = el.getBoundingClientRect();
+              if (r.width * r.height < vw * vh * 0.25) continue;
+              out.push({ tag: el.tagName, cls: String(el.className || '').slice(0, 36), bg: String(cs.backgroundColor).slice(0, 24) });
+              if (out.length >= 6) break;
+            }
+            return out;
+          })(),
+        });
+      } catch (e) { report({ phase: 'bg-verify-failed', message: String((e && e.message) || e) }); }
+      // 探针：确认当前协议下能否取到主题底图（dsh-app:// 与 http:// 的路由行为可能不同）。
+      // 只在换图后探一次：拖可见度/字号会高频 apply，同一个 URL 没必要反复发。
+      if (bgUrl && zrBgProbedUrl !== bgUrl) {
+        zrBgProbedUrl = bgUrl;
+        try {
+          fetch(bgUrl).then(function (resp) {
+            report({ phase: 'bg-probe', url: bgUrl, status: resp.status, contentType: String(resp.headers.get('content-type') || '') });
+          }).catch(function (err) {
+            report({ phase: 'bg-probe', url: bgUrl, error: String((err && err.message) || err) });
+          });
+        } catch (e) { /* ignore */ }
+      }
+      report({ phase: 'applied', theme: pref.theme, scheme: scheme, mode: pref.mode, bgSource: pref.bgSource, bgUrl: bgUrl, bgStyle: pref.bgStyle, bgOpacity: pref.bgOpacity, dshPref: (function () { try { const t = theme.getTheme(); return t && (t.preference || t.mode || t.scheme); } catch (e) { return null; } })(), tokens: Object.keys(tokens).length, cssBytes: css.length, styleInDom: Boolean(document.getElementById(STYLE_ID)) });
+      // 注入后实测：变量算出来的值 vs 元素真实渲染色，用来判断「变量生效但没被使用」还是「变量被覆盖」
+      try {
+        const rootCs = getComputedStyle(document.documentElement);
+        const bodyCs = getComputedStyle(document.body);
+        const sampleSelectors = ['[class*="sidebarCol"]', '[class*="sidebar"]', 'main'];
+        const samples = {};
+        for (const sel of sampleSelectors) {
+          try {
+            const el = document.querySelector(sel);
+            if (el) {
+              const cs2 = getComputedStyle(el);
+              samples[sel] = { bg: cs2.backgroundColor, color: cs2.color, font: String(cs2.fontFamily).slice(0, 40) };
+            }
+          } catch (e) {}
+        }
+        let varCount = 0;
+        for (const p of rootCs) if (p.startsWith('--dsw-')) varCount++;
+        const styleEls = [...document.querySelectorAll('style')].map((s) => ({ id: s.id, len: (s.textContent || '').length }));
+        // 逐层探变量：如果某个祖先容器上另有定义，组件读到的是那份
+        const chain = [];
+        let el = document.body;
+        for (let d = 0; el && d < 5; d++) {
+          try {
+            const cs3 = getComputedStyle(el);
+            chain.push({
+              tag: el.tagName,
+              cls: String(el.className || '').slice(0, 40),
+              bgBase: String(cs3.getPropertyValue('--dsw-alias-bg-base')).trim(),
+              fontBase: String(cs3.getPropertyValue('--dsw-font-family')).slice(0, 30),
+              selfBg: cs3.backgroundColor,
+            });
+          } catch (e) {}
+          el = el.firstElementChild;
+        }
+        report({ phase: 'chain', chain: chain });
+        // 代码块探针：找出 DSH 实际用哪个变量画代码块底色
+        try {
+          // 穿透 shadow DOM 找 code/kbd，并记录所在根是否 shadow
+          const visit = (rootEl, depth) => {
+            const list = [];
+            if (depth > 6 || !zrDebug()) return list;
+            for (const el of rootEl.querySelectorAll('*')) {
+              const tag = String(el.tagName).toLowerCase();
+              const cls = String(el.className || '');
+              if (tag === 'code' || tag === 'kbd' || /inline|code|tag/i.test(cls)) {
+                const cs4 = getComputedStyle(el);
+                list.push({
+                  tag: tag,
+                  cls: cls.slice(0, 60),
+                  bg: cs4.backgroundColor,
+                  color: cs4.color,
+                  text: String(el.textContent || '').slice(0, 20),
+                  inShadow: Boolean(el.getRootNode() && el.getRootNode().host),
+                });
+              }
+              if (el.shadowRoot) list.push.apply(list, visit(el.shadowRoot, depth + 1));
+              if (list.length > 10) return list;
+            }
+            return list;
+          };
+          const codes = visit(document, 0);
+          // 是否存在 shadow host
+          const shadowHosts = [...(zrDebug() ? document.querySelectorAll('*') : [])].filter((el) => el.shadowRoot).map((el) => String(el.tagName) + '.' + String(el.className || '').slice(0, 30)).slice(0, 5);
+          report({ phase: 'shadow-scan', hosts: shadowHosts, codeCount: codes.length });
+          // 全面扫描：iframe / shadow root 内部样式 / markdown 相关 CSS 规则
+          try {
+            const iframes = [...document.querySelectorAll('iframe')].map((f) => String(f.src || '').slice(0, 80));
+            const shadowInfo = [];
+            for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
+              if (!host.shadowRoot) continue;
+              const sr = host.shadowRoot;
+              const styles = [...sr.querySelectorAll('style')].map((s) => String(s.textContent || '').slice(0, 400));
+              const hasCode = sr.querySelectorAll('code, kbd, [class*="code"]').length;
+              shadowInfo.push({ host: String(host.tagName) + '.' + String(host.className || '').slice(0, 30), styleCount: styles.length, hasCode, styles: styles.slice(0, 2) });
+              if (shadowInfo.length > 3) break;
+            }
+            const cssHits = [];
+            // 全 CSSOM 扫描最贵（每条规则一次正则），只在排障时跑。
+            for (const sheet of (zrDebug() ? document.styleSheets : [])) {
+              let rules;
+              try { rules = sheet.cssRules; } catch (e) { continue; }
+              for (const r of rules) {
+                const t = String(r.cssText || '');
+                if (/markdown|inline|\bcode\b|kbd/i.test(t) && /background/i.test(t)) cssHits.push(t.slice(0, 220));
+                if (cssHits.length > 12) break;
+              }
+              if (cssHits.length > 12) break;
+            }
+            report({ phase: 'deep-scan', iframes: iframes, shadowInfo: shadowInfo, cssHits: cssHits });
+          } catch (e) { report({ phase: 'deep-scan-failed', message: String((e && e.message) || e) }); }
+          report({
+            phase: 'code-probe',
+            varCodeBlock: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block')).trim(),
+            varCodeBanner: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block-banner')).trim(),
+            varTag: String(rootCs.getPropertyValue('--dsw-alias-markdown-tag')).trim(),
+            els: codes,
+          });
+        } catch (e) { report({ phase: 'code-probe-failed', message: String((e && e.message) || e) }); }
+        report({
+          phase: 'verify',
+          shadowInjected: shadowInjected,
+          rootBgBase: String(rootCs.getPropertyValue('--dsw-alias-bg-base')).trim(),
+          rootBrand: String(rootCs.getPropertyValue('--dsw-alias-brand-primary')).trim(),
+          rootFontBase: String(rootCs.getPropertyValue('--dsw-font-base-16')).slice(0, 50),
+          bodyBg: bodyCs.backgroundColor,
+          bodyFont: String(bodyCs.fontFamily).slice(0, 50),
+          varCount: varCount,
+          samples: samples,
+          styleCount: styleEls.length,
+          ourStyleIndex: styleEls.findIndex((s) => s.id === STYLE_ID),
+          styleEls: styleEls.slice(-4),
+        });
+      } catch (e) { report({ phase: 'verify-failed', message: String((e && e.message) || e) }); }
+    }

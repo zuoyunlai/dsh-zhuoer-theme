@@ -72,6 +72,9 @@ const bundle = new Function('window', [
 function makeWindow(seed) {
   const store = new Map(Object.entries(seed || {}))
   const calls = []
+  // 可控定时器：去抖不再靠墙钟等待，测试用 flush() 明确推进。
+  let timerSeq = 0
+  const timers = new Map()
   const win = {
     localStorage: {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -79,9 +82,8 @@ function makeWindow(seed) {
       removeItem: (k) => store.delete(k),
     },
     dispatchEvent: () => true,
-    // 去抖用的是 setTimeout：假 window 必须给它真的定时器，否则推送永远不发生
-    setTimeout: (fn, ms) => setTimeout(fn, ms),
-    clearTimeout: (t) => clearTimeout(t),
+    setTimeout: (fn) => { const id = ++timerSeq; timers.set(id, fn); return id },
+    clearTimeout: (t) => { timers.delete(t) },
     fetch: (url, opts) => {
       calls.push({ url: String(url), method: (opts && opts.method) || 'GET', body: opts && opts.body })
       return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(null), text: () => Promise.resolve('') })
@@ -90,7 +92,17 @@ function makeWindow(seed) {
   if (typeof globalThis.CustomEvent === 'undefined') {
     globalThis.CustomEvent = class { constructor(t) { this.type = t } }
   }
-  return { win, store, calls }
+  return {
+    win,
+    store,
+    calls,
+    // 推进所有仍挂着的定时器（只跑一轮，足以覆盖一次去抖）
+    flush: () => {
+      const fns = Array.from(timers.values())
+      timers.clear()
+      for (const fn of fns) fn()
+    },
+  }
 }
 
 const cases = []
@@ -99,7 +111,7 @@ const ctx = (seed) => {
   const api = bundle(w.win)
   // 这些用例都假定「首拉已经落地」——闸门本身在第 4b 组单独测。
   api.settle(false)
-  return { api, store: w.store, calls: w.calls }
+  return { api, store: w.store, calls: w.calls, flush: w.flush }
 }
 
 // ---- 1) 覆盖判定（纯函数）：镜像比本地新才用镜像 ----
@@ -140,8 +152,6 @@ const ctx = (seed) => {
   const { api, store } = ctx()
   api.writePref({ theme: 'tide' })
   const t1 = JSON.parse(store.get('dsh-zhuoer-theme:v1')).savedAt
-  const wait = Date.now() + 3
-  while (Date.now() < wait) { /* 等 2ms 让 Date.now 前进 */ }
   api.writePref({ theme: 'rose' })
   const t2 = JSON.parse(store.get('dsh-zhuoer-theme:v1')).savedAt
   cases.push(['第二次写入的 savedAt 更新', t2 >= t1, true])
@@ -150,12 +160,12 @@ const ctx = (seed) => {
 
 // ---- 4) 推送镜像时载荷也带 savedAt，且地址/方法正确（去抖后要等一拍）----
 {
-  const { api, calls } = ctx()
+  const { api, calls, flush } = ctx()
   api.writePref({ theme: 'tide' })
   api.writePref({ theme: 'tide', fontScale: 110 })
   api.writePref({ theme: 'tide', fontScale: 120 })
-  // 去抖 400ms：连续三次写入只应合并成一次 POST
-  await new Promise((r) => setTimeout(r, 700))
+  // 去抖 400ms：连续三次写入只应合并成一次 POST（flush 代替墙钟等待）
+  flush()
   const posts = calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST')
   cases.push(['连续写入只推一次（去抖）', posts.length, 1])
   const push = posts[0]
@@ -173,10 +183,10 @@ const ctx = (seed) => {
   const api = bundle(w.win)
   const posts = () => w.calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST').length
   api.writePref({ theme: 'tide' })
-  await new Promise((r) => setTimeout(r, 620))
+  w.flush()
   cases.push(['全新 origin：首拉未落地时先压着，不推', posts(), 0])
   api.settle(false)
-  await new Promise((r) => setTimeout(r, 620))
+  w.flush()
   cases.push(['全新 origin：首拉落地后也不推默认值（不许冲掉别人的镜像）', posts(), 0])
 }
 {
@@ -184,10 +194,10 @@ const ctx = (seed) => {
   const api = bundle(w.win)
   const posts = () => w.calls.filter((c) => /\/api\/pref$/.test(c.url) && c.method === 'POST').length
   api.writePref({ theme: 'tide' })
-  await new Promise((r) => setTimeout(r, 620))
+  w.flush()
   cases.push(['已有本地存档：首拉未落地时同样先压着', posts(), 0])
   api.settle(false)
-  await new Promise((r) => setTimeout(r, 620))
+  w.flush()
   cases.push(['已有本地存档：首拉落地后补推那一笔', posts(), 1])
 }
 
@@ -222,11 +232,27 @@ const ctx = (seed) => {
   // 600 KiB 的 data URL（模拟一张过大的全局底图）
   api.writePref({ bgImage: 'data:image/jpeg;base64,' + 'A'.repeat(600 * 1024), bgSource: 'image' })
   api.settle(false)
-  await new Promise((r) => setTimeout(r, 620))
+  w.flush()
   cases.push(['超限时不发 POST（不发必败请求）', posts(), 0])
   cases.push(['超限时状态是 too-big', api.zrPrefMirrorInfo().state, 'too-big'])
   cases.push(['记录的字节数确实超 512 KiB', api.zrPrefMirrorInfo().bytes > 524288, true])
   cases.push(['上限值对外可见', api.zrPrefMirrorInfo().max, 524288])
+}
+
+// ---- 6) 写盘失败必须回报（配额满时保存/删除不能演成成功）----
+{
+  const w = makeWindow({ 'dsh-zhuoer-theme:v1': JSON.stringify({ theme: 'old' }) })
+  w.win.localStorage.setItem = () => {
+    const e = new Error('quota exceeded')
+    e.name = 'QuotaExceededError'
+    throw e
+  }
+  const api = bundle(w.win)
+  const r = api.writePref({ theme: 'tide' })
+  cases.push(['配额满时 writePref 返回 ok=false', r.ok, false])
+  cases.push(['配额满时错误对象可见', !!(r.error && r.error.name === 'QuotaExceededError'), true])
+  const kept = JSON.parse(w.store.get('dsh-zhuoer-theme:v1'))
+  cases.push(['配额满时盘上仍是旧值', kept.theme, 'old'])
 }
 
 let pass = 0

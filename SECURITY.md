@@ -5,7 +5,7 @@
 ## 插件做什么
 
 一个**纯客户端皮肤**：把 12 套内置配色（以及用户自己创建的自定义主题）映射成宿主的 `--dsw-alias-*` token。
-除下列两条本机端点外，它不与任何外部服务通信。
+除下列本机端点外，它不与任何外部服务通信。
 
 ## 网络出口
 
@@ -20,7 +20,8 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 
 | 端点 | 方法 | 作用 | 防护 |
 |---|---|---|---|
-| `/dsh-zhuoer-theme/assets/{bg,fonts,logo}/*` | GET | 静态资源 | 无（只读，内容是公开素材） |
+| `/dsh-zhuoer-theme/assets/fonts/*` | GET | 字体（woff2） | 无（只读，随包分发的公开素材） |
+| `/plugins/dsh-zhuoer-theme/assets/{bg,logo}/*` | GET | 底图与 logo | 宿主官方 package-assets 通道（文件名带内容指纹、immutable） |
 | `/dsh-zhuoer-theme/api/nonce` | GET | 下发本次实例的会话随机数 | **同源校验**（`isOwnClient`） |
 | `/dsh-zhuoer-theme/api/gen-theme` | GET | 调宿主模型生成主题 JSON | 同源校验 **且** 必须带匹配的 `x-zhuoer-nonce`（本次实例随机生成） |
 | `/dsh-zhuoer-theme/api/texture` | GET | 回传对话里生成的底纹 | 同源校验；文件名限 `^[a-f0-9]{16}\.(jpg\|png\|webp\|svg)$`，无路径拼接余地；`nosniff` |

@@ -125,6 +125,10 @@
       const panelRef = useRef(null);
       const nameRef = useRef(null);
       const requestCloseRef = useRef(null);
+      // 编辑器宽度：首帧从偏好读一次，之后只认 setEdW 写进 ref 的值。
+      // 原来每次重渲染（拖锚点 / 调滑块）都要 JSON.parse 整份偏好（审计 R5）。
+      const edWidthRef = useRef(0);
+      if (!edWidthRef.current) edWidthRef.current = zrClampEdW(readPref().editorWidth);
       useModalA11y(panelRef, requestCloseRef, nameRef);
       // 默认打开浅色：自定义主题的主体就是浅色锚点，深色由 autoDark 反推。
       // 从深色开始会让用户误以为"改浅色没反应"（其实是被反推覆盖了）。
@@ -161,7 +165,9 @@
         ? draft.bg
         : { source: '', key: '', opacity: null, style: '' };
       const setBg = function (patch) {
-        const n = JSON.parse(JSON.stringify(draft));
+        // 以「此刻」的草稿为底：底图上传是异步的，闭包里那份几秒前的 draft
+        // 会把用户期间改过的锚点/不透明度整体覆盖回旧值。
+        const n = JSON.parse(JSON.stringify(draftRef.current));
         n.bg = { source: '', key: '', opacity: null, style: '', ...(n.bg || {}), ...patch };
         commit(n);
       };
@@ -190,9 +196,10 @@
           // 走编辑器上传（kind='photo'）侧栏糊掉。判据与单测见 zrKindForDataUrl（20-tokens.js）。
           const kind = zrKindForDataUrl(rawUrl);
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-          const prevKey = slot === 'keyLight'
-            ? (draft.bg && draft.bg.keyLight)
-            : (draft.bg && draft.bg.key);
+          // 同一个槽位只认最后一次上传：两次上传都成功、后完成的反而更旧时，
+          // 「后到者赢」会把用户最新的那张删掉。
+          const slotKey = slot === 'keyLight' ? 'keyLight' : 'key';
+          const req = ++bgReqRef.current[slotKey];
           // 位图先降采样 + 重编码（2560 边 / WebP 0.92），SVG 原样保留。
           // 为什么现在做：原先原样入库，3 MiB 的照片进 IDB 还是 3 MiB，
           // 而玻璃模式下这张图会被写进注入 CSS 约 19 份（审计 2026-11-30 · P1-2）。
@@ -200,6 +207,11 @@
           zrDownscaleImage(rawUrl, 2560).then(function (smallUrl) {
             const url = smallUrl || rawUrl;
             return idbPut(key, url).then(function () {
+              if (bgReqRef.current[slotKey] !== req) {
+                // 已经有更新的一次上传：这张不采用，顺手清掉刚写进去的字节。
+                try { idbDelete(key).then(function () { imageCache.delete(key); zrBgRevoke(key); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+                return;
+              }
               // 缓存里放短地址（blob:），库里仍存 data URL（导出/备份/迁移零风险）。
               // 用**入库的这份**（可能是降采样后的）建地址，否则缓存与库里的字节会不一致。
               zrBgCacheSet(key, url);
@@ -215,17 +227,20 @@
               } catch (e) { /* ignore */ }
               // 换图即回收：不删旧键的话，每换一次就在 IDB 里多压一张图。
               // （服务端那份由「恢复默认设置」整体清，不逐张删 —— 那是它的语义。）
+              // 旧键按**此刻**的草稿算：上传期间用户可能已经改过底图。
+              const cur = (draftRef.current && draftRef.current.bg) || {};
+              const prevKey = slotKey === 'keyLight' ? cur.keyLight : cur.key;
               if (prevKey && prevKey !== key) {
                 try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
               }
-              if (slot === 'keyLight') {
+              if (slotKey === 'keyLight') {
                 // 只动浅色槽：深色那张、以及深色槽的类型都不碰。
                 setBg({ keyLight: key, kindLight: kind });
               } else {
                 // 换主图：若浅色槽**明确是照片**就留着（两张照片是一对，用户就是想要两态）；
                 // 否则清掉——老数据里那槽可能是一张纸纹，留着就会在浅色模式里顶掉用户刚传的照片。
-                const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
-                const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
+                const keepLight = cur.kindLight === 'photo' && cur.keyLight;
+                const staleLight = keepLight ? '' : (cur.keyLight || '');
                 if (staleLight) {
                   try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
                 }
@@ -255,6 +270,8 @@
 
       const draftRef = useRef(draft);
       draftRef.current = draft;
+      // 底图上传的请求序号（按槽位）：旧请求完成时不覆盖新请求的结果。
+      const bgReqRef = useRef({ key: 0, keyLight: 0 });
       // 每一步草稿修改前先压栈；同一份快照连续出现（例如连续键入同一个字符）不重复记。
       const pushHistory = function (prev) {
         const snap = JSON.stringify(prev);
@@ -421,6 +438,7 @@
       // 拖动期间只改 CSS 变量（不写 localStorage），松手才落盘——否则每移动一像素就序列化一次 JSON。
       const setEdW = function (w, persist) {
         const v = zrClampEdW(w);
+        edWidthRef.current = v;
         try { if (panelRef.current) panelRef.current.style.setProperty('--zp-ed-w', v + 'px'); } catch (e) { /* ignore */ }
         if (persist) { try { writePref({ editorWidth: v }); } catch (e) { /* ignore */ } }
         return v;
@@ -457,7 +475,7 @@
           className: 'zp-ed-panel',
           ref: panelRef,
           // C1：宽度从偏好读，首帧就是上次的宽度（不靠 effect，避免 392 → 500 跳一帧）。
-          style: { '--zp-ed-w': zrClampEdW(readPref().editorWidth) + 'px' },
+          style: { '--zp-ed-w': edWidthRef.current + 'px' },
         },
           h('button', {
             type: 'button', className: 'zp-ed-rz', tabIndex: 0,
@@ -1056,7 +1074,14 @@
       useEffect(function () { setDeleteArmed(false); }, [pref.theme]);
       // 所有写入走同一个口子：先落 localStorage，再刷新本地 state，再通知 apply()
       // 重算 token —— 少一步界面就和存储不同步。
-      const set = function (patch) { writePref(patch); setPref(readPref()); emitChange(); };
+      // 写失败（配额满）必须让人知道：以前这里静默，保存/删除全成了「看起来成功」。
+      const set = function (patch) {
+        const res = writePref(patch);
+        setPref(readPref());
+        emitChange();
+        if (!res.ok) { try { alert(t('panel.alert.prefStore')); } catch (e) { /* ignore */ } }
+        return res;
+      };
       // 按时段自动换主题：三个下拉只列内置主题（理由见 10-themes 的 AUTO_SLOT_FALLBACK 注释）。
       const autoSlots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
       const autoThemeOptions = function () {
@@ -1092,6 +1117,20 @@
         setPref(merged);
         schedulePreview(merged);
       };
+      // 新建/复制只进内存，保存才落盘：以前新建即写，取消只靠内存回收 ——
+      // 新建后不保存直接刷新/关面板，列表里会白多一套「自定义 N」。
+      const addLocalCustom = function (spec) {
+        const merged = { ...pref, theme: spec.id, customThemes: customs.concat([spec]) };
+        setPref(merged);
+        schedulePreview(merged);
+        return spec;
+      };
+      // 编辑器预览用的「只改宿主 + 本地 state，不落盘」的明暗切换。
+      // 原来直接用 syncMode：它会把 mode 写进 localStorage，取消编辑后本地偏好也停在 light。
+      const previewMode = function (v) {
+        writeHostMode(v);
+        setPref({ ...pref, mode: v });
+      };
       // ---- 从图片取色（纯本地，不上传）----
       const openEditor = function (spec) {
         // 两个弹层互斥：同时开着会叠两层 aria-modal，键盘行为互相打架。
@@ -1112,7 +1151,7 @@
           bg: { source: 'none' },
         };
         setCreatedId(spec.id);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        addLocalCustom(spec);
         openEditor(spec);
       };
       // 风格预设从编辑器挪到面板后：点一下 = 用这套配方新建一条自定义主题，
@@ -1135,13 +1174,19 @@
           bg: { source: 'none' },
         };
         setCreatedId(spec.id);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        addLocalCustom(spec);
         openEditor(spec);
       };
       const saveCustom = function (draft) {
-        const next = customs.map(function (c) { return c.id === draft.id ? draft : c; });
+        // 走与 AI/导入同一条校验：token 键白名单 + 六位 hex + 字体字符白名单。
+        // 以前这里直接写 draft，非法字段会绕过 sanitizeCustomSpec 进库。
+        const safe = sanitizeCustomSpec(draft);
+        if (!safe) return;
+        const next = customs.map(function (c) { return c.id === safe.id ? safe : c; });
         // mode 用进编辑器前的值还原：预览期间它被临时改成正在编辑的 scheme。
-        set({ customThemes: next, theme: draft.id, mode: modeBeforeEdit || pref.mode });
+        // 写失败就保持编辑器打开（草稿还在），别把「没保存」演成「已保存」。
+        const res = set({ customThemes: next, theme: safe.id, mode: modeBeforeEdit || pref.mode });
+        if (!res.ok) return;
         setCreatedId(null);
         // 保存同样要把宿主明暗还原成编辑前的值，否则两端又会不一致。
         if (modeBeforeEdit) { try { writeHostMode(modeBeforeEdit); } catch (e) { /* ignore */ } }
@@ -1171,7 +1216,7 @@
         copy.id = 'c' + Date.now().toString(36);
         copy.label = (currentCustom.label + t('panel.custom.copySuffix')).slice(0, 24);
         setCreatedId(copy.id);
-        set({ customThemes: customs.concat([copy]), theme: copy.id });
+        addLocalCustom(copy);
         openEditor(copy);
       };
       const exportCustom = function () {
@@ -1203,7 +1248,11 @@
           return;
         }
         if (customs.some(function (c) { return c.id === spec.id; })) spec.id = 'c' + Date.now().toString(36);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        const res = set({ customThemes: customs.concat([spec]), theme: spec.id });
+        if (!res.ok) {
+          setJsonIO({ mode: 'import', text: jsonIO.text, err: t('panel.alert.prefStore') });
+          return;
+        }
         setJsonIO(null);
       };
       // ---- 整库导出 / 导入（M1）----
@@ -1242,11 +1291,20 @@
         Promise.all(keys.map(function (k) {
           return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () { /* 单张失败不影响其余 */ });
         })).then(function () {
-          const next = { ...pack.pref, savedAt: Date.now() };
-          try {
-            window.localStorage.setItem(STORE, JSON.stringify(next));
-            zrPushPrefMirror(next);
-          } catch (e) { /* ignore */ }
+          // 整库导入与单套导入走同一条校验：自定义主题逐条过 sanitizeCustomSpec，
+          // 再按上限截断。以前是把 pack.pref 原样写回，非法 token/超长 label 都能进库。
+          const prefIn = pack.pref && typeof pack.pref === 'object' && !Array.isArray(pack.pref) ? pack.pref : {};
+          const customsIn = Array.isArray(prefIn.customThemes) ? prefIn.customThemes : [];
+          const cleanCustoms = customsIn.slice(0, CUSTOM_MAX).map(sanitizeCustomSpec).filter(Boolean);
+          const next = { ...prefIn, customThemes: cleanCustoms, savedAt: Date.now() };
+          let ok = false;
+          try { window.localStorage.setItem(STORE, JSON.stringify(next)); ok = true; } catch (e) { ok = false; }
+          if (!ok) {
+            // 配额满：保持浮层打开并说明原因，不要关掉弹层演成「已导入」。
+            setJsonIO({ mode: 'import', text: jsonIO.text, err: t('panel.alert.prefStore') });
+            return;
+          }
+          try { zrPushPrefMirror(next); } catch (e) { /* ignore */ }
           setPref(readPref());
           emitChange();
           setJsonIO(null);
@@ -1431,10 +1489,10 @@
               onSharp: function (v) { set({ sharp: v }); },
               // 填入取色/AI 结果时把应用明暗切到浅色，
               // 否则深色系统下用户看到的是反推结果，会以为"取色取错了"。
-              // 同时更新 modeBeforeEdit：保存时会用 "modeBeforeEdit || pref.mode" 还原，
-              // 不同步的话刚切到浅色，一保存又被拉回原来的深色。
+              // 只改宿主与本地 state，不落盘：modeBeforeEdit 保持「进编辑器前」的值，
+              // 取消时才能回到原样（以前这里改写 modeBeforeEdit，取消后停在浅色）。
               onSwitchToLight: function () {
-                if (modeNow !== 'light') { setModeBeforeEdit('light'); syncMode('light'); }
+                if (modeNow !== 'light') previewMode('light');
               },
             })
           : null,
@@ -2097,148 +2155,8 @@
     return {
       inject: ['slots', 'theme'],
       apply(ctx) {
-        report({ phase: 'apply-entered' });
-        // 对话内的主题卡片：模型在聊天里生成主题后，卡片渲染色板并提供「应用」。
-        // 与面板里的 AI 生成并存——面板那条路保持原样，这里只是多一个入口。
-        try { registerThemeCard(ctx); } catch (e) { /* 卡片注册失败不影响皮肤 */ }
-        // 捕获宿主主题服务（明暗三态的唯一真源）。
-        // 订阅必须走 subscribeHostChange()：按偏好值去重 + 只注册一次 + 异步合并，
-        // 否则会被 overrideTokens 回灌的 theme/change 拖进死循环（见该函数注释）。
-        try { hostThemeApi = (ctx && ctx.theme) || hostThemeApi; } catch (e) { /* ignore */ }
-        try { themeRef = hostThemeApi; } catch (e) { /* ignore */ }
-        subscribeHostChange(ctx);
-        // 全局 error 监听走 effect：卸载/HMR 时回收，不再泄漏到下一个实例（doctor K3）。
-        try {
-          if (typeof ctx.effect === 'function') {
-            ctx.effect(function () {
-              window.addEventListener('error', onWindowError);
-              return function () { try { window.removeEventListener('error', onWindowError); } catch (e) { /* ignore */ } };
-            }, 'zhuoer-theme: window error listener');
-          }
-        } catch (e) { /* ignore */ }
-        // 延迟探针：等消息渲染完成后再扫「亮底」元素（内联 code 白底）。
-        // 它会对全 DOM 逐元素 getComputedStyle，生产里纯属开销，只在 debug 下挂。
-        if (zrDebug()) lateProbeTimer = setTimeout(function () {
-          try {
-            const luma = function (bg) {
-              const m = String(bg).match(/[\d.]+/g);
-              if (!m || m.length < 3) return null;
-              return 0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2]);
-            };
-            const hits = [];
-            const all = document.querySelectorAll('*');
-            for (let i = 0; i < all.length && hits.length < 15; i++) {
-              const el = all[i];
-              let cs5;
-              try { cs5 = getComputedStyle(el); } catch (e) { continue; }
-              const l = luma(cs5.backgroundColor);
-              if (l === null || l < 210) continue;
-              hits.push({
-                tag: el.tagName,
-                cls: String(el.className || '').slice(0, 60),
-                bg: cs5.backgroundColor,
-                color: cs5.color,
-                text: String(el.textContent || '').slice(0, 18),
-              });
-            }
-            report({ phase: 'late-probe', total: all.length, hits: hits });
-          } catch (e) { report({ phase: 'late-probe-failed', message: String((e && e.message) || e) }); }
-        }, 8000);
-        let theme = null;
-        try { theme = ctx.get('theme'); } catch (e) { report({ phase: 'apply-get-theme-threw', message: String((e && e.message) || e) }); }
-        const themeOk = theme && typeof theme.overrideTokens === 'function';
-        report({ phase: 'apply-theme-probe', hasTheme: Boolean(theme), overrideTokens: themeOk, ctxTheme: typeof ctx.theme });
-        if (!themeOk) {
-          try { console.warn('[zhuoer-theme] ctx.theme.overrideTokens 不可用，主题不生效'); } catch (e) { /* ignore */ }
-          return;
-        }
-        // 拖拽边线高亮：不靠类名认宿主的实现。
-        // 可拖拽的边线一定带 cursor:col-resize / ew-resize（通行约定，且 cursor 会继承），
-        // 所以在捕获阶段盯 pointerover / pointerdown，命中就按它的实时矩形挂一根高亮条。
-        // 比猜 CSS Modules 的 _divider_ / _tabLayoutDivider_ 稳，换 DSH 版本也不会白干。
-        const setupResizeHint = function () {
-          let el = null;
-          let bar = null;
-          let on = false;
-          let raf = 0;
-          const isDragger = function (node) {
-            if (!node || node.nodeType !== 1) return false;
-            try {
-              const cs = window.getComputedStyle(node);
-              if (cs.cursor !== 'col-resize' && cs.cursor !== 'ew-resize') return false;
-              const r = node.getBoundingClientRect();
-              // 只认窄条：宽的容器（整个侧栏）即使也带这个 cursor 也不该整块高亮
-              return r.width <= 12;
-            } catch (e) { return false; }
-          };
-          const place = function () {
-            if (!el || !bar) return;
-            try {
-              const r = el.getBoundingClientRect();
-              if (!r.height) return;
-              // 坐标空间对账：条子挂在 body 下，跟着 body{zoom} 一起被缩放；而 getBoundingClientRect
-              // 返回的已经是缩放后的视觉像素。不除掉 zoom，偏差会随 x 线性放大——右侧 1500px 处能差
-              // 出上百像素，表现就是「亮条和边线不重合、还挡在更右边」。
-              const z = (isFinite(ZR_SCALE) && ZR_SCALE > 0) ? ZR_SCALE : 1;
-              bar.style.top = (r.top / z) + 'px';
-              bar.style.height = (r.height / z) + 'px';
-              bar.style.left = ((r.left + r.width / 2) / z - 1) + 'px';
-            } catch (e) { /* ignore */ }
-          };
-          // 拖拽中侧栏会变宽，条子得跟着走
-          const tick = function () {
-            if (!on) return;
-            place();
-            raf = window.requestAnimationFrame(tick);
-          };
-          const clear = function () {
-            if (raf) { try { window.cancelAnimationFrame(raf); } catch (e) { /* ignore */ } raf = 0; }
-            if (bar) { try { bar.remove(); } catch (e) { /* ignore */ } bar = null; }
-            el = null;
-            on = false;
-          };
-          const attach = function (node) {
-            if (node === el) return;
-            clear();
-            if (!(node instanceof Element) || node === document.body || node === document.documentElement) return;
-            el = node;
-            bar = document.createElement('div');
-            bar.className = 'zp-rz-bar';
-            document.body.appendChild(bar);
-            place();
-          };
-          const onOver = function (ev) {
-            if (on) return;
-            const t = ev.target;
-            if (isDragger(t)) attach(t);
-            else if (el && !el.contains(t)) clear();
-          };
-          const onDown = function (ev) {
-            const t = ev.target;
-            if (!isDragger(t)) return;
-            attach(t);
-            on = true;
-            if (bar) bar.setAttribute('data-on', '1');
-            tick();
-          };
-          const onUp = function () {
-            if (!on) return;
-            on = false;
-            if (bar) bar.removeAttribute('data-on');
-            try { window.cancelAnimationFrame(raf); } catch (e) { /* ignore */ } raf = 0;
-          };
-          // 拖拽时每帧 place 一次仍会慢半拍：快速拖动能看到条子落在边线后面。
-          // 再挂一个 pointermove，命中即立刻重算（place 只读 rect 写三个样式，开销可忽略）。
-          const onMove = function () { if (on) place(); };
-          document.addEventListener('pointerover', onOver, true);
-          document.addEventListener('pointerdown', onDown, true);
-          document.addEventListener('pointermove', onMove, true);
-          window.addEventListener('pointerup', onUp, true);
-          return function () {
-            try { document.removeEventListener('pointerover', onOver, true); } catch (e) { /* ignore */ }
-            try { document.removeEventListener('pointerdown', onDown, true); } catch (e) { /* ignore */ }
-            try { window.removeEventListener('pointerup', onUp, true); } catch (e) { /* ignore */ }
-            try { document.removeEventListener('pointermove', onMove, true); } catch (e) { /* ignore */ }
-            clear();
-          };
-        };
+        // 运行时实体在 23-runtime.js（2026-12-07 批 6 抽出）：
+        // 编辑器分片回到「只定义编辑器」，装配体不再跨文件藏在 apply 里。
+        return zrApplyPlugin(ctx);
+      },
+    };

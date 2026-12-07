@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { generateThemeSpec } from './theme-gen.js';
-import { registerThemeTool } from './theme-tool.js';
+import { registerThemeTool, zrValidateSvg } from './theme-tool.js';
 
 export const name = 'dsh-zhuoer-theme';
 
@@ -99,14 +99,17 @@ function makeNonce() {
 const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
 /** 回一个 JSON 体。extra 用于追加响应头（如 cache-control）。 */
 function sendJson(res, status, obj, extra) {
-  res.writeHead(status, Object.assign({ 'content-type': JSON_CONTENT_TYPE }, extra || {}));
+  res.writeHead(status, Object.assign({ 'content-type': JSON_CONTENT_TYPE, 'x-content-type-options': 'nosniff' }, extra || {}));
   res.end(JSON.stringify(obj));
 }
 /** 回一个空体（400 / 404 / 405 / 413 之类）。 */
 function sendEmpty(res, status, extra) {
-  res.writeHead(status, extra || {});
+  res.writeHead(status, Object.assign({ 'x-content-type-options': 'nosniff' }, extra || {}));
   res.end();
 }
+
+/** SVG 响应的 CSP：只允许作为图片被消费，禁脚本、禁外链。 */
+const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
 function rejectForeign(res) {
   try { sendJson(res, 403, { error: 'forbidden' }); } catch (e) { /* ignore */ }
@@ -651,12 +654,14 @@ export function apply(ctx, config) {
               const mime = name.endsWith('.png') ? 'image/png'
                 : name.endsWith('.webp') ? 'image/webp'
                   : name.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
-              res.writeHead(200, {
+              const headers = {
                 'content-type': mime,
                 'content-length': String(buf.length),
                 'x-content-type-options': 'nosniff',
                 'cache-control': 'no-store',
-              });
+              };
+              if (mime === 'image/svg+xml') headers['content-security-policy'] = SVG_CSP;
+              res.writeHead(200, headers);
               res.end(buf);
             } catch (e) {
               try { res.writeHead(404); res.end(); } catch (e2) { /* ignore */ }
@@ -712,12 +717,14 @@ export function apply(ctx, config) {
                 const mime = entry.file.endsWith('.png') ? 'image/png'
                   : entry.file.endsWith('.webp') ? 'image/webp'
                     : entry.file.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
-                res.writeHead(200, {
+                const headers = {
                   'content-type': mime,
                   'content-length': String(buf.length),
                   'x-content-type-options': 'nosniff',
                   'cache-control': 'no-store',
-                });
+                };
+                if (mime === 'image/svg+xml') headers['content-security-policy'] = SVG_CSP;
+                res.writeHead(200, headers);
                 logUserImage('GET 200 hit key=' + key + ' file=' + entry.file + ' bytes=' + buf.length);
                 res.end(buf);
               } catch (e) {
@@ -750,6 +757,16 @@ export function apply(ctx, config) {
                 const ext = (parsed.mime === 'image/png') ? 'png'
                   : (parsed.mime === 'image/webp') ? 'webp'
                     : (parsed.mime === 'image/svg+xml') ? 'svg' : 'jpg';
+                // SVG 和位图走同一条校验：只收纯线稿（禁 script / 事件 / 外部引用 / filter），
+                // 拒绝而不是清洗 —— 半坏的素材比没有更难查（与底纹工具同一把尺子）。
+                if (ext === 'svg') {
+                  const verdict = zrValidateSvg(buf.toString('utf8'));
+                  if (!verdict.ok) {
+                    logUserImage('POST 400 bad-svg key=' + key + ' reason=' + verdict.reason);
+                    sendJson(res, 400, { error: 'bad-svg', reason: verdict.reason });
+                    return;
+                  }
+                }
                 const file = sha + '.' + ext;
                 fs.mkdirSync(userImagesDir(), { recursive: true });
                 fs.writeFileSync(path.join(userImagesDir(), file), buf);
@@ -1004,7 +1021,8 @@ export function apply(ctx, config) {
               finish = built.finish || null;
             } catch (e) {
               const code = String((e && e.code) || 'gen-failed');
-              send(502, { error: code, message: String((e && e.message) || e).slice(0, 300) });
+              // 硬超时回 504（网关语义），其余失败仍是 502。
+              send(code === 'timeout' ? 504 : 502, { error: code, message: String((e && e.message) || e).slice(0, 300) });
               return;
             }
             send(200, {

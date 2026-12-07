@@ -488,6 +488,10 @@
       // R-09：底纹取不到要说话；被后面新生成的卡取代也要说话。
       const [texNote, setTexNote] = useState('');
       const [superseded, setSuperseded] = useState(false);
+      // 应用是一次异步写盘（取底纹→建主题→落 localStorage），连点两次会建两套同色主题、
+      // 写两张 IDB 图。ref 做同步闸门，state 只负责把按钮置灰。
+      const [applying, setApplying] = useState(false);
+      const applyingRef = useRef(false);
       useEffect(() => { zrEnsureCardCss(); }, []);
       // 挂载即登记为「当前活卡」，并订阅后续登记：别人成为活卡时，我标记自己被取代。
       useEffect(() => {
@@ -499,6 +503,9 @@
       if (!spec) return null;
 
       const applied = (target) => {
+        if (applyingRef.current || superseded) return;
+        applyingRef.current = true;
+        setApplying(true);
         setErr('');
         // 底纹要先取回字节再写盘，所以这一步是异步的；取不到就退化成纯配色，不影响应用。
         zrResolveBg(target).then((bgs) => {
@@ -531,6 +538,11 @@
         } catch (e) {
           setErr(e && e.code === 'limit' ? t('panel.chat.limitErr', { n: CUSTOM_MAX }) : t('panel.chat.fail'));
         }
+        }).catch(() => {
+          setErr(t('panel.chat.fail'));
+        }).finally(() => {
+          applyingRef.current = false;
+          setApplying(false);
         });
       };
       const startEdit = () => {
@@ -600,7 +612,7 @@
               draft.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapSource }, draft.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
                 : null,
-              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
+              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded || applying, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: () => { setMode('view'); } }, t('panel.chat.cancel')),
             )
           : h('div', { className: 'zrc-acts' },
@@ -611,7 +623,7 @@
                     const soft = rep.softened && rep.softened.length ? ` · ${t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length))}` : '';
                     return h('span', { className: 'zrc-ok' }, `${t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length))}${soft}`);
                   })()
-                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
+                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded || applying, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: startEdit }, t('panel.chat.modify')),
               spec.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapInView }, spec.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))

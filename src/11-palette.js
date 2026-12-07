@@ -308,6 +308,26 @@
       });
     }
 
+    // 只取键、不取值：启动预载先用它算出「该读哪几张」，避免把整库 data URL 读进内存。
+    function idbKeys() {
+      return idbTx('readonly', function (store) {
+        const req = store.getAllKeys();
+        return function () { return req.result || []; };
+      });
+    }
+
+    // 按 key 批量取值：一事务多请求，仍然是 O(该读的张数) 而不是 O(全库)。
+    function idbGetMany(keys) {
+      if (!keys || !keys.length) return Promise.resolve([]);
+      return idbTx('readonly', function (store) {
+        const reqs = keys.map(function (k) { return store.get(k); });
+        return function () {
+          return keys.map(function (k, i) { return [k, reqs[i] ? reqs[i].result : undefined]; })
+            .filter(function (p) { return p[1]; });
+        };
+      });
+    }
+
     // 当前被任何自定义主题引用的底图键（key 与 keyLight 都算）。
     // 内存缓存淘汰时用：这些键丢了就等于主题少一张图。
     function zrReferencedBgKeys() {
@@ -336,19 +356,20 @@
     }
     // 把 IDB 里的图读进内存缓存；完成后触发一次重算，让底图出现
     function preloadBgImages() {
-      return idbAll().then(function (pairs) {
+      // 先取键、按引用过滤、再逐 key 读值：原来 getAll() 会把整库 data URL 读进内存，
+      // 主题攒多之后启动峰值内存可达几十 MB（审计 R3）。现在只读「该读的那批」。
+      return idbKeys().then(function (keys) {
+        const keep = zrReferencedBgKeys();
+        // zrBgKeysToLoad 的入参是 [key, value] 对；这里只关心「键存在」，
+        // 空值条目由 idbGetMany 过滤，随后按缺失走服务端回补（与旧 byKey 口径一致）。
+        const want = zrBgKeysToLoad(keys.map(function (k) { return [k, true]; }), keep);
+        return idbGetMany(want).then(function (pairs) {
         // 预加载进内存缓存：Map 保持插入序，满了丢最旧的。
         // 为什么要有上限：每张 data URL 可到几 MB，用户换十几次图就是几十 MB 常驻。
         // 但**被主题引用的键不能被淘汰**：运行期只同步读内存缓存（IDB 没有按 key 读回的通路），
         // 淘汰掉就等于那条主题的底纹静默消失——对话里生成的主题每套带两张（明+暗），
         // 攒到第 7 套就会越过上限，这正是踩过的坑。
-        //
-        // 2026-11-29（评审 M8）：**只读该读的那批**，不再把整个库全读进内存。
-        // 原来 idbAll() 的结果无条件全塞进缓存，孤儿图（删主题只删了 key 留下的、
-        // 或历史上换图没回收的）于是只增不减 —— 每次启动都要把它们全读一遍。
-        const keep = zrReferencedBgKeys();
-        const want = zrBgKeysToLoad(pairs, keep);
-        const byKey = new Map(pairs.filter(function (p) { return p[1]; }));
+        const byKey = new Map(pairs);
         for (const k of want) {
           const v = byKey.get(k);
           if (v) zrBgCacheSet(k, v, keep);
@@ -367,6 +388,7 @@
             });
           }
         } catch (e) { /* ignore */ }
+      });
       }).catch(function (e) {
         bgReady = true;
         try { console.warn('[zhuoer-theme] 底图索引库不可用，按无底图处理', (e && e.message) || e); } catch (e2) { /* ignore */ }

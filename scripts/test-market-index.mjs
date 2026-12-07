@@ -10,7 +10,7 @@
  * 字符串比较下 '0.7.10' < '0.7.9'，正是原来漏判的那个。
  */
 import assert from 'node:assert/strict';
-import { cmpSemver, zrMarketConsistency, zrMarketEnginesDrift } from './verify-market-index.mjs';
+import { cmpSemver, zrMarketConsistency, zrMarketEnginesDrift, zrMarketOrderProblems } from './verify-market-index.mjs';
 
 const pkg = { name: 'dsh-zhuoer-theme', version: '0.7.3', engines: { dsh: '>=0.2.2-0 <0.3.0' } };
 const v = (version) => ({ version, publishTimestamp: 1795947713, source: { type: 'npm' }, engines: { dsh: pkg.engines.dsh } });
@@ -65,4 +65,10 @@ assert.deepEqual(zrMarketConsistency(driftIdx, pkg), [], '默认（非 strict）
 assert.ok(/>=0\.9\.0/.test(zrMarketEnginesDrift(driftIdx, pkg)), 'drift 文案要带索引里的旧走廊');
 assert.equal(zrMarketEnginesDrift(good, pkg), '', '无漂移返回空串');
 
-console.log('OK    市场索引一致性：semver 比较 7 项 + 一致性判定 11 项（含 5 条负向）');
+// ---- 负向 6：versions 必须按 semver 降序（0.7.17 曾是追加到 0.6.29 之后）----
+const outOfOrder = { versions: [v('0.7.18'), v('0.6.29'), v('0.7.17')] };
+assert.equal(zrMarketOrderProblems(outOfOrder).length, 1, '乱序必须报 1 条');
+assert.ok(/降序/.test(zrMarketOrderProblems(outOfOrder)[0]), '文案要点明降序：' + zrMarketOrderProblems(outOfOrder)[0]);
+assert.deepEqual(zrMarketOrderProblems({ versions: [v('0.7.18'), v('0.7.17'), v('0.6.29')] }), [], '降序不该报');
+
+console.log('OK    市场索引一致性：semver 比较 7 项 + 一致性判定 13 项（含 6 条负向）');

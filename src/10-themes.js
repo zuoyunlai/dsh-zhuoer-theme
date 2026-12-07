@@ -633,7 +633,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           .catch(function () { zrPrefSettlePull(false); });
       } catch (e) { /* ignore */ }
     }
+    // 返回 {ok, error}：配额满（全局底图 base64 常驻时很常见）必须让调用方知道，
+    // 否则保存/删除/导入全部「看起来成功、实际零写入」，刷新后主题丢失或已删主题复活。
     function writePref(patch) {
+      const res = { ok: false, error: null };
       try {
         // 合并到**原始存档**，不用 readPref() 的结果当底：readPref() 会把超出上限的
         // 那几套截掉，拿它回写等于「读一次就删一次」（实测 30 套 → 24 套）。
@@ -645,10 +648,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         // （真机 N2：那句保护是死代码，重置被撤销、底图永久丢失就是从这来的）。
         payload.savedAt = Date.now();
         window.localStorage.setItem(STORE, JSON.stringify(payload));
-        zrPushPrefMirror(payload);
-      } catch (e) { /* ignore */ }
+        res.ok = true;
+        // 镜像推送是「尽力而为」：它失败不该把已成功的本地写入判成失败。
+        try { zrPushPrefMirror(payload); } catch (e) { /* ignore */ }
+      } catch (e) { res.error = e; }
       // 同窗口不会触发 storage 事件，用自定义事件让内嵌的快捷导航模块立刻换模式
       try { window.dispatchEvent(new CustomEvent('dsh-zhuoer-theme:pref')); } catch (e) { /* ignore */ }
+      return res;
     }
     // 纯配色模式：**算出来的**偏好（不改存档）。
     // 为什么放在这里、而不是每个调用点自己覆盖：原来只有主路径（30-quicknav）做了覆盖，

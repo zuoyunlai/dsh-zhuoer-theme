@@ -494,6 +494,7 @@ window.__ModuleLoader__.load({
 
 
 
+
     const ZR_BOOT_PROBE_ID = 'dsh-zhuoer-boot-probe';
 
     let zrBootProbeState = null;
@@ -932,6 +933,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': '底图会一并清除，且不可恢复',
         'panel.alert.imgMax': '图片不能超过 3 MiB',
         'panel.alert.imgStore': '浏览器存储（IndexedDB）配额不足，放不下这张图；请换一张更小的，或先删掉旧底图。',
+        'panel.alert.prefStore': '浏览器存储已满，这次修改没有保存。请删掉一些自定义主题或底图后重试。',
         'anchor.bg': '底色',
         'anchor.text': '文字',
         'anchor.border': '边框',
@@ -1478,6 +1480,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'Its background will be deleted too, and cannot be recovered',
         'panel.alert.imgMax': 'Image must be under 3 MiB',
         'panel.alert.imgStore': 'The browser storage quota (IndexedDB) is full and cannot hold this image; pick a smaller one, or delete some old backgrounds first.',
+        'panel.alert.prefStore': 'Browser storage is full, so this change was not saved. Delete some custom themes or backgrounds, then try again.',
         'anchor.bg': 'Background',
         'anchor.text': 'Text',
         'anchor.border': 'Border',
@@ -2031,6 +2034,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'Der Hintergrund wird mitgelöscht und kann nicht wiederhergestellt werden',
         'panel.alert.imgMax': 'Das Bild muss kleiner als 3 MiB sein',
         'panel.alert.imgStore': 'Das Browser-Speicher-Kontingent (IndexedDB) ist voll und fasst dieses Bild nicht; bitte ein kleineres wählen oder zuerst alte Hintergründe löschen.',
+        'panel.alert.prefStore': 'Der Browserspeicher ist voll; diese Änderung wurde nicht gespeichert. Löschen Sie einige eigene Themes oder Hintergründe und versuchen Sie es erneut.',
         'anchor.bg': 'Hintergrund',
         'anchor.text': 'Text',
         'anchor.border': 'Rahmen',
@@ -2584,6 +2588,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'Su fondo también se borrará y no se podrá recuperar',
         'panel.alert.imgMax': 'La imagen debe pesar menos de 3 MiB',
         'panel.alert.imgStore': 'La cuota del almacenamiento del navegador (IndexedDB) está llena y no cabe esta imagen; elige una más pequeña o borra primero algunos fondos antiguos.',
+        'panel.alert.prefStore': 'El almacenamiento del navegador está lleno, así que este cambio no se guardó. Elimina algunos temas personalizados o fondos e inténtalo de nuevo.',
         'anchor.bg': 'Fondo',
         'anchor.text': 'Texto',
         'anchor.border': 'Borde',
@@ -3137,6 +3142,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'Son fond sera supprimé lui aussi, sans possibilité de le récupérer',
         'panel.alert.imgMax': 'L\'image doit peser moins de 3 MiB',
         'panel.alert.imgStore': 'Le quota de stockage du navigateur (IndexedDB) est plein et ne peut pas contenir cette image ; choisissez-en une plus petite ou supprimez d\'abord d\'anciens fonds.',
+        'panel.alert.prefStore': 'Le stockage du navigateur est plein ; cette modification n\'a pas été enregistrée. Supprimez des thèmes personnalisés ou des fonds, puis réessayez.',
         'anchor.bg': 'Fond',
         'anchor.text': 'Texte',
         'anchor.border': 'Bordure',
@@ -3690,6 +3696,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': '背景も一緒に削除され、元に戻せません',
         'panel.alert.imgMax': '画像は 3 MiB 未満にしてください',
         'panel.alert.imgStore': 'ブラウザの保存容量（IndexedDB）が足りず、この画像を保存できません。より小さい画像を選ぶか、古い背景を先に削除してください。',
+        'panel.alert.prefStore': 'ブラウザの保存容量がいっぱいのため、この変更は保存されませんでした。カスタムテーマや背景をいくつか削除してから、もう一度お試しください。',
         'anchor.bg': '背景',
         'anchor.text': '文字',
         'anchor.border': '枠',
@@ -4243,6 +4250,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'O respetivo fundo também será eliminado e não poderá ser recuperado',
         'panel.alert.imgMax': 'A imagem tem de ter menos de 3 MiB',
         'panel.alert.imgStore': 'A quota do armazenamento do navegador (IndexedDB) está cheia e não comporta esta imagem; escolha uma menor ou elimine primeiro alguns fundos antigos.',
+        'panel.alert.prefStore': 'O armazenamento do navegador está cheio, então esta alteração não foi salva. Exclua alguns temas personalizados ou fundos e tente novamente.',
         'anchor.bg': 'Fundo',
         'anchor.text': 'Texto',
         'anchor.border': 'Moldura',
@@ -4796,6 +4804,7 @@ window.__ModuleLoader__.load({
         'panel.theme.deleteWarn': 'Её фон тоже будет удалён, восстановить его нельзя',
         'panel.alert.imgMax': 'Изображение должно быть меньше 3 МиБ',
         'panel.alert.imgStore': 'Квота хранилища браузера (IndexedDB) исчерпана, это изображение не поместится; выберите меньше или сначала удалите старые фоны.',
+        'panel.alert.prefStore': 'Хранилище браузера заполнено, поэтому изменение не сохранено. Удалите несколько пользовательских тем или фонов и повторите попытку.',
         'anchor.bg': 'Фон',
         'anchor.text': 'Текст',
         'anchor.border': 'Рамка',
@@ -6131,7 +6140,10 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           .catch(function () { zrPrefSettlePull(false); });
       } catch (e) {              }
     }
+
+
     function writePref(patch) {
+      const res = { ok: false, error: null };
       try {
 
 
@@ -6143,10 +6155,13 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
         payload.savedAt = Date.now();
         window.localStorage.setItem(STORE, JSON.stringify(payload));
-        zrPushPrefMirror(payload);
-      } catch (e) {              }
+        res.ok = true;
+
+        try { zrPushPrefMirror(payload); } catch (e) {              }
+      } catch (e) { res.error = e; }
 
       try { window.dispatchEvent(new CustomEvent('dsh-zhuoer-theme:pref')); } catch (e) {              }
+      return res;
     }
 
 
@@ -6481,6 +6496,26 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     }
 
 
+    function idbKeys() {
+      return idbTx('readonly', function (store) {
+        const req = store.getAllKeys();
+        return function () { return req.result || []; };
+      });
+    }
+
+
+    function idbGetMany(keys) {
+      if (!keys || !keys.length) return Promise.resolve([]);
+      return idbTx('readonly', function (store) {
+        const reqs = keys.map(function (k) { return store.get(k); });
+        return function () {
+          return keys.map(function (k, i) { return [k, reqs[i] ? reqs[i].result : undefined]; })
+            .filter(function (p) { return p[1]; });
+        };
+      });
+    }
+
+
 
     function zrReferencedBgKeys() {
       const set = new Set();
@@ -6508,19 +6543,20 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
     }
 
     function preloadBgImages() {
-      return idbAll().then(function (pairs) {
 
 
-
-
-
-
-
-
-
+      return idbKeys().then(function (keys) {
         const keep = zrReferencedBgKeys();
-        const want = zrBgKeysToLoad(pairs, keep);
-        const byKey = new Map(pairs.filter(function (p) { return p[1]; }));
+
+
+        const want = zrBgKeysToLoad(keys.map(function (k) { return [k, true]; }), keep);
+        return idbGetMany(want).then(function (pairs) {
+
+
+
+
+
+        const byKey = new Map(pairs);
         for (const k of want) {
           const v = byKey.get(k);
           if (v) zrBgCacheSet(k, v, keep);
@@ -6539,6 +6575,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
             });
           }
         } catch (e) {              }
+      });
       }).catch(function (e) {
         bgReady = true;
         try { console.warn('[zhuoer-theme] 底图索引库不可用，按无底图处理', (e && e.message) || e); } catch (e2) {              }
@@ -10106,6 +10143,8 @@ let zrSkinDispose = null;
 let zrSkinObs = null;
 let zrSkinT = 0;
 
+let zrBgProbedUrl = '';
+
 
 
 
@@ -11113,51 +11152,6 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -12140,36 +12134,7 @@ function applyTokens(theme, prefIn) {
             + 'border-radius:0 var(--dsw-radius-sm) var(--dsw-radius-sm) 0;}';
         }
         const nextCss = css + extra + bgCss + fxCss + brandCss + a11yCss + mdCss + headCss + procCss + mdFine;
-        const styleEl = ensureStyle();
-        if (styleEl.__zrCss !== nextCss) {
-          styleEl.textContent = nextCss;
-
-      zrReapply = function () { try { applyTokens(theme, pref); } catch (e) {              } };
-
-        try { zrIconProbe(); } catch (e) {              }
-          styleEl.__zrCss = nextCss;
-        }
-
-
-        try {
-          if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
-
-
-            if (!zrExtraSheet || zrExtraSheet.__zrMark !== ZR_SHEET_MARK) zrExtraSheet = findZrExtraSheet();
-            if (!zrExtraSheet) {
-              zrExtraSheet = new CSSStyleSheet();
-              try { zrExtraSheet.__zrMark = ZR_SHEET_MARK; } catch (e2) {              }
-              document.adoptedStyleSheets = document.adoptedStyleSheets.concat([zrExtraSheet]);
-            }
-
-
-            const zrExtraKey = extra + '|' + HOST_ASAR_STAMP;
-            if (zrExtraKey !== zrExtraCached) {
-              zrExtraSheet.replaceSync(extra);
-              zrExtraCached = zrExtraKey;
-            }
-          }
-        } catch (e) {                                        }
+        zrCommitCss(nextCss, extra, theme, pref);
 
         try {
           const rootEl = document.documentElement;
@@ -12199,6 +12164,11 @@ function applyTokens(theme, prefIn) {
           };
 
 
+
+          if (!bgUrl && zrSkinObs) {
+            try { zrSkinObs.disconnect(); } catch (e) {              }
+            zrSkinObs = null;
+          }
           if (bgUrl) markState();
           if (bgUrl && !zrSkinObs) {
             zrSkinObs = new MutationObserver(function () {
@@ -12221,24 +12191,6 @@ function applyTokens(theme, prefIn) {
             zrSkinObs.observe(document.body, { childList: true, subtree: true });
           }
         } catch (e) {                   }
-
-
-
-        let shadowInjected = 0;
-        try {
-          for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
-            const sr = host.shadowRoot;
-            if (!sr) continue;
-            let s = sr.getElementById ? sr.getElementById(STYLE_ID) : null;
-            if (!s) {
-              s = document.createElement('style');
-              s.id = STYLE_ID;
-              sr.appendChild(s);
-              shadowInjected++;
-            }
-            s.textContent = ':host, :host *{' + decls + '}';
-          }
-        } catch (e) {              }
         document.documentElement.setAttribute('data-dsh-zhuoer', pref.theme + ':' + scheme);
 
 
@@ -12260,163 +12212,7 @@ function applyTokens(theme, prefIn) {
         } catch (e) {                        }
 
 
-
-
-        try {
-          const bgHost = document.querySelector('[class*="_centerCol"]') || document.body;
-          const bcs = getComputedStyle(bgHost, '::before');
-          const styleEl = document.getElementById(STYLE_ID);
-          report({
-            phase: 'bg-verify',
-            probeHost: bgHost === document.body ? 'body' : 'centerCol',
-            beforeImg: String(bcs.backgroundImage || '').slice(0, 48),
-            beforeOpacity: bcs.opacity,
-            beforeContent: bcs.content,
-            styleLen: styleEl ? String(styleEl.textContent || '').length : -1,
-            bgImageLen: pref.bgImage ? pref.bgImage.length : 0,
-            opaque: (function () {
-
-              const out = [];
-              const vw = window.innerWidth, vh = window.innerHeight;
-              for (const el of (zrDebug() ? document.querySelectorAll('*') : [])) {
-                let cs;
-                try { cs = getComputedStyle(el); } catch (e) { continue; }
-                const m = String(cs.backgroundColor).match(/[\d.]+/g);
-                if (!m || m.length < 4) continue;
-                if (Number(m[3]) < 0.85) continue;
-                const r = el.getBoundingClientRect();
-                if (r.width * r.height < vw * vh * 0.25) continue;
-                out.push({ tag: el.tagName, cls: String(el.className || '').slice(0, 36), bg: String(cs.backgroundColor).slice(0, 24) });
-                if (out.length >= 6) break;
-              }
-              return out;
-            })(),
-          });
-        } catch (e) { report({ phase: 'bg-verify-failed', message: String((e && e.message) || e) }); }
-
-        if (bgUrl) {
-          try {
-            fetch(bgUrl).then(function (resp) {
-              report({ phase: 'bg-probe', url: bgUrl, status: resp.status, contentType: String(resp.headers.get('content-type') || '') });
-            }).catch(function (err) {
-              report({ phase: 'bg-probe', url: bgUrl, error: String((err && err.message) || err) });
-            });
-          } catch (e) {              }
-        }
-        report({ phase: 'applied', theme: pref.theme, scheme: scheme, mode: pref.mode, bgSource: pref.bgSource, bgUrl: bgUrl, bgStyle: pref.bgStyle, bgOpacity: pref.bgOpacity, dshPref: (function () { try { const t = theme.getTheme(); return t && (t.preference || t.mode || t.scheme); } catch (e) { return null; } })(), tokens: Object.keys(tokens).length, cssBytes: css.length, styleInDom: Boolean(document.getElementById(STYLE_ID)) });
-
-        try {
-          const rootCs = getComputedStyle(document.documentElement);
-          const bodyCs = getComputedStyle(document.body);
-          const sampleSelectors = ['[class*="sidebarCol"]', '[class*="sidebar"]', 'main'];
-          const samples = {};
-          for (const sel of sampleSelectors) {
-            try {
-              const el = document.querySelector(sel);
-              if (el) {
-                const cs2 = getComputedStyle(el);
-                samples[sel] = { bg: cs2.backgroundColor, color: cs2.color, font: String(cs2.fontFamily).slice(0, 40) };
-              }
-            } catch (e) {}
-          }
-          let varCount = 0;
-          for (const p of rootCs) if (p.startsWith('--dsw-')) varCount++;
-          const styleEls = [...document.querySelectorAll('style')].map((s) => ({ id: s.id, len: (s.textContent || '').length }));
-
-          const chain = [];
-          let el = document.body;
-          for (let d = 0; el && d < 5; d++) {
-            try {
-              const cs3 = getComputedStyle(el);
-              chain.push({
-                tag: el.tagName,
-                cls: String(el.className || '').slice(0, 40),
-                bgBase: String(cs3.getPropertyValue('--dsw-alias-bg-base')).trim(),
-                fontBase: String(cs3.getPropertyValue('--dsw-font-family')).slice(0, 30),
-                selfBg: cs3.backgroundColor,
-              });
-            } catch (e) {}
-            el = el.firstElementChild;
-          }
-          report({ phase: 'chain', chain: chain });
-
-          try {
-
-            const visit = (rootEl, depth) => {
-              const list = [];
-              if (depth > 6 || !zrDebug()) return list;
-              for (const el of rootEl.querySelectorAll('*')) {
-                const tag = String(el.tagName).toLowerCase();
-                const cls = String(el.className || '');
-                if (tag === 'code' || tag === 'kbd' || /inline|code|tag/i.test(cls)) {
-                  const cs4 = getComputedStyle(el);
-                  list.push({
-                    tag: tag,
-                    cls: cls.slice(0, 60),
-                    bg: cs4.backgroundColor,
-                    color: cs4.color,
-                    text: String(el.textContent || '').slice(0, 20),
-                    inShadow: Boolean(el.getRootNode() && el.getRootNode().host),
-                  });
-                }
-                if (el.shadowRoot) list.push.apply(list, visit(el.shadowRoot, depth + 1));
-                if (list.length > 10) return list;
-              }
-              return list;
-            };
-            const codes = visit(document, 0);
-
-            const shadowHosts = [...(zrDebug() ? document.querySelectorAll('*') : [])].filter((el) => el.shadowRoot).map((el) => String(el.tagName) + '.' + String(el.className || '').slice(0, 30)).slice(0, 5);
-            report({ phase: 'shadow-scan', hosts: shadowHosts, codeCount: codes.length });
-
-            try {
-              const iframes = [...document.querySelectorAll('iframe')].map((f) => String(f.src || '').slice(0, 80));
-              const shadowInfo = [];
-              for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
-                if (!host.shadowRoot) continue;
-                const sr = host.shadowRoot;
-                const styles = [...sr.querySelectorAll('style')].map((s) => String(s.textContent || '').slice(0, 400));
-                const hasCode = sr.querySelectorAll('code, kbd, [class*="code"]').length;
-                shadowInfo.push({ host: String(host.tagName) + '.' + String(host.className || '').slice(0, 30), styleCount: styles.length, hasCode, styles: styles.slice(0, 2) });
-                if (shadowInfo.length > 3) break;
-              }
-              const cssHits = [];
-
-              for (const sheet of (zrDebug() ? document.styleSheets : [])) {
-                let rules;
-                try { rules = sheet.cssRules; } catch (e) { continue; }
-                for (const r of rules) {
-                  const t = String(r.cssText || '');
-                  if (/markdown|inline|\bcode\b|kbd/i.test(t) && /background/i.test(t)) cssHits.push(t.slice(0, 220));
-                  if (cssHits.length > 12) break;
-                }
-                if (cssHits.length > 12) break;
-              }
-              report({ phase: 'deep-scan', iframes: iframes, shadowInfo: shadowInfo, cssHits: cssHits });
-            } catch (e) { report({ phase: 'deep-scan-failed', message: String((e && e.message) || e) }); }
-            report({
-              phase: 'code-probe',
-              varCodeBlock: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block')).trim(),
-              varCodeBanner: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block-banner')).trim(),
-              varTag: String(rootCs.getPropertyValue('--dsw-alias-markdown-tag')).trim(),
-              els: codes,
-            });
-          } catch (e) { report({ phase: 'code-probe-failed', message: String((e && e.message) || e) }); }
-          report({
-            phase: 'verify',
-            shadowInjected: shadowInjected,
-            rootBgBase: String(rootCs.getPropertyValue('--dsw-alias-bg-base')).trim(),
-            rootBrand: String(rootCs.getPropertyValue('--dsw-alias-brand-primary')).trim(),
-            rootFontBase: String(rootCs.getPropertyValue('--dsw-font-base-16')).slice(0, 50),
-            bodyBg: bodyCs.backgroundColor,
-            bodyFont: String(bodyCs.fontFamily).slice(0, 50),
-            varCount: varCount,
-            samples: samples,
-            styleCount: styleEls.length,
-            ourStyleIndex: styleEls.findIndex((s) => s.id === STYLE_ID),
-            styleEls: styleEls.slice(-4),
-          });
-        } catch (e) { report({ phase: 'verify-failed', message: String((e && e.message) || e) }); }
+        if (zrDebug()) zrDiagProbe(decls, pref, scheme, tokens, bgUrl, css);
         try {
 
           window.__dshOpenclawSkin = {
@@ -12428,10 +12224,235 @@ function applyTokens(theme, prefIn) {
 
           if (zrDebug()) console.info('[zhuoer-theme] applied', pref.theme, scheme, Object.keys(tokens).length, 'tokens · overrideTokens', overrideApplied ? 'ok' : 'skipped');
         } catch (e3) {              }
-      } catch (e2) {              }
+        try { document.documentElement.removeAttribute('data-zr-apply-error'); } catch (e3) {              }
+      } catch (e2) {
+
+
+        const msg = String((e2 && e2.message) || e2);
+        try { console.warn('[zhuoer-theme] applyTokens failed:', msg); } catch (e3) {              }
+        try { document.documentElement.setAttribute('data-zr-apply-error', msg.slice(0, 200)); } catch (e3) {              }
+        try { report({ phase: 'apply-failed', message: msg }); } catch (e3) {              }
+      }
       return dispose;
     }
 
+
+
+    function zrCommitCss(nextCss, extra, theme, pref) {
+      const styleEl = ensureStyle();
+      if (styleEl.__zrCss !== nextCss) {
+        styleEl.textContent = nextCss;
+
+        zrReapply = function () { try { applyTokens(theme, pref); } catch (e) {              } };
+
+        try { zrIconProbe(); } catch (e) {              }
+        styleEl.__zrCss = nextCss;
+      }
+
+
+      try {
+        if (document.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
+
+
+          if (!zrExtraSheet || zrExtraSheet.__zrMark !== ZR_SHEET_MARK) zrExtraSheet = findZrExtraSheet();
+          if (!zrExtraSheet) {
+            zrExtraSheet = new CSSStyleSheet();
+            try { zrExtraSheet.__zrMark = ZR_SHEET_MARK; } catch (e2) {              }
+            document.adoptedStyleSheets = document.adoptedStyleSheets.concat([zrExtraSheet]);
+          }
+
+
+          const zrExtraKey = extra + '|' + HOST_ASAR_STAMP;
+          if (zrExtraKey !== zrExtraCached) {
+            zrExtraSheet.replaceSync(extra);
+            zrExtraCached = zrExtraKey;
+          }
+        }
+      } catch (e) {                                        }
+    }
+
+
+    function zrDiagProbe(decls, pref, scheme, tokens, bgUrl, css) {
+
+
+
+      let shadowInjected = 0;
+      try {
+        for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
+          const sr = host.shadowRoot;
+          if (!sr) continue;
+          let s = sr.getElementById ? sr.getElementById(STYLE_ID) : null;
+          if (!s) {
+            s = document.createElement('style');
+            s.id = STYLE_ID;
+            sr.appendChild(s);
+            shadowInjected++;
+          }
+          s.textContent = ':host, :host *{' + decls + '}';
+        }
+      } catch (e) {              }
+
+
+
+
+      try {
+        const bgHost = document.querySelector('[class*="_centerCol"]') || document.body;
+        const bcs = getComputedStyle(bgHost, '::before');
+        const styleEl = document.getElementById(STYLE_ID);
+        report({
+          phase: 'bg-verify',
+          probeHost: bgHost === document.body ? 'body' : 'centerCol',
+          beforeImg: String(bcs.backgroundImage || '').slice(0, 48),
+          beforeOpacity: bcs.opacity,
+          beforeContent: bcs.content,
+          styleLen: styleEl ? String(styleEl.textContent || '').length : -1,
+          bgImageLen: pref.bgImage ? pref.bgImage.length : 0,
+          opaque: (function () {
+
+            const out = [];
+            const vw = window.innerWidth, vh = window.innerHeight;
+            for (const el of (zrDebug() ? document.querySelectorAll('*') : [])) {
+              let cs;
+              try { cs = getComputedStyle(el); } catch (e) { continue; }
+              const m = String(cs.backgroundColor).match(/[\d.]+/g);
+              if (!m || m.length < 4) continue;
+              if (Number(m[3]) < 0.85) continue;
+              const r = el.getBoundingClientRect();
+              if (r.width * r.height < vw * vh * 0.25) continue;
+              out.push({ tag: el.tagName, cls: String(el.className || '').slice(0, 36), bg: String(cs.backgroundColor).slice(0, 24) });
+              if (out.length >= 6) break;
+            }
+            return out;
+          })(),
+        });
+      } catch (e) { report({ phase: 'bg-verify-failed', message: String((e && e.message) || e) }); }
+
+
+      if (bgUrl && zrBgProbedUrl !== bgUrl) {
+        zrBgProbedUrl = bgUrl;
+        try {
+          fetch(bgUrl).then(function (resp) {
+            report({ phase: 'bg-probe', url: bgUrl, status: resp.status, contentType: String(resp.headers.get('content-type') || '') });
+          }).catch(function (err) {
+            report({ phase: 'bg-probe', url: bgUrl, error: String((err && err.message) || err) });
+          });
+        } catch (e) {              }
+      }
+      report({ phase: 'applied', theme: pref.theme, scheme: scheme, mode: pref.mode, bgSource: pref.bgSource, bgUrl: bgUrl, bgStyle: pref.bgStyle, bgOpacity: pref.bgOpacity, dshPref: (function () { try { const t = theme.getTheme(); return t && (t.preference || t.mode || t.scheme); } catch (e) { return null; } })(), tokens: Object.keys(tokens).length, cssBytes: css.length, styleInDom: Boolean(document.getElementById(STYLE_ID)) });
+
+      try {
+        const rootCs = getComputedStyle(document.documentElement);
+        const bodyCs = getComputedStyle(document.body);
+        const sampleSelectors = ['[class*="sidebarCol"]', '[class*="sidebar"]', 'main'];
+        const samples = {};
+        for (const sel of sampleSelectors) {
+          try {
+            const el = document.querySelector(sel);
+            if (el) {
+              const cs2 = getComputedStyle(el);
+              samples[sel] = { bg: cs2.backgroundColor, color: cs2.color, font: String(cs2.fontFamily).slice(0, 40) };
+            }
+          } catch (e) {}
+        }
+        let varCount = 0;
+        for (const p of rootCs) if (p.startsWith('--dsw-')) varCount++;
+        const styleEls = [...document.querySelectorAll('style')].map((s) => ({ id: s.id, len: (s.textContent || '').length }));
+
+        const chain = [];
+        let el = document.body;
+        for (let d = 0; el && d < 5; d++) {
+          try {
+            const cs3 = getComputedStyle(el);
+            chain.push({
+              tag: el.tagName,
+              cls: String(el.className || '').slice(0, 40),
+              bgBase: String(cs3.getPropertyValue('--dsw-alias-bg-base')).trim(),
+              fontBase: String(cs3.getPropertyValue('--dsw-font-family')).slice(0, 30),
+              selfBg: cs3.backgroundColor,
+            });
+          } catch (e) {}
+          el = el.firstElementChild;
+        }
+        report({ phase: 'chain', chain: chain });
+
+        try {
+
+          const visit = (rootEl, depth) => {
+            const list = [];
+            if (depth > 6 || !zrDebug()) return list;
+            for (const el of rootEl.querySelectorAll('*')) {
+              const tag = String(el.tagName).toLowerCase();
+              const cls = String(el.className || '');
+              if (tag === 'code' || tag === 'kbd' || /inline|code|tag/i.test(cls)) {
+                const cs4 = getComputedStyle(el);
+                list.push({
+                  tag: tag,
+                  cls: cls.slice(0, 60),
+                  bg: cs4.backgroundColor,
+                  color: cs4.color,
+                  text: String(el.textContent || '').slice(0, 20),
+                  inShadow: Boolean(el.getRootNode() && el.getRootNode().host),
+                });
+              }
+              if (el.shadowRoot) list.push.apply(list, visit(el.shadowRoot, depth + 1));
+              if (list.length > 10) return list;
+            }
+            return list;
+          };
+          const codes = visit(document, 0);
+
+          const shadowHosts = [...(zrDebug() ? document.querySelectorAll('*') : [])].filter((el) => el.shadowRoot).map((el) => String(el.tagName) + '.' + String(el.className || '').slice(0, 30)).slice(0, 5);
+          report({ phase: 'shadow-scan', hosts: shadowHosts, codeCount: codes.length });
+
+          try {
+            const iframes = [...document.querySelectorAll('iframe')].map((f) => String(f.src || '').slice(0, 80));
+            const shadowInfo = [];
+            for (const host of (zrDebug() ? document.querySelectorAll('*') : [])) {
+              if (!host.shadowRoot) continue;
+              const sr = host.shadowRoot;
+              const styles = [...sr.querySelectorAll('style')].map((s) => String(s.textContent || '').slice(0, 400));
+              const hasCode = sr.querySelectorAll('code, kbd, [class*="code"]').length;
+              shadowInfo.push({ host: String(host.tagName) + '.' + String(host.className || '').slice(0, 30), styleCount: styles.length, hasCode, styles: styles.slice(0, 2) });
+              if (shadowInfo.length > 3) break;
+            }
+            const cssHits = [];
+
+            for (const sheet of (zrDebug() ? document.styleSheets : [])) {
+              let rules;
+              try { rules = sheet.cssRules; } catch (e) { continue; }
+              for (const r of rules) {
+                const t = String(r.cssText || '');
+                if (/markdown|inline|\bcode\b|kbd/i.test(t) && /background/i.test(t)) cssHits.push(t.slice(0, 220));
+                if (cssHits.length > 12) break;
+              }
+              if (cssHits.length > 12) break;
+            }
+            report({ phase: 'deep-scan', iframes: iframes, shadowInfo: shadowInfo, cssHits: cssHits });
+          } catch (e) { report({ phase: 'deep-scan-failed', message: String((e && e.message) || e) }); }
+          report({
+            phase: 'code-probe',
+            varCodeBlock: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block')).trim(),
+            varCodeBanner: String(rootCs.getPropertyValue('--dsw-alias-markdown-code-block-banner')).trim(),
+            varTag: String(rootCs.getPropertyValue('--dsw-alias-markdown-tag')).trim(),
+            els: codes,
+          });
+        } catch (e) { report({ phase: 'code-probe-failed', message: String((e && e.message) || e) }); }
+        report({
+          phase: 'verify',
+          shadowInjected: shadowInjected,
+          rootBgBase: String(rootCs.getPropertyValue('--dsw-alias-bg-base')).trim(),
+          rootBrand: String(rootCs.getPropertyValue('--dsw-alias-brand-primary')).trim(),
+          rootFontBase: String(rootCs.getPropertyValue('--dsw-font-base-16')).slice(0, 50),
+          bodyBg: bodyCs.backgroundColor,
+          bodyFont: String(bodyCs.fontFamily).slice(0, 50),
+          varCount: varCount,
+          samples: samples,
+          styleCount: styleEls.length,
+          ourStyleIndex: styleEls.findIndex((s) => s.id === STYLE_ID),
+          styleEls: styleEls.slice(-4),
+        });
+      } catch (e) { report({ phase: 'verify-failed', message: String((e && e.message) || e) }); }
+    }
 
 
 
@@ -13092,6 +13113,10 @@ function applyTokens(theme, prefIn) {
       const panelRef = useRef(null);
       const nameRef = useRef(null);
       const requestCloseRef = useRef(null);
+
+
+      const edWidthRef = useRef(0);
+      if (!edWidthRef.current) edWidthRef.current = zrClampEdW(readPref().editorWidth);
       useModalA11y(panelRef, requestCloseRef, nameRef);
 
 
@@ -13128,7 +13153,9 @@ function applyTokens(theme, prefIn) {
         ? draft.bg
         : { source: '', key: '', opacity: null, style: '' };
       const setBg = function (patch) {
-        const n = JSON.parse(JSON.stringify(draft));
+
+
+        const n = JSON.parse(JSON.stringify(draftRef.current));
         n.bg = { source: '', key: '', opacity: null, style: '', ...(n.bg || {}), ...patch };
         commit(n);
       };
@@ -13157,9 +13184,10 @@ function applyTokens(theme, prefIn) {
 
           const kind = zrKindForDataUrl(rawUrl);
           const key = 'img_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-          const prevKey = slot === 'keyLight'
-            ? (draft.bg && draft.bg.keyLight)
-            : (draft.bg && draft.bg.key);
+
+
+          const slotKey = slot === 'keyLight' ? 'keyLight' : 'key';
+          const req = ++bgReqRef.current[slotKey];
 
 
 
@@ -13167,6 +13195,11 @@ function applyTokens(theme, prefIn) {
           zrDownscaleImage(rawUrl, 2560).then(function (smallUrl) {
             const url = smallUrl || rawUrl;
             return idbPut(key, url).then(function () {
+              if (bgReqRef.current[slotKey] !== req) {
+
+                try { idbDelete(key).then(function () { imageCache.delete(key); zrBgRevoke(key); }).catch(function () {              }); } catch (e) {              }
+                return;
+              }
 
 
               zrBgCacheSet(key, url);
@@ -13182,17 +13215,20 @@ function applyTokens(theme, prefIn) {
               } catch (e) {              }
 
 
+
+              const cur = (draftRef.current && draftRef.current.bg) || {};
+              const prevKey = slotKey === 'keyLight' ? cur.keyLight : cur.key;
               if (prevKey && prevKey !== key) {
                 try { idbDelete(prevKey).then(function () { imageCache.delete(prevKey); zrBgRevoke(prevKey); }).catch(function () {              }); } catch (e) {              }
               }
-              if (slot === 'keyLight') {
+              if (slotKey === 'keyLight') {
 
                 setBg({ keyLight: key, kindLight: kind });
               } else {
 
 
-                const keepLight = draft.bg && draft.bg.kindLight === 'photo' && draft.bg.keyLight;
-                const staleLight = keepLight ? '' : (draft.bg && draft.bg.keyLight) || '';
+                const keepLight = cur.kindLight === 'photo' && cur.keyLight;
+                const staleLight = keepLight ? '' : (cur.keyLight || '');
                 if (staleLight) {
                   try { idbDelete(staleLight).then(function () { imageCache.delete(staleLight); zrBgRevoke(staleLight); }).catch(function () {              }); } catch (e) {              }
                 }
@@ -13222,6 +13258,8 @@ function applyTokens(theme, prefIn) {
 
       const draftRef = useRef(draft);
       draftRef.current = draft;
+
+      const bgReqRef = useRef({ key: 0, keyLight: 0 });
 
       const pushHistory = function (prev) {
         const snap = JSON.stringify(prev);
@@ -13388,6 +13426,7 @@ function applyTokens(theme, prefIn) {
 
       const setEdW = function (w, persist) {
         const v = zrClampEdW(w);
+        edWidthRef.current = v;
         try { if (panelRef.current) panelRef.current.style.setProperty('--zp-ed-w', v + 'px'); } catch (e) {              }
         if (persist) { try { writePref({ editorWidth: v }); } catch (e) {              } }
         return v;
@@ -13424,7 +13463,7 @@ function applyTokens(theme, prefIn) {
           className: 'zp-ed-panel',
           ref: panelRef,
 
-          style: { '--zp-ed-w': zrClampEdW(readPref().editorWidth) + 'px' },
+          style: { '--zp-ed-w': edWidthRef.current + 'px' },
         },
           h('button', {
             type: 'button', className: 'zp-ed-rz', tabIndex: 0,
@@ -14023,7 +14062,14 @@ function applyTokens(theme, prefIn) {
       useEffect(function () { setDeleteArmed(false); }, [pref.theme]);
 
 
-      const set = function (patch) { writePref(patch); setPref(readPref()); emitChange(); };
+
+      const set = function (patch) {
+        const res = writePref(patch);
+        setPref(readPref());
+        emitChange();
+        if (!res.ok) { try { alert(t('panel.alert.prefStore')); } catch (e) {              } }
+        return res;
+      };
 
       const autoSlots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
       const autoThemeOptions = function () {
@@ -14060,6 +14106,20 @@ function applyTokens(theme, prefIn) {
         schedulePreview(merged);
       };
 
+
+      const addLocalCustom = function (spec) {
+        const merged = { ...pref, theme: spec.id, customThemes: customs.concat([spec]) };
+        setPref(merged);
+        schedulePreview(merged);
+        return spec;
+      };
+
+
+      const previewMode = function (v) {
+        writeHostMode(v);
+        setPref({ ...pref, mode: v });
+      };
+
       const openEditor = function (spec) {
 
         setJsonIO(null);
@@ -14079,7 +14139,7 @@ function applyTokens(theme, prefIn) {
           bg: { source: 'none' },
         };
         setCreatedId(spec.id);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        addLocalCustom(spec);
         openEditor(spec);
       };
 
@@ -14102,13 +14162,19 @@ function applyTokens(theme, prefIn) {
           bg: { source: 'none' },
         };
         setCreatedId(spec.id);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        addLocalCustom(spec);
         openEditor(spec);
       };
       const saveCustom = function (draft) {
-        const next = customs.map(function (c) { return c.id === draft.id ? draft : c; });
 
-        set({ customThemes: next, theme: draft.id, mode: modeBeforeEdit || pref.mode });
+
+        const safe = sanitizeCustomSpec(draft);
+        if (!safe) return;
+        const next = customs.map(function (c) { return c.id === safe.id ? safe : c; });
+
+
+        const res = set({ customThemes: next, theme: safe.id, mode: modeBeforeEdit || pref.mode });
+        if (!res.ok) return;
         setCreatedId(null);
 
         if (modeBeforeEdit) { try { writeHostMode(modeBeforeEdit); } catch (e) {              } }
@@ -14138,7 +14204,7 @@ function applyTokens(theme, prefIn) {
         copy.id = 'c' + Date.now().toString(36);
         copy.label = (currentCustom.label + t('panel.custom.copySuffix')).slice(0, 24);
         setCreatedId(copy.id);
-        set({ customThemes: customs.concat([copy]), theme: copy.id });
+        addLocalCustom(copy);
         openEditor(copy);
       };
       const exportCustom = function () {
@@ -14170,7 +14236,11 @@ function applyTokens(theme, prefIn) {
           return;
         }
         if (customs.some(function (c) { return c.id === spec.id; })) spec.id = 'c' + Date.now().toString(36);
-        set({ customThemes: customs.concat([spec]), theme: spec.id });
+        const res = set({ customThemes: customs.concat([spec]), theme: spec.id });
+        if (!res.ok) {
+          setJsonIO({ mode: 'import', text: jsonIO.text, err: t('panel.alert.prefStore') });
+          return;
+        }
         setJsonIO(null);
       };
 
@@ -14209,11 +14279,20 @@ function applyTokens(theme, prefIn) {
         Promise.all(keys.map(function (k) {
           return idbPut(k, imgs[k]).then(function () { zrBgCacheSet(k, imgs[k]); }).catch(function () {                 });
         })).then(function () {
-          const next = { ...pack.pref, savedAt: Date.now() };
-          try {
-            window.localStorage.setItem(STORE, JSON.stringify(next));
-            zrPushPrefMirror(next);
-          } catch (e) {              }
+
+
+          const prefIn = pack.pref && typeof pack.pref === 'object' && !Array.isArray(pack.pref) ? pack.pref : {};
+          const customsIn = Array.isArray(prefIn.customThemes) ? prefIn.customThemes : [];
+          const cleanCustoms = customsIn.slice(0, CUSTOM_MAX).map(sanitizeCustomSpec).filter(Boolean);
+          const next = { ...prefIn, customThemes: cleanCustoms, savedAt: Date.now() };
+          let ok = false;
+          try { window.localStorage.setItem(STORE, JSON.stringify(next)); ok = true; } catch (e) { ok = false; }
+          if (!ok) {
+
+            setJsonIO({ mode: 'import', text: jsonIO.text, err: t('panel.alert.prefStore') });
+            return;
+          }
+          try { zrPushPrefMirror(next); } catch (e) {              }
           setPref(readPref());
           emitChange();
           setJsonIO(null);
@@ -14401,7 +14480,7 @@ function applyTokens(theme, prefIn) {
 
 
               onSwitchToLight: function () {
-                if (modeNow !== 'light') { setModeBeforeEdit('light'); syncMode('light'); }
+                if (modeNow !== 'light') previewMode('light');
               },
             })
           : null,
@@ -15064,6 +15143,16 @@ function applyTokens(theme, prefIn) {
     return {
       inject: ['slots', 'theme'],
       apply(ctx) {
+
+
+        return zrApplyPlugin(ctx);
+      },
+    };
+
+
+
+
+    function zrApplyPlugin(ctx) {
         report({ phase: 'apply-entered' });
 
 
@@ -15699,6 +15788,10 @@ function applyTokens(theme, prefIn) {
 
       const [texNote, setTexNote] = useState('');
       const [superseded, setSuperseded] = useState(false);
+
+
+      const [applying, setApplying] = useState(false);
+      const applyingRef = useRef(false);
       useEffect(() => { zrEnsureCardCss(); }, []);
 
       useEffect(() => {
@@ -15710,6 +15803,9 @@ function applyTokens(theme, prefIn) {
       if (!spec) return null;
 
       const applied = (target) => {
+        if (applyingRef.current || superseded) return;
+        applyingRef.current = true;
+        setApplying(true);
         setErr('');
 
         zrResolveBg(target).then((bgs) => {
@@ -15742,6 +15838,11 @@ function applyTokens(theme, prefIn) {
         } catch (e) {
           setErr(e && e.code === 'limit' ? t('panel.chat.limitErr', { n: CUSTOM_MAX }) : t('panel.chat.fail'));
         }
+        }).catch(() => {
+          setErr(t('panel.chat.fail'));
+        }).finally(() => {
+          applyingRef.current = false;
+          setApplying(false);
         });
       };
       const startEdit = () => {
@@ -15811,7 +15912,7 @@ function applyTokens(theme, prefIn) {
               draft.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapSource }, draft.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
                 : null,
-              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
+              h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded || applying, onClick: () => { applied(draft); } }, t('panel.chat.applyEdited')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: () => { setMode('view'); } }, t('panel.chat.cancel')),
             )
           : h('div', { className: 'zrc-acts' },
@@ -15822,7 +15923,7 @@ function applyTokens(theme, prefIn) {
                     const soft = rep.softened && rep.softened.length ? ` · ${t('panel.chat.ovSoft').replace('{s}', String(rep.softened.length))}` : '';
                     return h('span', { className: 'zrc-ok' }, `${t('panel.chat.ovApplied').replace('{n}', String(rep.applied.length))}${soft}`);
                   })()
-                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
+                : h('button', { type: 'button', className: 'zrc-btn', 'data-pri': '1', disabled: superseded || applying, onClick: () => { applied(spec); } }, t('panel.chat.apply')),
               h('button', { type: 'button', className: 'zrc-btn', onClick: startEdit }, t('panel.chat.modify')),
               spec.altLight
                 ? h('button', { type: 'button', className: 'zrc-btn', onClick: swapInView }, spec.src === 'sampled' ? t('panel.chat.useModel') : t('panel.chat.useSampled'))
@@ -17251,6 +17352,17 @@ function applyTokens(theme, prefIn) {
             try { disposeQuickPick(); } catch (e) {              }
             try { disposeLiveState(); } catch (e) {              }
             try { listeners.delete(zrLiveRefresh); } catch (e) {              }
+
+
+            try {
+              if (zrFontTakenOver) {
+                try {
+                  if (zrHostFontsKnown(themeRef)) zrRestoreFontSizes(zrHostFontSizes(themeRef));
+                  else zrClearFontSizes();
+                } finally { zrFontTakenOver = false; }
+                try { document.documentElement.setAttribute('data-zr-font-taken', '0'); } catch (e) {              }
+              }
+            } catch (e) {              }
             try { const lv = document.getElementById(STYLE_ID + '-live'); if (lv) lv.remove(); } catch (e) {              }
             try { const el = document.getElementById(STYLE_ID); if (el) el.remove(); } catch (e) {              }
             try { const pk = document.getElementById(STYLE_ID + '-pick'); if (pk) pk.remove(); } catch (e) {              }
@@ -17273,7 +17385,6 @@ function applyTokens(theme, prefIn) {
 
 
 
-      },
-    };
+      }
   },
 });

@@ -277,6 +277,7 @@
   "panel.theme.deleteWarn": "Son fond sera supprimé lui aussi, sans possibilité de le récupérer",
   "panel.alert.imgMax": "L'image doit peser moins de 3 MiB",
   "panel.alert.imgStore": "Le quota de stockage du navigateur (IndexedDB) est plein et ne peut pas contenir cette image ; choisissez-en une plus petite ou supprimez d'abord d'anciens fonds.",
+  "panel.alert.prefStore": "Le stockage du navigateur est plein ; cette modification n'a pas été enregistrée. Supprimez des thèmes personnalisés ou des fonds, puis réessayez.",
   "anchor.bg": "Fond",
   "anchor.text": "Texte",
   "anchor.border": "Bordure",

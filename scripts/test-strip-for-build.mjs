@@ -70,6 +70,18 @@ ok('除号不被当成正则起点', () => {
   const out = stripForBuild('const x = a / b; // c\n')
   assert.ok(out.includes('a / b'), '除号被误判成正则：' + JSON.stringify(out))
 })
+ok('关键字后的正则不被当注释（return /.../）', () => {
+  const out = stripForBuild("const ok = returnRe.test(u);\nfunction f(u) { return /https?:\\/\\/x/.test(u); }\n")
+  assert.ok(out.includes('return /https?:\\/\\/x/.test(u);'), 'return 后的正则被吞：' + JSON.stringify(out))
+})
+ok('关键字判定只认整词（xreturn / y 仍是除号）', () => {
+  const out = stripForBuild('const x = xreturn / y; // c\n')
+  assert.ok(out.includes('xreturn / y'), '非关键字被当成关键字：' + JSON.stringify(out))
+})
+ok('点号后的属性名不是关键字（a.in / 2 仍是除号）', () => {
+  const out = stripForBuild('const x = a.in / 2; // c\n')
+  assert.ok(out.includes('a.in / 2'), '属性名被当成关键字：' + JSON.stringify(out))
+})
 
 // ---- 字符串与模板串 ----
 ok('字符串里的 // 保留', () => {

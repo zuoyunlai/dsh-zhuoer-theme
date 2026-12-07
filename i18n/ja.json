@@ -277,6 +277,7 @@
   "panel.theme.deleteWarn": "背景も一緒に削除され、元に戻せません",
   "panel.alert.imgMax": "画像は 3 MiB 未満にしてください",
   "panel.alert.imgStore": "ブラウザの保存容量（IndexedDB）が足りず、この画像を保存できません。より小さい画像を選ぶか、古い背景を先に削除してください。",
+  "panel.alert.prefStore": "ブラウザの保存容量がいっぱいのため、この変更は保存されませんでした。カスタムテーマや背景をいくつか削除してから、もう一度お試しください。",
   "anchor.bg": "背景",
   "anchor.text": "文字",
   "anchor.border": "枠",

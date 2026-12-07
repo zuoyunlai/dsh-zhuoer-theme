@@ -277,6 +277,7 @@
   "panel.theme.deleteWarn": "Su fondo también se borrará y no se podrá recuperar",
   "panel.alert.imgMax": "La imagen debe pesar menos de 3 MiB",
   "panel.alert.imgStore": "La cuota del almacenamiento del navegador (IndexedDB) está llena y no cabe esta imagen; elige una más pequeña o borra primero algunos fondos antiguos.",
+  "panel.alert.prefStore": "El almacenamiento del navegador está lleno, así que este cambio no se guardó. Elimina algunos temas personalizados o fondos e inténtalo de nuevo.",
   "anchor.bg": "Fondo",
   "anchor.text": "Texto",
   "anchor.border": "Borde",
