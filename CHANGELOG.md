@@ -2,6 +2,45 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+## 0.7.19（2026-12-07）· 全量审计修订（批 1–6）
+
+**为什么改**：2026-12-07 的全量审计给出 77/100，问题不集中在单点，而是「文档口径、编辑器状态、
+构建完整性、测试/CI、安全边界、结构可维护性」六条线各自有洞。六批全部落地；凡行为应当不变的
+改动都用可观察输出做 A/B，安全与状态机改动补回归用例——不以「看起来对」收口。
+
+**安全（批 5）**
+- user-image 上传的 SVG 复用 `zrValidateSvg`：带 `script` 直接 400 且不落盘；SVG 响应补
+  `CSP default-src 'none'; sandbox` 与 `nosniff`。
+- `sendJson`/`sendEmpty` 统一 `x-content-type-options: nosniff`。
+- `generateThemeSpec` 加 `Promise.race` 硬超时（默认 60 s，`code=timeout`），端点回 504，
+  此前上游挂死会一直占着请求。挂死流用例已进 `test-gen-retry`。
+
+**编辑器状态机（批 2）**
+- 新建/复制/预设改为 draft-only：只有「保存」才写 `customThemes`，取消即丢弃。
+- `writePref` 返回 `{ok,error}`，失败走 8 语文案（此前静默失败，用户以为已保存）。
+- 取消还原首次模式；`draftRef` 对账异步回写；`applyTokens` 外层异常写 DOM 标记。
+
+**构建与测试（批 3/4）**
+- 剥注释器改词界判定：补 `return /.../`、`xreturn / y`、`a.in / 2` 三类构造，19 条断言。
+- 分片拼接补行尾换行与 `#region` 锚点行映射，`client.js` 行号仍等于 `src/` 行号。
+- 新增 `verify:pack`（70 文件快照）、`verify:test-manifest`（脚本接线与断言计数）、
+  `verify:budget`（client.js ≤ 1,150,000 B）；`test-routes` 改独立 `DSH_HOME` 并断言
+  31 条路由；CI 矩阵 ubuntu+windows × node 22/24；`coverage:src` 接入。
+
+**结构与性能（批 6）**
+- `apply` 实体从 22-editor 抽到 `23-runtime.js`（22 只留薄接线；实体横跨 25/26、由 30 收口，
+  分片序必须排在 25/26 之前）。
+- `applyTokens` 不做四段硬拆，只抽两块边界干净的：`zrCommitCss`（样式写入 + extra 表接管）
+  与 `zrDiagProbe`（shadow 注入 + report 采样）；1,244 → 1,034 行，局部变量 149 → 110。
+- 诊断采样收进 `zrDebug()`；底图探针按 URL 去重；IndexedDB 预载改 `getAllKeys` → 按引用
+  `idbGetMany`；关底图即断开 `MutationObserver`；编辑器宽度首帧缓存。
+
+**验收**：`npm test` 与 `verify:all` 均 exit 0；注入 CSS 6 个场景 + `plugin-{light,dark}.css`
+与基线逐字节一致（token 代码重构未改变输出，故不重采 CSS 基线）；`client.js` 1,119,232 B
+（预算余量 30,768，23 分片）；真机一次性 profile 复核设置面板/编辑器抽屉/快捷导航/token 覆盖，
+开调试闸门后探针 24 条上报、失败 0。未做的三项（`applyTokens` 四段硬拆、i18n 六语生成、
+CHANGELOG 瘦身）理由见 `docs/audit-2026-12-07.md` §11。
+
 ## 0.7.18（2026-12-06）· 反色小面板的文字看不清（tooltip / toast）
 
 **现象**：侧栏会话行把鼠标移到「归档」图标上，弹出的提示气泡「文字和底色对比太弱，看不清楚」（用户实测）。
