@@ -20,7 +20,7 @@
 
 ## 0d. 0.7.7 玻璃批（2026-11-30）
 
-依据 [`docs/report-ui-appearance-glass-borrowing-2026-11-30.md`](report-ui-appearance-glass-borrowing-2026-11-30.md)。
+依据 `docs/report-ui-appearance-glass-borrowing-2026-11-30.md`。
 **已做**：侧栏真磨砂（`::before` 承载 `backdrop-filter`）、修 `hiddenInEmpty` 的双 `html` 死选择器、
 新增玻璃层结构门 A1–A6。下面三条是**核实后明确不做**的，写下来免得下次重新论证：
 
@@ -163,7 +163,7 @@ v2 把满铺的雷纹地改成上下两条边饰带、隔列放，中间留白�
 现状是两家在同一个事件、同一个 `prepend` 位置给同一个 `body` 写背景色——官方
 `bootThemeInjections` 与插件 [`index.js:924`](../index.js#L924) 都用
 `table.push(..., { prepend: true })`，谁后执行谁赢，没有协调机制。
-11-29 的真机记录（[`docs/feedback-2026-11-29.md`](feedback-2026-11-29.md) E2/E4）
+11-29 的真机记录（`docs/feedback-2026-11-29.md` E2/E4）
 里「双向互不感知」的架构根因就在这里。
 
 **为什么没做**：报告给的两种改法（读官方 Graph 的 batch 顺序 / 改成 CSS `calc()`
@@ -177,7 +177,7 @@ profile，用 `docs/boot-probe-2026-11-28.md` 的方法量首帧时间线，再�
 
 ## 0b. 0.7.5 真机复现批（2026-11-29 22:2x）
 
-依据 [`docs/feedback-2026-11-29.md`](feedback-2026-11-29.md)（真机 E1–E8 台账 + 分级 + 批次）。
+依据 `docs/feedback-2026-11-29.md`（真机 E1–E8 台账 + 分级 + 批次）。
 
 | 编号 | 状态 | 落点 |
 |---|---|---|
@@ -524,7 +524,7 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 
 ## 9. 借 dsh-claude-style 的三条工程做法 —— 已落地（2026-11-29）
 
-评估全文见 [report-claude-style-borrowing-2026-11-29.md](report-claude-style-borrowing-2026-11-29.md)。
+评估全文见 `docs/report-claude-style-borrowing-2026-11-29.md`。
 
 ### 9a 故障语料库（K1）
 
@@ -575,7 +575,7 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 
 ## 10. 借 dsh-wallpaper-engine 的四条 —— 已落地（2026-11-29）
 
-评估全文见 [report-wallpaper-engine-borrowing-2026-11-29.md](report-wallpaper-engine-borrowing-2026-11-29.md)。
+评估全文见 `docs/report-wallpaper-engine-borrowing-2026-11-29.md`。
 
 ### 10a 扫描型门补正对照（W1）
 

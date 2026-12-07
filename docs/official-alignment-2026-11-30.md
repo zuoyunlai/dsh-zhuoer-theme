@@ -57,7 +57,7 @@ node scripts/asar-extract.mjs grep "package assets" --ctx 1
 
 **判定**：符合。`immediately: true` 是**必要**的——主题要在首屏绘制前生效，否则闪白；这跟「prefetch 一支大 bundle」是同一件事的两面，不是可选项。
 
-**唯一可议**：1.2 MB 在 stage-one prefetch 上。理论上可拆成主题（立即）+ 编辑器/速选（懒加载），但作者已在 [feedback §2.4](feedback-2026-11-29.md#L90) 论证过「一个 client bundle 只能有一个 factory 被 apply、服务缺失不拖累主题」，拆包会把「主题」和「服务依赖」重新耦合。**结论：保持现状，不构成缺陷。**
+**唯一可议**：1.2 MB 在 stage-one prefetch 上。理论上可拆成主题（立即）+ 编辑器/速选（懒加载），但作者已在 `feedback-2026-11-29.md` §2.4 论证过「一个 client bundle 只能有一个 factory 被 apply、服务缺失不拖累主题」，拆包会把「主题」和「服务依赖」重新耦合。**结论：保持现状，不构成缺陷。**
 
 ---
 
@@ -112,7 +112,7 @@ export const PACKAGE_ASSET_MEDIA_TYPES: ReadonlyMap<string, string> = new Map([
 | `/api/boot-colors` | 客户端回传首屏实际配色 | 无 |
 | **`/api/pref`** | **偏好镜像（跨实例接续）** | **有候选**：`ui-settings` 的「Host 支撑的偏好」 |
 
-最后一条值得单说。官方 `dsh-client-ui-theme/README.zh.md` 写：主题设置存 `ui-theme` 命名空间，*「每次通过的变更经 Host settings API 写入」*，持久化边界由 `ui-settings` 的「Host 支撑的偏好」拥有。我们自建 `pref.json` 镜像 + 一个读写端点，代价是**自己处理 profile 目录推导**——11-29 的 P0（符号链接安装下写进全局目录、desktop 与 web 串味）正是这笔成本的账单（[feedback §1 E7](feedback-2026-11-29.md#L34)）。
+最后一条值得单说。官方 `dsh-client-ui-theme/README.zh.md` 写：主题设置存 `ui-theme` 命名空间，*「每次通过的变更经 Host settings API 写入」*，持久化边界由 `ui-settings` 的「Host 支撑的偏好」拥有。我们自建 `pref.json` 镜像 + 一个读写端点，代价是**自己处理 profile 目录推导**——11-29 的 P0（符号链接安装下写进全局目录、desktop 与 web 串味）正是这笔成本的账单（`feedback-2026-11-29.md` §1 E7）。
 
 **判定**：接缝合规；`pref` 镜像的自建存储是「有官方替代但替代不全」的状态——插件的偏好含自定义主题、底纹、字号档，超出 `ui-theme` schema。**不算偏离，但应记入未来的收敛候选。**
 
@@ -156,7 +156,7 @@ export const PACKAGE_ASSET_MEDIA_TYPES: ReadonlyMap<string, string> = new Map([
 
 **Cmd/Ctrl+K 与宿主冲突吗？** 静态查了：整包含 `KeyK` 的只有 10 处，全是键盘枚举表（`e[e.KeyK=41]`），`MetaKey` 只命中 luckysheet 内部。**未发现冲突**，但静态不足以定论——准确判定要运行时读 `ctx.shortcuts` 的命令目录（`cordis_inspect_query` 或真机速查面板）。
 
-**附带发现（字号 × 官方快捷键）**：官方把 `Cmd/Ctrl + =` / `-` 保留给**正文、代码、终端三组一起变**（`desktop-font-size-shortcuts/guide.zh.md`）。而 [`src/16-font-scale.js`](../src/16-font-scale.js#L29) 的 `ZR_FONT_ROLES` **也包含 `terminal`**，但 [feedback §7](feedback-2026-11-29.md#L508) 记着「终端 xterm 内的字号：架构限制，刻意不做」。这两处说法需要对齐——如果插件确实写了 `--dsh-terminal-font-size` 而 xterm 不认，那就是**写得进、看不见**的第三个真源。**列为需真机项。**
+**附带发现（字号 × 官方快捷键）**：官方把 `Cmd/Ctrl + =` / `-` 保留给**正文、代码、终端三组一起变**（`desktop-font-size-shortcuts/guide.zh.md`）。而 [`src/16-font-scale.js`](../src/16-font-scale.js#L29) 的 `ZR_FONT_ROLES` **也包含 `terminal`**，但 `feedback-2026-11-29.md` §7 记着「终端 xterm 内的字号：架构限制，刻意不做」。这两处说法需要对齐——如果插件确实写了 `--dsh-terminal-font-size` 而 xterm 不认，那就是**写得进、看不见**的第三个真源。**列为需真机项。**
 
 > 作者在代码里已论证「不写用户偏好」（[`16-font-scale.js:23-25`](../src/16-font-scale.js#L23)）：*插件替用户改偏好会与宿主设置页互相覆盖；档位是视图层缩放，不该污染用户偏好*。这个判断成立，且与第 5 项无关——**视图层缩放与命令注册是两件事**。
 
@@ -180,7 +180,7 @@ export const PACKAGE_ASSET_MEDIA_TYPES: ReadonlyMap<string, string> = new Map([
 真正的问题是**它们注册在快捷导航模块里**（`src/30-quicknav.js`）——而导航模块靠
 `ctx.inject(['slots','sidebarRightTabs','sidebarRight'])` 是可缺失的，服务不到位时
 导航不激活、设置入口跟着消失。所以正确表述是「**解耦**」而不是「补加」。
-落地见 [`docs/feedback-2026-11-30.md`](feedback-2026-11-30.md) §2b（自我更正）与 §1 第 5 项。
+落地见 `docs/feedback-2026-11-30.md` §2b（自我更正）与 §1 第 5 项。
 
 ---
 
@@ -287,7 +287,7 @@ ctx.on('webserver/index-inject', function (table) {
 
 | # | 建议 | 状态 |
 |---|---|---|
-| 1 | **【高】快捷键迁到 `ctx.shortcuts`**（第 2.5 项）——唯一硬偏离 | ✅ **已做**。键位换到 `Cmd/Ctrl+Shift+K`（`Ctrl/Cmd+K` 还给宿主的会话搜索），真机验收：进官方目录、「速选」可开可关、全目录零冲突、宿主键未被侵占。过程中踩到 3 层坑（默认键位重叠 → 整个应用 boot 失败 / `regions` 缺 `editable` / `modals` 缺自身模态 id），台账见 [feedback §2](feedback-2026-11-30.md#2-过程台账现象--根因--影响--处置--状态) |
+| 1 | **【高】快捷键迁到 `ctx.shortcuts`**（第 2.5 项）——唯一硬偏离 | ✅ **已做**。键位换到 `Cmd/Ctrl+Shift+K`（`Ctrl/Cmd+K` 还给宿主的会话搜索），真机验收：进官方目录、「速选」可开可关、全目录零冲突、宿主键未被侵占。过程中踩到 3 层坑（默认键位重叠 → 整个应用 boot 失败 / `regions` 缺 `editable` / `modals` 缺自身模态 id），台账见 `feedback-2026-11-30.md` §2 |
 | 2 | **【中】字体 URL 改文档相对**（第 2.2 项） | ✅ **已做**。`src/10-themes.js` 的 `ZR_ASSET_BASE`（无前导斜杠）；根部署下解析结果与原来逐字节相同 |
 | 3 | **【中】`official-requirements.md §1` 依据换成 asar 原文**（第 2.4 项） | ✅ **已做**。新增 §0b「怎么读官方原文」+ 复现命令；§1.1 补第 8/9 条；§1.2 补 3 条遗漏 |
 | 4 | **【低】bg/logo 迁官方 assets 路由**（第 2.2 项） | ✅ **已做**（原本建议「可以只做一半」，实际做全）。`build-assets` + `sync-assets` + `exports["./assets/*"]`；真机：`immutable` 一年、路径即 ETag、SVG 带 CSP。字体仍自建（woff2 不在官方白名单） |
@@ -296,7 +296,7 @@ ctx.on('webserver/index-inject', function (table) {
 
 > 额外发现（不在原 6 项内）：**字号档不影响终端**。终端读的是主题快照
 > `theme.fontSizes.terminal`，`var(--dsh-terminal-font-size)` 在宿主里**零消费者**。
-> 详见 [feedback §2 T7](feedback-2026-11-30.md)。这条**记录不改**——面板文案本来就
+> 详见 `feedback-2026-11-30.md` §2 T7。这条**记录不改**——面板文案本来就
 > 没承诺终端，写那个变量对未来宿主是防御性的。
 
 ---

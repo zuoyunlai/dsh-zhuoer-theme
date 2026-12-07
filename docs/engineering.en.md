@@ -122,9 +122,8 @@ visual/              local capture area: current/ screenshots, css-current/ inje
 docs/                design notes and runbooks: i18n-plan.md, live-verify.md, troubleshooting.md, color-derivation.md,
                      official-requirements.md (host requirements + how to read the asar originals),
                      official-alignment-2026-11-30.md (contract alignment: shortcuts / asset channel / settings entries),
-                     feedback-2026-11-30.md (0.7.6 feedback: issue ledger, real-device acceptance, coverage gaps),
-                     report-ui-appearance-glass-borrowing-2026-11-30.md (glass implementation comparison and borrowables),
                      backlog.md (open work and the reasons behind "decided not to"), git-integrity.md
+                     — borrowing reports (report-*-borrowing-*.md) and feedback reports (feedback-*.md) stay local only, never committed
 lib/assets/          official package-assets output (25 files, content-hashed with the first 12 hex digits of SHA-1),
                      produced by scripts/build-assets.mjs and referenced as plugins/dsh-zhuoer-theme/assets/
 assets/fonts/        23 woff2 files (14 Latin families + 3 CJK subsets) plus provenance — still on our own route,

@@ -2,6 +2,22 @@
 
 按时间倒序。每条都写「为什么改」，而不只是改了什么。
 
+**约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
+
+## 未发布（2026-12-07）· 借鉴 / 反哺报告改为本地留存，不再入库
+
+**为什么改**：`docs/` 下的借鉴报告与反哺报告是写作过程的台账，不是插件运行时、也不参与任何门禁
+（既不在 npm 包的 `files` 白名单里，也没有任何 `verify:*` 依赖它们）。把它们留在公开仓库里只会让
+评审记录与工程文档混在同一目录，并持续增加 diff 噪音。约定：这两类报告只在本机留存，
+仓库只保留被 README 或门禁引用的工程文档。
+
+- 移出仓库（`git rm --cached`，本地文件原样保留）：5 份借鉴报告（`report-*-borrowing-*.md`）
+  与 3 份反哺报告（`feedback-*.md`）。
+- `.gitignore` 加两条规则，此后新写的同类报告默认不入库。
+- 指向这些报告的 Markdown 链接改为纯文字引用：`CHANGELOG.md` 3 处、`docs/backlog.md` 5 处、
+  `docs/official-alignment-2026-11-30.md` 6 处、`docs/review-2026-12-02.md` 1 处；
+  `docs/engineering*.md` 的目录树不再列出它们。
+
 ## 0.7.19（2026-12-07）· 全量审计修订（批 1–6）
 
 **为什么改**：2026-12-07 的全量审计给出 77/100，问题不集中在单点，而是「文档口径、编辑器状态、
@@ -1237,7 +1253,7 @@ pref 能从服务端镜像恢复，**图字节只在浏览者的 IndexedDB 里�
 
 ## 0.7.7（2026-11-30）· 侧栏真磨砂 + 玻璃层结构门 + 底图明暗双槽
 
-依据：[`docs/report-ui-appearance-glass-borrowing-2026-11-30.md`](docs/report-ui-appearance-glass-borrowing-2026-11-30.md)
+依据：`docs/report-ui-appearance-glass-borrowing-2026-11-30.md`
 （对照 `dsh-ui-appearance` 的玻璃实现，逐项核实后取其中三条落地）。
 
 ### 1. 侧栏从「合成式假玻璃」补上一层真磨砂
@@ -1528,7 +1544,7 @@ immutable` + 路径即 ETag + nosniff，SVG 另带 `content-security-policy: scr
 
 ## 0.7.5（2026-11-29）· 真机复现后的字号并轨与镜像目录修正
 
-依据：[`docs/feedback-2026-11-29.md`](docs/feedback-2026-11-29.md)（本轮真机复现 E1–E8 台账 + 分级 + 批次）。
+依据：`docs/feedback-2026-11-29.md`（本轮真机复现 E1–E8 台账 + 分级 + 批次）。
 上一轮评审（[`docs/review-2026-11-29.md`](review-2026-11-29.md)）的 M1–M9/S1–S9 已落地，**本批不重开已结项**。
 
 ### P0 偏好镜像在符号链接安装下写错目录（真机 E7）
@@ -1913,7 +1929,7 @@ zhuoer 多出的 10 个全是集成层 —— **无功能丢失、无漂移**。
 ## 0.7.4（未发布）· 借鉴 dsh-liang-skin 的三处工程改进
 
 参照物：`@leon___/dsh-client-liang-intensity-skin` 0.1.21。评估全文见
-[`docs/report-liang-borrowing-2026-11-29.md`](docs/report-liang-borrowing-2026-11-29.md)——那里同时写了
+`docs/report-liang-borrowing-2026-11-29.md`——那里同时写了
 **哪些不抄**（滑块绑推理等级、人物序列图、粒子、自更新），别只看这三条。
 
 ### 插件详情页有了设置入口（`plugins.bundle.config`）

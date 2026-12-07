@@ -16,3 +16,8 @@ __pycache__/
 /dsh-image-gen/
 # 仓库根的临时截图（调试取证用；正式素材在 docs/images 下）
 /*.png
+
+# 借鉴报告 / 反哺报告只在本机留存、不入库（2026-12-07 约定，见 CHANGELOG「未发布（2026-12-07）」）：
+# 这两类是写作过程的台账，不进 npm 包、也没有任何 verify:* 依赖；写在 docs/ 下也不会被提交。
+/docs/feedback-*.md
+/docs/report-*-borrowing-*.md

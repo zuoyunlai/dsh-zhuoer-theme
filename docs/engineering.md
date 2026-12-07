@@ -127,10 +127,9 @@ docs/                设计与权衡记录与操作规程：i18n-plan.md（多�
                      color-derivation.md（调色口径：为什么用 OKLCH ΔL 表达抬亮）、
                      official-requirements.md（官方硬要求与合规对照 + 怎么读 asar 原文）、
                      official-alignment-2026-11-30.md（官方契约对照：快捷键/资源通道/设置入口）、
-                     feedback-2026-11-30.md（0.7.6 反哺：问题台账 + 真机验收 + 覆盖缺口）、
-                     report-ui-appearance-glass-borrowing-2026-11-30.md（玻璃实现对照与可借鉴项）、
                      backlog.md（待办与「已决定不做」的理由）、
                      git-integrity.md（.git 事故与修复约定）
+                     ↑ 借鉴报告（report-*-borrowing-*.md）与反哺报告（feedback-*.md）只在本机留存、不入库，故不列于此
 lib/assets/          官方 package-assets 通道的产物（25 个文件，文件名带内容指纹 SHA-1 前 12 位）
                      由 scripts/build-assets.mjs 生成；客户端经 plugins/dsh-zhuoer-theme/assets/ 引用
                      ⚠️ 资源重建是**仓库内流程**：`lib/assets-manifest.json` 与 `scripts/` 都不在
