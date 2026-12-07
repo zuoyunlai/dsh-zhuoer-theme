@@ -161,20 +161,20 @@ Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (
 
 ## Add it to the plugin market (self-hosted index)
 
-DSH **ships no index source** (the official docs are explicit: indexes are third-party content that users add themselves). This repository includes one; this **public URL was verified to work**:
+DSH **ships no index source** (the official docs are explicit: indexes are third-party content that users add themselves). This repository includes one; this **public URL was verified to work** (re-checked 2026-12-07; gh-proxy.com is now the primary):
 
 ```text
-https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
+https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
 ```
 
 Usage: **Plugins → Experimental plugins → enable “Custom plugin index” → Discover → Add index source → paste the URL above.** The card then appears in Discover, with title, description, icon, versions and author taken from that index.
 
-**Reachability (measured 2026-11-25, DSH 0.2.2-rc.5)** — DSH fetches the index inside the host process and requires it to return 2xx **without a redirect**:
+**Reachability (measured 2026-12-07, DSH 0.2.2-rc.5)** — DSH fetches the index inside the host process and requires it to return 2xx **without a redirect**:
 
 | URL | Result |
 |---|---|
-| `ghproxy.net/...` (above) | ✅ 200, no redirect; Discover renders the index title and the card |
-| `gh-proxy.com/...` (same format, spare) | ✅ 200, usable as a fallback |
+| `gh-proxy.com/...` (above, primary) | ✅ 200, no redirect; 390 ms host-side, body byte-identical to the local `market/index.json`; the card renders and an in-market install of 0.7.19 succeeded |
+| `ghproxy.net/...` (same format, currently unusable) | ❌ host-side `UND_ERR_CONNECT_TIMEOUT` (12 s and 25 s attempts); curl works, and Node works once the UA is changed, so this proxy dislikes the default undici UA |
 | `raw.githubusercontent.com/...` | ❌ `ECONNRESET` on the Node side (curl working does not imply the host can fetch it) |
 | `gitee.com/<owner>/<repo>/raw/...` | ❌ 302 to a signed `raw.giteeusercontent.com` URL; DSH reports `unexpected redirect` |
 

@@ -6,17 +6,18 @@
 
 ## 零、自建索引源（2026-11-25 起）
 
-DSH 不内置索引源，所以「被市场收录」的可控路径是自己发布一份索引文件。本仓的 `market/index.json` 已有**实测可用的公共 URL**：
+DSH 不内置索引源，所以「被市场收录」的可控路径是自己发布一份索引文件。本仓的 `market/index.json` 已有**实测可用的公共 URL**（2026-12-07 复核，gh-proxy.com 主推）：
 
 ```text
-https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
+https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
 ```
 
 - 内容：`market/index.json`，只列 0.6.22 / 0.6.21 / 0.6.20（跳过 0.6.11 那版面板报错的）；
 - 守门：`verify:market`（schema + 与 `package.json` 交叉对账）；
-- 实测：在该 profile 的「插件 → 实验性插件 → 自定义插件索引」里添加上面的 URL，「发现」出现索引标题 `卓尔主题索引` 与卡片（`Zhuoer 主题`、说明、0.6.19、作者、`已安装`）；
+- 实测（2026-12-07，DSH 0.2.2-rc.5）：用上面的 gh-proxy.com URL 在「插件 → 实验性插件 → 自定义插件索引 → 发现」里添加索引，卡片显示 `Zhuoer 主题` / `0.7.19` / 作者 / 发布时间；市场内安装成功（4 s 落盘，副本 `client.js` 与本仓 sha256 一致，启用后 token 样式正常注入）；
+- `ghproxy.net` 同格式地址 2026-12-07 实测在宿主侧 `UND_ERR_CONNECT_TIMEOUT`（12 s / 25 s 两轮；curl 可通），已从主推撤下；
 - 镜像副本：也推了一份到 Gitee（`https://gitee.com/zuoyunlai/dsh-zhuoer-theme-market`），但**不能直接用它的 raw 链接**——Gitee 会 302 跳到带签名的 `raw.giteeusercontent.com`，而 DSH 要求索引不经重定向返回 2xx，会报 `unexpected redirect`；
-- 其他实测：`raw.githubusercontent.com` 在本网络于 Node 侧 `ECONNRESET`（curl 能通不代表宿主能通）；`gh-proxy.com` 同格式镜像可作备用。
+- 其他实测：`raw.githubusercontent.com` 在本网络于 Node 侧 `ECONNRESET`（curl 能通不代表宿主能通）。
 
 **这不是投稿**，是自己托管；下面的一、二节才是向别人的清单投递。
 

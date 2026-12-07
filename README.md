@@ -160,20 +160,20 @@ dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.19
 
 ## 添加到插件市场（自建索引源）
 
-DSH **不内置任何索引源**（官方文档：索引是第三方内容，由用户自己添加）。本仓自带一份索引文件，**实测可用的公共 URL**：
+DSH **不内置任何索引源**（官方文档：索引是第三方内容，由用户自己添加）。本仓自带一份索引文件，**实测可用的公共 URL**（2026-12-07 复核，gh-proxy.com 主推）：
 
 ```text
-https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
+https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json
 ```
 
 用法：**插件 → 实验性插件 → 打开「自定义插件索引」→「发现」→「添加索引源」→ 粘贴上面的 URL**。完成后「发现」里会出现本插件卡片（标题、说明、图标、版本、作者都来自这份索引）。
 
-**可达性实测（2026-11-25，DSH 0.2.2-rc.5）**——DSH 在宿主进程里 fetch 索引，且要求它**不经重定向**返回 2xx：
+**可达性实测（2026-12-07，DSH 0.2.2-rc.5）**——DSH 在宿主进程里 fetch 索引，且要求它**不经重定向**返回 2xx：
 
 | URL | 结果 |
 |---|---|
-| `ghproxy.net/...`（上面那条） | ✅ 200、无重定向，「发现」正常显示索引标题与卡片 |
-| `gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json`（同格式备用） | ✅ 200，可作备用 |
+| `gh-proxy.com/...`（上面那条，主推） | ✅ 200、无重定向；宿主侧 390 ms，返回体与本地 `market/index.json` 逐字节相同；「发现」正常出卡片，市场内实测安装 0.7.19 成功 |
+| `ghproxy.net/...`（同格式，当前不可用） | ❌ 宿主侧 `UND_ERR_CONNECT_TIMEOUT`（12 s / 25 s 两轮）；curl 能通、改 UA 后 Node 也能通，说明该代理对默认 undici UA 不友好 |
 | `raw.githubusercontent.com/...` | ❌ Node 侧 `ECONNRESET`（curl 能通不代表宿主能通） |
 | `gitee.com/<owner>/<repo>/raw/...` | ❌ 302 跳到带签名的 `raw.giteeusercontent.com`，DSH 报 `unexpected redirect` |
 

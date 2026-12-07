@@ -77,7 +77,7 @@ node scripts/asar-extract.mjs list "dsh/docs/subsystems"
 | UI 只用 slot + `--dsw-alias-*` | ✅ | `verify:host` 对账 `contracts/host-contract.json`；`token-surface` 报覆盖与豁免 |
 | 市场 `LocalizedText` 含 `en` | ✅ | `locale/en.json` 存在且 `meta.title` = `Zhuoer Theme` |
 | 市场索引（自建） | ✅ 已可公开加载 | market/index.json 按官方 schema 写，verify:market 守门。**DSH 不内置索引源**，用户自行添加 URL。公共 URL 用 ghproxy 镜像（见下），已在 DSH 0.2.2-rc.5「发现」里实测：索引标题与插件卡片（标题/说明/0.6.18/作者/已安装）全部正常 |
-| 索引托管的硬约束 | ⚠️ 两条都踩过 | DSH 要求索引**不经重定向**返回 2xx。raw.githubusercontent.com 在本网络于 **Node 侧** ECONNRESET（curl 通不代表宿主通）；gitee.com/<owner>/<repo>/raw/… 会 302 跳到带签名的 raw.giteeusercontent.com，DSH 直接报 unexpected redirect。可用的公共 URL：https://ghproxy.net/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json（备用 gh-proxy.com 同格式） |
+| 索引托管的硬约束 | ⚠️ 两条都踩过 | DSH 要求索引**不经重定向**返回 2xx。raw.githubusercontent.com 在本网络于 **Node 侧** ECONNRESET（curl 通不代表宿主通）；gitee.com/<owner>/<repo>/raw/… 会 302 跳到带签名的 raw.giteeusercontent.com，DSH 直接报 unexpected redirect。可用的公共 URL：https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-theme/main/market/index.json（主推；2026-12-07 市场内实测安装 0.7.19 成功）。ghproxy.net 同格式地址 2026-12-07 实测在宿主侧 `UND_ERR_CONNECT_TIMEOUT`（curl 可通，暂不可用） |
 | 社区清单 | ⏳ | 4 个 awesome-list 的 PR 仍 OPEN（见 `docs/catalog-submissions.md`），与官方市场无关 |
 
 ## 2b. 发布前手工清单（无法机械化的那部分）
