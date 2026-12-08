@@ -413,10 +413,10 @@
     },
     {
       "key": "zhuoer/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#267030",
       "bg": "#f4f1ec",
-      "ratio": 4.622,
-      "lc": 67.32,
+      "ratio": 5.414,
+      "lc": 71.97,
       "decor": false
     },
     {
@@ -477,10 +477,10 @@
     },
     {
       "key": "absolutely/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#277331",
       "bg": "#f7f6f5",
-      "ratio": 4.824,
-      "lc": 70.19,
+      "ratio": 5.43,
+      "lc": 73.7,
       "decor": false
     },
     {
@@ -541,10 +541,10 @@
     },
     {
       "key": "beacon/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#287532",
       "bg": "#f8f8f8",
-      "ratio": 4.903,
-      "lc": 71.29,
+      "ratio": 5.372,
+      "lc": 74.02,
       "decor": false
     },
     {
@@ -605,10 +605,10 @@
     },
     {
       "key": "crt/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#277231",
       "bg": "#f4f4f4",
-      "ratio": 4.734,
-      "lc": 68.92,
+      "ratio": 5.397,
+      "lc": 72.8,
       "decor": false
     },
     {
@@ -669,10 +669,10 @@
     },
     {
       "key": "dash/light state-success-primary",
-      "fg": "#287532",
+      "fg": "#24682d",
       "bg": "#ebe5e0",
-      "ratio": 4.569,
-      "lc": 63.41,
+      "ratio": 5.437,
+      "lc": 68.32,
       "decor": false
     },
     {
@@ -733,10 +733,10 @@
     },
     {
       "key": "knot/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#277231",
       "bg": "#f4f4f7",
-      "ratio": 4.743,
-      "lc": 69.05,
+      "ratio": 5.408,
+      "lc": 72.93,
       "decor": false
     },
     {
@@ -797,10 +797,10 @@
     },
     {
       "key": "manuscript/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#267030",
       "bg": "#f1f0ea",
-      "ratio": 4.561,
-      "lc": 66.43,
+      "ratio": 5.342,
+      "lc": 71.09,
       "decor": false
     },
     {
@@ -861,10 +861,10 @@
     },
     {
       "key": "miami/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#277231",
       "bg": "#f6f2f5",
-      "ratio": 4.696,
-      "lc": 68.37,
+      "ratio": 5.353,
+      "lc": 72.25,
       "decor": false
     },
     {
@@ -925,10 +925,10 @@
     },
     {
       "key": "phosphor/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#267131",
       "bg": "#f1f4f1",
-      "ratio": 4.699,
-      "lc": 68.42,
+      "ratio": 5.432,
+      "lc": 72.69,
       "decor": false
     },
     {
@@ -989,10 +989,10 @@
     },
     {
       "key": "rose/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#256f2f",
       "bg": "#f1eeea",
-      "ratio": 4.502,
-      "lc": 65.59,
+      "ratio": 5.351,
+      "lc": 70.65,
       "decor": false
     },
     {
@@ -1053,10 +1053,10 @@
     },
     {
       "key": "tide/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#267231",
       "bg": "#f1f3f5",
-      "ratio": 4.681,
-      "lc": 68.16,
+      "ratio": 5.343,
+      "lc": 72.07,
       "decor": false
     },
     {
@@ -1117,10 +1117,10 @@
     },
     {
       "key": "vintage-paper/light state-success-primary",
-      "fg": "#2a7c35",
+      "fg": "#267030",
       "bg": "#f5f1e6",
-      "ratio": 4.614,
-      "lc": 67.2,
+      "ratio": 5.405,
+      "lc": 71.85,
       "decor": false
     },
     {
@@ -2709,42 +2709,42 @@
     },
     {
       "key": "zhuoer/light 宿主·warning-secondary-on-tint",
-      "fg": "#6e6960",
+      "fg": "#666159",
       "bg": "#e8dcd1",
-      "ratio": 4.046,
-      "lc": 57.77,
+      "ratio": 4.559,
+      "lc": 61.23,
       "decor": false
     },
     {
       "key": "zhuoer/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dce3d6",
-      "ratio": 3.968,
-      "lc": 57.61,
+      "fg": "#267030",
+      "bg": "#dbe2d5",
+      "ratio": 4.604,
+      "lc": 61.69,
       "decor": false
     },
     {
       "key": "zhuoer/light 宿主·business-chip",
-      "fg": "#bd4531",
-      "bg": "#eddcd6",
-      "ratio": 3.895,
-      "lc": 56.13,
+      "fg": "#ab3e2c",
+      "bg": "#ebdcd5",
+      "ratio": 4.55,
+      "lc": 60.58,
       "decor": false
     },
     {
       "key": "zhuoer/light 宿主·business-bluish-on-tint",
       "fg": "#403c35",
-      "bg": "#eddcd6",
-      "ratio": 8.252,
-      "lc": 76.8,
+      "bg": "#ebdcd5",
+      "ratio": 8.211,
+      "lc": 76.5,
       "decor": false
     },
     {
       "key": "zhuoer/light 宿主·recommend-badge",
-      "fg": "#bd4531",
-      "bg": "#ecd9d2",
-      "ratio": 3.799,
-      "lc": 54.64,
+      "fg": "#a63d2b",
+      "bg": "#e9d8d1",
+      "ratio": 4.575,
+      "lc": 59.69,
       "decor": false
     },
     {
@@ -2797,26 +2797,26 @@
     },
     {
       "key": "zhuoer/dark 宿主·business-chip",
-      "fg": "#d13c3c",
-      "bg": "#25151a",
-      "ratio": 3.683,
-      "lc": -28.63,
+      "fg": "#d95d5d",
+      "bg": "#26191e",
+      "ratio": 4.575,
+      "lc": -36.07,
       "decor": false
     },
     {
       "key": "zhuoer/dark 宿主·business-bluish-on-tint",
       "fg": "#bcbcc0",
-      "bg": "#25151a",
-      "ratio": 9.237,
-      "lc": -65.15,
+      "bg": "#26191e",
+      "ratio": 8.944,
+      "lc": -64.8,
       "decor": false
     },
     {
       "key": "zhuoer/dark 宿主·recommend-badge",
-      "fg": "#d13c3c",
-      "bg": "#29161a",
-      "ratio": 3.613,
-      "lc": -28.4,
+      "fg": "#da6161",
+      "bg": "#2b1b20",
+      "ratio": 4.58,
+      "lc": -36.81,
       "decor": false
     },
     {
@@ -2861,34 +2861,34 @@
     },
     {
       "key": "absolutely/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dee7de",
-      "ratio": 4.114,
-      "lc": 59.84,
+      "fg": "#277331",
+      "bg": "#dee6dd",
+      "ratio": 4.596,
+      "lc": 62.89,
       "decor": false
     },
     {
       "key": "absolutely/light 宿主·business-chip",
-      "fg": "#a5654b",
-      "bg": "#ede5e1",
-      "ratio": 3.703,
-      "lc": 57.25,
+      "fg": "#8f5841",
+      "bg": "#ebe3df",
+      "ratio": 4.556,
+      "lc": 63.01,
       "decor": false
     },
     {
       "key": "absolutely/light 宿主·business-bluish-on-tint",
       "fg": "#353531",
-      "bg": "#ede5e1",
-      "ratio": 9.91,
-      "lc": 83.6,
+      "bg": "#ebe3df",
+      "ratio": 9.728,
+      "lc": 82.44,
       "decor": false
     },
     {
       "key": "absolutely/light 宿主·recommend-badge",
-      "fg": "#a5654b",
-      "bg": "#ece2dd",
-      "ratio": 3.614,
-      "lc": 55.73,
+      "fg": "#8d5640",
+      "bg": "#e8e0dc",
+      "ratio": 4.559,
+      "lc": 62.09,
       "decor": false
     },
     {
@@ -3005,10 +3005,10 @@
     },
     {
       "key": "beacon/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dfe9e1",
-      "ratio": 4.186,
-      "lc": 60.92,
+      "fg": "#287532",
+      "bg": "#dfe8e0",
+      "ratio": 4.552,
+      "lc": 63.19,
       "decor": false
     },
     {
@@ -3149,10 +3149,10 @@
     },
     {
       "key": "crt/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dce6dd",
-      "ratio": 4.068,
-      "lc": 59.14,
+      "fg": "#277231",
+      "bg": "#dbe4dd",
+      "ratio": 4.566,
+      "lc": 62.07,
       "decor": false
     },
     {
@@ -3285,26 +3285,26 @@
     },
     {
       "key": "dash/light 宿主·warning-secondary-on-tint",
-      "fg": "#725d4d",
+      "fg": "#6b5748",
       "bg": "#e0d1c7",
-      "ratio": 4.166,
-      "lc": 55.63,
+      "ratio": 4.58,
+      "lc": 58.24,
       "decor": false
     },
     {
       "key": "dash/light 宿主·success-on-tint",
-      "fg": "#287532",
-      "bg": "#d4d8cb",
-      "ratio": 3.935,
-      "lc": 54.42,
+      "fg": "#24682d",
+      "bg": "#d3d6cb",
+      "ratio": 4.607,
+      "lc": 58.39,
       "decor": false
     },
     {
       "key": "dash/light 宿主·business-chip",
-      "fg": "#8a512c",
+      "fg": "#864e2b",
       "bg": "#dfd3ca",
-      "ratio": 4.344,
-      "lc": 56.94,
+      "ratio": 4.559,
+      "lc": 58.27,
       "decor": false
     },
     {
@@ -3317,10 +3317,10 @@
     },
     {
       "key": "dash/light 宿主·recommend-badge",
-      "fg": "#8a512c",
-      "bg": "#ddd0c7",
-      "ratio": 4.226,
-      "lc": 55.38,
+      "fg": "#824d2a",
+      "bg": "#dcd0c7",
+      "ratio": 4.563,
+      "lc": 57.43,
       "decor": false
     },
     {
@@ -3429,26 +3429,26 @@
     },
     {
       "key": "knot/light 宿主·warning-secondary-on-tint",
-      "fg": "#68676f",
+      "fg": "#63626a",
       "bg": "#e8dedb",
-      "ratio": 4.231,
-      "lc": 59.71,
+      "ratio": 4.562,
+      "lc": 61.89,
       "decor": false
     },
     {
       "key": "knot/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dce6e0",
-      "ratio": 4.076,
-      "lc": 59.27,
+      "fg": "#277231",
+      "bg": "#dbe4df",
+      "ratio": 4.572,
+      "lc": 62.15,
       "decor": false
     },
     {
       "key": "knot/light 宿主·business-chip",
-      "fg": "#c41e30",
+      "fg": "#bf1d2f",
       "bg": "#eedadf",
-      "ratio": 4.399,
-      "lc": 58.58,
+      "ratio": 4.583,
+      "lc": 59.76,
       "decor": false
     },
     {
@@ -3461,10 +3461,10 @@
     },
     {
       "key": "knot/light 宿主·recommend-badge",
-      "fg": "#c41e30",
-      "bg": "#edd6db",
-      "ratio": 4.263,
-      "lc": 56.7,
+      "fg": "#bb1d2e",
+      "bg": "#ecd6db",
+      "ratio": 4.57,
+      "lc": 58.65,
       "decor": false
     },
     {
@@ -3517,26 +3517,26 @@
     },
     {
       "key": "knot/dark 宿主·business-chip",
-      "fg": "#d92a3f",
-      "bg": "#210c0f",
-      "ratio": 3.873,
-      "lc": -29.26,
+      "fg": "#df495b",
+      "bg": "#221012",
+      "ratio": 4.555,
+      "lc": -34.46,
       "decor": false
     },
     {
       "key": "knot/dark 宿主·business-bluish-on-tint",
       "fg": "#c6c6cb",
-      "bg": "#210c0f",
-      "ratio": 10.978,
-      "lc": -71.63,
+      "bg": "#221012",
+      "ratio": 10.723,
+      "lc": -71.44,
       "decor": false
     },
     {
       "key": "knot/dark 宿主·recommend-badge",
-      "fg": "#d92a3f",
-      "bg": "#250d10",
-      "ratio": 3.806,
-      "lc": -29.06,
+      "fg": "#df4e5f",
+      "bg": "#261214",
+      "ratio": 4.574,
+      "lc": -35.08,
       "decor": false
     },
     {
@@ -3581,10 +3581,10 @@
     },
     {
       "key": "manuscript/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#d9e2d4",
-      "ratio": 3.913,
-      "lc": 56.76,
+      "fg": "#267030",
+      "bg": "#d9e1d4",
+      "ratio": 4.552,
+      "lc": 61,
       "decor": false
     },
     {
@@ -3725,10 +3725,10 @@
     },
     {
       "key": "miami/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dee4de",
-      "ratio": 4.031,
-      "lc": 58.58,
+      "fg": "#277231",
+      "bg": "#dde3dd",
+      "ratio": 4.553,
+      "lc": 61.89,
       "decor": false
     },
     {
@@ -3861,18 +3861,18 @@
     },
     {
       "key": "phosphor/light 宿主·warning-secondary-on-tint",
-      "fg": "#566b58",
+      "fg": "#536755",
       "bg": "#e6ded6",
-      "ratio": 4.337,
-      "lc": 60.16,
+      "ratio": 4.59,
+      "lc": 61.79,
       "decor": false
     },
     {
       "key": "phosphor/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#d9e6da",
-      "ratio": 4.037,
-      "lc": 58.68,
+      "fg": "#267131",
+      "bg": "#d9e4da",
+      "ratio": 4.603,
+      "lc": 62.11,
       "decor": false
     },
     {
@@ -4005,42 +4005,42 @@
     },
     {
       "key": "rose/light 宿主·warning-secondary-on-tint",
-      "fg": "#665d87",
+      "fg": "#635a83",
       "bg": "#e6d9d0",
-      "ratio": 4.367,
-      "lc": 59.17,
+      "ratio": 4.577,
+      "lc": 60.5,
       "decor": false
     },
     {
       "key": "rose/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#d9e0d4",
-      "ratio": 3.859,
-      "lc": 55.93,
+      "fg": "#256f2f",
+      "bg": "#d9dfd4",
+      "ratio": 4.555,
+      "lc": 60.57,
       "decor": false
     },
     {
       "key": "rose/light 宿主·business-chip",
-      "fg": "#9c4f66",
-      "bg": "#e7dbda",
-      "ratio": 4.174,
-      "lc": 58.22,
+      "fg": "#924a60",
+      "bg": "#e6dad9",
+      "ratio": 4.567,
+      "lc": 60.52,
       "decor": false
     },
     {
       "key": "rose/light 宿主·business-bluish-on-tint",
       "fg": "#3e3857",
-      "bg": "#e7dbda",
-      "ratio": 8.146,
-      "lc": 75.81,
+      "bg": "#e6dad9",
+      "ratio": 8.068,
+      "lc": 75.24,
       "decor": false
     },
     {
       "key": "rose/light 宿主·recommend-badge",
-      "fg": "#9c4f66",
-      "bg": "#e5d8d8",
-      "ratio": 4.067,
-      "lc": 56.68,
+      "fg": "#8f495e",
+      "bg": "#e3d7d6",
+      "ratio": 4.557,
+      "lc": 59.56,
       "decor": false
     },
     {
@@ -4149,42 +4149,42 @@
     },
     {
       "key": "tide/light 宿主·warning-secondary-on-tint",
-      "fg": "#5f6b76",
+      "fg": "#59646e",
       "bg": "#e6ded9",
-      "ratio": 4.106,
-      "lc": 58.64,
+      "ratio": 4.554,
+      "lc": 61.65,
       "decor": false
     },
     {
       "key": "tide/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#d9e5de",
-      "ratio": 4.02,
-      "lc": 58.42,
+      "fg": "#267231",
+      "bg": "#d9e4dd",
+      "ratio": 4.554,
+      "lc": 61.86,
       "decor": false
     },
     {
       "key": "tide/light 宿主·business-chip",
-      "fg": "#1f6f8f",
-      "bg": "#d8e3e9",
-      "ratio": 4.314,
-      "lc": 60.27,
+      "fg": "#1e6b8a",
+      "bg": "#d8e3e8",
+      "ratio": 4.559,
+      "lc": 61.86,
       "decor": false
     },
     {
       "key": "tide/light 宿主·business-bluish-on-tint",
       "fg": "#333c45",
-      "bg": "#d8e3e9",
-      "ratio": 8.587,
-      "lc": 78.36,
+      "bg": "#d8e3e8",
+      "ratio": 8.581,
+      "lc": 78.32,
       "decor": false
     },
     {
       "key": "tide/light 宿主·recommend-badge",
-      "fg": "#1f6f8f",
-      "bg": "#d4e1e7",
-      "ratio": 4.217,
-      "lc": 58.89,
+      "fg": "#1d6987",
+      "bg": "#d3e0e6",
+      "ratio": 4.55,
+      "lc": 60.79,
       "decor": false
     },
     {
@@ -4293,42 +4293,42 @@
     },
     {
       "key": "vintage-paper/light 宿主·warning-secondary-on-tint",
-      "fg": "#7d6b56",
+      "fg": "#6f5f4d",
       "bg": "#e9dccc",
-      "ratio": 3.79,
-      "lc": 55.74,
+      "ratio": 4.554,
+      "lc": 61.14,
       "decor": false
     },
     {
       "key": "vintage-paper/light 宿主·success-on-tint",
-      "fg": "#2a7c35",
-      "bg": "#dde3d1",
-      "ratio": 3.963,
-      "lc": 57.54,
+      "fg": "#267030",
+      "bg": "#dce2d0",
+      "ratio": 4.599,
+      "lc": 61.62,
       "decor": false
     },
     {
       "key": "vintage-paper/light 宿主·business-chip",
-      "fg": "#7e5e3e",
-      "bg": "#e7dfd2",
-      "ratio": 4.464,
-      "lc": 61.13,
+      "fg": "#7c5c3d",
+      "bg": "#e6dfd2",
+      "ratio": 4.587,
+      "lc": 61.84,
       "decor": false
     },
     {
       "key": "vintage-paper/light 宿主·business-bluish-on-tint",
       "fg": "#5c4a38",
-      "bg": "#e7dfd2",
-      "ratio": 6.375,
-      "lc": 70.71,
+      "bg": "#e6dfd2",
+      "ratio": 6.361,
+      "lc": 70.58,
       "decor": false
     },
     {
       "key": "vintage-paper/light 宿主·recommend-badge",
-      "fg": "#7e5e3e",
+      "fg": "#7a5b3c",
       "bg": "#e4dcce",
-      "ratio": 4.336,
-      "lc": 59.37,
+      "ratio": 4.552,
+      "lc": 60.75,
       "decor": false
     },
     {
@@ -11013,10 +11013,10 @@
     },
     {
       "key": "zhuoer/light panel label@settings-card-fill",
-      "fg": "#6e6960",
+      "fg": "#666159",
       "bg": "#f0ede8",
-      "ratio": 4.668,
-      "lc": 66.71,
+      "ratio": 5.26,
+      "lc": 70.16,
       "decor": false
     },
     {
@@ -11029,18 +11029,18 @@
     },
     {
       "key": "zhuoer/light panel label@button-elevated-fill",
-      "fg": "#6e6960",
+      "fg": "#666159",
       "bg": "#f0ede8",
-      "ratio": 4.668,
-      "lc": 66.71,
+      "ratio": 5.26,
+      "lc": 70.16,
       "decor": false
     },
     {
       "key": "zhuoer/light panel label@bg-base",
-      "fg": "#6e6960",
+      "fg": "#666159",
       "bg": "#f4f1ec",
-      "ratio": 4.838,
-      "lc": 69.06,
+      "ratio": 5.452,
+      "lc": 72.51,
       "decor": false
     },
     {
@@ -11517,10 +11517,10 @@
     },
     {
       "key": "dash/light panel label@settings-card-fill",
-      "fg": "#725d4d",
+      "fg": "#6b5748",
       "bg": "#e8e2dc",
-      "ratio": 4.823,
-      "lc": 64.32,
+      "ratio": 5.303,
+      "lc": 66.93,
       "decor": false
     },
     {
@@ -11533,18 +11533,18 @@
     },
     {
       "key": "dash/light panel label@button-elevated-fill",
-      "fg": "#725d4d",
+      "fg": "#6b5748",
       "bg": "#e8e2dc",
-      "ratio": 4.823,
-      "lc": 64.32,
+      "ratio": 5.303,
+      "lc": 66.93,
       "decor": false
     },
     {
       "key": "dash/light panel label@bg-base",
-      "fg": "#725d4d",
+      "fg": "#6b5748",
       "bg": "#ebe5e0",
-      "ratio": 4.963,
-      "lc": 66.1,
+      "ratio": 5.456,
+      "lc": 68.71,
       "decor": false
     },
     {
@@ -11643,10 +11643,10 @@
     },
     {
       "key": "knot/light panel label@settings-card-fill",
-      "fg": "#68676f",
+      "fg": "#63626a",
       "bg": "#f0f0f3",
-      "ratio": 4.913,
-      "lc": 69.16,
+      "ratio": 5.297,
+      "lc": 71.34,
       "decor": false
     },
     {
@@ -11659,18 +11659,18 @@
     },
     {
       "key": "knot/light panel label@button-elevated-fill",
-      "fg": "#68676f",
+      "fg": "#63626a",
       "bg": "#f0f0f3",
-      "ratio": 4.913,
-      "lc": 69.16,
+      "ratio": 5.297,
+      "lc": 71.34,
       "decor": false
     },
     {
       "key": "knot/light panel label@bg-base",
-      "fg": "#68676f",
+      "fg": "#63626a",
       "bg": "#f4f4f7",
-      "ratio": 5.09,
-      "lc": 71.52,
+      "ratio": 5.488,
+      "lc": 73.7,
       "decor": false
     },
     {
@@ -12021,10 +12021,10 @@
     },
     {
       "key": "phosphor/light panel label@settings-card-fill",
-      "fg": "#566b58",
+      "fg": "#536755",
       "bg": "#edf0ed",
-      "ratio": 5.025,
-      "lc": 69.44,
+      "ratio": 5.318,
+      "lc": 71.07,
       "decor": false
     },
     {
@@ -12037,18 +12037,18 @@
     },
     {
       "key": "phosphor/light panel label@button-elevated-fill",
-      "fg": "#566b58",
+      "fg": "#536755",
       "bg": "#edf0ed",
-      "ratio": 5.025,
-      "lc": 69.44,
+      "ratio": 5.318,
+      "lc": 71.07,
       "decor": false
     },
     {
       "key": "phosphor/light panel label@bg-base",
-      "fg": "#566b58",
+      "fg": "#536755",
       "bg": "#f1f4f1",
-      "ratio": 5.207,
-      "lc": 71.8,
+      "ratio": 5.51,
+      "lc": 73.43,
       "decor": false
     },
     {
@@ -12147,10 +12147,10 @@
     },
     {
       "key": "rose/light panel label@settings-card-fill",
-      "fg": "#665d87",
+      "fg": "#635a83",
       "bg": "#edeae7",
-      "ratio": 5.035,
-      "lc": 67.94,
+      "ratio": 5.277,
+      "lc": 69.26,
       "decor": false
     },
     {
@@ -12163,18 +12163,18 @@
     },
     {
       "key": "rose/light panel label@button-elevated-fill",
-      "fg": "#665d87",
+      "fg": "#635a83",
       "bg": "#edeae7",
-      "ratio": 5.035,
-      "lc": 67.94,
+      "ratio": 5.277,
+      "lc": 69.26,
       "decor": false
     },
     {
       "key": "rose/light panel label@bg-base",
-      "fg": "#665d87",
+      "fg": "#635a83",
       "bg": "#f1eeea",
-      "ratio": 5.217,
-      "lc": 70.24,
+      "ratio": 5.468,
+      "lc": 71.56,
       "decor": false
     },
     {
@@ -12273,10 +12273,10 @@
     },
     {
       "key": "tide/light panel label@settings-card-fill",
-      "fg": "#5f6b76",
+      "fg": "#59646e",
       "bg": "#edeff1",
-      "ratio": 4.73,
-      "lc": 67.55,
+      "ratio": 5.246,
+      "lc": 70.56,
       "decor": false
     },
     {
@@ -12289,18 +12289,18 @@
     },
     {
       "key": "tide/light panel label@button-elevated-fill",
-      "fg": "#5f6b76",
+      "fg": "#59646e",
       "bg": "#edeff1",
-      "ratio": 4.73,
-      "lc": 67.55,
+      "ratio": 5.246,
+      "lc": 70.56,
       "decor": false
     },
     {
       "key": "tide/light panel label@bg-base",
-      "fg": "#5f6b76",
+      "fg": "#59646e",
       "bg": "#f1f3f5",
-      "ratio": 4.902,
-      "lc": 69.91,
+      "ratio": 5.436,
+      "lc": 72.91,
       "decor": false
     },
     {
@@ -12399,10 +12399,10 @@
     },
     {
       "key": "vintage-paper/light panel label@settings-card-fill",
-      "fg": "#7d6b56",
+      "fg": "#6f5f4d",
       "bg": "#fffcf5",
-      "ratio": 4.987,
-      "lc": 73.54,
+      "ratio": 5.993,
+      "lc": 78.93,
       "decor": false
     },
     {
@@ -12415,18 +12415,18 @@
     },
     {
       "key": "vintage-paper/light panel label@button-elevated-fill",
-      "fg": "#7d6b56",
+      "fg": "#6f5f4d",
       "bg": "#fffcf5",
-      "ratio": 4.987,
-      "lc": 73.54,
+      "ratio": 5.993,
+      "lc": 78.93,
       "decor": false
     },
     {
       "key": "vintage-paper/light panel label@bg-base",
-      "fg": "#7d6b56",
+      "fg": "#6f5f4d",
       "bg": "#f5f1e6",
-      "ratio": 4.528,
-      "lc": 66.97,
+      "ratio": 5.441,
+      "lc": 72.37,
       "decor": false
     },
     {

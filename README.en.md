@@ -22,7 +22,7 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 ![12 built-in themes · each with its own colour language](docs/images/theme-grid.png)
 
 - **12 built-in themes + 12 style presets**, each with its own light and dark set (dark is authored, not derived from light).
-- **Contrast is measured**: 1569 body/hint/semantic pairs (including inverted mini-surfaces such as tooltip/toast and the three hover-card text levels) clear 4.5:1 on both backgrounds — reproducible via `npm run coverage`.
+- **Contrast is measured**: 1569 body/hint/semantic pairs are gated on both backgrounds at ≥ 4.5:1; four host-chrome text pairs use a **3.3:1** floor (measured worst **3.61:1**; the host template itself is 1.99–3.60:1) — reproducible via `npm run coverage`.
 - **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens, plus two **relationship multipliers** (layer separation / scrim strength) for what colour values cannot express; sample colours from a picture locally, or generate a theme from a chat message.
 - **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, and an optional 44px minimum hit target.
 - **Markdown refinement**: heading size (follow theme / compact / clear levels), code blocks (none / thin border / card), tables (default / bordered / zebra), quotes (default / strong).

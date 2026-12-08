@@ -448,4 +448,4 @@ if (drops.length) {
   process.exit(1);
 }
 const ledger = baseline ? '（台账 ' + baseline.pairs.length + ' 组，无回退）' : '（无台账，先跑 npm run contrast:update）';
-console.log('OK    对比度：内置 ' + THEME_IDS.length + ' 套 + 预设 ' + api.STYLE_PRESETS.length + ' 套 × 两态均 >= ' + MIN + ':1 ' + ledger);
+console.log('OK    对比度：正文/提示/语义色 >= ' + MIN + ':1，宿主组件面 >= ' + HOST_SURFACE_MIN + ':1（内置 ' + THEME_IDS.length + ' 套 + 预设 ' + api.STYLE_PRESETS.length + ' 套 × 两态）' + ledger);

@@ -27,6 +27,7 @@
       '.zp-pk-in{width:100%;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);',
       'background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);',
       'font:inherit;font-size:13px;padding:12px 14px;outline:none;}',
+      '.zp-pk-in:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px;}',
       '.zp-pk-in::placeholder{color:var(--dsw-alias-label-tertiary);}',
       // 结果列表
       '.zp-pk-list{overflow-y:auto;padding:6px;min-height:0;}',
@@ -62,6 +63,11 @@
       const [sel, setSel] = useState(0);
       const inputRef = useRef(null);
       const listRef = useRef(null);
+      const panelRef = useRef(null);
+      const closeRef = useRef(null);
+      closeRef.current = props && props.onClose;
+      // 与编辑器共用同一套模态行为：打开即聚焦、Tab 在面板内循环、Esc 关闭、卸载时归还焦点。
+      useModalA11y(panelRef, closeRef, inputRef);
 
       // 每次打开都重新读一遍偏好：速选是「当前状态」的直接操作面，
       // 打开时必须反映最新值（面板可能已经改过、别的实例也可能改过）。
@@ -155,6 +161,7 @@
         },
       }, h('div', {
         className: 'zp-pk',
+        ref: panelRef,
         role: 'dialog',
         'aria-modal': 'true',
         // data-shortcut-modal：官方快捷键服务用它给「当前最上层的模态」命名
