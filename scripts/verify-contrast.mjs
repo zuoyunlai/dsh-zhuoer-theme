@@ -37,9 +37,18 @@ const start = src.indexOf('// #region derive');
 const end = src.indexOf('// #endregion derive');
 if (start < 0 || end < start) throw new Error('client.js 里找不到 #region derive 标记');
 const region = src.slice(start, end);
-const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('zrMixHex'), grabFn('zrNormalizeSemanticLadder'), grabFn('zrLiftInk'), grabFn('zrEnsureInk'), grabFn('zrEnsureKeycap'), grabFn('zrNormalizeInverseSurfaces'), grabFn('zrNormalizeHovercardInk'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
+// 组件面对照表是 `const` 不是函数：单独抠一段字面量进来（与 grabFn 同一手法），
+// 这样脚本与线上共用同一份配对清单 —— 以前两边各写一遍，加一对就得改两处。
+const grabConst = (name) => {
+  const i = src.indexOf('const ' + name + ' = [');
+  if (i < 0) throw new Error('找不到 const ' + name);
+  const stop = src.indexOf('\n    ];', i);
+  if (stop < 0) throw new Error('const ' + name + ' 没有正常收尾');
+  return src.slice(i, stop + 7);
+};
+const helpers = [grabFn('hexHsl'), grabFn('hslHex'), grabFn('zrLin'), grabFn('parseHexColor'), grabFn('toHexColor'), grabFn('zrMixHex'), grabFn('zrNormalizeSemanticLadder'), grabFn('zrLiftInk'), grabFn('zrEnsureInk'), grabFn('zrEnsureKeycap'), grabFn('zrNormalizeInverseSurfaces'), grabFn('zrNormalizeHovercardInk'), grabFn('zrNormalizeHostChips'), grabConst('ZR_HOST_CHIP_PAIRS'), grabFn('apcaContrast'), grabFn('zrHexLum'), grabFn('zrRatio'), grabFn('zrContrast')].join('\n');
 const make = new Function('THEMES', 'THEME_IDS',
-  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast, zrNormalizeSemanticLadder, zrNormalizeInverseSurfaces, zrNormalizeHovercardInk };');
+  helpers + '\n' + region + '\nreturn { buildCustomTokens, STYLE_PRESETS, pickOnColor, hexHsl, contrastOn, overrideReport, apcaContrast, zrHexLum, zrContrast, zrNormalizeSemanticLadder, zrNormalizeInverseSurfaces, zrNormalizeHovercardInk, zrNormalizeHostChips, ZR_HOST_CHIP_PAIRS };');
 const api = make(THEMES, THEME_IDS);
 
 // 亮度与对比度不再在脚本里重算一遍：直接用产物里的唯一实现（08-color.js），
@@ -108,28 +117,25 @@ for (const id of THEME_IDS) {
 // 警告条（user-questions / plugin-manager / plugin-market / sidebar-browser）、
 // 规划 chip、用户气泡、市场提示、侧栏版本号、「推荐」徽标，全部「底和字同色」。
 // 注入前由 zrNormalizeSemanticLadder 重建阶梯；这里钉住重建后的结果。
-// 这条线上不能套正文的 4.5：**宿主自己就没到**。实测宿主模板的同一组配对
-// （amber-500 on amber-100 / green-500 on green-100 / deepseek-500 on deepseek-100）
-// 分别是 1.99 / 2.09 / 3.60:1。钉 3.3 的含义是「任何主题下都不低于宿主的任何一处，
-// 且明显优于它的警告与成功淡底」——比宿主更严，但不至于把徽标逼成一张白纸。
-const HOST_SURFACE_MIN = 3.3;
-const HOST_SURFACE_PAIRS = [
-  ['warning-strip', '--dsw-alias-state-warn-primary', '--dsw-alias-state-warn-tertiary'],
-  ['warning-label-on-tint', '--dsw-alias-state-warn-label', '--dsw-alias-state-warn-tertiary'],
-  ['warning-secondary-on-tint', '--dsw-alias-label-secondary', '--dsw-alias-state-warn-tertiary'],
-  ['success-on-tint', '--dsw-alias-state-success-primary', '--dsw-alias-state-success-tertiary'],
-  ['business-chip', '--dsw-alias-state-business-primary', '--dsw-alias-state-business-tertiary'],
-  ['business-bluish-on-tint', '--dsw-alias-label-primary-bluish', '--dsw-alias-state-business-tertiary'],
-  ['recommend-badge', '--dsw-alias-button-info-fill', '--dsw-specific-sidebar-nav-item-active-accent'],
-  ['version-badge', '--dsw-alias-label-primary-inverted', '--dsw-alias-label-primary'],
-  ['remove-btn', '--dsw-alias-label-primary-inverted', '--dsw-alias-button-contrast-fill'],
-]
+// 这条线曾经不能套正文的 4.5：宿主模板的同一组配对（amber-500 on amber-100 /
+// green-500 on green-100 / deepseek-500 on deepseek-100）分别只有 1.99 / 2.09 / 3.60:1，
+// 于是门禁钉 3.3 ——「任何主题下都不低于宿主的任何一处」，作用只是挡住塌陷。
+//
+// 2026-12-08 抬到 4.5（反哺报告批 C）：AA 对正文级文字就是 4.5，「比宿主更严」在 3.3
+// 仍是一条例外口径，而徽标/提示条里的字是给人读的正文，不是装饰。抬之前实测 37/216 组
+// 落在 3.61–4.46（推荐徽标 9 / 业务 chip 9 / 成功条 12 / 警告条次级文字 7）。
+// 现在两层一起兜：① 数据层 —— 12 套内置主题按各自色相把四族墨色调深/提亮（themes.mjs）；
+// ② 机制层 —— 注入前的 zrNormalizeHostChips（自定义主题与将来新增的主题靠它）。
+// 配对清单只有一份：src/08-color.js 的 ZR_HOST_CHIP_PAIRS，这里直接引用。
+const HOST_SURFACE_MIN = 4.5;
+const HOST_SURFACE_PAIRS = api.ZR_HOST_CHIP_PAIRS;
 for (const id of THEME_IDS) {
   for (const scheme of ['light', 'dark']) {
     const raw = THEMES[id] && THEMES[id][scheme];
     if (!raw) continue;
     // 复制一份再归一化：THEMES 是共享的模块级对象，就地改会污染后面的预设检查。
-    const t = api.zrNormalizeSemanticLadder(Object.assign({}, raw));
+    // 顺序与注入路径一致：先重建语义阶梯，再兜组件面 4.5（后者的底取自前者）。
+    const t = api.zrNormalizeHostChips(api.zrNormalizeSemanticLadder(Object.assign({}, raw)));
     for (const [name, fgK, bgK] of HOST_SURFACE_PAIRS) {
       if (!t[fgK] || !t[bgK]) continue;
       const where = id + '/' + scheme + ' 宿主·' + name;
@@ -149,6 +155,57 @@ for (const id of THEME_IDS) {
 if (!/zrNormalizeSemanticLadder\(tokens\)/.test(src)) {
   bad.push('语义色阶梯没接进注入路径：client.js 里找不到 zrNormalizeSemanticLadder(tokens) 调用（函数在但没人用）');
 }
+// 组件面 4.5 是 2026-12-08 新加的一层，同样要钉两条：
+//   ① 注入路径真的调了它（否则只有数据层在撑，自定义主题仍然漏）；
+//   ② 它确实能救回一条**故意不达标的**自定义主题（否则「机制在」只是个说法）。
+if (!/zrNormalizeHostChips\(tokens\)/.test(src)) {
+  bad.push('组件面地板没接进注入路径：client.js 里找不到 zrNormalizeHostChips(tokens) 调用');
+}
+{
+  // 用真·buildCustomTokens 造一条「成功色偏亮」的自定义主题（等价于用户拖了个亮绿锚点），
+  // 先证明它在没有机制层时**确实不达标**，再证明机制层把它救到 4.5 以上。
+  const spec = { base: 'zhuoer', autoDark: true, font: {}, radiusScale: 1,
+    light: { '--dsw-alias-state-success-primary': '#3fb950' } };
+  const before = api.zrNormalizeSemanticLadder(api.buildCustomTokens(spec, 'light'));
+  const rawRatio = ratio(before['--dsw-alias-state-success-primary'], before['--dsw-alias-state-success-tertiary']);
+  const after = api.zrNormalizeHostChips(Object.assign({}, before));
+  const fixed = ratio(after['--dsw-alias-state-success-primary'], after['--dsw-alias-state-success-tertiary']);
+  if (rawRatio !== null && rawRatio >= HOST_SURFACE_MIN) {
+    // 这个 fixture 的意义就是「不达标」；它自己先达标了说明 fixture 失效、下面那条断言就成了空转。
+    bad.push('机制自证失效：造出来的自定义主题本来就有 ' + rawRatio.toFixed(2) + ':1，测不出兜底');
+  } else if (fixed === null || fixed < HOST_SURFACE_MIN) {
+    bad.push('自定义主题的成功条只到 ' + (fixed === null ? '无法计算' : fixed.toFixed(2)) + ':1，机制层没兜住 4.5');
+  }
+}
+
+// 1e) 控件边界（WCAG 1.4.11 非文本对比 ≥3:1）。
+// 现场：border-l2 对底色实测 1.14–1.42 —— 输入框/下拉/色板/搜索框在浅色主题里几乎没有边界。
+// 修法不是抬 border-l2（它是宿主整套细线语言），而是把「可交互控件」的边改到 label-tertiary
+// 这一档：它本来就在文字地板表里（各主题 4.50–8.53），做 1px 边刚好过 3:1 且不抢镜。
+// 两条断言：① 每个主题的 label-tertiary 对 bg-base 必须 ≥3（否则这条修法本身失效）；
+//           ② 控件 CSS 真的换过去了（负向自证：改回 border-l2 会红）。
+const CONTROL_BORDER_MIN = 3;
+for (const id of THEME_IDS) {
+  for (const scheme of ['light', 'dark']) {
+    const t = THEMES[id] && THEMES[id][scheme];
+    if (!t || !t['--dsw-alias-label-tertiary'] || !t['--dsw-alias-bg-base']) continue;
+    // 只判红、不进余量台账：台账的 1569 组是「文字/面」配对，混进边界会让那个数字失去意义。
+    const r = ratio(t['--dsw-alias-label-tertiary'], t['--dsw-alias-bg-base']);
+    if (r === null || r < CONTROL_BORDER_MIN) {
+      bad.push(id + '/' + scheme + ' 控件边界只到 ' + (r === null ? '无法计算' : r.toFixed(2)) + ':1（1.4.11 要求 ' + CONTROL_BORDER_MIN + ':1）');
+    }
+  }
+}
+for (const [file, sel] of [
+  ['src/21-panel.js', '.zp-txt'],
+  ['src/21-panel.js', '.zp-color'],
+  ['src/18-quick-pick-ui.js', '.zp-pk-in'],
+]) {
+  // 逐条钉住「控件边框用 label-tertiary」这件事，避免下次又漂回 border-l1/l2。
+  const re = new RegExp(sel.replace('.', '\\.') + '\\{[^}]*border[^}]*var\\(--dsw-alias-label-tertiary\\)');
+  if (!re.test(src)) bad.push('控件边界没用 label-tertiary：' + file + ' 的 ' + sel + ' 仍指向低对比描边');
+}
+
 
 const PRESET_BASES = ['zhuoer', 'vintage-paper', 'beacon'];
 
@@ -448,4 +505,4 @@ if (drops.length) {
   process.exit(1);
 }
 const ledger = baseline ? '（台账 ' + baseline.pairs.length + ' 组，无回退）' : '（无台账，先跑 npm run contrast:update）';
-console.log('OK    对比度：正文/提示/语义色 >= ' + MIN + ':1，宿主组件面 >= ' + HOST_SURFACE_MIN + ':1（内置 ' + THEME_IDS.length + ' 套 + 预设 ' + api.STYLE_PRESETS.length + ' 套 × 两态）' + ledger);
+console.log('OK    对比度：正文/提示/语义色/宿主组件面 >= ' + MIN + ':1，控件边界 >= ' + CONTROL_BORDER_MIN + ':1（内置 ' + THEME_IDS.length + ' 套 + 预设 ' + api.STYLE_PRESETS.length + ' 套 × 两态）' + ledger);

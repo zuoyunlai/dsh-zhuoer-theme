@@ -80,7 +80,7 @@ What replaced the pixel comparison remains these deterministic machine checks:
 
 - `verify:text` — rendered panel copy and attributes as zh/en snapshots, item by item;
 - `verify:keys` — static key and placeholder parity;
-- `verify:csssnap` — injected CSS byte for byte (currently 72,944 / 72,944 B per scheme).
+- `verify:csssnap` — injected CSS byte for byte (currently 73,196 / 73,196 B per scheme).
 
 Refresh snapshots after copy changes:
 
@@ -146,7 +146,7 @@ Two standing workflows live in `.github/workflows/`:
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
-| `ci.yml` | push to `main`, PRs targeting `main`, manual | `npm test` (43 gates + 61 test files). Zero dependencies, nothing to install. **Why**: until now only the tag-triggered `publish.yml` existed, so the 57 tests ran only at release time and nothing proved "main is always releasable" |
+| `ci.yml` | push to `main`, PRs targeting `main`, manual | `npm test` (46 gates + 63 test files). Zero dependencies, nothing to install. **Why**: until now only the tag-triggered `publish.yml` existed, so the 57 tests ran only at release time and nothing proved "main is always releasable" |
 | `publish.yml` | `v*` tags, manual (`dry_run`) | tag/version check + `npm test` + OIDC publish + GitHub Release |
 
 **Batch releases: bump the version once, at release time.** While working — code, copy, gates — do **not** touch `package.json` or `PVERSION`; append CHANGELOG entries per batch instead (e.g. 0.6.15 and 0.6.16 were accumulated batches, released together). Bumping for every change produces version numbers that were never published, and users cannot tell which one is current.

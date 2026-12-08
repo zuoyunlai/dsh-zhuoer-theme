@@ -47,7 +47,7 @@
       // 实测卡片高度从 100 涨到 101；center 不参与基线对齐，高度回到 100。
       '.zp-th-nr{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.2;}',
       '.zp-th-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}',
-      '.zp-th-tag{flex:0 0 auto;font-size:11px;letter-spacing:.02em;opacity:.62;line-height:1.2;}',
+      '.zp-th-tag{flex:0 0 auto;font-size:12px;letter-spacing:.02em;opacity:.62;line-height:1.2;}',
       '.zp-th-nm{font-size:12px;font-weight:600;line-height:1.3;',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.zp-th-add{border-style:dashed;align-items:center;justify-content:center;min-height:96px;}',
@@ -141,7 +141,7 @@
       '.zp-chk input{width:14px;height:14px;margin:0;accent-color:var(--dsw-alias-brand-primary);',
       'cursor:pointer;}',
       '.zp-chk:focus-within{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
-      '.zp-range{flex:1 1 120px;min-width:80px;height:16px;margin:0;appearance:none;',
+      '.zp-range{flex:1 1 120px;min-width:80px;height:24px;margin:0;appearance:none;',
       'background:transparent;cursor:pointer;accent-color:var(--dsw-alias-brand-primary);}',
       '.zp-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;',
       'background:linear-gradient(to right,var(--dsw-alias-brand-primary) var(--zp-pct,50%),',
@@ -183,7 +183,12 @@
       '.zp-file{position:relative;}',
       '.zp-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}',
       '.zp-file:focus-within{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;}',
-      '.zp-txt{padding:4px 8px;min-height:28px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);',
+      // 控件边界（WCAG 1.4.11 非文本对比 ≥3:1）：border-l2 对底色实测只有 1.14–1.42，
+      // 输入框/下拉/色板在浅色主题里几乎没有边界。**不抬 border-l2 本身**——它是宿主整套
+      // 细线语言（分隔线、卡片描边全在用），抬到 3:1 会把整个界面变成边框画布。
+      // 这里改用 label-tertiary：它是「比正文淡、但仍在文字地板表里」的那一档（各主题
+      // 实测 4.5–8.5:1），拿来做 1px 控件边刚好——看得见、不抢镜，且跟着主题色相走。
+      '.zp-txt{padding:4px 8px;min-height:28px;border-radius:8px;border:1px solid var(--dsw-alias-label-tertiary);',
       'background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;min-width:110px;}',
       '.zp-txt:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
       '.zp-num{width:104px;text-align:right;}',
@@ -201,8 +206,8 @@
       '.zp-sw[data-on="1"]{border-color:var(--dsw-alias-label-primary);',
       'box-shadow:0 0 0 1px var(--dsw-alias-label-primary),0 0 0 4px var(--dsw-alias-bg-layer-1);}',
       '.zp-sw:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;}',
-      '.zp-color{width:26px;height:22px;padding:0;border-radius:6px;cursor:pointer;',
-      'border:1px solid var(--dsw-alias-border-l2);background:transparent;}',
+      '.zp-color{width:26px;height:24px;padding:0;border-radius:6px;cursor:pointer;',
+      'border:1px solid var(--dsw-alias-label-tertiary);background:transparent;}',
       '.zp-thumb{width:56px;height:34px;border-radius:6px;object-fit:cover;',
       'border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);}',
       '.zp-hint{font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary);}',
@@ -231,6 +236,8 @@
       'html[data-windows-titlebar] .zp-ed-rz{top:var(--dsh-windows-titlebar-height,34px);}',
       '.zp-ed-rz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px;',
       'background:var(--dsw-alias-border-l2);opacity:.35;transition:opacity .12s ease,background-color .12s ease;}',
+      // 视觉线仍是 2px、底座 10px；::after 把命中区向右扩到 24px（WCAG 2.5.8），不改观感。
+      '.zp-ed-rz::after{content:"";position:absolute;left:0;top:0;bottom:0;width:24px;}',
       '.zp-ed-rz:hover::before,.zp-ed-rz:focus-visible::before{opacity:1;background:var(--dsw-alias-brand-primary);}',
       '.zp-ed-rz:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px;}',
       '.zp-ed-hd{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;',
@@ -357,18 +364,51 @@
       );
     }
 
-    // 胶囊单选组：用 aria-pressed 而不是 role=radio。
-    // radio 组要求方向键导航，宿主里没人教；按钮组 Tab 能直接落到每一项。
-    // 语义用 radiogroup + aria-checked：屏读会播报「X，单选，已选中 2/5」。
-    // 仍然是 <button>（不是真 radio），这样 Tab 能逐项落下、不需要实现方向键导航。
+    // 胶囊单选组：role=radiogroup + role=radio + aria-checked，并且**真的实现方向键**。
+    // 早期版本只给了 role=radio 却不接方向键（首行注释还写着「用 aria-pressed 而不是
+    // role=radio」，与代码正好相反）——屏读会播报「单选组，已选中 2/5」，用户按方向键却
+    // 毫无反应。语义与行为不一致比不给 role 更糟：ARIA APG 对 radio 组的要求是
+    // 「组内只留一个 tab 停靠点 + 方向键在选项间移动」，二者缺一就是假单选组。
+    // 现在的行为：右/下 = 下一个，左/上 = 上一个（两端环回），Home/End = 首/尾；
+    // 只有选中项 tabIndex=0（Tab 进出整组是一步）；方向键即选中，与单击同一条 onChange。
+    // 映射抽成 zrPillsNextIndex 这个纯函数，好在 Node 里单向测（scripts/test-a11y.mjs）。
+    function zrPillsNextIndex(key, cur, len) {
+      if (!len) return null;
+      const last = len - 1;
+      const at = cur < 0 ? 0 : cur;
+      if (key === 'ArrowRight' || key === 'ArrowDown') return at >= last ? 0 : at + 1;
+      if (key === 'ArrowLeft' || key === 'ArrowUp') return at <= 0 ? last : at - 1;
+      if (key === 'Home') return 0;
+      if (key === 'End') return last;
+      return null;
+    }
+
     function Pills(props) {
       const { label, opts, value, onChange } = props;
-      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': label },
-        opts.map(([optValue, optText]) => {
-          const on = value === optValue;
+      const cur = opts.findIndex((o) => o[0] === value);
+      const onKeyDown = (ev) => {
+        const next = zrPillsNextIndex(ev.key, cur, opts.length);
+        if (next === null) return;
+        ev.preventDefault();
+        const opt = opts[next];
+        if (!opt) return;
+        onChange(opt[0]);
+        // 焦点跟着选中项走：同一批 <button> 因 key 不变而被复用，onChange 之后立刻
+        // focus 是安全的（React 只改属性，不换节点）。
+        try {
+          const nodes = ev.currentTarget.querySelectorAll('.zp-pill');
+          if (nodes && nodes[next]) nodes[next].focus();
+        } catch (e) { /* ignore */ }
+      };
+      return h('div', { className: 'zp-seg', role: 'radiogroup', 'aria-label': label, onKeyDown: onKeyDown },
+        opts.map(([optValue, optText], i) => {
+          const on = optValue === value;
+          // 没有选中值时让第一项当停靠点，否则整组 Tab 不进去（roving tabindex 的漏网）。
+          const stop = cur < 0 ? i === 0 : on;
           return h('button', {
             key: String(optValue), type: 'button', className: 'zp-pill', role: 'radio',
             'data-on': on ? '1' : '0', 'aria-checked': on,
+            tabIndex: stop ? 0 : -1,
             onClick: () => onChange(optValue),
           }, optText);
         })

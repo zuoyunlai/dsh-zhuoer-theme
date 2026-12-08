@@ -1135,6 +1135,10 @@ function applyTokens(theme, prefIn) {
       // 悬停卡（session 预览卡）三档文字：卡底不等于 bg-base，旧地板表量不到；
       // 实测第三档 20/24 态只有 2.77–4.05（浅色最差 2.77）。按正文口径 4.5:1 兜住。
       zrNormalizeHovercardInk(tokens);
+      // 宿主「淡底 + 深字」的组件面（警告条 / 成功条 / 业务 chip / 推荐徽标）：两级明度差是
+      // 定死的，自定义主题按锚点现算时会掉到 4:1 以下。内置主题已在数据层调过，这里对它们
+      // 是零改动（已达标的那几对直接返回），只有自定义/新主题会被兜住。见 08-color.js。
+      zrNormalizeHostChips(tokens);
       // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
       // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
       // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色
@@ -1889,7 +1893,12 @@ function applyTokens(theme, prefIn) {
           + 'button:focus:not(:focus-visible),a:focus:not(:focus-visible),input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none;}'
           + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}}'
           + 'html[data-zr-a11y-hit="1"] button,html[data-zr-a11y-hit="1"] [role="button"],html[data-zr-a11y-hit="1"] a[href]{min-height:44px;min-width:44px;}'
-          + 'html[data-zr-a11y-hit="1"] [class*="_iconBtn"],html[data-zr-a11y-hit="1"] [class*="_btn"]{min-height:44px;min-width:44px;}';
+          + 'html[data-zr-a11y-hit="1"] [class*="_iconBtn"],html[data-zr-a11y-hit="1"] [class*="_btn"]{min-height:44px;min-width:44px;}'
+          // 2026-12-08 补：上面两条只认 button / [role=button] / a[href] / _btn 类，
+          // 而插件自己的两个小控件是**原生 input** —— 滑杆 <input type=range>（盒高 16px、
+          // 拇指 12px）与色板 <input type=color>（26×22）。它们原来不在 44px 兜底里，
+          // 开关了「44px 点击区」对这两类毫无作用（实测：勾上之后滑杆还是 16px）。
+          + 'html[data-zr-a11y-hit="1"] input[type="range"],html[data-zr-a11y-hit="1"] input[type="color"]{min-height:44px;min-width:44px;}';
         // Markdown 排版：只动节奏，不动字号体系（字号由 fontScale 那三条通路负责）。
         // 容器片段是 **_markdown_**（宿主的助手 Markdown 组件；CSS-module 名带构建哈希，
         // 稳定片段取到下划线为止）。

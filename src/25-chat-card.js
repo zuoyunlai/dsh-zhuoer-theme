@@ -354,9 +354,11 @@
       '.zrc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}',
       '.zrc-cell{display:flex;flex-direction:column;gap:4px;}',
       '.zrc-sw{height:26px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);}',
-      '.zrc-lb{font-size:10px;color:var(--dsw-alias-label-secondary);',
+      // 2026-12-08：色卡两行小字从 10px 提到 11px。10px 只在「刻度门不扫这两个文件」时
+      // 存活过——刻度门现在覆盖本文件与 18-quick-pick-ui.js（见 verify-css-grid 的 FILES）。
+      '.zrc-lb{font-size:11px;color:var(--dsw-alias-label-secondary);',
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.zrc-hex{font-family:ui-monospace,monospace;font-size:10px;color:var(--dsw-alias-label-secondary);}',
+      '.zrc-hex{font-family:ui-monospace,monospace;font-size:11px;color:var(--dsw-alias-label-secondary);}',
       '.zrc-acts{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}',
       '.zrc-btn{display:inline-flex;align-items:center;min-height:24px;padding:4px 12px;border-radius:8px;',
       'cursor:pointer;font:inherit;font-size:12px;background:var(--dsw-alias-bg-layer-2);',

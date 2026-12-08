@@ -15,16 +15,18 @@
 
     const ZR_PICK_CSS = [
       // 遮罩：固定铺满视口，点击空白关闭。半透明压暗背景，让浮层成为焦点。
-      '.zp-pk-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.32);',
+      '.zp-pk-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.42);',
       'display:flex;align-items:flex-start;justify-content:center;padding-top:12vh;',
       'font-size:13px;line-height:1.5;}',
       // 面板本体
       '.zp-pk{width:min(520px,92vw);max-height:70vh;display:flex;flex-direction:column;gap:0;',
       'background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);',
-      'border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.28);overflow:hidden;',
+      'border-radius:12px;box-shadow:var(--dsw-elevation-prominent,0 16px 48px rgba(0,0,0,.28));overflow:hidden;',
       'color:var(--dsw-alias-label-primary);}',
       // 搜索框
-      '.zp-pk-in{width:100%;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);',
+      // 控件边界走 label-tertiary 而不是 border-l1/l2：后两者对底色只有 1.0–1.4:1，
+      // 浮层里的搜索框没有底纹可依，边界就是它唯一的「这是个输入框」的信号（1.4.11）。
+      '.zp-pk-in{width:100%;border:0;border-bottom:1px solid var(--dsw-alias-label-tertiary);',
       'background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);',
       'font:inherit;font-size:13px;padding:12px 14px;outline:none;}',
       '.zp-pk-in:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px;}',
@@ -49,7 +51,7 @@
       '.zp-pk-ft-i{display:inline-flex;align-items:center;gap:4px;}',
       '.zp-pk-ft-t{margin-left:2px;}',
       '.zp-pk-kbd{display:inline-block;padding:0 4px;border:1px solid var(--dsw-alias-border-l2);',
-      'border-radius:4px;font-size:10px;line-height:16px;}',
+      'border-radius:4px;font-size:11px;line-height:16px;}',
       '.zp-pk-empty{padding:18px 12px;text-align:center;font-size:12px;',
       'color:var(--dsw-alias-label-tertiary);}',
     ].join('');

@@ -77,6 +77,45 @@
     }
 
     /**
+     * 宿主组件面上「淡底 + 深字」那一族（2026-12-08 反哺报告批 C）。
+     *
+     * 宿主把语义色当底用时一律取 tertiary（12% 淡色），字取 primary / label-secondary /
+     * label-primary-bluish —— 两级的明度差是定死的，于是部分主题天生不够：实测 12 套内置
+     * 主题里有 37/216 组落在 3.61–4.46（推荐徽标、业务 chip、成功条、警告条次级文字）。
+     * 门禁原来钉 3.3「不比宿主模板更差」，但 AA 对正文级文字要求 4.5，3.3 只够挡住塌陷。
+     *
+     * 修法分两层，与这个文件一贯的口径一致：
+     *   ① 数据层：内置主题把这四族墨色各自压深/提亮（themes.mjs，作者按各主题色相定的值，
+     *      不是脚本批量改的）—— 保住「12 套各有自己的配色语言」这条底线；
+     *   ② 机制层（这里）：注入前兜一道 4.5。**自定义主题**与将来新增的主题按锚点现算，
+     *      没有数据表可改，只能靠这一层。已经达标的一个字节都不动（zrEnsureInk 先比后改）。
+     *
+     * 为什么用 zrEnsureInk(keepHue=true)：这四族里 business / success / warn 是语义色，
+     * 换成 label-primary 会把「成功=绿、警告=橙」抹平，必须保色相只调明度。
+     */
+    const ZR_HOST_CHIP_PAIRS = [
+      ['warning-strip', '--dsw-alias-state-warn-primary', '--dsw-alias-state-warn-tertiary'],
+      ['warning-label-on-tint', '--dsw-alias-state-warn-label', '--dsw-alias-state-warn-tertiary'],
+      ['warning-secondary-on-tint', '--dsw-alias-label-secondary', '--dsw-alias-state-warn-tertiary'],
+      ['success-on-tint', '--dsw-alias-state-success-primary', '--dsw-alias-state-success-tertiary'],
+      ['business-chip', '--dsw-alias-state-business-primary', '--dsw-alias-state-business-tertiary'],
+      ['business-bluish-on-tint', '--dsw-alias-label-primary-bluish', '--dsw-alias-state-business-tertiary'],
+      ['recommend-badge', '--dsw-alias-button-info-fill', '--dsw-specific-sidebar-nav-item-active-accent'],
+      ['version-badge', '--dsw-alias-label-primary-inverted', '--dsw-alias-label-primary'],
+      ['remove-btn', '--dsw-alias-label-primary-inverted', '--dsw-alias-button-contrast-fill'],
+    ];
+
+    /** 注入前把宿主组件面钉到 4.5:1（就地写 tokens）。只动不达标的那几对。 */
+    function zrNormalizeHostChips(t) {
+      if (!t || typeof t !== 'object') return t;
+      for (let i = 0; i < ZR_HOST_CHIP_PAIRS.length; i++) {
+        const pair = ZR_HOST_CHIP_PAIRS[i];
+        zrEnsureInk(t, pair[1], pair[2], 4.5, true);
+      }
+      return t;
+    }
+
+    /**
      * 反色面（tooltip / toast）上的文字。
      *
      * 宿主把这两面做成「跟正文相反的深色小面板」，底与字分属两个来源（app.asar 取证）：

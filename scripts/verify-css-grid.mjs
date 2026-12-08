@@ -28,7 +28,10 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 // 分片拆开后覆盖面不变：原来那份 20-tokens-and-panel.js 就是 20/21/22 三片。
-const FILES = ['src/20-tokens.js', 'src/21-panel.js', 'src/22-editor.js', 'src/30-quicknav.js'];
+// 2026-12-08 补 18 / 25：全仓的 10px 恰好都落在「只扫 20/21/22/30」时看不见的两个文件里
+// （18-quick-pick-ui.js 的键帽提示、25-chat-card.js 的色卡标签与十六进制），
+// 于是刻度门看起来全绿、10px 却一直活着。扫描面和设计面必须对齐。
+const FILES = ['src/14-live-state.js', 'src/18-quick-pick-ui.js', 'src/20-tokens.js', 'src/21-panel.js', 'src/22-editor.js', 'src/25-chat-card.js', 'src/30-quicknav.js'];
 
 const TYPE_SCALE = [11, 12, 13, 15, 18, 20];
 const RADIUS_SCALE = [0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 999];
@@ -63,6 +66,9 @@ function numbersIn(value) {
       let unit = '';
       let u = j;
       while (u < value.length && isAlpha(value[u])) { unit += value[u]; u++; }
+      // 百分号也是单位：`border-radius:50%` 画圆点是正当写法，单位识别漏了它会把它
+      // 当成裸 px 值去比圆角刻度（2026-12-08 把 14-live-state 纳入扫描面时踩到）。
+      if (!unit && value[u] === '%') { unit = '%'; u++; }
       out.push({ num: parseFloat(raw), unit });
       i = u;
       continue;

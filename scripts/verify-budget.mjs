@@ -41,5 +41,12 @@ if (bytes < FLOOR) {
   process.exit(1)
 }
 
+// 余量不足 5% 时提前亮黄：此时还能正常发布，但下一个功能就该先算体积账。
+const NEAR = Math.floor(BUDGET * 0.95)
+if (bytes > NEAR) {
+  console.warn('WARN  client.js ' + bytes + ' 字节，已用预算 ' + (bytes / BUDGET * 100).toFixed(1)
+    + '%（>95%），余量仅 ' + (BUDGET - bytes) + ' 字节；下个功能先算体积账。')
+}
+
 console.log('OK    client.js ' + bytes + ' 字节 ≤ 预算 ' + BUDGET
   + '（余量 ' + (BUDGET - bytes) + '，下限 ' + FLOOR + '）')

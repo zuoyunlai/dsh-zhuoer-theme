@@ -22,9 +22,9 @@ _A real capture: the drawer only exposes 8 anchors, the right side is the actual
 ![12 built-in themes · each with its own colour language](docs/images/theme-grid.png)
 
 - **12 built-in themes + 12 style presets**, each with its own light and dark set (dark is authored, not derived from light).
-- **Contrast is measured**: 1569 body/hint/semantic pairs are gated on both backgrounds at ≥ 4.5:1; four host-chrome text pairs use a **3.3:1** floor (measured worst **3.61:1**; the host template itself is 1.99–3.60:1) — reproducible via `npm run coverage`.
+- **Contrast is measured**: all 1569 body/hint/semantic pairs — plus the host chrome surfaces (tooltip/toast, hover-card levels, host badges) — clear **4.5:1** on both backgrounds (the host template's own equivalents sit at 1.99–3.60:1) — reproducible via `npm run coverage`.
 - **Theme engineering, not a skin pack**: 8 anchors derive 156 tokens, plus two **relationship multipliers** (layer separation / scrim strength) for what colour values cannot express; sample colours from a picture locally, or generate a theme from a chat message.
-- **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, and an optional 44px minimum hit target.
+- **Accessibility**: a consistent focus ring, respect for the system's reduce-motion setting, an optional 44px minimum hit target (buttons, sliders and colour swatches), control borders ≥3:1 (WCAG 1.4.11), and arrow-key support on radio groups.
 - **Markdown refinement**: heading size (follow theme / compact / clear levels), code blocks (none / thin border / card), tables (default / bordered / zebra), quotes (default / strong).
 - **Plus 7 micro-typography rules that are always on** (no switch): heading sizes follow the host tokens, list markers track the body line height, nested ordered lists hang properly, paragraphs avoid short last lines, CJK punctuation is trimmed at line start, table numbers align on a fixed width, and task-list checkboxes take the brand colour.
 
@@ -40,13 +40,13 @@ Body text is held to the widely used **Lc ≥ 60** line by the gate; the other r
 
 | Role | Built-in themes (worst of 24 / median) | Derived floor (custom themes) |
 |---|---|---|
-| Body | **8.91** / 11.54 | 7:1 |
-| Secondary | **4.53** / 6.02 | 6:1 |
-| Tertiary | **4.50** / 4.70 | 4.5:1 |
-| Error | **4.66** / 5.00 | — |
-| Success | **4.50** / 6.54 | — |
+| Body | **8.91** / 11.47 | 7:1 |
+| Secondary | **5.39** / 5.94 | 6:1 |
+| Tertiary | **4.50** / 4.96 | 4.5:1 |
+| Error | **4.66** / 4.99 | — |
+| Success | **5.34** / 5.99 | — |
 
-> The two columns mean different things: built-in themes are **measured** (hand-tuned, worst secondary 4.53), while the floor only constrains **custom** themes derived from anchors (`enforceTextFloor`: body 7:1, secondary 6:1). The previous version conflated them; corrected.
+> The two columns mean different things: built-in themes are **measured** (hand-tuned, worst secondary 5.39), while the floor only constrains **custom** themes derived from anchors (`enforceTextFloor`: body 7:1, secondary 6:1). Ratio basis: the role's text colour against `bg-base`, 24 combinations = 12 themes × light/dark, median is the mean of the two middle values.
 
 `npm run verify:contrast` additionally measures preset themes and button foregrounds — **1569 pairs** in total, ratchet-only (ledger lives in `contracts/`).
 
