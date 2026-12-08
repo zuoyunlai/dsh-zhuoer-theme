@@ -165,3 +165,21 @@ gh release view v<version> -R zuoyunlai/dsh-zhuoer-theme --json isDraft --jq .is
 ```
 
    All three must hold: `latest` is the new version, the version list tail contains it, and the Release exists with `draft=false`.
+
+   **A successful publish is not immediately readable** (measured 2026-12-08): CI printed
+   `+ dsh-zhuoer-theme@0.7.20` at 12:04:52Z, yet npm recorded `time["0.7.20"]` as **12:17:09Z**. For those
+   12 minutes the exact version endpoint `/-/dsh-zhuoer-theme/0.7.20` returned 404 and `dist-tags` still
+   pointed at the previous version, so `verify:chain` stayed `PENDING`. That is npm's **processing window** —
+   not a 2FA hold and not CDN caching. Re-pushing the tag, rolling back the market index or editing the
+   README version string would all be wrong responses (I nearly did exactly that at minute 10).
+
+   Four checks decide "it really shipped"; the first three are above, the fourth looks at the artefact:
+
+   - the exact version endpoint returns 200 and `dist-tags.latest` is the new version;
+   - `time[<version>]` is populated (a publish still being processed never writes it);
+   - `_npmUser` is `GitHub Actions` and `dist.attestations.provenance` is `slsa.dev/provenance/v1` —
+     both true only for a CI publish (a local publish has neither);
+   - `dist.shasum` equals the `npm notice shasum` line in the CI log (0.7.20 = `7895dcf4b43af14d920cabcf0be06559130a5201`).
+
+   If they are not all true within 15 minutes, keep waiting and change nothing. npmmirror follows in roughly
+   the same window; `npm view <pkg> version` against the default registry re-checks install-side readability.

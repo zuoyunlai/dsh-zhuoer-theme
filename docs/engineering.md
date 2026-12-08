@@ -180,3 +180,20 @@ gh release view v<version> -R zuoyunlai/dsh-zhuoer-theme --json isDraft --jq .is
 ```
 
    三条判据同时成立才算发出去：`latest` 等于新版本、版本表尾部含新版本、Release 存在且 `draft=false`。
+
+   **发布成功 ≠ 立即可读**（2026-12-08 实测）：CI 在 12:04:52Z 就打印了 `+ dsh-zhuoer-theme@0.7.20`，
+   而 npm 记录的 `time["0.7.20"]` 是 **12:17:09Z** —— 中间这 12 分钟里精确版本端点
+   `/-/dsh-zhuoer-theme/0.7.20` 一直 404、`dist-tags` 仍指上一版，`verify:chain` 也就一直是 `PENDING`。
+   这是 npm 侧的**处理期**，不是 2FA 待批、也不是 CDN 缓存：重推 tag、回滚市场索引、改 README 版本串
+   都是错的处置（那 12 分钟里我差点这么干）。
+
+   判「真的发出去了」要四条，前三条上面已有，第四条看产物本身：
+
+   - 精确版本端点 200，且 `dist-tags.latest` = 新版本；
+   - `time[<version>]` 已有时间戳（还没处理完的发布不会写这一项）；
+   - `_npmUser` = `GitHub Actions` 且 `dist.attestations.provenance` 是 `slsa.dev/provenance/v1`
+     —— 两项同时成立才说明是 CI 发的（本地 publish 没有这个 `_npmUser`，也没有 provenance）；
+   - `dist.shasum` 等于 CI 日志里 `npm notice shasum` 那行（0.7.20 = `7895dcf4b43af14d920cabcf0be06559130a5201`）。
+
+   15 分钟内没齐就继续等，别动任何东西；npmmirror 基本同期跟上，用本机默认 registry 跑
+   `npm view <包名> version` 就能复核「装机侧能不能读到」。
