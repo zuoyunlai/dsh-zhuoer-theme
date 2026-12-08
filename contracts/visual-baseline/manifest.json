@@ -8,55 +8,55 @@
       "file": "card-dark.png",
       "w": 134,
       "h": 100,
-      "sha256": "0397b2fa2698448e6a149527ebcd76c07e3cebfb190ae10384931c31fc09c332"
+      "sha256": "87422a358a03721454878226284ed952e37ee994e4f7836bc4cae8b219ba64a0"
     },
     {
       "file": "card-light.png",
       "w": 134,
       "h": 100,
-      "sha256": "70b30e571a2ae250d745804269f8850d92879aadba098b0ca055096a37a41da5"
+      "sha256": "1db98feb01334649fd5727729eca1a729cf6e2f5752f980207d095f1d6a38d8b"
     },
     {
       "file": "dialog-dark.png",
       "w": 359,
       "h": 270,
-      "sha256": "cae8939df4876269e413b573f187419a12e62c176057d19ee7e0db2b0984fe53"
+      "sha256": "4537bb5aeb70165980dc3f58ffcd3dfdfb6e83c9ba1ef6526c197be9c63c12bf"
     },
     {
       "file": "dialog-light.png",
       "w": 359,
       "h": 270,
-      "sha256": "466ba39db7aa220209380e1003bbc86c9b25e760d11b7e79b0309a11cab7320d"
+      "sha256": "429358b45a4fbcc70daedc06c9fb7c0fd17e618277b93c657fd63c0514fd37fd"
     },
     {
       "file": "editor-dark.png",
       "w": 392,
       "h": 771,
-      "sha256": "d1f47f0a983de2a3ef4dea079902fbf2d6c52fce11fe7097211594b859b5fdcd"
+      "sha256": "d9efbde0c1cc6473c3d0e6a622c86a9d0dbc24c667c59153a4fb9392ea8e4e19"
     },
     {
       "file": "editor-light.png",
       "w": 392,
       "h": 771,
-      "sha256": "92c20828e1e0679492cfb980f47d8196bd8e64b3550df1f7358258a6795c0adb"
+      "sha256": "7ea69d13678e4754893394f99e98fef053ea731b35fa61ba3f614c193439761a"
     },
     {
       "file": "settings-dark.png",
       "w": 559,
       "h": 693,
-      "sha256": "d982cd3dafe732e4f601dde21607ec4e4ef61efa634f4c2af87d352578ac5e69"
+      "sha256": "c568d9c3e3857933d4228503887af32bd7a5888af09cd05d28cf89665e6bb888"
     },
     {
       "file": "settings-light.png",
       "w": 559,
       "h": 693,
-      "sha256": "c2183a6cfdaf25200d2dbd5673a417fe71361ae98f6cb115bf8278a6596d1171"
+      "sha256": "e721f1c47b803dcd3365359b06f530ed4a1c7e021bd3987f76dfd17c11932017"
     },
     {
       "file": "settings-narrow.png",
       "w": 323,
       "h": 666,
-      "sha256": "de6d43e1f77ff648ac55762303eafbc9b09c955f996e8ca7e795be30c98eeb37",
+      "sha256": "44ab1a10104e2ee85320bf30132a6e7442392b2291da1e3ca6347647e6c28ede",
       "viewport": "360x780"
     }
   ]
