@@ -78,6 +78,21 @@ let sessionNonce = '';
 // 毫秒级窗口里猜到并直接调 /api/gen-theme 烧宿主模型额度（实测：nonce 前缀 = 时间戳）。
 // 修法：文件顶部 ESM import crypto；兜底也必须是密码学随机的；
 // 再兜不住就**不发** nonce（空串会让服务端拒绝所有生成请求）——宁可不可用，不可被猜。
+// ---- gen-theme 速率限制 ----
+// 同源脚本理论上可以高频调用 /api/gen-theme 烧宿主模型额度。
+// nonce 挡的是外部来源，速率限制挡的是同源高频。
+// 滑动窗口：5 秒内最多 1 次生成请求，超了回 429。
+const GEN_THEME_MIN_INTERVAL_MS = 5000;
+let lastGenThemeAt = 0;
+export function zrGenThemeRateLimit(now) {
+  const t = Number(now) || Date.now();
+  if (t - lastGenThemeAt < GEN_THEME_MIN_INTERVAL_MS) {
+    return { ok: false, retryAfterMs: GEN_THEME_MIN_INTERVAL_MS - (t - lastGenThemeAt) };
+  }
+  lastGenThemeAt = t;
+  return { ok: true };
+}
+
 function makeNonce() {
   try {
     return crypto.randomBytes(24).toString('hex');
@@ -957,6 +972,12 @@ export function apply(ctx, config) {
                 return;
               }
             } catch (e) { /* ignore */ }
+            // 速率限制：5 秒内最多 1 次，防同源脚本高频烧模型额度。
+            const rl = zrGenThemeRateLimit();
+            if (!rl.ok) {
+              sendJson(res, 429, { error: 'too-many-requests', retryAfterMs: rl.retryAfterMs });
+              return;
+            }
             void (async () => {
             // 入口诊断：用来区分「handler 没被调用」和「handler 调用了但响应写不出去」。
             // 只写元数据，绝不写 prompt：url 的 query string 里带着用户输入的原文，

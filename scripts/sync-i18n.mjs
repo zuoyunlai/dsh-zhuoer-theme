@@ -39,15 +39,31 @@ locales.sort((a, b) => {
   return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name)
 })
 
-const lines = ['    const I18N = {']
+const lines = []
+// 紧凑格式：键数组只存一次，值按语言分并行数组
+const allKeys = Object.keys(locales[0].dict)
+lines.push('const I18N_KEYS = ' + JSON.stringify(allKeys) + ';')
+lines.push('')
+
 for (const L of locales) {
-  lines.push('      ' + L.name + ': {')
-  for (const k of Object.keys(L.dict)) {
-    lines.push("        '" + k + "': '" + esc(L.dict[k]) + "',")
-  }
-  lines.push('      },')
+  const values = allKeys.map(k => L.dict[k] || '')
+  const varName = 'I18N_' + L.name.toUpperCase()
+  lines.push('const ' + varName + ' = ' + JSON.stringify(values) + ';')
 }
-lines.push('    }')
+
+lines.push('')
+lines.push('// 运行时构建 I18N 对象（从并行数组还原）')
+lines.push('const I18N = {};')
+for (const L of locales) {
+  lines.push('I18N.' + L.name + ' = {};')
+}
+lines.push('I18N_KEYS.forEach(function (k, i) {')
+for (const L of locales) {
+  const varName = 'I18N_' + L.name.toUpperCase()
+  lines.push('  I18N.' + L.name + '[k] = ' + varName + '[i];')
+}
+lines.push('});')
+
 const generated = lines.join('\n')
 
 const src = readFileSync(target, 'utf8')
@@ -56,7 +72,7 @@ const ei = src.indexOf(END)
 if (bi < 0 || ei < 0 || ei < bi) throw new Error('src/05-i18n.js 缺少 i18n 标记')
 const head = src.slice(0, bi + BEGIN.length)
 const tail = src.slice(ei)
-const next = head + '\n' + generated + '\n    ' + tail
+const next = head + '\n' + generated + '\n' + tail
 
 if (process.argv.includes('--check')) {
   if (next !== src) { console.error('FAIL    src/05-i18n.js 与 i18n/*.json 不一致（跑 npm run sync:i18n）'); process.exit(1) }

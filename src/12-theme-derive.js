@@ -866,6 +866,33 @@
     }
 
     // #endregion derive
+    /**
+     * 自定义主题规格——只存锚点，派生由 deriveTokens 完成。
+     * 上限 24 套，存储在 ZrPref.customThemes 数组里。
+     * @typedef {Object} ZrCustomSpec
+     * @property {string} id - 主题 id（^[a-z][a-z0-9-]{0,31}$，不能与内置 id 重名）
+     * @property {string} label - 显示名（≤24 字符）
+     * @property {string} base - 克隆自哪个内置主题 id
+     * @property {Object<string,string>} light - 浅色锚点 { '--dsw-alias-*': '#rrggbb' }
+     * @property {Object<string,string>} dark - 深色锚点（同上）
+     * @property {{body:string, chat:string}} font - 字体覆盖（空=跟随 base）
+     * @property {number} radiusScale - 圆角缩放 0–3（1=跟随 base）
+     * @property {number} surfaceSep - 层次分离倍率 0.4–2（1=与 base 一致）
+     * @property {number} veilStrength - 遮罩浓度倍率 0.4–2
+     * @property {boolean} autoDark - 只调浅色、深色自动反推
+     * @property {ZrCustomBg} bg - 底图配置
+     */
+    /**
+     * 自定义主题底图配置。
+     * @typedef {Object} ZrCustomBg
+     * @property {''|'none'|'theme'|'image'} source - 来源（空=跟随全局）
+     * @property {string} key - 深色底图 IDB 引用键（img_xxxx）
+     * @property {string} keyLight - 浅色底图 IDB 引用键
+     * @property {''|'photo'|'texture'} kind - 深色底图素材类型
+     * @property {''|'photo'|'texture'} kindLight - 浅色底图素材类型
+     * @property {number|null} opacity - 不透明度 0–100（null=跟随全局）
+     * @property {''|'fade'|'full'} style - 铺放方式（空=跟随全局）
+     */
     // 一条自定义主题的合法化：id/label/base 都收紧，锚点只接受 alias token + 6 位 hex
     function sanitizeCustomSpec(v) {
       if (!v || typeof v !== 'object') return null;

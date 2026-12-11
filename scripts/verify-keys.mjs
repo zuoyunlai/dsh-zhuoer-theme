@@ -20,24 +20,48 @@ const srcDir = join(root, 'src')
 const dictPath = join(srcDir, '05-i18n.js')
 const raw = readFileSync(dictPath, 'utf8')
 
-// 把 I18N = { zh: { … }, en: { … } } 的两段分别截出来，按行抓 'key': 'value'
-const enAt = raw.indexOf('en: {')
-if (enAt < 0) { console.error('FAIL  词典里找不到 en 段'); process.exit(1) }
-const zhPart = raw.slice(0, enAt)
-const enPart = raw.slice(enAt)
-function parse(part) {
-  const out = new Map()
-  const re = /^\s*'([^']+)':\s*('(?:[^'\\]|\\.)*')/gm
-  let m
-  while ((m = re.exec(part))) {
-    let v = m[2].slice(1, -1)
-    try { v = JSON.parse('"' + v.replace(/\\'/g, "'").replace(/"/g, '\\"') + '"') } catch (e) { /* keep raw */ }
-    out.set(m[1], v)
+// 紧凑格式：I18N_KEYS = [...], I18N_ZH = [...], I18N_EN = [...]
+// 旧格式：I18N = { zh: { ... }, en: { ... } }
+let zh, en
+
+const keysMatch = raw.match(/const I18N_KEYS\s*=\s*(\[[^\]]+\])/)
+if (keysMatch) {
+  // 紧凑格式
+  const keys = JSON.parse(keysMatch[1])
+  const zhMatch = raw.match(/const I18N_ZH\s*=\s*(\[[^\]]*\])/)
+  const enMatch = raw.match(/const I18N_EN\s*=\s*(\[[^\]]*\])/)
+  if (!zhMatch || !enMatch) {
+    console.error('FAIL  紧凑格式缺 I18N_ZH 或 I18N_EN')
+    process.exit(1)
   }
-  return out
+  const zhValues = JSON.parse(zhMatch[1])
+  const enValues = JSON.parse(enMatch[1])
+  zh = new Map()
+  en = new Map()
+  keys.forEach((k, i) => {
+    zh.set(k, zhValues[i] || '')
+    en.set(k, enValues[i] || '')
+  })
+} else {
+  // 旧格式（兜底）
+  const enAt = raw.indexOf('en: {')
+  if (enAt < 0) { console.error('FAIL  词典里找不到 en 段'); process.exit(1) }
+  const zhPart = raw.slice(0, enAt)
+  const enPart = raw.slice(enAt)
+  function parse(part) {
+    const out = new Map()
+    const re = /^\s*'([^']+)':\s*('(?:[^'\\]|\\.)*')/gm
+    let m
+    while ((m = re.exec(part))) {
+      let v = m[2].slice(1, -1)
+      try { v = JSON.parse('"' + v.replace(/\\'/g, "'").replace(/"/g, '\\"') + '"') } catch (e) { /* keep raw */ }
+      out.set(m[1], v)
+    }
+    return out
+  }
+  zh = parse(zhPart)
+  en = parse(enPart)
 }
-const zh = parse(zhPart)
-const en = parse(enPart)
 
 const used = new Map()
 // t('前缀.' + 变量) 这种动态拼键：静态只看到 '前缀.'，不能当缺键判红，

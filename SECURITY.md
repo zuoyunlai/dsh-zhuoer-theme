@@ -23,7 +23,7 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 | `/dsh-zhuoer-theme/assets/fonts/*` | GET | 字体（woff2） | 无（只读，随包分发的公开素材） |
 | `/plugins/dsh-zhuoer-theme/assets/{bg,logo}/*` | GET | 底图与 logo | 宿主官方 package-assets 通道（文件名带内容指纹、immutable） |
 | `/dsh-zhuoer-theme/api/nonce` | GET | 下发本次实例的会话随机数 | **同源校验**（`isOwnClient`） |
-| `/dsh-zhuoer-theme/api/gen-theme` | GET | 调宿主模型生成主题 JSON | 同源校验 **且** 必须带匹配的 `x-zhuoer-nonce`（本次实例随机生成） |
+| `/dsh-zhuoer-theme/api/gen-theme` | GET | 调宿主模型生成主题 JSON | 同源校验 **且** 必须带匹配的 `x-zhuoer-nonce`（本次实例随机生成）**且** 5 秒内最多 1 次（速率限制，防同源脚本高频烧模型额度） |
 | `/dsh-zhuoer-theme/api/texture` | GET | 回传对话里生成的底纹 | 同源校验；文件名限 `^[a-f0-9]{16}\.(jpg\|png\|webp\|svg)$`，无路径拼接余地；`nosniff` |
 | `/dsh-zhuoer-theme/api/user-image` | GET/POST/DELETE | 用户上传底图的本机副本 | 同源校验；key 限 `^img_[a-z0-9]{4,32}$`；文件按内容指纹命名（`^[a-f0-9]{16}\.(jpg\|png\|webp\|svg)$`）；`nosniff`；请求留痕 |
 | `/dsh-zhuoer-theme/api/last-theme` | GET/POST | 上次生效的配色 | 同源校验 |

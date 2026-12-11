@@ -1,0 +1,24 @@
+{
+  "total": 257,
+  "files": {
+    "00-core.js": 11,
+    "02-boot-probe.js": 6,
+    "10-themes.js": 14,
+    "11-palette.js": 10,
+    "12-theme-derive.js": 1,
+    "13-mode-sync.js": 7,
+    "14-live-state.js": 6,
+    "16-font-scale.js": 3,
+    "17a-shortcut.js": 5,
+    "18-quick-pick-ui.js": 8,
+    "19-quick-pick-mount.js": 11,
+    "20-tokens.js": 57,
+    "21-panel.js": 1,
+    "22-editor.js": 37,
+    "23-runtime.js": 14,
+    "25-chat-card.js": 10,
+    "26-settings-entries.js": 1,
+    "30-quicknav.js": 55
+  },
+  "note": "棘轮：只许降不许升"
+}

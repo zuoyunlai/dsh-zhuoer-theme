@@ -307,6 +307,54 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       if (v === 'off' || v === 'all' || v === 'three') return v;
       return (hasStore === true && (v === undefined || v === null)) ? 'three' : 'off';
     }
+    /**
+     * 偏好对象——插件全部用户设置的唯一结构。
+     * 存储在 localStorage（键 `dsh-zhuoer-theme:v1`）并镜像到宿主数据目录 `pref.json`。
+     * 读写必须走 readPref() / writePref()，不要直接 JSON.parse/JSON.stringify。
+     * @typedef {Object} ZrPref
+     * @property {string} theme - 当前主题 id（内置 id 或自定义 id）
+     * @property {ZrCustomSpec[]} customThemes - 自定义主题列表（上限 24 套）
+     * @property {'light'|'dark'|'auto'} mode - 明暗模式
+     * @property {'none'|'theme'|'image'} bgSource - 底图来源
+     * @property {'fade'|'full'} bgStyle - 底图铺放方式
+     * @property {number} bgOpacity - 底图不透明度 0–100
+     * @property {string} bgImage - 底图 data URL（位图归一化后）
+     * @property {boolean} bgOnEmpty - 空会话是否显示底图
+     * @property {boolean} bgOnSession - 会话页是否显示底图
+     * @property {number} sidebarGlass - 侧栏通透度 0–100（0=不透明）
+     * @property {boolean} sharp - 硬边强化
+     * @property {boolean} a11yHit - 44px 点击区
+     * @property {'normal'|'compact'|'roomy'} mdLineHeight - Markdown 行高
+     * @property {'normal'|'compact'|'roomy'} mdParaGap - Markdown 段距
+     * @property {'theme'|'compact'|'clear'} mdHeadSize - Markdown 标题字号
+     * @property {'none'|'line'|'card'} mdCode - 代码块样式
+     * @property {'plain'|'line'|'zebra'} mdTable - 表格样式
+     * @property {'plain'|'strong'} mdQuote - 引用块样式
+     * @property {boolean} procIconColor - 步骤图标用语义色
+     * @property {'follow'|'soft'|'brand'} mdHeading - 标题配色
+     * @property {90|100|110|125|140} fontScale - 字号档位
+     * @property {number} chatWidth - 对话宽度 px（0=跟随宿主）
+     * @property {string} accent - 强调色 #rrggbb（空串=跟随主题）
+     * @property {string} uiFont - 界面字体族名（空串=默认）
+     * @property {'off'|'three'|'all'} quicknav - 右侧快捷导航
+     * @property {boolean} brandLogo - 品牌位开关
+     * @property {string} brandImage - 品牌图 data URL
+     * @property {number} editorWidth - 编辑器抽屉宽度 320–640
+     * @property {boolean} autoTheme - 按时段换主题
+     * @property {string[]} autoSlots - 时段绑定的内置主题 id
+     * @property {string} autoThemePrev - 开自动前手选的主题 id
+     * @property {boolean} pureColor - 纯配色模式
+     * @property {boolean} liveBreath - 运行态底纹呼吸
+     * @property {boolean} livePermDot - 权限提示点
+     * @property {boolean} livePress - 上下文压力提示
+     * @property {boolean} liveProject - 项目标记
+     * @property {boolean} liveBadges - 计划/目标/团队标签
+     * @property {boolean} liveQueue - 队列提示线
+     * @property {boolean} introSeen - 首次引导已看过
+     * @property {number} specV - 形状版本号（写入时取 max）
+     * @property {boolean} specFromNewer - 存档来自更新版本
+     * @property {string[]} droppedCustomIds - 超限被丢弃的自定义主题 id
+     */
     function defaultPref() {
       return {
         theme: 'zhuoer', customThemes: [], mode: 'auto', bgSource: 'none', bgStyle: 'fade',
