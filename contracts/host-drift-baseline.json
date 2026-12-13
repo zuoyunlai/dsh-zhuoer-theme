@@ -9,14 +9,14 @@
     {
       "fragment": "ivider_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "拖动时无高亮反馈"
     },
     {
       "fragment": "_markdown_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "markdown 局部样式失效"
     },
@@ -37,14 +37,14 @@
     {
       "fragment": "_indicator_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "滑块保持宿主白/深色块，压不住也融不进主题"
     },
     {
       "fragment": "_tabs_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "整条分段标签是一条实色带，底纹透不过来"
     },
@@ -65,14 +65,14 @@
     {
       "fragment": "_pane_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）"
     },
     {
       "fragment": "_emptyTabHost_",
       "kind": "class",
-      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.23",
+      "reason": "DSH 升级后宿主 CSS Module 改为「哈希前缀 + 语义后缀」（如 _095geW_indicator、qBtc6G_emptyTabHost），旧片段 _pane_ / _tabs_ / _indicator_ / _emptyTabHost_ / _markdown_ / ivider_ 不再出现；0.7.22 只修工具 schema，选择器适配与注入 CSS/视觉基线重采留 0.7.24（0.7.23 只发 issue #3/#4 修订，未含适配）",
       "since": "2026-12-13",
       "breaksIfMissing": "右栏空态回到一整块不透明浅色纸（左侧栏是深色、它却发白），用户实测过；不会报错，只是看着像没被主题接管"
     }
