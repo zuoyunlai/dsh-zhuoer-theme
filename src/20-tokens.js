@@ -259,9 +259,21 @@ function extraCssFor() {
   //    `.sessionRow.dropBefore::before` / `.dropAfter::after`，抢伪元素会把排序提示弄丢；
   //    inset 阴影既不需要 `position:relative`（不新增定位上下文）、也不占用任何伪元素，
   //    还跟着行的圆角走。玻璃模式下这条同样生效：那只在元素本体铺 background-image，不碰阴影。
+  // 2026-12-13 第二轮（真机反馈「竖条有了，但底色不明显」）：
+  // 竖条只管「哪一行被选中」，它不改变整行的面积感，所以在列表里扫视时仍然偏弱。
+  // 补一层**品牌底染**，但不用 background-color：玻璃模式会给同一个元素写
+  // `background-color:transparent !important; background-image:…`（surfRule），
+  // 在那里改底色要么被压掉、要么把底图盖死。改用**内阴影**叠色：
+  // 内阴影画在背景之上、内容之下 —— 两种模式下都生效，且不动 background 的任何一个分量。
+  // 强度 28% 是算出来的，不是拍的：对 24 组主题（12 套 × 明暗）扫 24%–30%，
+  // 28% 是「标题对底染仍 ≥ 4.5」的最大值（最低 4.62，30% 时 crt/dark 掉到 4.33）；
+  // 此时选中行对未选中行的对比中位 1.57（最低 1.35），而宿主原本 hover 对侧栏底只有 1.05。
+  // 前一条声明是降级：不支持 color-mix 的老引擎用中性 18% 灰染（仍是可见的选中信号）。
   const selRow = 'html [class*="sessionRow"]:is([class*="selected"],[aria-selected="true"])';
+  const selBar = 'inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor)';
   const selRowCss =
-    selRow + '{box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor);}'
+    selRow + '{box-shadow:' + selBar + ',inset 0 0 0 100px rgba(127,127,127,.18);'
+    + 'box-shadow:' + selBar + ',inset 0 0 0 100px color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent);}'
     + selRow + ' [class*="title"]{font-weight:600;}';
   return menuFix + selRowCss +
     ' [class*="_markdown_"] :not(pre) > code{background:var(--dsw-alias-markdown-inline-code) !important;}' +

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * 侧栏「当前会话」可辨识信号的回归（2026-12-13 · issue #4）。
  *
@@ -50,15 +50,37 @@ const mix = (t, b, wt) => t.map((v, i) => v * wt + b[i] * (1 - wt))
 // base fixture = sidebarGlass 0 + 主题自带底纹 → 走的正是「默认」那条路。
 // 修复前这里抓到的是玻璃分支的 surfRule，选中态靠底色；现在必须抓到竖条。
 const cases = []
+const selBarText = 'box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor)'
+const TINT_ALPHA = 0.28   // 与 src/20-tokens.js 的 color-mix 强度对齐（28%）
 {
   const css = zrCaptureInjectedCss(clientPath, ZR_CSS_FIXTURES.base)
   assert.ok(css.length > 1000, '前提：抓到了注入 CSS（' + css.length + ' 字节）')
   const sel = 'html [class*="sessionRow"]:is([class*="selected"],[aria-selected="true"])'
   cases.push(['默认 fixture 里出现选中行选择器', css.includes(sel), true])
   cases.push(['竖条用 inset 阴影（不占伪元素）',
-    css.includes(sel + '{box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor);}'), true])
+    css.includes('box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor)'), true])
   cases.push(['竖条宽度是 3px', /inset 3px 0 0 0/.test(css), true])
   cases.push(['第二信号：标题 600 字重', css.includes(sel + ' [class*="title"]{font-weight:600;}'), true])
+  // 第三信号（2026-12-13 真机反馈「底色不明显」后补）：品牌底染，走内阴影而不是 background-color
+  cases.push(['底染用内阴影（不动 background，玻璃模式也生效）',
+    /inset 0 0 0 100px color-mix\(in srgb,var\(--dsw-alias-brand-primary\) 28%,transparent\)/.test(css), true])
+  cases.push(['底染强度就是标定的 28%',
+    (css.match(/color-mix\(in srgb,var\(--dsw-alias-brand-primary\) (\d+)%,transparent\)/g) || [])
+      .every((m) => m.includes(' 28%,')), true])
+  cases.push(['有老引擎的降级声明（无 color-mix 时用中性灰染）',
+    /inset 0 0 0 100px rgba\(127,127,127,\.18\)/.test(css), true])
+  cases.push(['同一规则里先降级后增强（后写的生效）',
+    (function () {
+      const block = css.slice(css.indexOf(sel + '{'), css.indexOf('}', css.indexOf(sel + '{')))
+      const i1 = block.indexOf('rgba(127,127,127,.18)')
+      const i2 = block.indexOf('color-mix(')
+      return i1 > 0 && i2 > i1
+    })(), true])
+  cases.push(['竖条仍然排在底染之前（先画的在上，不被底染糊掉）',
+    (function () {
+      const block = css.slice(css.indexOf(sel + '{'), css.indexOf('}', css.indexOf(sel + '{')))
+      return block.indexOf(selBarText) < block.indexOf('inset 0 0 0 100px')
+    })(), true])
   // 负向：不许把信号做成「给会话行加 ::before / ::after」——宿主拖拽插入标记占着这两个伪元素
   cases.push(['没有对 sessionRow 用 ::before', /sessionRow[^,{]*::before/.test(css), false])
   cases.push(['没有对 sessionRow 用 ::after', /sessionRow[^,{]*::after/.test(css), false])
@@ -81,10 +103,16 @@ const cases = []
   // 「contains(...) === true」可能只是文本里恰好有别的同形串。本仓规矩：
   // 不做负向验证的门等于没有门。
   {
-    const rule = sel + '{box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor);}'
-    const stripped = css.replace(rule, '')
-    cases.push(['负向自证：删掉竖条规则后，正向判据会判红',
+    // 整块切除（选择器 + 花括号内容），不是只删选择器前缀——那样规则体还在，
+    // 正向判据照样命中，自证会变成假的（第一版就是这么错的）。
+    const at = css.indexOf(sel + '{')
+    const close = css.indexOf('}', at)
+    const stripped = at >= 0 && close > at ? css.slice(0, at) + css.slice(close + 1) : css
+    cases.push(['负向自证：前提是找到了那条规则块', at >= 0 && close > at, true])
+    cases.push(['负向自证：删掉整块后，竖条判据不再命中',
       stripped.includes('box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary'), false])
+    cases.push(['负向自证：删掉整块后，底染判据也不再命中',
+      /inset 0 0 0 100px color-mix/.test(stripped), false])
     cases.push(['负向自证：删掉后文本确实变短了', stripped.length < css.length, true])
   }
 }
@@ -121,6 +149,36 @@ const cases = []
   cases.push(['最低（' + low.key + '）仍 ≥ 3.7:1 余量', min >= 3.7, true])
   console.log('INFO  竖条品牌色对侧栏底：最低 ' + min.toFixed(2) + ':1（' + low.key + '），'
     + '达标 ' + rows.filter((r) => r.brand >= 3).length + '/' + rows.length)
+}
+
+// ---- 2b) 底染强度的两条约束（真机「底色不明显」那轮标定的）----
+// 底染是内阴影叠在宿主 hover 底色之上，所以合成底 = brand@28% over hover。
+//   A. 选中行 vs 未选中行（侧栏底）必须明显：≥ 1.30（宿主原本只有约 1.05）
+//   B. 标题文字压在底染上仍要过 4.5（28% 是 24%–30% 里满足 B 的最大值）
+{
+  const rows = []
+  for (const [name, theme] of Object.entries(THEMES)) {
+    for (const scheme of ['light', 'dark']) {
+      const tk = theme[scheme]
+      if (!tk) continue
+      const base = toRgb(tk['--dsw-alias-bg-base'])
+      const label = toRgb(tk['--dsw-alias-label-primary'])
+      const hover = toRgb(tk['--dsw-alias-interactive-bg-hover'])
+      const brand = toRgb(tk['--dsw-alias-brand-primary'])
+      if (!base || !label || !hover || !brand) continue
+      const side = mix(label, base, 0.04)
+      const selBg = mix(brand, hover, TINT_ALPHA)
+      rows.push({ key: name + '/' + scheme,
+        sel: ratio(selBg, side), text: ratio(label, selBg) })
+    }
+  }
+  const selMin = Math.min(...rows.map((r) => r.sel))
+  const textMin = Math.min(...rows.map((r) => r.text))
+  const selMed = rows.map((r) => r.sel).sort((a, b) => a - b)[Math.floor(rows.length / 2)]
+  cases.push(['底染让选中行对未选中行 ≥ 1.30:1（24 组最低 ' + selMin.toFixed(2) + '）', selMin >= 1.3, true])
+  cases.push(['底染后标题文字仍 ≥ 4.5:1（24 组最低 ' + textMin.toFixed(2) + '）', textMin >= 4.5, true])
+  console.log('INFO  底染 ' + Math.round(TINT_ALPHA * 100) + '%：选中/未选中 最低 ' + selMin.toFixed(2)
+    + '、中位 ' + selMed.toFixed(2) + '；标题压在底染上 最低 ' + textMin.toFixed(2))
 }
 
 // ---- 3) 契约登记：竖条依赖的片段必须在 host-contract.json 里 ----

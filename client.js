@@ -6138,9 +6138,21 @@ function extraCssFor() {
 
 
 
+
+
+
+
+
+
+
+
+
+
   const selRow = 'html [class*="sessionRow"]:is([class*="selected"],[aria-selected="true"])';
+  const selBar = 'inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor)';
   const selRowCss =
-    selRow + '{box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor);}'
+    selRow + '{box-shadow:' + selBar + ',inset 0 0 0 100px rgba(127,127,127,.18);'
+    + 'box-shadow:' + selBar + ',inset 0 0 0 100px color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent);}'
     + selRow + ' [class*="title"]{font-weight:600;}';
   return menuFix + selRowCss +
     ' [class*="_markdown_"] :not(pre) > code{background:var(--dsw-alias-markdown-inline-code) !important;}' +
