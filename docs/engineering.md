@@ -105,6 +105,14 @@ node scripts/verify-css-snapshot.mjs --capture visual/css-current   # 改过 CSS
 
 这套只覆盖**静态依赖清单**；某个选择器是否真能命中，仍需在真实页面上验一次（契约里的 `breaksIfMissing` 就是给那一步看的）。
 
+**工具参数必须是标准 JSON Schema**（2026-12-13 实测）：`ctx.tools.register` 的 `ToolSchema.parameters` 类型是
+`Record<string, unknown>`，宿主**原样透传**给模型适配层 —— 把「属性映射 + 属性级 `required: true`」的方言转成
+JSON Schema 只发生在 `@deepseek-ai/dsh-tools` 的 `defineTool` 里。本插件是裸注册（不依赖那个包），所以自己转
+（`theme-tool.js` 的 `parametersSchema`）。漏转的后果是**按供应商翻脸**：DeepSeek 官方接口容忍缺顶层
+`type: 'object'` 的 `parameters`，火山引擎 Ark 直接整轮 400（`tools.N.function.parameters must be a JSON Schema
+of type object`）——一个工具不合规，整个请求连同其余一百多个工具一起被拒，会话每一轮都起不来。回归断言在
+`scripts/test-chat-tool.mjs` 第 7 组。
+
 官方对插件的硬要求（包契约 + 市场索引 schema）、本插件的逐条合规证据、以及自检工具的两个坑，
 统一记在 [docs/official-requirements.md](official-requirements.md) —— 发版前照着勾一遍。
 

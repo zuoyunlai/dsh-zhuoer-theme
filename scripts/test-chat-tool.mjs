@@ -1,4 +1,4 @@
-import { registerThemeTool, TOOL_NAME } from '../theme-tool.js';
+import { parametersSchema, registerThemeTool, TOOL_NAME } from '../theme-tool.js';
 
 let fail = 0;
 const ok = (cond, msg) => { if (!cond) { console.log('FAIL ' + msg); fail++; } else { console.log('OK   ' + msg); } };
@@ -91,6 +91,32 @@ function makeCtx(kind) {
   ok(problems.length === 0, 'output.schema 合宿主校验规则' + (problems.length ? ' → ' + problems.join('; ') : ''));
   ok(Array.isArray(schema.required) && schema.required.includes('label') && schema.required.includes('light'), '必填写在顶层 required 数组里');
   ok(!Object.prototype.hasOwnProperty.call(schema.properties.label, 'required'), '属性节点不再带 required');
+}
+
+// 7) parameters 必须是标准 JSON Schema（火山引擎 Ark 的硬要求，2026-12-13 实测）
+//    裸注册绕过 defineTool，宿主把 parameters 原样塞进请求体：没有顶层 type:'object'
+//    时 Ark 直接整轮 400（tools.N.function.parameters must be a JSON Schema of type
+//    object），DeepSeek 官方接口则容忍——所以这条只有 Ark 一侧会炸，最容易漏测。
+{
+  const { ctx, registry } = makeCtx('nested');
+  registerThemeTool(ctx, () => {});
+  const params = registry.defs[0].parameters;
+  ok(params && params.type === 'object', 'parameters 顶层 type 为 object');
+  ok(params.properties && typeof params.properties === 'object', 'parameters.properties 是映射');
+  const keys = Object.keys(params.properties || {});
+  ok(keys.includes('style') && keys.includes('texture') && keys.includes('textureMode'), 'properties 保留了全部公开参数（' + keys.length + ' 个）');
+  ok(Array.isArray(params.required) && params.required.includes('style') && params.required.includes('texture'), 'style / texture 出现在顶层 required 数组');
+  const leaked = keys.filter((k) => Object.prototype.hasOwnProperty.call(params.properties[k], 'required'));
+  ok(leaked.length === 0, '属性节点不再带 required: true' + (leaked.length ? ' → ' + leaked.join(', ') : ''));
+  const badType = keys.filter((k) => typeof params.properties[k].type !== 'string');
+  ok(badType.length === 0, '每个属性的 type 都是单个字符串' + (badType.length ? ' → ' + badType.join(', ') : ''));
+
+  // 纯函数本体：无必填时不出 required 键，空映射也给合法骨架
+  const empty = parametersSchema({});
+  ok(empty.type === 'object' && !Array.isArray(empty.required), 'parametersSchema({}) 产出 {type:object, properties:{}} 且无 required');
+  const mixed = parametersSchema({ a: { type: 'string', required: true }, b: { type: 'number' } });
+  ok(mixed.required.length === 1 && mixed.required[0] === 'a', 'parametersSchema 只把 required:true 的属性收进顶层数组');
+  ok(!Object.prototype.hasOwnProperty.call(mixed.properties.a, 'required'), 'parametersSchema 会剥掉属性级 required');
 }
 
 console.log(fail === 0 ? 'ALL_PASS' : 'FAILURES=' + fail);

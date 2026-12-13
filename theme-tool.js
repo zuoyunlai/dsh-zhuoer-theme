@@ -69,6 +69,26 @@ export const ZR_PRESET_IDS = ['glass', 'brutal', 'swiss', 'editorial', 'luxe', '
 const ZR_MONO_ALIAS = '__mono__';
 const zrFontFamily = (v) => (v === ZR_MONO_ALIAS ? 'JetBrains Mono' : String(v || '').trim());
 
+// 参数归一化：宿主把 tools[].parameters 原样透传给模型适配层（ToolSchema.parameters 的
+// 类型就是 Record<string, unknown>），方言转 JSON Schema 只发生在 defineTool 里。本插件
+// 走裸注册（不依赖 @deepseek-ai/dsh-tools），所以自己转：属性映射 + 属性级 required: true
+// → 顶层 { type: 'object', properties, required: [...] }。
+// 不转的后果（2026-12-13 实测）：DeepSeek 官方接口容忍，火山引擎 Ark 直接整轮 400——
+//   tools.144.function.parameters must be a JSON Schema of type object
+// 一个工具不合规，整个请求连同其它 144 个工具一起被拒，会话里每一轮都起不来。
+export function parametersSchema(properties) {
+  const props = {};
+  const required = [];
+  for (const [key, spec] of Object.entries(properties || {})) {
+    const { required: isRequired, ...rest } = spec || {};
+    props[key] = rest;
+    if (isRequired === true) required.push(key);
+  }
+  return required.length
+    ? { type: 'object', properties: props, required }
+    : { type: 'object', properties: props };
+}
+
 // 把工具的显式参数盖到模型给的 spec 上。纯函数，导出以便 scripts/test-gen-params.mjs 直接跑。
 // 规则：显式参数优先；不合法不抛错（参数是选择题，不是命令），记一条 note 并给可用的兜底。
 export function zrApplyParams(spec, args) {
@@ -420,7 +440,7 @@ export function registerThemeTool(ctx, report, opts) {
     const attempt = (schema) => tools.register({
       name: TOOL_NAME,
       description: DESCRIPTION,
-      parameters: {
+      parameters: parametersSchema({
         style: {
           type: 'string',
           required: true,
@@ -470,7 +490,7 @@ export function registerThemeTool(ctx, report, opts) {
           type: 'string',
           description: 'Absolute local path to the LIGHT-mode variant of that texture (light base, faint strokes). Required when texture is want, together with texturePath. Built-in themes ship two backgrounds because one dark image looks muddy under a light palette.',
         },
-      },
+      }),
       output: {
         schema: schema,
         render: (_args, value) => [{

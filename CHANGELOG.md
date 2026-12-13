@@ -4,6 +4,31 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-13）· 火山引擎兼容：工具参数改成标准 JSON Schema
+
+**为什么改**：真机上「火山引擎」模型**每一轮**都起不来，400 只报一句
+`tools.144.function.parameters must be a JSON Schema of type object`，看起来像模型供应商的配置错，
+实际是本插件的工具定义不合规。取证：失败会话的 `request/header` 里 145 个工具、其余 144 个的
+`parameters` 都是 `{type:'object',properties:…}`，只有 `zhuoer_theme_generate` 是裸属性映射
+（`style` / `texture` 上带 `required: true`，没有顶层 `type`）。
+
+**为什么只有火山引擎炸**：宿主把 `ToolSchema.parameters`（类型就是 `Record<string, unknown>`）原样
+透传给模型适配层，方言 → JSON Schema 的归一化只在 `@deepseek-ai/dsh-tools` 的 `defineTool` 里发生；
+本插件为了不依赖那个包走裸注册，于是方言原样进了请求体。DeepSeek 官方接口对这种形态是容忍的，
+火山引擎 Ark 严格校验，一个工具不合规就把**整个请求**连同其余 144 个工具一起拒掉——所以表现成
+「换个模型就整轮失效」，而不是「这个工具调不动」。
+
+**改了什么**
+- `theme-tool.js` 新增导出纯函数 `parametersSchema(properties)`：属性级 `required: true` 提升为
+  顶层 `required: [...]`，并补上 `type: 'object'`；注册时用 `parameters: parametersSchema({…})`。
+- `scripts/test-chat-tool.mjs` 第 7 组回归：断言 `parameters.type === 'object'`、`style` / `texture`
+  在顶层 `required` 数组里、属性节点不再带 `required`、`parametersSchema` 的空/混合两种输入。
+- `docs/engineering.md` §宿主契约 记下这条口径：**工具参数必须自己归一化成标准 JSON Schema**。
+
+**教训**：宿主的 `ToolSchema.parameters` 是 `Record<string, unknown>`，**没有运行时校验**兜底；
+「官方接口能跑」不等于「schema 合规」——换一个严格的 OpenAI 兼容供应商，缺 `type: 'object'`
+会让整轮 400，且错误信息里只给工具下标，不给工具名。
+
 ## 0.7.21（2026-12-11）· 全面审计修订 + i18n 紧凑格式优化
 
 **为什么改**：对插件做了一次全面审计（报告是本机台账，不入库），发现七类问题：速率限制缺失、
