@@ -50,6 +50,73 @@ window.__ModuleLoader__.load({
       const m = String(bg || '').match(/rgba?\(([^)]+)\)/);
       return m ? m[1].split(',').map(function (x) { return parseFloat(x); }) : null;
     }
+
+    // ---- 对话正文宽度：走宿主自己的偏好通道（2026-12-13 · issue #3）----
+    // 为什么改成走宿主通道：宿主本来就有一整套完整的宽度机制——
+    //   localStorage['dsh.conversation.contentWidth'] 存「用户想要的正文宽」，
+    //   宿主在 ResizeObserver 里按 resolveContentWidth() 算出结果、写**内联**变量
+    //   --dsh-chat-user-width；拖动手柄写的是同一个内联变量（onDrag 写内联、onCommit 落盘）。
+    // 插件此前用一条 `!important` 的样式表规则去盖它：样式表的 !important 赢过内联的非
+    // !important，于是宿主每写一次就被覆盖一次 —— 表现是「跟手但回弹」，用户拖不动
+    // （真机：光标变 col-resize，按住不动）。
+    // 现在插件不再碰那个变量，只写宿主自己的偏好键：宽度归宿主算，拖拽归宿主写。
+    const HOST_WIDTH_KEY = 'dsh.conversation.contentWidth';
+    const HOST_CONTENT_MIN = 640;   // 宿主 CONTENT_MIN
+    const HOST_EDGE_BUDGET = 176;   // 宿主 CONTENT_EDGE_BUDGET（两侧手柄预留）
+    /** 读宿主偏好键 → 有效宽度 px（没有/非法 → 0；0 = 自适应）。 */
+    function zrHostWidthPref() {
+      try {
+        const raw = window.localStorage.getItem(HOST_WIDTH_KEY);
+        const n = raw == null ? NaN : Number(raw);
+        return isFinite(n) && n > 0 ? n : 0;
+      } catch (e) { return 0; }
+    }
+    /** 写/删宿主偏好键。v<=0 表示「自适应」= 删键（宿主据此走自己的自适应公式）。 */
+    function zrSetHostWidthPref(v) {
+      try {
+        if (v > 0) window.localStorage.setItem(HOST_WIDTH_KEY, String(Math.round(v)));
+        else window.localStorage.removeItem(HOST_WIDTH_KEY);
+        return true;
+      } catch (e) { return false; }
+    }
+    /**
+     * 对齐两侧的偏好：宿主键有值就以它为准（拖动改的就是它，插件不能覆盖），
+     * 宿主键没有、插件自己有值（换 origin / 清过站点数据后镜像把它带回来了），
+     * 就把插件这份补写进宿主键。返回最终生效的宽度（0 = 自适应）。
+     */
+    function zrSyncHostWidthPref(pluginWidth) {
+      const host = zrHostWidthPref();
+      if (host > 0) return host;
+      const mine = pluginWidth && pluginWidth > 0 ? Math.round(pluginWidth) : 0;
+      if (mine > 0) { zrSetHostWidthPref(mine); return mine; }
+      return 0;
+    }
+    /**
+     * 让宽度立刻生效。宿主只在**容器尺寸变化**时重算（ResizeObserver），所以改完键
+     * 不动窗口是不会立刻变的。这里按宿主自己的公式先把内联值写上：
+     *   resolveContentWidth(col, pref) = min(max(pref, CONTENT_MIN), max(CONTENT_MIN, col - CONTENT_EDGE_BUDGET))
+     * 写的是**内联**、不带 !important —— 宿主拖动时写的是同一个内联变量，后写者覆盖前者，
+     * 拖拽照常可用；宿主下一次 resize 会用同一个公式算出同一个值，两边不会打架。
+     * 自适应（width=0）时走另一条路：把残留的内联值摘掉（清 localStorage 不会清内联，
+     * 于是出现「存储里没有键、正文仍是旧宽度」）。
+     */
+    function zrApplyHostWidth(width) {
+      try {
+        const c = document.querySelector('[style*="--dsh-conversation-column-width"]');
+        if (!c) return false;
+        if (!(width > 0)) {
+          const stale = document.querySelectorAll('[style*="--dsh-chat-user-width"]');
+          for (let i = 0; i < stale.length; i++) stale[i].style.removeProperty('--dsh-chat-user-width');
+          return true;
+        }
+        const col = c.offsetWidth || 0;
+        if (!(col > 0)) return false;   // 容器还没量到（挂载早期）→ 交给宿主自己算
+        const max = Math.max(HOST_CONTENT_MIN, col - HOST_EDGE_BUDGET);
+        const w = Math.min(Math.max(Math.round(width), HOST_CONTENT_MIN), max);
+        c.style.setProperty('--dsh-chat-user-width', w + 'px');
+        return true;
+      } catch (e) { return false; }
+    }
     // ---- 一次性 token 快照（排障用）----
     // 自定义主题生效时上报一次真实 token 表，每页只报一次。
     // 目的：确认「规则改完了但界面没变」到底是规则没跑，还是那块界面根本不读这些 token。

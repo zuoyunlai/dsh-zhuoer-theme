@@ -245,7 +245,25 @@ function extraCssFor() {
     '[class*="_menu"]:not(.dsh-pet-menu):not([class*="zp-"]),' +
     '[class*="-menu"]:not(.dsh-pet-menu):not([class*="zp-"]):not([class*="dsh-pet"])' +
     '{background-color:var(--dsw-specific-menu) !important;}';
-  return menuFix +
+  // 侧栏「当前会话」的可辨识信号（2026-12-13 · issue #4）。
+  // 为什么必须有：宿主的 `.sessionRow:hover` 与 `.sessionRow.selected` 用的是**同一个** token
+  // （--dsw-alias-interactive-bg-hover，见 dsh-client-ui-workspace/src/client/rows/Rows.module.css），
+  // 所以选中态**天生不可能**靠底色区别于悬停；而这个 token 对侧栏底色在本插件 24 组主题
+  // （12 套 × 明暗）实测只有 1.00–1.20:1，0/24 达到 WCAG 非文字组件 3:1 门槛 ——
+  // 真机上「当前会话」只能靠读标题辨认（用户报的原话是「没有着重色」）。
+  // 修法沿用 0.7.12 给分段控件那次同一个思路：**加一条不依赖底色的独立信号**。
+  //   ① 左缘 3px 品牌色竖条：--dsw-alias-brand-primary 对侧栏底 24/24 ≥ 3:1
+  //      （最低 3.78:1「zhuoer 深色」，最高 15.38:1），足以独立承担这个门槛；
+  //   ② 标题 600 字重：给一条不依赖颜色的第二信号（色觉障碍下竖条未必被读成「选中」）。
+  // ⚠️ 用 `box-shadow: inset` 而不是 `::before` 竖条：宿主的拖拽排序插入标记**恰恰复用**
+  //    `.sessionRow.dropBefore::before` / `.dropAfter::after`，抢伪元素会把排序提示弄丢；
+  //    inset 阴影既不需要 `position:relative`（不新增定位上下文）、也不占用任何伪元素，
+  //    还跟着行的圆角走。玻璃模式下这条同样生效：那只在元素本体铺 background-image，不碰阴影。
+  const selRow = 'html [class*="sessionRow"]:is([class*="selected"],[aria-selected="true"])';
+  const selRowCss =
+    selRow + '{box-shadow:inset 3px 0 0 0 var(--dsw-alias-brand-primary,currentColor);}'
+    + selRow + ' [class*="title"]{font-weight:600;}';
+  return menuFix + selRowCss +
     ' [class*="_markdown_"] :not(pre) > code{background:var(--dsw-alias-markdown-inline-code) !important;}' +
     ' [class*="_markdown_"] .md-code-block{background:var(--dsw-alias-markdown-code-block) !important;}' +
     ' [class*="_markdown_"] pre{background:transparent !important;}';
@@ -1842,30 +1860,17 @@ function applyTokens(theme, prefIn) {
           document.documentElement.setAttribute('data-zr-font-known', hostFontsKnown ? '1' : '0');
           document.documentElement.setAttribute('data-zr-font-taken', zrFontTakenOver ? '1' : '0');
         } catch (e) { /* ignore */ }
-        // 对话正文宽度：宿主 CSS 是 var(--dsh-chat-user-width, clamp(...))，所以只要给这个变量赋值，
-        // 就完全绕过它那套「按中栏宽度自我测量」的公式（实测那个公式会把宽度锁在下限附近）。
-        // 上限跟着宿主自己的列宽变量走（列宽 − 176px，176 = 两侧手柄预留，宿主 CONTENT_EDGE_BUDGET），
-        // 下限用宿主的 CONTENT_MIN = 640。全程只写一个自定义属性，不动任何布局尺寸。
-        // 选择器用内联样式属性：宿主是把 --dsh-conversation-column-width 内联写在 _root 上的。
-        // 对话正文宽度：宿主的公式会因自我测量把宽度锁在 680 下限附近（实测 683px），
-        // 所以默认就覆盖成「最宽 920」，只在窗口真的放不下时按视口收窄——
-        // 920 是宿主自己的上限（resolveContentWidth 的 Math.min(..., 920)），不是我拍的数。
-        // 560 = 左侧栏(≈330) + 右侧快捷导航(≈40) + 宿主两侧手柄预留(176) + 余量。
-        // 纯 CSS 推导，不需要监听 resize，也不写任何布局尺寸。
+        // 对话正文宽度：交还宿主（2026-12-13 · issue #3）。机制与取舍见 00-core.js 的注释。
+        // 插件此前在这里注入一条 `!important` 的样式表规则盖住宿主的内联变量：
+        //   样式表的 !important 赢过内联的非 !important → 宿主拖动手柄每写一次就被压回 920，
+        //   表现为「光标变 ↔ 但按住拖不动」（跟手但回弹）。
+        // 现在插件不再碰那个变量，只写宿主自己的偏好键 dsh.conversation.contentWidth：
+        // 宽度归宿主按 resolveContentWidth 算，拖拽归宿主写内联，两边不再互相覆盖。
+        // 插件自己那份 pref.chatWidth 只在宿主键缺失时补写（换 origin / 清过站点数据后由镜像带回）。
         {
-          const want = pref.chatWidth && pref.chatWidth > 0 ? pref.chatWidth : 920;
-          fxCss += '[style*="--dsh-conversation-column-width"]{--dsh-chat-user-width:'
-            + 'max(640px,min(' + want + 'px,calc(100vw - 560px))) !important;}';
+          const hostWidth = zrSyncHostWidthPref(pref.chatWidth);
+          zrApplyHostWidth(hostWidth);
         }
-        // 自愈：宿主的旧拖动值会以**内联样式**留在 _root 上，而清 localStorage 不会清它，
-        // 于是出现「存储里没有键，但正文仍是旧宽度」。没有宿主偏好键时把残留内联值摘掉。
-        try {
-          const hostPrefKey = 'dsh.conversation.contentWidth';
-          if (!window.localStorage.getItem(hostPrefKey)) {
-            const stale = document.querySelectorAll('[style*="--dsh-chat-user-width"]');
-            for (let i = 0; i < stale.length; i++) stale[i].style.removeProperty('--dsh-chat-user-width');
-          }
-        } catch (e) { /* ignore */ }
         if (pref.uiFont) {
           // 字体名走 cssStr：原来的 replace(/"/g,'') 挡得住引号，挡不住反斜杠
           //（尾部一个反斜杠能把闭合引号吃掉，后面整段 CSS 都被并进字体名）。

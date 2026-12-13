@@ -1094,14 +1094,21 @@
         next[index] = id;
         set({ autoSlots: next });
       };
-      // 对话宽度输入框：空 = 自适应（存 0），否则夹到宿主的 [640, 1600] 区间。
+      // 对话宽度输入框：空 = 自适应（删掉宿主偏好键，宿主走自己的公式），否则夹到 [640, 1600]。
+      // 值写进**宿主自己的**偏好键（dsh.conversation.contentWidth），宿主据此写内联变量 ——
+      // 面板设置与拖动手柄从此共用一条通道，不会互相覆盖。此前插件用 `!important` 的样式表
+      // 规则压过宿主的内联值，拖拽被压成「跟手但回弹」（issue #3，2026-12-13）。
+      // 插件自己的 pref.chatWidth 仍然记一份，跟着偏好镜像走（换 origin 时由它补写回宿主键）。
       // 边打字边裁剪会把「8」立刻变成「640」，所以只在失焦/回车时提交。
       const commitChatWidth = function (raw) {
         const s = String(raw == null ? '' : raw).trim();
-        if (!s) { set({ chatWidth: 0 }); return; }
+        if (!s) { zrSetHostWidthPref(0); set({ chatWidth: 0 }); zrApplyHostWidth(0); return; }
         const n = parseInt(s, 10);
-        if (!isFinite(n)) { set({ chatWidth: 0 }); return; }
-        set({ chatWidth: Math.max(640, Math.min(1600, Math.round(n))) });
+        if (!isFinite(n)) { zrSetHostWidthPref(0); set({ chatWidth: 0 }); zrApplyHostWidth(0); return; }
+        const v = Math.max(640, Math.min(1600, Math.round(n)));
+        zrSetHostWidthPref(v);
+        set({ chatWidth: v });
+        zrApplyHostWidth(v);
       };
 
       // ---- 自定义主题的增删改 ----
@@ -1949,7 +1956,12 @@
               // 失焦或回车才提交，清空即恢复自适应。
               h('input', {
                 type: 'number', className: 'zp-txt zp-num', min: 640, max: 1600, step: 10,
-                defaultValue: pref.chatWidth ? String(pref.chatWidth) : '',
+                // 显示「当前实际生效的宽度」：宿主键优先（用户拖过手柄，宿主已把值落盘），
+                // 宿主键没有才回落到插件自己那份（偏好镜像带回来的值）。两边同源于一条通道。
+                defaultValue: (function () {
+                  const cur = zrHostWidthPref() || pref.chatWidth || 0;
+                  return cur > 0 ? String(cur) : '';
+                })(),
                 placeholder: t('panel.type.widthPh'),
                 'aria-label': t('panel.type.widthAria'),
                 onBlur: function (ev) { commitChatWidth(ev.target.value); },

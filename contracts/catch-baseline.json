@@ -1,5 +1,5 @@
 {
-  "total": 257,
+  "total": 256,
   "files": {
     "00-core.js": 11,
     "02-boot-probe.js": 6,
@@ -12,7 +12,7 @@
     "17a-shortcut.js": 5,
     "18-quick-pick-ui.js": 8,
     "19-quick-pick-mount.js": 11,
-    "20-tokens.js": 57,
+    "20-tokens.js": 56,
     "21-panel.js": 1,
     "22-editor.js": 37,
     "23-runtime.js": 14,

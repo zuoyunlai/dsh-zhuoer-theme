@@ -95,8 +95,8 @@
   ],
   "host": {
     "verifiedAgainst": {
-      "asarBytes": "209083008",
-      "date": "2026-11-27"
+      "asarBytes": "243496048",
+      "date": "2026-12-13"
     },
     "idFragments": [
       {
@@ -248,13 +248,18 @@
       },
       {
         "fragment": "selected",
-        "usedFor": "会话行的选中修饰类（与 sessionRow 组合）：hover 与选中态改用主题的小透明度面（20-tokens.js:657）",
-        "breaksIfMissing": "选中的会话行仍是宿主的高亮色，与主题不符"
+        "usedFor": "会话行的选中修饰类（与 sessionRow 组合）：玻璃模式下 hover 与选中态改用主题的小透明度面；另外 2026-12-13 起，选中态的可辨识信号（左缘 3px 品牌色 inset 竖条）也按它命中（20-tokens.js 的 extraCssFor，与 [aria-selected=\"true\"] 并联，任一生效即可）",
+        "breaksIfMissing": "选中的会话行仍是宿主的高亮色，与主题不符；且失去选中态的品牌竖条（只能靠 aria-selected 那条兜底）"
       },
       {
         "fragment": "sessionRow",
-        "usedFor": "侧栏会话行容器：hover / 选中态的底色（20-tokens.js:657）",
-        "breaksIfMissing": "悬停与选中反馈保持宿主配色，在深色/彩色主题上显得突兀"
+        "usedFor": "侧栏会话行容器：hover / 选中态的底色（玻璃模式的自铺底图）与选中态竖条的落点（20-tokens.js 的 extraCssFor）",
+        "breaksIfMissing": "悬停与选中反馈保持宿主配色，在深色/彩色主题上显得突兀；选中态竖条同时失效（「当前会话」又只能靠读标题辨认）"
+      },
+      {
+        "fragment": "title",
+        "usedFor": "会话行标题：选中态加 600 字重作为不依赖颜色的第二信号（20-tokens.js 的 extraCssFor，仅在选择器命中 .selected / [aria-selected=\"true\"] 的行内生效）",
+        "breaksIfMissing": "选中态只剩品牌竖条一个信号；色觉障碍或低对比显示器下可辨识性下降"
       },
       {
         "fragment": "rqn-rail",
