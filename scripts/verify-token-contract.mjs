@@ -110,6 +110,13 @@ const EXEMPT_FAMILY = [
   [/^--dsw-mask-/, '宿主遮罩常量'],
   [/^--dsw-menu-/, '宿主菜单层常量'],
   [/^--dsw-desktop-/, '桌面端原生材质透光底色，不随主题变'],
+  // 2026-12-13 宿主升级后新增的三个 alias。逐条按宿主定义处核对，理由不是「懒得建模」：
+  [/^--dsw-alias-appearance-selected-fill/,
+    '外观面板选中态填充：宿主定义为 var(--dsw-alias-button-ghost-active-fill)，而那个 token 我们建模了，着色随主题自动跟随；本 token 只是中间别名'],
+  [/^--dsw-alias-appearance-selected-border/,
+    '外观面板选中态描边：宿主写死 var(--dsw-static-neutral-bluish-700|500)，不引用任何主题色——建模也改不了它；待 0.7.23 评估是否用主题边框色接管'],
+  [/^--dsw-alias-bg-presentation-stage/,
+    '演示（presentation）模式的舞台底色：宿主写死 var(--dsw-static-neutral-1000)，不属于主题表面层'],
 ];
 const classify = (n) => {
   for (const [re, why] of EXEMPT_FAMILY) if (re.test(n)) return why;

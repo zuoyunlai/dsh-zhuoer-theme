@@ -4,7 +4,7 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布（2026-12-13）· 火山引擎兼容：工具参数改成标准 JSON Schema
+## 0.7.22（2026-12-13）· 火山引擎兼容：工具参数改成标准 JSON Schema
 
 **为什么改**：真机上「火山引擎」模型**每一轮**都起不来，400 只报一句
 `tools.144.function.parameters must be a JSON Schema of type object`，看起来像模型供应商的配置错，
@@ -25,9 +25,31 @@
   在顶层 `required` 数组里、属性节点不再带 `required`、`parametersSchema` 的空/混合两种输入。
 - `docs/engineering.md` §宿主契约 记下这条口径：**工具参数必须自己归一化成标准 JSON Schema**。
 
+**同一批的门禁卫生**（不修就发不出去，且都是「本机红、CI 绿」那类）
+- `contracts/host-drift-baseline.json`：本机 DSH 升级后宿主改了 CSS Module 类名，`_pane_` /
+  `_tabs_` / `_indicator_` / `_emptyTabHost_` / `_markdown_` / `ivider_` 六个片段消失，
+  按 drift 门的设计逐条记账（每条带原因），不是把门关掉。
+- `scripts/verify-markdown-css.mjs`：同一处缺失不再被 drift 门与本门各报一次——已记账的
+  `_markdown_` 缺失降级为 WARN，**未记账的仍是 FAIL**，宿主侧 h1 容器断言在有片段时照旧生效。
+- `scripts/test-pure-functions.mjs`：`zrProfileFromEnv(null)` 断言前先摘掉本机真实的
+  `DSH_PROFILE`。实现里 null 会兜底读 `process.env`，于是在宿主（`DSH_PROFILE=desktop`）里跑
+  拿到 'desktop'、在 CI 上却通过——同一条断言两种结果，问题在测试没隔离环境。
+- `scripts/verify-token-contract.mjs` 与 `scripts/token-surface.mjs`：宿主升级新增的三个 alias
+  （`--dsw-alias-appearance-selected-fill` / `-selected-border`、`--dsw-alias-bg-presentation-stage`）
+  两道门都按宿主定义处逐条核对后登记理由——`selected-fill` 指向的
+  `--dsw-alias-button-ghost-active-fill` 我们本来就在建模，着色自动跟随；另两个是宿主写死的
+  `--dsw-static-neutral-*` 静态色，建模也改不了，留给 0.7.23 评估是否接管。
+
 **教训**：宿主的 `ToolSchema.parameters` 是 `Record<string, unknown>`，**没有运行时校验**兜底；
 「官方接口能跑」不等于「schema 合规」——换一个严格的 OpenAI 兼容供应商，缺 `type: 'object'`
 会让整轮 400，且错误信息里只给工具下标，不给工具名。
+
+**已知问题（本版不修，已记账）**：本机 DSH 升级后宿主 CSS Module 类名从「语义名_哈希」改成
+「哈希_语义名」（例如 `_095geW_indicator`、`qBtc6G_emptyTabHost`），`_pane_` / `_tabs_` /
+`_indicator_` / `_emptyTabHost_` / `_markdown_` / `ivider_` 六个片段不再出现——右栏玻璃、分段标签、
+滑块与 markdown 局部样式会静默失效。`verify-host-drift` 已按设计把这六条记进
+`contracts/host-drift-baseline.json`（逐条带原因），选择器适配与注入 CSS / 视觉基线重采留
+**0.7.23**：本版只修工具 schema，不把视觉改动混进来。
 
 ## 0.7.21（2026-12-11）· 全面审计修订 + i18n 紧凑格式优化
 

@@ -88,6 +88,10 @@ const EXPLAINED = {
   '--dsw-gradient-onboarding-cyan-stops': '固定品牌渐变 #0293b4 21.15%, #2dc8eb 50.95%, #aff0ff 85.33%，同上',
   '--dsw-linear-gradient-think': '明暗两套硬编色（#fff / #151517）的渐隐遮罩，宿主自己也没按主题给值',
   '--dsw-linear-think-select': '同上（#f5f6f7 / #232325）',
+  // 2026-12-13 宿主升级新增，逐条按 app.asar 里的定义处核对（不是「懒得建模」）
+  '--dsw-alias-appearance-selected-fill': '中间别名：宿主定义为 var(--dsw-alias-button-ghost-active-fill)，而那个 token 我们建模了，着色随主题自动跟随',
+  '--dsw-alias-appearance-selected-border': '写死静态色：宿主定义为 var(--dsw-static-neutral-bluish-700|500)，不引用任何主题色——建模也改不了它；待 0.7.23 评估是否用主题边框色接管',
+  '--dsw-alias-bg-presentation-stage': '演示（presentation）模式舞台底色：宿主写死 var(--dsw-static-neutral-1000)，不属于主题表面层',
 }
 const unexplained = A.filter((k) => !EXPLAINED[k])
 

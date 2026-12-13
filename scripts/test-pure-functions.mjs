@@ -172,7 +172,17 @@ describe('zrProfileFromEnv', () => {
   it('空值返回空串', () => {
     assert.equal(zrProfileFromEnv({ DSH_PROFILE: '' }), '');
     assert.equal(zrProfileFromEnv({}), '');
-    assert.equal(zrProfileFromEnv(null), '');
+    // null 走的是「没有 env 对象 → 读 process.env」这条兜底，所以断言前必须把本机真实的
+    // DSH_PROFILE 摘掉：否则在宿主（DSH_PROFILE=desktop）里跑这条会拿到 'desktop'，
+    // 在 CI（无该变量）里却通过 —— 同一条断言两种结果，属于测试没隔离环境，不是实现有 bug。
+    const saved = process.env.DSH_PROFILE;
+    delete process.env.DSH_PROFILE;
+    try {
+      assert.equal(zrProfileFromEnv(null), '');
+    } finally {
+      if (saved === undefined) delete process.env.DSH_PROFILE;
+      else process.env.DSH_PROFILE = saved;
+    }
   });
 
   it('非法字符返回空串', () => {
