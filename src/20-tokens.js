@@ -844,7 +844,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // （A/B 实测 alpha 0.30 + blur 14px 时卡片文字依然清晰）。
   // ⚠️ 必须定义在这里（glassAlpha 之后、各栏规则之前）：放到 return 前会 TDZ 报错，
   //    而且 applyTokens 会整个抛穿、样式表根本不写（verify:glass-layer 报「抓不到 tokens 表」）。
-  const paneAlpha = +Math.max(0.12, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
+  // ⚠️ 浅色要给更高的下限（2026-12-14，用户实拍浅色模式「左侧栏文字看不清」）：
+  // 深色下照片通常偏暗、白字压上去对比够，所以可以放到 0.12 让玻璃尽量通透；
+  // 浅色下照片多是亮的（天空、雪山），深色正文压在亮照片上局部对比直接不够
+  // —— 实测侧栏条目文字发灰。
+  // 所以下限按明暗分档：深色 0.12（尽量透）、浅色 0.55（保住可读）。
+  // 上界仍是滑块线性控制，浅色用户想要更透可以继续拉滑块，但不会低于 0.55。
+  const sideMinAlpha = o.scheme === 'light' ? 0.55 : 0.12;
+  const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
   // 比接缝更碍眼。若以后又出现硬接缝，用更短的一段（≤80px）而不是 320px。

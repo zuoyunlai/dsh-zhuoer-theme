@@ -6826,7 +6826,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-  const paneAlpha = +Math.max(0.12, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
+
+
+
+
+
+
+  const sideMinAlpha = o.scheme === 'light' ? 0.55 : 0.12;
+  const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
 
 
 
