@@ -2086,8 +2086,10 @@ function applyTokens(theme, prefIn) {
           const maxW = pref.chatWidth && pref.chatWidth > 0 ? Math.round(pref.chatWidth) : 920;
           fxCss += '[style*="--dsh-conversation-column-width"]{'
             + '--dsh-chat-user-width:min(100%,' + maxW + 'px) !important;}'
-            // 正文 / 输入区的实际内容按上限收敛并居中（它们比滚动容器窄时才会居中）
-            + 'html [class*="_markdown"]{max-width:' + maxW + 'px;margin-inline:auto;}';
+            // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
+            // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
+            // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。
+            // 宽度统一由上面的变量控制（min(100%, 上限)），正文随容器自然铺满即居中。
           // 宿主的偏好键仍同步一份，供它自己的拖拽手势与设置面板读写，但**不再由我们写内联变量**。
           zrSyncHostWidthPref(pref.chatWidth);
         }
