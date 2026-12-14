@@ -985,11 +985,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[data-code-block-banner="true"]')
       // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
-      + surfRule('[class*="_card"] [class*="_header_"]')
+      // 同样排除浮层：账号卡片里「头像 + 名字 + 余额」那一条就是 `_card` 的 header，
+      // 只排卡片本身不够 —— 用户实拍时卡片已变实色，但头像那条仍是图底（2026-12-14）。
+      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *)')
       // 兜底：卡片里的「眉头」不一定是 `_header_` 命名（「已编辑 N 个文件」那张卡就取不到类名）。
       // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
       // 比「卡片内所有子元素」安全得多。
-      + surfRule('[class*="_card"] > :first-child')
+      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *)')
       // 右侧栏快捷导航（**本插件自己**的浮动竖条，见 30-quicknav.js 的 dsh-rqn-rail）：
       // 它把底色写成**内联**样式 `background: var(--dsw-alias-bg-base, #1b1c1f)`，
       // 所以只能覆盖那个变量本身（在元素作用域内）或者用 !important 压过内联——这里两者一起用：

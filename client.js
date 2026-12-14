@@ -6967,11 +6967,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[data-code-block-banner="true"]')
 
 
-      + surfRule('[class*="_card"] [class*="_header_"]')
+
+
+      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *)')
 
 
 
-      + surfRule('[class*="_card"] > :first-child')
+      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *)')
 
 
 
