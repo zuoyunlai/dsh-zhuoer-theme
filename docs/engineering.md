@@ -1,4 +1,4 @@
-# 工程与门禁
+﻿# 工程与门禁
 
 这份文档是从 README 里搬出来的**工程细节**：门禁清单、宿主契约、目录结构与发版流程。
 读者对象是改这个仓的人，不是装这个插件的人——使用说明见 [README](../README.md) 与 [Wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki)。
@@ -22,7 +22,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:texture` | **纹理对比度门**：底纹按真实规则（可见度 × 0.7、线稿 `lighten`）叠到每套主题底色上逐像素合成，取最不利分位，判「底色本已达标却被纹理压破 4.5:1」（绝对地板）与「相对侵蚀 > 40%」（兜底，0.6.44 从 10% 放宽：纹理可见本身必然侵蚀，原预算成立只因纹理根本没画上去）；换图或改底色未重测（sha256 / 底色不符）即红。合成在 `scripts/measure-texture.mjs`（浏览器 canvas，仓库零依赖解不了 WebP），门禁只读 `contracts/texture-luminance.json` 复算 |
 | `gen:hosttext` | 从 `app.asar` 重抽宿主类名 → 字号表（`src/15-host-text.js`）。宿主升级后跑一次；不跑只是部分字号对不上，不会坏交互 |
 | `verify:scale` | 字号缩放只许动文字尺寸：**禁止 `body{zoom}`**（会让宿主侧栏拖拽命中错位），要求 `--dsw-font-*` 的 px 缩放与 `--dsh-content-font-*` 赋值同时存在 |
-| `verify:important` | **优先级棘轮门**：client.js 里的 `!important` 数量不得高于基线（`contracts/important-baseline.json`，当前 123）。宿主加一条、插件就得加两条——这条门让军备竞赛不再升级 |
+| `verify:important` | **优先级棘轮门**：client.js 里的 `!important` 数量不得高于基线（`contracts/important-baseline.json`，当前 124）。宿主加一条、插件就得加两条——这条门让军备竞赛不再升级 |
 | `verify:themes` | 内联副本与真源逐 token 相等、两档 token 集合齐全、对比度达标 |
 | `verify:host` | 宿主选择器与契约对账，另查两类「静默失效」：契约登记的 id 片段是否还在代码里、`package.json` 的插件图标三件套（`icon` / `files` / `exports`）是否齐全 |
 | `verify:drift` | **宿主漂移门**：把契约里 37 个类名片段 + 1 个 id 片段 + 5 条状态联动信号（投影键 / 插槽名 / 标准 props）对**本机 `app.asar`** 做子串匹配（DSH 用 `class*=`，必须子串）。基线外缺失即红——DSH 给类名改名时，那一片样式会**静默消失**（不报错、界面只是少一块），`verify:host` 两边名字都在、查不出这个。状态联动信号按「调用形态」匹配（`useProjection(`key`)`，三种引号都试），裸键名不算命中——它在宿主里到处都有，等于没检查。没有本机宿主时 SKIP（CI 正常），`--asar <path>` 指定其他安装 |

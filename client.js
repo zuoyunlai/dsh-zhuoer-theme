@@ -5980,7 +5980,7 @@ const HOST_TEXT_RULES = [
         try { subs.clear(); } catch (e) {              }
       };
     }
-
+﻿
 
 
 
@@ -7779,7 +7779,7 @@ function applyTokens(theme, prefIn) {
 
 
 
-        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;}';
+        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;transform:none !important;}';
 
 
 

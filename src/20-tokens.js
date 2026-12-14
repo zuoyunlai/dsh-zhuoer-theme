@@ -1,4 +1,4 @@
-    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -1797,7 +1797,7 @@ function applyTokens(theme, prefIn) {
         // 2026-12-14 用户反馈「浮层太靠右、几乎到了中间」，实测它 relative 到刻度条（left≈38px）
         // 却显示在 x=652 —— 已明显越过刻度右缘。这里强制它贴着刻度右侧（刻度宽 28 + 4px 间距 = 32）。
         // 限定 `[class*="_frame"] [class*="_preview"]`，只影响刻度容器里的预览卡，不碰其它浮层。
-        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;}';
+        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;transform:none !important;}';
         // 底部过渡色带（2026-12-14，全局：玻璃与非玻璃都要）：
         // 宿主那条渐变画在 `composerSeat` 上，而它的宽度 = 内容列宽，窄于整列时只盖住中间一段；
         // 改画到 `_centerCol` 自己的 `background-image`（最底层、宽度=整列、不受宽度变量影响、不触发宿主观测），
