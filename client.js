@@ -7186,6 +7186,11 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb.join(',') + ',0.38) calc(100% - 51px),'
       + 'rgba(' + baseRgb.join(',') + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb.join(',') + ',0.95) 100%) !important;}'
+
+
+
+
+    + 'html [class*="_composerSeat"]{background-image:none !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
 
@@ -8106,7 +8111,13 @@ function applyTokens(theme, prefIn) {
 
 
 
-          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{min-width:100% !important;}';
+
+
+
+
+
+
+
 
 
 

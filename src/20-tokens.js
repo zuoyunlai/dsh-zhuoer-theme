@@ -1204,6 +1204,11 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb.join(',') + ',0.38) calc(100% - 51px),'
       + 'rgba(' + baseRgb.join(',') + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb.join(',') + ',0.95) 100%) !important;}'
+    // 去掉内容列内那条重复渐变（2026-12-14）：上面这条已经画在**整列**上，
+    // 若保留下方 `composerSeat` 自带的那条（宽度 = 内容列宽），两者叠加后
+    // 内容列内更实、列外较淡 —— 用户看到的就是「色带只到内容列边上、没铺满」。
+    // 只留整列那条，色带才会均匀横跨；内容列的「落地感」由整列渐变承担。
+    + 'html [class*="_composerSeat"]{background-image:none !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
       // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
@@ -2119,12 +2124,18 @@ function applyTokens(theme, prefIn) {
           // 所以宽度交给宿主（它自己的 clamp + 用户设置都照常生效），只把滚动容器强制铺满。
           // 若这一条仍触发宿主 ResizeObserver 的尺寸反馈（表现为滚动条闪烁），
           // 就说明「铺满」与「不抖动」在宿主侧互斥，届时整条宽度干预全部撤掉、回到宿主原样。
-          // ⚠️ 用 `min-width` 而不是 `width`（2026-12-14，最后一次收敛）：
-          // 直接写 `width:100%` 会改掉宿主的宽度语义，它的 ResizeObserver 读到尺寸变化后又写回
-          // 宽度变量，形成反复重排 —— 表现就是用户看到的「滚动条自身闪烁」。
-          // `min-width:100%` 只声明「至少铺满」，不改 width 属性本身，宿主观测到的值稳定，
-          // 因此同样能把滚动容器撑满（色带/滚动条/手柄到位），但不再抖。
-          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{min-width:100% !important;}';
+          // 2026-12-14 最终撤除：铺满规则（width:100% / min-width:100%）都会让用户环境里的
+          // **滚动条持续闪烁**，换成 min-width 也没能消除。
+          //
+          // 已知事实汇总（供以后的人别再从零试一遍）：
+          //   · 宽度交给宿主 → 布局稳定、不闪，但底部色带只铺到内容列宽（不贴右边界）
+          //   · 强制铺满（width 或 min-width）→ 色带/滚动条/手柄都到位，但滚动条闪烁
+          //   · scrollbar-gutter:stable 无效（宿主该层本来就有）
+          //   · margin-inline:auto 居中会让色带、滚动条、手柄一起缩到中间
+          // 也就是说：**「铺满」与「不闪」在当前宿主上互斥**，插件侧没有第三条路。
+          // 按「静态观感 < 持续闪烁」的取舍，选择不闪：撤掉这条规则，回到宿主原样。
+          // 若将来要再做，方向应是改宿主（让 scrollBody 真正 flex:1 铺满而不被宽度变量影响），
+          // 而不是继续在插件里覆盖宽度。
           // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
           // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
           // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。

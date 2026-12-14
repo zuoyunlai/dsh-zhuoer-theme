@@ -126,9 +126,11 @@ const KEY = 'dsh.conversation.contentWidth'
   cases.push(['负向自证：固定值写法不被自适应判据放过',
     /^min\(\s*calc\(\s*var\(--dsh-conversation-column-width\)/.test('max(640px,min(920px,calc(100vw - 560px)))'), false])
   }
-  // 唯一的宽度干预：中间列的滚动容器必须铺满（否则底部色带够不到右边界）
-  cases.push(['滚动容器有铺满规则（色带/滚动条贴列边的前提）',
-    /\[class\*="_centerCol"\][^{]*_scrollBody[^{]*\{[^}]*width:100%/.test(css), true])
+  // 2026-12-14 最终口径：**不干预宽度**。
+  // 强制铺满（width / min-width）都会让滚动条在用户环境持续闪烁，
+  // 而「铺满」与「不闪」在该宿主上互斥（详见 20-tokens.js 里的取舍说明）。
+  cases.push(['不再强制滚动容器铺满（铺满会让滚动条持续闪烁）',
+    /\[class\*="_centerCol"\][^{]*_scrollBody[^{]*\{[^}]*(?:min-)?width:100%/.test(css), false])
 }
 
 // ---- 2) 产物里允许出现该变量，但只许是自适应形态，且不许出现固定像素赋值 ----
