@@ -1,4 +1,4 @@
-﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -850,7 +850,17 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // —— 实测侧栏条目文字发灰。
   // 所以下限按明暗分档：深色 0.12（尽量透）、浅色 0.55（保住可读）。
   // 上界仍是滑块线性控制，浅色用户想要更透可以继续拉滑块，但不会低于 0.55。
-  const sideMinAlpha = o.scheme === 'light' ? 0.62 : 0.12;
+  // 2026-12-14：浅色下限 0.62 → 0.45。
+  // 0.62 虽然保住了可读，但它把滑块**卡死**了：用户拉「侧栏通透度」时两栏纹丝不动，
+  // 被当成「左右不同步」（实测两栏 alpha 完全相同，是都不动）。
+  // 所以放开到 0.45 让滑块有可见效果，可读性改由**文字阴影**补偿（见下方 lightInkShadow）：
+  // 这是玻璃 UI 的标准做法 —— 靠文字自身的局部对比，而不是靠加厚底色把图糊掉。
+  const sideMinAlpha = o.scheme === 'light' ? 0.45 : 0.12;
+  // 浅色模式下侧栏/右栏的文字描边：底透出亮照片时，靠 1px 的深色投影把字从背景里拉出来。
+  // 只在浅色加（深色底 + 白字本来就够对比，加阴影反而脏）。
+  const lightInkShadow = o.scheme === 'light'
+    ? 'text-shadow:0 1px 2px rgba(0,0,0,.16),0 0 1px rgba(0,0,0,.10);'
+    : '';
   const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
@@ -1040,7 +1050,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 收起时容器宽 0 → pane 跟着 0 → 内容和衬底一起消失，没有中间态。
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;'
-      + 'max-width:100%;min-width:0;}'
+      + 'max-width:100%;min-width:0;' + lightInkShadow + '}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
       // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。
@@ -1175,7 +1185,8 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.38) calc(100% - 51px),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%),'
-      + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
+      + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;'
+      + lightInkShadow + '}'
     // 空态不压暗：那条 170px 曲线是为「输入框在底部」设计的，空态输入框在画面中部，
     // 压暗会跟着上移、在中间拉出一条分界线（用户实拍）。侧栏同步撤回，避免两侧不一致。
     + 'html[data-zr-state="empty"] ' + sideSel + '{background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'

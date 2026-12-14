@@ -179,9 +179,9 @@ if (css) {
   //    但**不再约束左右栏**；左右栏的守卫改成这里这条 CSS 级断言。
   // 下限按明暗分档（2026-12-14，浅色下侧栏文字看不清）：深色 0.12（尽量透）、浅色 0.55（保可读）。
   // glass-texture 这个 fixture 是 mode:'light'，所以这条判的是浅色档。
-  // ⚠️ 这里的 0.62 与源码里的 sideMinAlpha 是同一个约定；改一处必须改两处（门的作用就是钉住它）。
+  // ⚠️ 这里的 0.45 与源码里的 sideMinAlpha 是同一个约定；改一处必须改两处（门的作用就是钉住它）。
   const fxLight = (ZR_CSS_FIXTURES['glass-texture'] || {}).mode !== 'dark'
-  const sideMin = fxLight ? 0.62 : 0.12
+  const sideMin = fxLight ? 0.45 : 0.12
   const expectAlpha = +Math.max(sideMin, Math.min(1, 1 - (GLASS_TYPICAL / 100) * VIS_DEFAULT * 1.35)).toFixed(3)
   const m = SIDEBAR_ALPHA.exec(css)
   ok('⑦ 注入 CSS 的侧栏 alpha = 1 − 玻璃×可见度×1.35（滑块直接控制透光）',
