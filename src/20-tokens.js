@@ -1002,17 +1002,17 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // ⚠️ 2026-12-14 第二次修（用户补报关键条件：「只在左侧栏开透明度的情况下出现」）：
       // 原来这里用 **0.85 的独立实度**（`zrFoldVisAlpha(0.85, vis)`），而左栏与中间内容区用的是
       // `glassAlpha`（玻璃对照片底图实测约 0.7x）。0.85 比它们都**更实**，于是右栏在玻璃模式里
-      // ⚠️ 2026-12-14 第十次修（两条实拍反馈互相矛盾，最终解法是「分档 + 过渡」）：
-      //   · 一律 rgba  → 收起时那块仍是半透明深色（用户：「实色条又出现了」）
-      //   · 分档但不加过渡 → 状态属性在收放动画期间切换，底色在透明/半透明之间突跳（用户：「一闪而过」）
-      // 所以两者都要：**按 `data-rightbar-collapsed` 分档**（收起必须 transparent），
-      // 同时给 background-color 加 transition，让切换在 180ms 内渐变完成，不再突跳。
-      // 注意 transition 不加 !important —— 宿主没有针对 pane 的 transition 规则，不需要抢优先级。
+      // ⚠️ 2026-12-14 第十一次修（用户：「实色已不存在，但开关右栏时有透明底一闪而过」）：
+      // 上一版按 `data-rightbar-collapsed` 把底色切成 transparent。问题是那个状态属性**在动画开始就挂上**，
+      // 而宿主 `rightbarCol` 是 `overflow:visible`，pane 的宽度在整个收起动画里还停在 569 ——
+      // 于是「底已经透明、内容还在」的一瞬间被看见了，就是那道闪现。
+      // 根因不是颜色，是**宽度没有跟着容器收缩**。
+      // 修法：底色一律 rgba（不切透明度，就不存在「透明的那一帧」），
+      // 同时给 pane 加 `max-width:100%;min-width:0`，让它永远不超过 rightbarCol 宽度 ——
+      // 收起时容器宽 0 → pane 跟着 0 → 内容和衬底一起消失，没有中间态。
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;'
-      + 'transition:background-color .18s ease;}'
-      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_pane"],'
-      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
+      + 'max-width:100%;min-width:0;}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
       // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。

@@ -56,13 +56,14 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['展开态 pane 有半透明衬底', /rgba\(/.test(body), true])
     cases.push(['展开态 pane 不是实色 hex', /background-color:#/.test(body), false])
     cases.push(['展开态空态占位同样有衬底', /rgba\(/.test(em[1]), true])
-    // 2026-12-14 第十次修（最终形态）：分档 + 过渡，两者缺一不可。
-    // 一律 rgba → 收起时仍有深色块；分档无过渡 → 动画期间底色突跳（用户两次实拍）。
-    const collapsed = /\[data-rightbar-collapsed\][^{]*_pane[^{]*\{([^}]*)\}/.exec(css)
-    assert.ok(collapsed, '收起态必须有 transparent 规则')
-    cases.push(['收起态 pane 透明', /transparent/.test(collapsed[1]), true])
-    cases.push(['展开态底色带 transition（否则切换会突跳）', /transition:background-color/.test(body), true])
-    cases.push(['展开态用 rgba 而非 hex', /rgba\(/.test(body), true])
+    // 2026-12-14 第十一次修（最终形态）：底色恒定 rgba + 宽度跟随容器。
+    // 之前按状态切成 transparent，会出现「底已透明、内容还在」的那一帧（用户：「透明底一闪而过」）。
+    // 根因是宽度没跟着容器收缩（宿主 rightbarCol 是 overflow:visible，pane 仍占 569），
+    // 所以修法是 max-width:100% 让它跟着归零，而不是去切透明度。
+    cases.push(['pane 底色恒定 rgba（不切透明度，避免透明的一帧）', /rgba\(/.test(body), true])
+    cases.push(['pane 不能再出现 transparent 切换', /background-color:transparent/.test(body), false])
+    cases.push(['pane 宽度跟随容器（max-width:100%）', /max-width:100%/.test(body), true])
+    cases.push(['不再依赖 data-rightbar-collapsed', css.includes('[data-rightbar-collapsed]'), false])
     cases.push(['不再写死旧版白纸 240,241,234', css.includes('240,241,234'), false])
   }
   // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。
