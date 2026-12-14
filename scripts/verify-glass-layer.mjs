@@ -71,6 +71,13 @@ export function zrSplitSelectorList(sel) {
 }
 
 const SIDEBAR_SEL = /\[class\*=["']?sidebar(?:Col|Surface)/i
+// 2026-12-14：右栏也是合法的玻璃层位置（与侧栏同款的半透 + 磨砂）。
+// 之前 A4 只认「侧栏族」，右栏加磨砂就被判红；但右栏确实该有——
+// 用户实拍「打开右侧栏，底色没有半透毛玻璃，倒是卡片像填了图片」，
+// 原因就是右栏 pane 只有半透明底、没有 backdrop-filter，照片清晰透出。
+// 所以允许集从「侧栏族」扩到「侧栏族 + [data-rightbar-col]」，_frame / _centerCol 仍然禁止。
+const RIGHTBAR_SEL = /\[data-rightbar-col\]/i
+const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source, 'i')
 const GLASS_FORBIDDEN = /\[class\*=["']?(?:_frame|_centerCol|_mainPanel)/i
 // `html[attr] html …`：html 不可能是 html 的后代，这类选择器永不命中。
 const DEAD_HTML = /^html(\[[^\]]*\])+\s+html\b/
@@ -98,7 +105,7 @@ export function zrAuditGlassRules(css, opts) {
     for (const need of ['position:absolute', 'inset:0', 'pointer-events:none']) {
       if (!body.includes(need)) add('A2', r.sel.slice(0, 140), '玻璃规则缺 `' + need + '`')
     }
-    if (!SIDEBAR_SEL.test(r.sel)) add('A4', r.sel.slice(0, 140), '玻璃层挂到了侧栏族之外的选择器上')
+    if (!GLASS_ALLOWED.test(r.sel)) add('A4', r.sel.slice(0, 140), '玻璃层挂到了侧栏族/右栏之外的选择器上')
     if (GLASS_FORBIDDEN.test(r.sel)) add('A4', r.sel.slice(0, 140), '玻璃层不许挂在 _frame / _centerCol / _mainPanel 上')
   }
   if (!imageBg && blurRules.length) {
@@ -112,7 +119,7 @@ export function zrAuditGlassRules(css, opts) {
   if (imageBg) {
     const hideHits = rules.filter((r) => /display\s*:\s*none/i.test(r.body)
       && /data-zr-bg-(empty|session)/.test(r.sel)
-      && SIDEBAR_SEL.test(r.sel)
+      && GLASS_ALLOWED.test(r.sel)
       && /::before/.test(r.sel))
     if (!hideHits.length) add('A5', '(none)', '找不到「底图关闭 → 侧栏 ::before 关掉」的规则（毛玻璃会留在关掉底图的界面上）')
   }

@@ -1054,6 +1054,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'html ' + sideSel + '> :not([data-slot]),'
       + 'html ' + sideSel + '> [data-slot] > *{position:relative;}'
     : '';
+  // 右栏的真磨砂（2026-12-14，用户：「打开右侧栏，底色并没有半透毛玻璃效果，倒是其中的卡片好像填充了图片」）：
+  // 之前右栏 pane 只有一层 `rgba(base, glassAlpha)` 半透明底，**没有 backdrop-filter** ——
+  // 透出来的照片是**清晰的**，于是「半透明深色 + 清晰山形」看起来就像「卡片里填了一张图」。
+  // 侧栏早就有这套磨砂（sideGlass），右栏漏了。这里照抄同一套：
+  // backdrop-filter 只挂 `::before`（挂本体会有 Backdrop Root 与包含块两个坑，见上面那段注释），
+  // 子元素提升为定位元素才不会画在 ::before 之下被自己的模糊层盖住。
+  const rightGlass = (o.bgIsImage === true && isTexture !== true)
+    // `min-height:100%` 是必须的：右栏 pane 的高度只按内容撑开（卡片列表有多高就多高），
+    // 底下那一截没有它 → 用户实拍「整个右侧栏并无底色，下面出现了全透」。
+    // 加了之后衬底与磨砂才覆盖整列。
+    ? 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){position:relative;min-height:100%;}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])::before{content:"";position:absolute;inset:0;'
+      + 'pointer-events:none;z-index:0;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
+    : '';
   // body 蒙层色：与中间列同档（1 − 图不透明度），让「右栏预留宽度」那块与正文留白同色
   const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
@@ -1114,6 +1130,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     // 去掉后列表末尾是硬切，但底部已有 170px 的压暗曲线接管观感，不留视觉断口。
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
     + sideGlass
+    + rightGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。
@@ -1123,6 +1140,8 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     //    整条规则永不命中（2026-11-30 实测：玻璃模式注入 CSS 里唯一一条死规则就是它）。
     //    直接传 sideSel，规则才是 `html[data-…] :is([class*="sidebarCol" i],…)::before`，真的连得上。
     + hiddenInEmpty(sideSel)
+    // 右栏磨砂同款：底图关掉时它也必须一起关，否则「底图关了、右栏还是磨砂」。
+    + hiddenInEmpty('[data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])')
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','

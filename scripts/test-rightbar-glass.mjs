@@ -64,6 +64,25 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['pane 不能再出现 transparent 切换', /background-color:transparent/.test(body), false])
     cases.push(['pane 宽度跟随容器（max-width:100%）', /max-width:100%/.test(body), true])
     cases.push(['不再依赖 data-rightbar-collapsed', css.includes('[data-rightbar-collapsed]'), false])
+    // 2026-12-14 第十二次修：右栏也要有真磨砂。
+    // 此前 pane 只有半透明底、没有 backdrop-filter，照片是**清晰**透出来的，
+    // 看起来就像「卡片里填了一张图」（用户实拍）。侧栏早有这套（sideGlass），右栏漏了。
+    // 注意：磨砂只对**照片**开（纹理是极淡线稿，糊了看不出，还白付一遍整窗光栅），
+    // 所以这两条断言必须用 photo fixture，texture fixture 里本来就不该有。
+    const photoCss = zrCaptureInjectedCss(clientPath, ZR_CSS_FIXTURES['glass-photo'])
+    cases.push(['照片模式下右栏 pane 有 backdrop-filter（真磨砂）',
+      /\[data-rightbar-col\][^{]*_pane[^{]*::before\{[^}]*backdrop-filter/.test(photoCss), true])
+    // 取第一条 pane 规则（即容器本体那条 rgba 规则）的规则体，断言它里面没有 backdrop-filter。
+    // 注意不能直接用 `_pane[^{]*\{[^}]*backdrop-filter` 断言「没有」—— 那个正则会把
+    // `::before{…backdrop-filter…}` 一起吃掉，造成假阳性（本次踩过）。
+    {
+      const firstPane = /\[data-rightbar-col\][^{]*_pane[^{]*\{([^}]*)\}/.exec(photoCss)
+      assert.ok(firstPane, '前提：pane 规则必须存在')
+      cases.push(['磨砂不挂在容器本体（避免 Backdrop Root 与包含块两个坑）',
+        /backdrop-filter/.test(firstPane[1]), false])
+    }
+    cases.push(['纹理模式不糊（线稿糊了看不出，还白付一遍光栅）',
+      /\[data-rightbar-col\][^{]*_pane[^{]*::before\{[^}]*backdrop-filter/.test(css), false])
     cases.push(['不再写死旧版白纸 240,241,234', css.includes('240,241,234'), false])
   }
   // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。

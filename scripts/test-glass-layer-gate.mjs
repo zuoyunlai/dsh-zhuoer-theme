@@ -34,7 +34,9 @@ assert.deepEqual(zrSplitSelectorList('a,b:not(.x,.y),c'), ['a', 'b:not(.x,.y)', 
 // ---- 真实现 + 两套 fixture ----
 const photo = zrAuditGlassRules(photoCss, { imageBg: true });
 assert.equal(photo.ok, true, '照片底图的注入 CSS 必须合规：' + JSON.stringify(photo.findings));
-assert.equal(photo.blurRuleCount, 1, '照片底图下应恰好一条玻璃规则，实际 ' + photo.blurRuleCount);
+// 2026-12-14：右栏也加了磨砂（与侧栏同款），所以照片底图下是**两条**玻璃规则。
+// 之前只允许一条，是因为当时认为唯一合法的位置是侧栏；右栏缺磨砂正是用户实拍的那个 bug。
+assert.equal(photo.blurRuleCount, 2, '照片底图下应有两条玻璃规则（侧栏 + 右栏），实际 ' + photo.blurRuleCount);
 const texture = zrAuditGlassRules(textureCss, { imageBg: false });
 assert.equal(texture.ok, true, '纹理底图必须合规：' + JSON.stringify(texture.findings));
 assert.equal(texture.blurRuleCount, 0, '纹理底图下不该有玻璃规则，实际 ' + texture.blurRuleCount);
@@ -64,8 +66,10 @@ assert.equal(a3.ok, false, 'A3 必须红：纹理底图不该有玻璃层');
 assert.ok(a3.findings.some((f) => f.code === 'A3'), 'A3 要报「非照片底图」');
 
 // ---- A5：把「底图关闭 → 关磨砂」那条规则删掉 ----
+// 2026-12-14：右栏磨砂也接了同一条开关，所以这类规则现在有两条（侧栏 + 右栏）。
+// 负向用例必须**全部**删掉，否则剩下那条仍然命中，A5 不会红、用例变成假绿。
 const noHide = photoCss.replace(
-  /html\[data-zr-state="empty"\]\[data-zr-bg-empty="0"\] [^{}]*::before\{display:none !important;\}/,
+  /html\[data-zr-state="empty"\]\[data-zr-bg-empty="0"\] [^{}]*::before\{display:none !important;\}/g,
   '',
 );
 assert.notEqual(noHide, photoCss, '删除正则必须真的命中（否则这条用例是假的）');

@@ -7037,6 +7037,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'html ' + sideSel + '> [data-slot] > *{position:relative;}'
     : '';
 
+
+
+
+
+
+  const rightGlass = (o.bgIsImage === true && isTexture !== true)
+
+
+
+    ? 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){position:relative;min-height:100%;}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])::before{content:"";position:absolute;inset:0;'
+      + 'pointer-events:none;z-index:0;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
+    : '';
+
   const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
 
@@ -7096,6 +7112,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
     + sideGlass
+    + rightGlass
 
 
 
@@ -7105,6 +7122,8 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
     + hiddenInEmpty(sideSel)
+
+    + hiddenInEmpty('[data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])')
 
 
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','
