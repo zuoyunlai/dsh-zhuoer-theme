@@ -7061,6 +7061,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
     + 'html body{background:linear-gradient(' + baseTint + ',' + baseTint + '),url("' + cssUrl(bgUrl) + '")'
       + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
+
+
+
+
+
+
+    + 'html[data-windows-titlebar] [class*="_frame"]::before{'
+      + '--zr-topbar-band:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;}'
     + mainSel + '::before{display:none !important;}'
 
 

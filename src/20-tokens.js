@@ -1079,6 +1079,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     // 尺寸/位置/重复/固定都带进去，颜色放在最后一层，只需一个 !important。
     + 'html body{background:linear-gradient(' + baseTint + ',' + baseTint + '),url("' + cssUrl(bgUrl) + '")'
       + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
+    // 顶栏那条（宿主 `_frame::before` 画的 34px 拖拽条）：亮带走 `--zr-topbar-band: var(--zr-topbar-fill)`，
+    // 而那个 token 是实色（10% 文字 + 90% 底色）。非玻璃模式下它与侧栏同色，看不出问题；
+    // 玻璃模式下主区是照片，这条实色横带就成了硬边（用户实拍「顶部那条导航变得有点难看」）。
+    // 修法：玻璃模式把亮带那端换成与侧栏同档的 rgba，让它也透出底图。
+    // 右端**保持实色**（--zr-btn-fill）：那里是 Electron 原生窗口按钮区，按钮由 Windows 画在网页之上，
+    // 只能让紧邻的顶栏收敛到同一个实色，不能透明。
+    + 'html[data-windows-titlebar] [class*="_frame"]::before{'
+      + '--zr-topbar-band:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;}'
     + mainSel + '::before{display:none !important;}'
     // ⚠️ 蒙层只能上在最外层那一栏：mainSel 同时匹配 `_centerCol` 与 `_mainPanel`，而它们是父子，
     //    两层各刷一次 rgba(…,0.753) 会复合出 0.939 的等效不透明度——实测主栏均值从 82 掉到 50，
