@@ -52,17 +52,6 @@ qBtc6G_tabHost qBtc6G_pane rgba(26,18,16, 0.216)
   `[data-sidebar-right-guide]` 另挂一层同款。
 - 入口卡片用不透明的 `layer-1` 纯色底（0.92），与磨砂背景形成层次。
 
-### 底部过渡色带：改由整列承担
-
-色带原画在 `composerSeat` 上，宽度 = 内容列宽，所以窄于整列时只盖住中间一段。
-实测「强制滚动容器铺满」会让宿主的 `ResizeObserver` 形成尺寸反馈循环、**滚动条持续闪烁**
-（`width:100%` 与 `min-width:100%` 都会；`scrollbar-gutter:stable` 无效，宿主该层本来就有）。
-最终改为把渐变画在 `_centerCol` 自己的 `background-image` 上（宽度=整列、不触发观测），
-并把 `composerSeat` 那条设为 `background-image:none`，避免两条叠加看起来「只铺到内容列边缘」。
-
-**已知限制**：滚动条与刻度手柄仍锚在内容列那一层，无法单独移到整列边缘（它们与色带、
-与宿主观测绑在同一个布局盒上）。
-
 ### 对话列宽：插件不再覆盖
 
 宿主的默认值是 `var(--dsh-chat-user-width, clamp(680px, 列宽×.64, 880px))` ——
@@ -94,6 +83,13 @@ qBtc6G_tabHost qBtc6G_pane rgba(26,18,16, 0.216)
 （300 + 48 = 348px，正是实测的 `matrix(…,348,0)`）。用更高特异性的 `html body nav…` 覆盖为
 `transform:none; left:32px`（刻度宽 28 + 4 间距），卡片回到刻度右侧。
 
+### 顶栏：恢复实色 + tab 导航去掉底色
+
+- 顶栏条（`_frame::before`）保持 **实色**：左段 `--zr-topbar-band: var(--zr-topbar-fill)`、
+  右端收敛到 `--zr-btn-fill`（原生按钮区同色）。中间试过把它改成 rgba 半透明、再试整条透明，
+  用户最终定稿：「顶栏还是改为之前的实色」。
+- tab 导航（对话/轨迹/画廊…，宿主 `an3WzG_tabs`）不再被 `surfRule('[class*="_tabs"]')` 铺半透明底，
+  只保留选中/悬停态（`_indicator`、`[aria-selected]`、`:hover`）—— 与「原版默认顶栏」一致。
 ### 其它
 
 - 去掉侧栏/右栏在浅色下的 `text-shadow`（用户要求：可读性由遮罩底承担，不靠阴影）
