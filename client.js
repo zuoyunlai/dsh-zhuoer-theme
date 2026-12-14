@@ -8051,8 +8051,16 @@ function applyTokens(theme, prefIn) {
 
 
         {
-          const hostWidth = zrSyncHostWidthPref(pref.chatWidth);
-          zrApplyHostWidth(hostWidth);
+
+
+
+
+
+
+
+
+
+          zrSyncHostWidthPref(pref.chatWidth);
         }
         if (pref.uiFont) {
 

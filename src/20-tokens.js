@@ -2069,8 +2069,16 @@ function applyTokens(theme, prefIn) {
         // 宽度归宿主按 resolveContentWidth 算，拖拽归宿主写内联，两边不再互相覆盖。
         // 插件自己那份 pref.chatWidth 只在宿主键缺失时补写（换 origin / 清过站点数据后由镜像带回）。
         {
-          const hostWidth = zrSyncHostWidthPref(pref.chatWidth);
-          zrApplyHostWidth(hostWidth);
+          // 2026-12-14（用户：「之前为什么是好的？」——对，这处是我们弄坏的）：
+          // 以前每次 applyTokens 都会调 zrApplyHostWidth，而 pref.chatWidth=0（自适应）时
+          // 它会走「移除**所有**元素上的 `--dsh-chat-user-width`」分支 ——
+          // 也就是说：每应用一次主题，就把宿主自己写的内联宽度变量清一遍。
+          // 宿主的内容列定位/居中依赖这个变量，被反复清掉之后，
+          // 窄窗口下就退化成「固定 1144 宽 + 左对齐」（用户实拍的：色带缩、滚动条缩、手柄移）。
+          // 现在只同步宿主的偏好键（`dsh.conversation.contentWidth`）——
+          // 宽度怎么算、变量写在哪、要不要居中，全部交还宿主；
+          // 宿主在下一次 ResizeObserver 回调里会按偏好键自己重算。
+          zrSyncHostWidthPref(pref.chatWidth);
         }
         if (pref.uiFont) {
           // 字体名走 cssStr：原来的 replace(/"/g,'') 挡得住引号，挡不住反斜杠
