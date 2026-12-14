@@ -6424,7 +6424,8 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 
 
 
-const GLASS_BLUR_PX = 14;
+
+const GLASS_BLUR_PX = 3;
 
 
 
