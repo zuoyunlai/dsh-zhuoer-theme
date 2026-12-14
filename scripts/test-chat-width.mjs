@@ -95,29 +95,36 @@ function bundle(columnWidth, staleInlineCount, seed) {
 const cases = []
 const KEY = 'dsh.conversation.contentWidth'
 
-// ---- 1) 负向：注入的 CSS 里不许再有那个变量 ----
-// 用仓库自己那道门同款的注入路径抓真 CSS（BASE_PREF 的 chatWidth=800，修复前必然命中）。
+// ---- 1) 口径变更（2026-12-14）：宽度改为「自适应 + 上限」，仍然要覆盖变量，但形态必须对 ----
+// 历史：issue #3 曾要求「完全不出现这个变量」（避免 !important 压住宿主内联 → 拖拽回弹）。
+// 但那让宽度变成宿主算的「列宽 − 176、左对齐」→ 右侧空 176px、看着偏左（用户多轮实拍）。
+// 按用户的设计意图改成：变量照覆盖，但值必须是 `min(100%, 上限)` ——
+// 宽度随容器自适应（侧栏拖宽就变窄）、上限由设置决定，于是内容列能居中、
+// 滚动容器铺满整列（色带铺满、滚动条贴边）。
+// 仍然严禁「固定像素值」：那才是拖拽回弹/不随侧栏变化的根源。
 {
   const css = zrCaptureInjectedCss(clientPath, ZR_CSS_FIXTURES.base)
   assert.ok(css.length > 1000, '前提：抓到了注入 CSS（' + css.length + ' 字节）')
-  cases.push(['注入 CSS 里不再出现 --dsh-chat-user-width', css.includes('--dsh-chat-user-width'), false])
-  cases.push(['注入 CSS 里不再出现那个属性选择器',
-    /\[style\*="--dsh-conversation-column-width"\]/.test(css), false])
-  // 反向自证：这半条用例必须真的能抓到旧写法，否则「不出现」是假的
-  const oldRule = '[style*="--dsh-conversation-column-width"]{--dsh-chat-user-width:'
-    + 'max(640px,min(800px,calc(100vw - 560px))) !important;}'
-  cases.push(['负向自证：旧写法仍能被这段判据识别',
-    oldRule.includes('--dsh-chat-user-width') && /\[style\*="--dsh-conversation-column-width"\]/.test(oldRule), true])
+  const rule = /--dsh-chat-user-width\s*:\s*([^;}!]+)(!important)?/.exec(css)
+  assert.ok(rule, '宽度变量必须被覆盖（否则退回宿主的左对齐公式）')
+  const value = rule[1].trim()
+  cases.push(['宽度值是自适应形态 min(100%, 上限)', /^min\(\s*100%\s*,/.test(value), true])
+  cases.push(['宽度值不是固定像素（固定值 = 拖不动/不随侧栏变化）', /^\d+px$/.test(value), false])
+  cases.push(['宽度变量带 !important（否则压不住宿主内联值）', !!rule[2], true])
+  // 反向自证：旧的固定值写法必须被判为「不合格」
+  cases.push(['负向自证：固定值写法不被自适应判据放过', /^min\(\s*100%\s*,/.test('max(640px,min(920px,calc(100vw - 560px)))'), false])
 }
 
-// ---- 2) 负向：产物里不许有带 !important 的该变量声明 ----
-// （内联赋值走 style.setProperty，不会有 !important；样式表里出现即是回归）
+// ---- 2) 产物里允许出现该变量，但只许是自适应形态，且不许出现固定像素赋值 ----
 {
   const bad = []
-  const rx = /[^;{}]*--dsh-chat-user-width[^;{}]*!important/g
+  const rx = /--dsh-chat-user-width\s*:\s*([^;}!'"`\s]+)/g
   let m
-  while ((m = rx.exec(src))) bad.push(m[0].trim().slice(0, 80))
-  cases.push(['client.js 里没有 --dsh-chat-user-width 的 !important 声明', bad.length, 0])
+  while ((m = rx.exec(src))) {
+    const v = String(m[1]).trim()
+    if (/^\d+px$/.test(v)) bad.push(v)
+  }
+  cases.push(['client.js 里没有把该变量写成固定像素', bad.length, 0])
 }
 
 // ---- 3) 宿主键优先：插件不覆盖用户拖出来的值 ----

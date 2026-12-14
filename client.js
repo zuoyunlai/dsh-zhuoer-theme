@@ -8060,6 +8060,17 @@ function applyTokens(theme, prefIn) {
 
 
 
+
+
+
+
+
+          const maxW = pref.chatWidth && pref.chatWidth > 0 ? Math.round(pref.chatWidth) : 920;
+          fxCss += '[style*="--dsh-conversation-column-width"]{'
+            + '--dsh-chat-user-width:min(100%,' + maxW + 'px) !important;}'
+
+            + 'html [class*="_markdown"]{max-width:' + maxW + 'px;margin-inline:auto;}';
+
           zrSyncHostWidthPref(pref.chatWidth);
         }
         if (pref.uiFont) {
