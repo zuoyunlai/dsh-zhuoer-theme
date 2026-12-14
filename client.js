@@ -6851,6 +6851,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
+  const rightAlpha = +Math.max(0.12, paneAlpha * 0.72).toFixed(3);
+
+
+
+
+
+
+
   const appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
 
 
@@ -7031,7 +7039,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + rightAlpha + ') !important;'
       + 'max-width:100%;min-width:0;' + lightInkShadow + '}'
 
 
