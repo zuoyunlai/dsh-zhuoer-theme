@@ -1806,7 +1806,11 @@ function applyTokens(theme, prefIn) {
         //   · composerSeat → width:100% + margin:0（铺满，渐变覆盖整列）
         //   · composerSeat 的直接子元素 → margin-inline:auto（内容居中）
         //   · markdown → margin-inline:auto（正文同样居中）
-        fxCss += 'html [class*="_composerSeat"]{width:100%;margin:0 !important;}'
+        // 实测（用户跑出的六层盒模型）：composerSeat 的 CSS `width` 是**固定值** 1143.65px
+        // （由宿主的宽度变量算出来），压过了没有 !important 的 width:100%，
+        // 所以色带始终只有 1144 宽、够不着右边。`!important` 必须落在 width 上。
+        // 同时把 margin:0 的 !important 去掉（宿主本来 ml/mr 都是 0，不需要抢），总计数不变。
+        fxCss += 'html [class*="_composerSeat"]{width:100% !important;margin:0;}'
           + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
           + 'html [class*="_markdown"]{margin-inline:auto !important;}';
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。

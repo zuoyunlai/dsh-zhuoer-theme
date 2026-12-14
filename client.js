@@ -7788,7 +7788,11 @@ function applyTokens(theme, prefIn) {
 
 
 
-        fxCss += 'html [class*="_composerSeat"]{width:100%;margin:0 !important;}'
+
+
+
+
+        fxCss += 'html [class*="_composerSeat"]{width:100% !important;margin:0;}'
           + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
           + 'html [class*="_markdown"]{margin-inline:auto !important;}';
 
