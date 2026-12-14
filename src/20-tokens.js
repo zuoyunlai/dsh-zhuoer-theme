@@ -2085,7 +2085,14 @@ function applyTokens(theme, prefIn) {
           // 内容本身再用 max-width + auto 边距居中，所以「底衬铺满、内容居中」同时成立。
           const maxW = pref.chatWidth && pref.chatWidth > 0 ? Math.round(pref.chatWidth) : 920;
           fxCss += '[style*="--dsh-conversation-column-width"]{'
-            + '--dsh-chat-user-width:min(100%,' + maxW + 'px) !important;}'
+            // ⚠️ 这里**不能**用 `min(100%, …)`（2026-12-14 实拍事故「正文挤成一条」）：
+            // 宿主容器自身的宽度就依赖这个变量，百分比形成循环解析 → 宽度塌成 0，文字逐字换行。
+            // 改用宿主自己的列宽变量来算（同元素上可互相引用，且是 <length>，没有百分比循环）：
+            //   宽度 = min(列宽 − 176px, 设置上限)
+            // · 侧栏拖宽 / 窗口变窄 → 列宽变小 → 内容列跟着收（自适应）
+            // · 宽窗口 → 被设置上限封顶（默认 920）
+            // 176px 是宿主的 CONTENT_EDGE_BUDGET（两侧手柄预留）。
+            + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),' + maxW + 'px) !important;}'
             // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
             // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
             // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。

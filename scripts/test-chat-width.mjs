@@ -108,11 +108,18 @@ const KEY = 'dsh.conversation.contentWidth'
   const rule = /--dsh-chat-user-width\s*:\s*([^;}!]+)(!important)?/.exec(css)
   assert.ok(rule, '宽度变量必须被覆盖（否则退回宿主的左对齐公式）')
   const value = rule[1].trim()
-  cases.push(['宽度值是自适应形态 min(100%, 上限)', /^min\(\s*100%\s*,/.test(value), true])
+  // 2026-12-14 二次修正：`min(100%, N)` 会被解析成 0（容器宽度依赖该变量 → 百分比循环），
+  // 正文因此塌成一条竖排。正确形态是「用宿主自己的列宽变量算差值，再取上限」：
+  //   min(calc(var(--dsh-conversation-column-width) - 176px), 上限)
+  // 它没有百分比、随列宽自适应，且被设置上限封顶。
+  cases.push(['宽度值是「列宽 − 176，再取上限」的自适应形态',
+    /^min\(\s*calc\(\s*var\(--dsh-conversation-column-width\)\s*-\s*176px\s*\)/.test(value), true])
+  cases.push(['宽度值里没有百分比（百分比会与容器宽度形成循环→塌成 0）', value.includes('%'), false])
   cases.push(['宽度值不是固定像素（固定值 = 拖不动/不随侧栏变化）', /^\d+px$/.test(value), false])
   cases.push(['宽度变量带 !important（否则压不住宿主内联值）', !!rule[2], true])
   // 反向自证：旧的固定值写法必须被判为「不合格」
-  cases.push(['负向自证：固定值写法不被自适应判据放过', /^min\(\s*100%\s*,/.test('max(640px,min(920px,calc(100vw - 560px)))'), false])
+  cases.push(['负向自证：固定值写法不被自适应判据放过',
+    /^min\(\s*calc\(\s*var\(--dsh-conversation-column-width\)/.test('max(640px,min(920px,calc(100vw - 560px)))'), false])
 }
 
 // ---- 2) 产物里允许出现该变量，但只许是自适应形态，且不许出现固定像素赋值 ----
