@@ -167,14 +167,16 @@
         "breaksIfMissing": "预览浮层跑到屏幕外"
       },
       {
-        "fragment": "ivider_",
+        "fragment": "ivider",
         "usedFor": "侧栏拖拽分隔条悬停高亮",
-        "breaksIfMissing": "拖动时无高亮反馈"
+        "breaksIfMissing": "拖动时无高亮反馈",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
-        "fragment": "_markdown_",
+        "fragment": "_markdown",
         "usedFor": "markdown 容器样式",
-        "breaksIfMissing": "markdown 局部样式失效"
+        "breaksIfMissing": "markdown 局部样式失效",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
         "fragment": "_card",
@@ -267,14 +269,16 @@
         "breaksIfMissing": "右栏出现一条原色/黑条，与主题脱节"
       },
       {
-        "fragment": "_indicator_",
-        "usedFor": "分段标签的选中滑块：改成主题的小透明度面（20-tokens.js:624-627）",
-        "breaksIfMissing": "滑块保持宿主白/深色块，压不住也融不进主题"
+        "fragment": "_indicator",
+        "usedFor": "分段标签的选中滑块：改成主题的小透明度面",
+        "breaksIfMissing": "滑块保持宿主白/深色块，压不住也融不进主题",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
-        "fragment": "_tabs_",
-        "usedFor": "分段标签容器：容器透明 + 选中项着色（20-tokens.js:624-630）",
-        "breaksIfMissing": "整条分段标签是一条实色带，底纹透不过来"
+        "fragment": "_tabs",
+        "usedFor": "分段标签容器：容器透明 + 选中项着色",
+        "breaksIfMissing": "整条分段标签是一条实色带，底纹透不过来",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
         "fragment": "shell-segmented",
@@ -287,14 +291,22 @@
         "breaksIfMissing": "包裹层留一条实色边，与内层透明面割裂"
       },
       {
-        "fragment": "_pane_",
-        "usedFor": "右栏面板容器（dsh-st/dockkit 的 _pane_<hash>_<n>）；玻璃模式下把它的浅色纸面降到 85% 不透明度",
-        "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）"
+        "fragment": "_pane",
+        "usedFor": "右栏面板容器（dsh-st/dockkit 的 xxx_pane）；玻璃模式下把它的浅色纸面降到 85% 不透明度；选择器额外用 :not([class*=\"_paneBody\"]) 排除 new 命名下新增的内层 body，保持「只染一层」",
+        "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
-        "fragment": "_emptyTabHost_",
+        "fragment": "_emptyTabHost",
         "usedFor": "右栏未开标签时的占位宿主（宿主 dockkit）。它用 background:var(--dsw-alias-bg-base) 铺整块不透明纸面；玻璃模式下我们把它降到与侧栏同一个 alpha，让底图透出来",
-        "breaksIfMissing": "右栏空态回到一整块不透明浅色纸（左侧栏是深色、它却发白），用户实测过；不会报错，只是看着像没被主题接管"
+        "breaksIfMissing": "右栏空态回到一整块不透明浅色纸（左侧栏是深色、它却发白），用户实测过；不会报错，只是看着像没被主题接管",
+        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
+      },
+      {
+        "fragment": "_paneBody",
+        "usedFor": "右栏 dockkit 的 pane 内层 body（2026-12-14 宿主改名后才出现这个类）。选择器写成 [class*=\"_pane\"]:not([class*=\"_paneBody\"]) 把它排除：只给外层 pane 上色，避免内外两层各刷一遍底、玻璃模式下不透明度复合导致底图被压两次",
+        "breaksIfMissing": "宿主若去掉这个类名，:not() 不命中任何元素 → 规则退化成「内外两层都上色」，玻璃模式下右栏比设定更实（不报错，只是观感偏闷）",
+        "note": "2026-12-14 适配宿主改名时新增。它是**负向排除项**：登记在此是为了让 :not() 里的片段也有据可查"
       }
     ],
     "attributes": [

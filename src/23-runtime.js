@@ -61,7 +61,7 @@
         // 拖拽边线高亮：不靠类名认宿主的实现。
         // 可拖拽的边线一定带 cursor:col-resize / ew-resize（通行约定，且 cursor 会继承），
         // 所以在捕获阶段盯 pointerover / pointerdown，命中就按它的实时矩形挂一根高亮条。
-        // 比猜 CSS Modules 的 _divider_ / _tabLayoutDivider_ 稳，换 DSH 版本也不会白干。
+        // 比猜 CSS Modules 的 xxx_divider / xxx_tabLayoutDivider 稳，换 DSH 版本也不会白干。
         const setupResizeHint = function () {
           let el = null;
           let bar = null;

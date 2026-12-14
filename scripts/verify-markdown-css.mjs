@@ -49,7 +49,10 @@ const block = from >= 0 && to > from ? src.slice(from, to) : ''
 if (!block) bad.push('找不到 Markdown 规则区（zrMdRhythm 解码 → nextCss 拼接）')
 // 节奏必须走解码函数，不许再回到内联常量表（那正是解耦要消灭的「三处各算一遍」）。
 if (src.indexOf('function zrMdRhythm(') < 0) bad.push('缺少 function zrMdRhythm（排版节奏解码函数）')
-if (block && !block.includes('[class*="_markdown_"]')) bad.push('Markdown 规则没有用 _markdown_ 容器')
+// 2026-12-14：宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，容器片段改为
+// `_markdown`（去掉尾部下划线，对新旧命名都成立）。本门跟着改，否则它会在适配完成后假红。
+const MD_FRAG = '_markdown'
+if (block && !block.includes('[class*="' + MD_FRAG + '"]')) bad.push('Markdown 规则没有用 _markdown 容器')
 if (block && block.includes('[class*="_prose"]')) bad.push('Markdown 规则里还在用 _prose（那是工具详情 JSON 树组件，不是助手正文）')
 
 // 3) 微排版五条必须一直在（2026-12-02 R-01…R-06）。它们都只靠宿主没写的 CSS 属性生效，
@@ -71,7 +74,7 @@ if (block) {
   //    宿主用 `font:var(--dsw-font-markdown-hN)` 给标题字号（特异性 0,1,1），
   //    我们再写一条 font-size（0,1,2）就把它整条压掉，16-font-scale 的解冻跟着失效。
   //    0.7.11 修的就是这个；这条断言防它被写回来（2026-12-02，h3 曾差 2.3px）。
-  if (/\[class\*="_markdown_"\]\s*h[123]\{[^}]*font-size:/.test(block)) {
+  if (new RegExp('\\[class\\*="' + MD_FRAG + '"\\]\\s*h[123]\\{[^}]*font-size:').test(block)) {
     bad.push('h1/h2/h3 又写 font-size 了 —— 会压掉宿主的 --dsw-font-markdown-h* token')
   }
 }
@@ -88,12 +91,13 @@ const recorded = existsSync(baselinePath)
 const warn = []
 if (existsSync(asar)) {
   const s = readFileSync(asar, 'latin1')
-  if (!s.includes('_markdown_')) {
-    if (recorded.has('_markdown_')) warn.push('宿主 app.asar 里已无 _markdown_ 片段（宿主改名，已在 host-drift-baseline 记账，适配留 0.7.23）')
-    else bad.push('宿主 app.asar 里找不到 _markdown_（片段变了？）')
-  } else if (!/_markdown_[A-Za-z0-9_]*\s*h1\{font:var\(--dsw-font-markdown-h1\)/.test(s)) {
+  if (!s.includes(MD_FRAG)) {
+    if (recorded.has(MD_FRAG) || recorded.has('_markdown_')) warn.push('宿主 app.asar 里已无 _markdown 片段（宿主改名，已在 host-drift-baseline 记账）')
+    else bad.push('宿主 app.asar 里找不到 _markdown（片段变了？）')
+  } else if (!/[A-Za-z0-9]{4,10}_markdown\s+h1\{font:var\(--dsw-font-markdown-h1\)/.test(s)
+    && !/_markdown_[A-Za-z0-9_]*\s*h1\{font:var\(--dsw-font-markdown-h1\)/.test(s)) {
     // 片段在、但规则不在：说明这个片段可能不是助手 Markdown 容器 —— 这条永远是 FAIL。
-    bad.push('宿主 app.asar 里找不到「_markdown_xx h1{font:var(--dsw-font-markdown-h1)}」——这个片段可能不是助手 Markdown 容器')
+    bad.push('宿主 app.asar 里找不到「xxx_markdown h1{font:var(--dsw-font-markdown-h1)}」——这个片段可能不是助手 Markdown 容器')
   }
   // 精细化要挂的宿主结构：代码块类名、表格、引用块
   if (!s.includes('md-code-block')) bad.push('宿主 app.asar 里找不到 md-code-block（代码块类名变了？）')
@@ -110,4 +114,4 @@ if (bad.length) {
 for (const w of warn) console.log('WARN  ' + w)
 console.log(warn.length
   ? 'OK    Markdown 规则容器正确（_markdown_）；宿主侧 h1 容器核对已按 drift 基线放行（见上条 WARN）'
-  : 'OK    Markdown 规则容器正确（_markdown_），宿主侧 h1 规则也确认过')
+  : 'OK    Markdown 规则容器正确（_markdown，新旧宿主命名都覆盖），宿主侧 h1 规则也确认过')

@@ -276,9 +276,9 @@ function extraCssFor() {
     + 'box-shadow:' + selBar + ',inset 0 0 0 100px color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent);}'
     + selRow + ' [class*="title"]{font-weight:600;}';
   return menuFix + selRowCss +
-    ' [class*="_markdown_"] :not(pre) > code{background:var(--dsw-alias-markdown-inline-code) !important;}' +
-    ' [class*="_markdown_"] .md-code-block{background:var(--dsw-alias-markdown-code-block) !important;}' +
-    ' [class*="_markdown_"] pre{background:transparent !important;}';
+    ' [class*="_markdown"] :not(pre) > code{background:var(--dsw-alias-markdown-inline-code) !important;}' +
+    ' [class*="_markdown"] .md-code-block{background:var(--dsw-alias-markdown-code-block) !important;}' +
+    ' [class*="_markdown"] pre{background:transparent !important;}';
 }
 
 // 品牌位：宿主左上角徽标是内联 <svg>，内部含 #dsh-wordmark-badge-clip。
@@ -636,7 +636,7 @@ function zrGlassFloorFor(url, textHex, baseHex, kind) {
 }
 
 // markdown 容器的选择器前缀（bgCssFor 与 markdown 样式两处共用，改一处即可）。
-const ZR_MDC = 'html body [class*="_markdown_"]';
+const ZR_MDC = 'html body [class*="_markdown"]';
 
 // 明暗两张底图怎么挑（0.7.7 抽成纯函数，便于无头断言——scripts/test-bg-pair.mjs）。
 //
@@ -951,24 +951,24 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       //    「底色透明时回落到 layer-2 令牌」的兜底（zrTipBaseRgb），两处必须一起改。
       + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + glassAlpha + ') !important;}'
       + surfRule('[class*="rqn-rail"]', glassAlpha)
-      // 分段标签（「任务 / 定时」这类）：容器 `_tabs_<hash>_<n>` + 选中滑块 `_indicator_<hash>_<n>`，
+      // 分段标签（「任务 / 定时」这类）：容器 `xxx_tabs` + 选中滑块 `xxx_indicator`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
-      + surfRule('[class*="_tabs_"]', smallAlpha)
-      + surfRule('[class*="_indicator_"]', smallAlpha)
+      + surfRule('[class*="_tabs"]', smallAlpha)
+      + surfRule('[class*="_indicator"]', smallAlpha)
       // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
-      + surfRuleTinted('[class*="_tabs_"] [aria-selected="true"]', smallAlpha, 0.16)
-      + surfRule('[class*="_tabs_"] button:hover', smallAlpha)
+      + surfRuleTinted('[class*="_tabs"] [aria-selected="true"]', smallAlpha, 0.16)
+      + surfRule('[class*="_tabs"] button:hover', smallAlpha)
       // 「任务 / 定时」这组的**外层包裹**是 dsh-st 插件自己的 `.dsh-st-shell-tabs-wrap`
-      // （内联只有 --dsh-st-tab-count，底色来自它的样式表），和内层 `_tabs_` 是两个不同实现，
-      // 所以只改 `_tabs_` 时上面那组仍然是实底——用户实拍里上下两组不一致就是这个。
+      // （内联只有 --dsh-st-tab-count，底色来自它的样式表），和内层 `_tabs` 是两个不同实现，
+      // 所以只改 `_tabs` 时上面那组仍然是实底——用户实拍里上下两组不一致就是这个。
       + surfRule('[class*="shell-tabs-wrap"]', smallAlpha)
       + surfRule('[class*="shell-segmented"]', smallAlpha)
       // 真机 dump 定案：包裹层已被我们改成透明+底图，但内层 `_tabs_...dsh-st-shell-segmented-tabs`
       // 仍报 rgba(26,21,36,0.863)、且没有 background-image —— 说明插件的规则特异性高于我们的
-      // `html [class*="_tabs_"]`（0,1,1），我们的声明整条没生效。加上包裹层前缀凑到 (0,2,1) 才压得住。
+      // `html [class*="_tabs"]`（0,1,1），我们的声明整条没生效。加上包裹层前缀凑到 (0,2,1) 才压得住。
       // 另外：它自带的 0.863 叠在侧栏 0.73 上复合 ≈0.965，看起来就是实底，这也是「没透」的算术原因。
-      + surfRule('[class*="shell-tabs-wrap"] [class*="_tabs_"]', smallAlpha)
+      + surfRule('[class*="shell-tabs-wrap"] [class*="_tabs"]', smallAlpha)
       // markdown 表格斑马纹：宿主/我们的基础规则把它刷成 var(--dsw-alias-bg-layer-1)，
       // 玻璃模式下那只是「半透明色叠在蒙层上」，看着仍是实底。这里让偶数行也自铺对齐底图，
       // 并给一个更低的下限 alpha（条纹要能看见，又不能盖住底图）。
@@ -985,7 +985,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[class*="_newSession"]', smallAlpha)
       // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
       + surfRule(':is([class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"])', smallAlpha)
-      // 右侧栏：真机 dump 显示只有一个实色层在刷底色——`_pane_<hash>_<n>` 的 rgb(240,241,234)（宿主自己的浅色纸面，
+      // 右侧栏：真机 dump 显示只有一个实色层在刷底色——`xxx_pane` 的 rgb(240,241,234)（宿主自己的浅色纸面，
       // 不是我们的 token）。按用户选择的「只去掉死白」：同色降到 85% 不透明度，底图隐约透出，文字仍清楚。
       // 只作用于右栏内的 pane，且不动编辑器/终端本身（它们有自己的底色，85% 下观感几乎不受影响）。
       //
@@ -995,18 +995,18 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // （层级：子元素若有自己的颜色规则会覆盖它，但继承链从这里开始跟着主题走）。
       // 0.7.10：0.85 是**唯一不派生自 glassAlpha** 的实度（它写死的是宿主那张纸），所以
       // 可见度折叠必须在这里单独做一次：0.85 → 1 − 0.15×vis。否则可见度 0 时右栏还透着一块底图。
-      + 'html [data-rightbar-col] [class*="_pane_"]{background-color:rgba('
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
         + (o.scheme === 'light' ? '240,241,234' : layer1Rgb.join(','))
         + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
         + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
-      // 右栏未开标签时的占位宿主（宿主 dockkit 的 `_emptyTabHost_123xe_xxx`）用
+      // 右栏未开标签时的占位宿主（宿主 dockkit 的 `xxx_emptyTabHost`）用
       // `background: var(--dsw-alias-bg-base)` 铺了一整块**不透明**纸面 —— 玻璃模式下它就是右栏那一整块浅色
       // （用户实拍「右侧栏是白的」，而且左栏明明是深色）。
       // 为什么左栏深而它白：底图铺在 `_frame` 上，左栏是 `rgba(base, glassAlpha)` 半透明、透出深色底图；
       // 这个占位块不透明，直接盖住底图，露出的是 bg-base 的实色。
       // 修法：把它也降到与侧栏同一个 alpha，三栏观感一致。
       // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
-      + 'html [data-rightbar-col] [class*="_emptyTabHost_"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
   // ── 侧栏真磨砂（2026-11-30，借 dsh-ui-appearance；见 docs/report-ui-appearance-glass-borrowing-2026-11-30.md）──
   // ① `backdrop-filter` 只许挂 `::before`，不许挂容器本体：挂本体时该元素立刻成为
@@ -1569,7 +1569,7 @@ function applyTokens(theme, prefIn) {
           + 'html body{background-color:var(--dsw-alias-bg-base)}'
           + '[style*="--dsw-alias-"],[style*="--dsw-font-"]{' + decls + '}';
         // 直接覆盖 markdown 内联 code / 代码块背景：
-        // dsh-theme-palette 会注入 [class*="_markdown_"] :not(pre) > code{background:var(--dshtp-code-inline)}
+        // dsh-theme-palette 会注入 [class*="_markdown"] :not(pre) > code{background:var(--dshtp-code-inline)}
         // 且排在后面（同优先级后写者赢），必须用更高优先级的规则压过它。
         // 菜单定向兜底：DSH 的右键菜单（.Luqt-a_menu 一类）带 backdrop-filter，
         // 组件级还可能再写一次背景色，光靠变量 override 不一定压得住。
@@ -1764,12 +1764,14 @@ function applyTokens(theme, prefIn) {
         // 这里补两件事：
         //   1) ::after 撑出 4px 透明热区（absolute，不占布局），让边线变得好按；
         //   2) hover / 按住时把线换成本主题品牌色并加粗到 2px —— 颜色走 token，换主题自动跟。
-        // 类名用 "ivider_" 而不是 "_divider_"：主布局是 _divider_，右侧 dock 是
-        // _tabLayoutDivider_，两者只有 "ivider_" 这段共有，一条规则通吃。
-        fxCss += 'html [class*="ivider_"]{position:relative;}'
-          + 'html [class*="ivider_"]::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
-          + 'html [class*="ivider_"]:hover::before,'
-          + 'html [class*="ivider_"]:active::before{'
+        // 类名用 "ivider" 而不是 "_divider"：主布局是 xxx_divider，右侧 dock 是
+        // xxx_tabLayoutDivider，两者只有 "ivider" 这段共有，一条规则通吃。
+        // （2026-12-14 宿主 CSS Module 改成「哈希前缀+语义后缀」后，旧片段 _divider_ 不再出现；
+        //  去掉尾部下划线后 "ivider" 对新旧命名都成立，所以是「收窄到共有段」这一步救的场。）
+        fxCss += 'html [class*="ivider"]{position:relative;}'
+          + 'html [class*="ivider"]::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
+          + 'html [class*="ivider"]:hover::before,'
+          + 'html [class*="ivider"]:active::before{'
           + 'background:var(--dsw-alias-brand-primary) !important;'
           + 'width:2px !important;left:-1px !important;}';
         // 通用兜底：不认宿主的类名，只认 cursor。命中时由 JS 往 body 挂一根
@@ -1917,8 +1919,13 @@ function applyTokens(theme, prefIn) {
           // 开关了「44px 点击区」对这两类毫无作用（实测：勾上之后滑杆还是 16px）。
           + 'html[data-zr-a11y-hit="1"] input[type="range"],html[data-zr-a11y-hit="1"] input[type="color"]{min-height:44px;min-width:44px;}';
         // Markdown 排版：只动节奏，不动字号体系（字号由 fontScale 那三条通路负责）。
-        // 容器片段是 **_markdown_**（宿主的助手 Markdown 组件；CSS-module 名带构建哈希，
-        // 稳定片段取到下划线为止）。
+        // 容器片段是 **_markdown**（宿主的助手 Markdown 组件）。
+        // 2026-12-14 宿主改名后：CSS Module 从「_markdown_<hash>_<n>」变成「<hash>_markdown」，
+        // 旧片段 _markdown_ 整段消失（markdown 排版与标题配色会静默失效）。
+        // 去掉尾部下划线后 "_markdown" 对新旧两种命名都成立 —— 这也是本次适配的总原则：
+        // **片段只取到命名的共有前缀，不把分隔符写死**。
+        // 副作用：现在也会命中 trajectory 的 _markdownPayload / _markdownPreview（同族的
+        // Markdown 容器，套同一套排版节奏是期望行为，不是误伤）。
         //
         // 踩过的坑：之前这里写的是 _prose —— 那是「工具详情 JSON 树」组件的 CSS-module 名
         //（宿主里是 _1h1PMq_prose），跟助手正文毫无关系；[class*="_prose"] 恰好匹配到它，
@@ -1926,10 +1933,10 @@ function applyTokens(theme, prefIn) {
         // 教训：15-host-text.js 那张表是**按 px 字号**抽的，而 Markdown 规则用的是
         // var(--dsw-font-markdown-*)（没有 px），所以它根本不会出现在那张表里 ——
         // 不能拿它当「哪个类名是正文容器」的依据。要判断得看宿主里
-        // 「_markdown_xx h1{font:var(--dsw-font-markdown-h1)}」这样的规则。
+        // 「xxx_markdown h1{font:var(--dsw-font-markdown-h1)}」这样的规则。
         //
         // 标题字号**不在这里写**（0.7.11，2026-12-02 复核）：宿主给的是
-        //   ._markdown_x h1{font:var(--dsw-font-markdown-h1)}   特异性 (0,1,1)
+        //   .xxx_markdown h1{font:var(--dsw-font-markdown-h1)}   特异性 (0,1,1)
         // 而这里写成 `h1{font-size:1.5em}`（(0,1,2)）会把它整条压掉。后果不是「字号不对」
         // 这么轻：16-font-scale.js 把 themes.mjs 的冻结副本解冻成
         //   var(--dsh-content-font-delta)
@@ -1941,47 +1948,47 @@ function applyTokens(theme, prefIn) {
         // 行高与段距两条轴，解码见 zrMdRhythm（纯函数，有无头断言）。
         const md = zrMdRhythm(pref);
         const mdCss = ''
-          + 'html [class*="_markdown_"]{line-height:' + md.lh + ' !important;}'
-          + 'html [class*="_markdown_"] p{margin-block:' + md.p + 'em;}'
-          + 'html [class*="_markdown_"] h1{line-height:1.25;margin:1.2em 0 .5em;}'
-          + 'html [class*="_markdown_"] h2{line-height:1.3;margin:1.1em 0 .45em;}'
-          + 'html [class*="_markdown_"] h3{line-height:1.35;margin:1em 0 .4em;}'
-          + 'html [class*="_markdown_"] ul,html [class*="_markdown_"] ol{margin-block:' + md.gap + 'em;padding-inline-start:1.4em;}'
-          + 'html [class*="_markdown_"] li{margin-block:' + (md.gap / 2) + 'em;}'
-          + 'html [class*="_markdown_"] blockquote{margin-block:' + md.gap + 'em;padding:' + (md.pad - 2) + 'px ' + md.pad + 'px;}'
-          + 'html [class*="_markdown_"] pre{padding:' + md.pad + 'px;line-height:1.55;}'
-          + 'html [class*="_markdown_"] table{margin-block:' + md.gap + 'em;}'
-          // 列表标记的行高：宿主写死 24px（._markdown_x li::marker{line-height:24px}），
+          + 'html [class*="_markdown"]{line-height:' + md.lh + ' !important;}'
+          + 'html [class*="_markdown"] p{margin-block:' + md.p + 'em;}'
+          + 'html [class*="_markdown"] h1{line-height:1.25;margin:1.2em 0 .5em;}'
+          + 'html [class*="_markdown"] h2{line-height:1.3;margin:1.1em 0 .45em;}'
+          + 'html [class*="_markdown"] h3{line-height:1.35;margin:1em 0 .4em;}'
+          + 'html [class*="_markdown"] ul,html [class*="_markdown"] ol{margin-block:' + md.gap + 'em;padding-inline-start:1.4em;}'
+          + 'html [class*="_markdown"] li{margin-block:' + (md.gap / 2) + 'em;}'
+          + 'html [class*="_markdown"] blockquote{margin-block:' + md.gap + 'em;padding:' + (md.pad - 2) + 'px ' + md.pad + 'px;}'
+          + 'html [class*="_markdown"] pre{padding:' + md.pad + 'px;line-height:1.55;}'
+          + 'html [class*="_markdown"] table{margin-block:' + md.gap + 'em;}'
+        // 列表标记的行高：宿主写死 24px（.xxx_markdown li::marker{line-height:24px}），
           // 而上面把容器行高改成 1.5/1.7/1.9（21 / 23.8 / 26.6px）—— 紧凑档 marker 偏低、
           // 舒展档偏高，序号与首行基线错开。inherit 让它跟容器走。
-          + 'html [class*="_markdown_"] li::marker{line-height:inherit;}'
+          + 'html [class*="_markdown"] li::marker{line-height:inherit;}'
           // 嵌套有序列表：宿主用 `:where(ul,ol) ol{list-style-position:inside;padding-left:0}`
           // 做紧凑处理，代价是**换行的第二行顶格**（编号不再悬挂）。中文列表项多是整句，
           // 这个毛病在长条目上非常显眼。改回 outside 恢复悬挂缩进。
           // 特异性：这里 (0,1,2) > 宿主 (0,1,1)。
-          + 'html body [class*="_markdown_"] :where(ul,ol) ol{list-style-position:outside;}'
+          + 'html body [class*="_markdown"] :where(ul,ol) ol{list-style-position:outside;}'
           // 断行：宿主完全没做。pretty 让浏览器避免末行孤字（中文段落末行只剩一个「的」很常见）；
           // 标题用 balance 让多行标题两边长度均衡。不支持的旧内核自动忽略整条声明。
-          + 'html [class*="_markdown_"] :where(p,li,blockquote){text-wrap:pretty;}'
-          + 'html [class*="_markdown_"] :where(h1,h2,h3,h4,h5,h6){text-wrap:balance;}'
+          + 'html [class*="_markdown"] :where(p,li,blockquote){text-wrap:pretty;}'
+          + 'html [class*="_markdown"] :where(h1,h2,h3,h4,h5,h6){text-wrap:balance;}'
           // 全角标点：宿主 body 已开 text-autospace（中英混排），但没开 text-spacing-trim。
           // space-first = 行首的全角标点（「（《）挤掉多余空白，行尾保留（行尾标点不该被裁）。
           // 只作用在文本块上，不碰 pre/code（等宽代码里的全角标点不该被挤）。
-          + 'html [class*="_markdown_"] :where(p,li,blockquote,th,td){text-spacing-trim:space-first;}'
+          + 'html [class*="_markdown"] :where(p,li,blockquote,th,td){text-spacing-trim:space-first;}'
           // 表格数字列：宿主只给了字体 token，没开等宽数字。对比表里的数字经常上下不对齐，
           // tabular-nums 让每个数字占同样宽度（对中文无影响，只影响数字字形）。
-          + 'html [class*="_markdown_"] :where(th,td){font-variant-numeric:tabular-nums;}'
+          + 'html [class*="_markdown"] :where(th,td){font-variant-numeric:tabular-nums;}'
           // 任务列表的勾选框：宿主把它画成 label-secondary（灰），和正文里的强调完全没有关系。
           // 勾上之后那块颜色本该是「已完成」的语义色，用主题品牌色才跟整套配色同源。
           // 特异性 html(0,0,1)+attr(0,1,0)+input(0,0,1)+attr(0,1,0) = (0,2,2)，压过宿主 (0,2,1)。
-          + 'html [class*="_markdown_"] input[type=checkbox]{accent-color:var(--dsw-alias-brand-primary);}';
+          + 'html [class*="_markdown"] input[type=checkbox]{accent-color:var(--dsw-alias-brand-primary);}';
         // 标题配色：宿主只给了 h1/h2/h4 的字体 token，没有颜色 token。
         // 所以这层由我们从「品牌色 + 正文色」推：soft 用 55/45 混，brand 用 80/20 混（混正文能保住对比度）。
         // 用 color-mix 而不是预先算 hex：主题换色、强调色、明暗切换时它自动跟着走，不用重算。
         const headCss = pref.mdHeading === 'follow' ? ''
           : (pref.mdHeading === 'brand'
-            ? 'html[data-zr-mdhead="brand"] [class*="_markdown_"] h1,html[data-zr-mdhead="brand"] [class*="_markdown_"] h2,html[data-zr-mdhead="brand"] [class*="_markdown_"] h3,html[data-zr-mdhead="brand"] [class*="_markdown_"] h4,html[data-zr-mdhead="brand"] [class*="_markdown_"] h5,html[data-zr-mdhead="brand"] [class*="_markdown_"] h6{color:color-mix(in srgb,var(--dsw-alias-brand-primary) 80%,var(--dsw-alias-label-primary));}'
-            : 'html[data-zr-mdhead="soft"] [class*="_markdown_"] h1,html[data-zr-mdhead="soft"] [class*="_markdown_"] h2,html[data-zr-mdhead="soft"] [class*="_markdown_"] h3,html[data-zr-mdhead="soft"] [class*="_markdown_"] h4,html[data-zr-mdhead="soft"] [class*="_markdown_"] h5,html[data-zr-mdhead="soft"] [class*="_markdown_"] h6{color:color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,var(--dsw-alias-label-primary));}');
+            ? 'html[data-zr-mdhead="brand"] [class*="_markdown"] h1,html[data-zr-mdhead="brand"] [class*="_markdown"] h2,html[data-zr-mdhead="brand"] [class*="_markdown"] h3,html[data-zr-mdhead="brand"] [class*="_markdown"] h4,html[data-zr-mdhead="brand"] [class*="_markdown"] h5,html[data-zr-mdhead="brand"] [class*="_markdown"] h6{color:color-mix(in srgb,var(--dsw-alias-brand-primary) 80%,var(--dsw-alias-label-primary));}'
+            : 'html[data-zr-mdhead="soft"] [class*="_markdown"] h1,html[data-zr-mdhead="soft"] [class*="_markdown"] h2,html[data-zr-mdhead="soft"] [class*="_markdown"] h3,html[data-zr-mdhead="soft"] [class*="_markdown"] h4,html[data-zr-mdhead="soft"] [class*="_markdown"] h5,html[data-zr-mdhead="soft"] [class*="_markdown"] h6{color:color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,var(--dsw-alias-label-primary));}');
         // 步骤过程组头的活动图标：宿主把它画成 color:inherit（跟着文字色走），
         // 所以想上语义色必须**给图标元素单独设 color**——它没有自己的颜色规则。
         // 宿主在图标 span 上留了稳定属性 data-step-process-icon，用它选中比猜类名可靠。
@@ -2035,7 +2042,7 @@ function applyTokens(theme, prefIn) {
           + 'html[data-zr-proc="1"] [data-process-activity="questions"] [data-step-process-icon]{' + hueMix('--dsw-static-amber-500') + '}'
         ) : '';
         // ---- Markdown 精细化（0.6.41）----
-        // 宿主对助手正文（_markdown_ 容器）的规则实测：
+        // 宿主对助手正文（_markdown 容器）的规则实测：
         //   标题 h1-h3 margin 32px 0 16px；代码块**只有底色**（无边框无圆角）；
         //   表格**只有字体**（无边框无斑马纹）；引用块 2px 左边框 + 14px 内缩。
         // 这四处正是「看起来糙」的主要来源，而它们都可以只用**主题 token** 覆盖——
@@ -2045,7 +2052,7 @@ function applyTokens(theme, prefIn) {
         // let 而不是 const：下面按开关逐段 mdFine += … 追加规则（const 追加会抛 TypeError）。
         let mdFine = '';
         if (pref.mdHeadSize === 'compact' || pref.mdHeadSize === 'clear') {
-          // 标题字号策略。特异性 html body [class*="_markdown_"] hN = (0,1,3)，
+          // 标题字号策略。特异性 html body [class*="_markdown"] hN = (0,1,3)，
           // 压过「排版节奏」的 (0,1,2) 与宿主的 (0,1,1) —— 后者用 font 简写，
           // 简写只重置 font-* 与 line-height，不涉及 color，所以颜色我们另管。
           const hsz = pref.mdHeadSize === 'compact'

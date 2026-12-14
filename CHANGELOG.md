@@ -4,6 +4,46 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · 宿主 CSS Module 改名适配（2026-12-14）
+
+**为什么改**：DSH 把 CSS Module 的类名从「`_name_<hash>_<n>`」改成了「`<hash>_name`」。
+我们一直靠 `[class*="_markdown_"]` 这类**子串**选择器认宿主，而旧子串里的**前后两个下划线**在新命名里不存在
+——`GRA1Wq_markdown` 里既没有前导 `_markdown_`、也没有尾部下划线。后果是**静默失效**：
+不报错、不白屏，界面上只是少一块东西（markdown 排版节奏与标题配色、分段标签透明化、
+右栏玻璃、拖拽分隔条高亮全部不生效）。这是 0.7.22 就记下的债，本批结清。
+
+**做法**：只去掉片段的**尾部下划线**，不重写选择器：
+
+| 旧片段 | 新片段 | 为什么这样最省 |
+|---|---|---|
+| `_markdown_` | `_markdown` | 新名 `hash_markdown` 含 `_markdown`；旧名 `_markdown_hash_n` 也含 → 一个片段同时兼容新旧宿主 |
+| `_tabs_` / `_indicator_` | `_tabs` / `_indicator` | 同上 |
+| `_pane_` | `_pane` | 同上；额外加 `:not([class*="_paneBody"])`，因为新宿主多了内层 `_paneBody`，不排除会让内外两层各刷一遍底，玻璃模式下不透明度复合、底图被压两次 |
+| `_emptyTabHost_` | `_emptyTabHost` | 同上 |
+| `ivider_` | `ivider` | 同上（`_divider` 与 `_tabLayoutDivider` 的共有段仍成立） |
+
+**总原则**：片段只取到命名里的**共有前缀**，不把分隔符写死。这样宿主下次再换命名风格时，
+失效面从「整块样式」缩到「一个分隔符」。
+
+共 48 处选择器（`src/20-tokens.js` 一个文件）+ 6 条契约条目 + 1 个门禁脚本（`verify-markdown-css.mjs`
+把 `_markdown_` 写死了，不改它会在适配完成后假红）。
+
+**验收**
+- 真机（一次性 profile `zr-v24`，端口 14077，装的就是本仓构建）：
+  `[class*="_markdown"]` 命中 **11** 处（首个 `GRA1Wq_markdown`，与 asar 里预测的一致）、
+  `_tabs` 1、`_pane` 21、`_paneBody` 1、`_emptyTabHost` 1、`sessionRow` 3；
+  并且规则**确实生效**——注入 `line-height:1.7`，实测段落 `14px × 1.7 = 23.8px` 吻合。
+- `verify:host` 契约 39 片段 + 16 属性对账 PASS；`verify:host-drift` 从「缺失 10 条记账」
+  收敛到 **4 条**（`--update-baseline` 把已修好的 6 条移除；剩下 4 条是 dsh-st 外部插件的类名）
+- `verify:markdown-css` PASS（含「宿主侧 `hash_markdown h1{font:var(--dsw-font-markdown-h1)}`」这条反向确认）
+- `verify:css-text` 六个 fixture 重采后逐字节一致；`npm test` **exit 0 / 440 OK / 0 FAIL / 2 WARN**
+  （WARN 从 3 降到 2：`_markdown_` 改名那条告警消失了）
+- `!important` 棘轮仍 121
+
+**未做**：`visual/current` 9 张截图与 `visual/css-current` 运行时快照仍是 0.7.20 采集。
+它们按 `docs/official-requirements.md` §2b 属「真机手工采集」，不在 `verify:all` 硬判据里；
+本批以「真机 DOM 命中 + 计算样式吻合」替代，并在下批发版前重采。
+
 ## 0.7.23（2026-12-14）· issue #3 / #4 修订（对话列宽 + 会话选中态）
 
 两条都来自用户在这个仓库上提的 issue（#3 拖不动、#4 认不出当前会话；#2 是 #4 的重复）。
