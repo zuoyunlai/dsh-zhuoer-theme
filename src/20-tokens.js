@@ -1793,6 +1793,11 @@ function applyTokens(theme, prefIn) {
         // 也不跟圆角档位联动（上一版让它跟档位走，默认档就变圆角了，与预期相反）。
         // 只压这两个容器；对话框/菜单/卡片仍走 --zr-card-radius，照常跟随圆角设置。
         fxCss += 'html [class*="_centerCol"],html [class*="_mainPanel"]{border-radius:0 !important;}';
+        // 上下文刻度的预览卡（宿主 `xxx_preview`，绝对定位在刻度容器 `xxx_frame`（宽 28）里）：
+        // 2026-12-14 用户反馈「浮层太靠右、几乎到了中间」，实测它 relative 到刻度条（left≈38px）
+        // 却显示在 x=652 —— 已明显越过刻度右缘。这里强制它贴着刻度右侧（刻度宽 28 + 4px 间距 = 32）。
+        // 限定 `[class*="_frame"] [class*="_preview"]`，只影响刻度容器里的预览卡，不碰其它浮层。
+        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;}';
         // 底部过渡色带（2026-12-14，全局：玻璃与非玻璃都要）：
         // 宿主那条渐变画在 `composerSeat` 上，而它的宽度 = 内容列宽，窄于整列时只盖住中间一段；
         // 改画到 `_centerCol` 自己的 `background-image`（最底层、宽度=整列、不受宽度变量影响、不触发宿主观测），
