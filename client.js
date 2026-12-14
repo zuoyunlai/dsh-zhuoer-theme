@@ -7856,17 +7856,16 @@ function applyTokens(theme, prefIn) {
 
 
 
-
         fxCss += 'html[data-windows-titlebar] [class*="_frame"]::before{'
           + '--zr-btn-fill:var(--zr-titlebar-btn-fill,'
           + ' var(--dsw-specific-sidebar-fill, #15171c));'
-          + '--zr-topbar-band:transparent;'
+          + '--zr-topbar-band:var(--zr-topbar-fill, #2a2322);'
           + '--zr-topbar-hold:var(--zr-topbar-hold-px, 320px);'
           + 'z-index:2 !important;'
-          + 'background-color:transparent !important;'
+          + 'background-color:var(--zr-btn-fill) !important;'
           + 'background-image:linear-gradient(to right,'
-          + 'transparent 0,'
-          + 'transparent calc(100% - 560px),'
+          + 'var(--zr-topbar-band) 0,'
+          + 'var(--zr-topbar-band) calc(100% - 560px),'
           + 'var(--zr-btn-fill) calc(100% - var(--zr-topbar-hold)),'
           + 'var(--zr-btn-fill) 100%) !important;}';
 

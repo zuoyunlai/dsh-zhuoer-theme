@@ -1870,21 +1870,20 @@ function applyTokens(theme, prefIn) {
         // 保持纯按钮色（320 > 264，留了 56px 余量）。这样既有亮带，又保证覆盖边界落在纯色区里。
         // --zr-topbar-hold 可调那 320px：换到更高 DPI 若按钮区变宽（按钮宽随缩放变大），
         // 把这个值调大即可；调小到 <264 就会重新出现硬边。
-        // 2026-12-14：顶栏整条**透明**（用户实拍「这个顶栏还是很难看」）。
-        // 之前左段是 `--zr-topbar-band`（rgba 半透明），叠在照片上仍是一条灰带、与主栏有分界。
-        // 现在左段直接 transparent：玻璃模式下露出 body 上那张整窗照片 → 与主栏完全连续；
-        // 非玻璃模式下露出 frame 自己的底色（sidebar-fill）→ 与侧栏同色，观感不变。
-        // 右端仍保留向 `--zr-btn-fill` 收敛（原生按钮区，Windows 画在网页之上，必须同色）。
+        // 2026-12-14（用户最终定稿）：「顶栏还是改为之前的实色」—— 撤回上一版的透明化，
+        // 回到 0.7.24 的实色顶栏：左段 `--zr-topbar-band`（主题算出的实色 `--zr-topbar-fill`）、
+        // 右端收敛到 `--zr-btn-fill`（原生按钮区同色）。
+        // （中间试过：玻璃下把 band 换成 rgba 半透明、再试整条透明 —— 用户都否了，实色才是他要的。）
         fxCss += 'html[data-windows-titlebar] [class*="_frame"]::before{'
           + '--zr-btn-fill:var(--zr-titlebar-btn-fill,'
           + ' var(--dsw-specific-sidebar-fill, #15171c));'
-          + '--zr-topbar-band:transparent;'
+          + '--zr-topbar-band:var(--zr-topbar-fill, #2a2322);'
           + '--zr-topbar-hold:var(--zr-topbar-hold-px, 320px);'
           + 'z-index:2 !important;'
-          + 'background-color:transparent !important;'
+          + 'background-color:var(--zr-btn-fill) !important;'
           + 'background-image:linear-gradient(to right,'
-          + 'transparent 0,'
-          + 'transparent calc(100% - 560px),'
+          + 'var(--zr-topbar-band) 0,'
+          + 'var(--zr-topbar-band) calc(100% - 560px),'
           + 'var(--zr-btn-fill) calc(100% - var(--zr-topbar-hold)),'
           + 'var(--zr-btn-fill) 100%) !important;}';
         // 右上角最小化/最大化/关闭那一组按钮自绘在 [data-window-drag-controls] 容器里，
