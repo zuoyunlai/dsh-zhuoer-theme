@@ -7779,7 +7779,7 @@ function applyTokens(theme, prefIn) {
 
 
 
-        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;transform:none !important;}';
+        fxCss += 'html body nav[class*="_frame"] > [class*="_preview"]{left:32px !important;transform:none !important;}';
 
 
 

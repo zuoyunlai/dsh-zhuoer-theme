@@ -1797,7 +1797,7 @@ function applyTokens(theme, prefIn) {
         // 2026-12-14 用户反馈「浮层太靠右、几乎到了中间」，实测它 relative 到刻度条（left≈38px）
         // 却显示在 x=652 —— 已明显越过刻度右缘。这里强制它贴着刻度右侧（刻度宽 28 + 4px 间距 = 32）。
         // 限定 `[class*="_frame"] [class*="_preview"]`，只影响刻度容器里的预览卡，不碰其它浮层。
-        fxCss += 'html [class*="_frame"] [class*="_preview"]{left:32px !important;transform:none !important;}';
+        fxCss += 'html body nav[class*="_frame"] > [class*="_preview"]{left:32px !important;transform:none !important;}';
         // 底部过渡色带（2026-12-14，全局：玻璃与非玻璃都要）：
         // 宿主那条渐变画在 `composerSeat` 上，而它的宽度 = 内容列宽，窄于整列时只盖住中间一段；
         // 改画到 `_centerCol` 自己的 `background-image`（最底层、宽度=整列、不受宽度变量影响、不触发宿主观测），
