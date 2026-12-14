@@ -1,4 +1,4 @@
-    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -853,14 +853,9 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // 2026-12-14：浅色下限 0.62 → 0.45。
   // 0.62 虽然保住了可读，但它把滑块**卡死**了：用户拉「侧栏通透度」时两栏纹丝不动，
   // 被当成「左右不同步」（实测两栏 alpha 完全相同，是都不动）。
-  // 所以放开到 0.45 让滑块有可见效果，可读性改由**文字阴影**补偿（见下方 lightInkShadow）：
-  // 这是玻璃 UI 的标准做法 —— 靠文字自身的局部对比，而不是靠加厚底色把图糊掉。
+  // 所以放开到 0.45 让滑块有可见效果：可读性靠遮罩那层底色承担。
+  // （曾试过给侧栏/右栏文字加 text-shadow 补偿，用户明确要求去掉 → 已删。）
   const sideMinAlpha = o.scheme === 'light' ? 0.45 : 0.12;
-  // 浅色模式下侧栏/右栏的文字描边：底透出亮照片时，靠 1px 的深色投影把字从背景里拉出来。
-  // 只在浅色加（深色底 + 白字本来就够对比，加阴影反而脏）。
-  const lightInkShadow = o.scheme === 'light'
-    ? 'text-shadow:0 1px 2px rgba(0,0,0,.16),0 0 1px rgba(0,0,0,.10);'
-    : '';
   const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
   // 右栏遮罩档 = 与左栏同档。
   //
@@ -1069,7 +1064,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 收起时容器宽 0 → pane 跟着 0 → 内容和衬底一起消失，没有中间态。
       + 'html [data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"]),'
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + rightAlpha + ') !important;'
-      + 'max-width:100%;min-width:0;' + lightInkShadow + '}'
+      + 'max-width:100%;min-width:0;}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
       // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。
@@ -1191,24 +1186,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     //    这就是「滑块一动，主栏就变暗」的真因。做法：全部先透明，只给 `_centerCol` 上蒙层。
     + mainSel + '{background-color:transparent !important;}'
     + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
-    // 底部过渡色带铺满整列（2026-12-14，用户多轮实拍「色带没有靠右边」）：
-    // 宿主那条色带画在 `composerSeat` 上，而 seat 的宽度 = 内容列宽度（默认 920），
-    // 所以窄于整列时它只能盖住中间一段。滚动条和刻度手柄同样绑在这个盒子上，无法单独挪；
-    // 但**色带可以**——改用中间列自己的 `background-image`：它是最底层、不影响内容命中，
-    // 宽度永远等于整列，于是与用户期望一致。
-    // 内容列内那份 seat 渐变仍然保留（叠加后同色，不会露双色）。
-    + 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
-      + 'rgba(' + baseRgb.join(',') + ',0) calc(100% - 170px),'
-      + 'rgba(' + baseRgb.join(',') + ',0.06) calc(100% - 116px),'
-      + 'rgba(' + baseRgb.join(',') + ',0.17) calc(100% - 82px),'
-      + 'rgba(' + baseRgb.join(',') + ',0.38) calc(100% - 51px),'
-      + 'rgba(' + baseRgb.join(',') + ',0.66) calc(100% - 27px),'
-      + 'rgba(' + baseRgb.join(',') + ',0.95) 100%) !important;}'
-    // 去掉内容列内那条重复渐变（2026-12-14）：上面这条已经画在**整列**上，
-    // 若保留下方 `composerSeat` 自带的那条（宽度 = 内容列宽），两者叠加后
-    // 内容列内更实、列外较淡 —— 用户看到的就是「色带只到内容列边上、没铺满」。
-    // 只留整列那条，色带才会均匀横跨；内容列的「落地感」由整列渐变承担。
-    + 'html [class*="_composerSeat"]{background-image:none !important;}'
+    // （底部过渡色带已移到全局 fxCss 段：改画在 _centerCol 上、composerSeat 设 none）
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
       // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
@@ -1223,7 +1201,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.66) calc(100% - 27px),'
       + 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',0.95) 100%),'
       + 'linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;'
-      + lightInkShadow + '}'
+      + '}'
     // 空态不压暗：那条 170px 曲线是为「输入框在底部」设计的，空态输入框在画面中部，
     // 压暗会跟着上移、在中间拉出一条分界线（用户实拍）。侧栏同步撤回，避免两侧不一致。
     + 'html[data-zr-state="empty"] ' + sideSel + '{background-image:linear-gradient(180deg,rgba(255,255,255,.05),transparent 42%) !important;}'
@@ -1815,41 +1793,23 @@ function applyTokens(theme, prefIn) {
         // 也不跟圆角档位联动（上一版让它跟档位走，默认档就变圆角了，与预期相反）。
         // 只压这两个容器；对话框/菜单/卡片仍走 --zr-card-radius，照常跟随圆角设置。
         fxCss += 'html [class*="_centerCol"],html [class*="_mainPanel"]{border-radius:0 !important;}';
-        // 内容列在窄窗口下要居中（2026-12-14，用户实拍桌面版「对话靠左」）。
-        // 实测：composerSeat x=264 w=1144（centerCol 是 264..1670，宽 1406），margin 全是 0。
-        // ⚠️ 第一版我把 `margin-inline:auto` 加在 composerSeat 上 —— 错了：
-        //   composerSeat 是**承载底部渐变底衬的层**，它一缩，那条过渡色带也跟着缩到中间
-        //   （用户实拍：「底部过渡色带收到中间来了，它应该横向铺满」）。
-        // 正确结构：底衬层铺满整列，只有**内部内容**居中。所以：
-        //   · composerSeat → width:100% + margin:0（铺满，渐变覆盖整列）
-        //   · composerSeat 的直接子元素 → margin-inline:auto（内容居中）
-        //   · markdown → margin-inline:auto（正文同样居中）
-        // 实测（用户跑出的六层盒模型）：composerSeat 的 CSS `width` 是**固定值** 1143.65px
-        // （由宿主的宽度变量算出来），压过了没有 !important 的 width:100%，
-        // 所以色带始终只有 1144 宽、够不着右边。`!important` 必须落在 width 上。
-        // 同时把 margin:0 的 !important 去掉（宿主本来 ml/mr 都是 0，不需要抢），总计数不变。
-        // ⚠️ 缩小的那一层是 **scrollBody**，不是 composerSeat（两次改错位置的教训）：
-        //   composerSeat 的宽度天然 = 父容器内容宽（宽窗口实测 seat 2950 = scrollBody 2955），
-        //   所以给 seat 写 width:100% 等于没改。
-        //   桌面版实测 scrollBody 的 CSS width 是固定值 1143.65px（rect 却 1404），
-        //   它才是把内容列夹窄的元凶。
-        // 处理：让中间列里的滚动容器铺满，seat 与内容仍按各自宽度居中。
-        // ⚠️ 内容列居中这条路**整体放弃**（2026-12-14，第三轮迭代后的结论）：
-        //
-        // 用户要的是「对话内容居中于中间列」。实测发现这一层同时挂着四样东西：
-        //   · 滚动条      （锚在 scrollBody 右缘）
-        //   · 底部过渡色带（画在 composerSeat 上，宽度 = 内容列宽）
-        //   · 左右拖拽手柄（`an3WzG_widthHandle`，absolute 定位在内容列两侧）
-        //   · 宿主 ResizeObserver 的观测（据这一层尺寸写回宽度变量）
-        // 于是无论怎么动这层都有副作用，三种尝试各换来一个症状：
-        //   ① 强制 width:100%  → 与 ResizeObserver 形成尺寸反馈循环，滚动条持续闪烁
-        //   ② 加 margin-inline:auto → 色带、滚动条**和手柄**一起缩到中间（用户三次实拍）
-        //   ③ 加 scrollbar-gutter:stable → 无效（真因是①②里的尺寸/位置，不是滚动条占位）
-        //
-        // 结论：这是宿主的布局设计（滚动容器宽度 == 内容列宽度），不是我们的缺陷。
-        // 插件侧的居中会连带破坏另外三样，收益不抵代价，所以这一条撤掉、回到宿主原布局。
-        // 真要居中，应由宿主的宽度偏好（`dsh.conversation.contentWidth`）去表达，
-        // 那属于宿主的能力边界。
+        // 底部过渡色带（2026-12-14，全局：玻璃与非玻璃都要）：
+        // 宿主那条渐变画在 `composerSeat` 上，而它的宽度 = 内容列宽，窄于整列时只盖住中间一段；
+        // 改画到 `_centerCol` 自己的 `background-image`（最底层、宽度=整列、不受宽度变量影响、不触发宿主观测），
+        // 并把 `composerSeat` 的渐变设 none —— 否则两条叠加后「内容列内更实、列外较淡」，
+        // 看起来正是「色带没铺满、右边有断线」。
+        // ⚠️ 必须放在全局段（fxCss）而不是玻璃分支：玻璃没开时用户同样要这条色带。
+        {
+          const bandRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+          fxCss += 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
+            + 'rgba(' + bandRgb.join(',') + ',0) calc(100% - 170px),'
+            + 'rgba(' + bandRgb.join(',') + ',0.06) calc(100% - 116px),'
+            + 'rgba(' + bandRgb.join(',') + ',0.17) calc(100% - 82px),'
+            + 'rgba(' + bandRgb.join(',') + ',0.38) calc(100% - 51px),'
+            + 'rgba(' + bandRgb.join(',') + ',0.66) calc(100% - 27px),'
+            + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
+            + 'html [class*="_composerSeat"]{background-image:none !important;}';
+        }
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
         //          ② 只差一两个色阶肉眼看不出来（v35 的教训）。
