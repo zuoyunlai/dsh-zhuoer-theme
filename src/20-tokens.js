@@ -1062,10 +1062,25 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'html ' + sideSel + '> :not([data-slot]),'
       + 'html ' + sideSel + '> [data-slot] > *{position:relative;}'
     : '';
+  // body 蒙层色：与中间列同档（1 − 图不透明度），让「右栏预留宽度」那块与正文留白同色
+  const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 50% !important;'
       + 'background-repeat:no-repeat !important;}'
+    // ⚠️ 2026-12-14（用户实拍两轮、并由他自己一句话点出本质）：
+    // 宿主布局给右侧栏**预留了最小宽度**（约 376px）。右栏收起时那块没有任何元素覆盖，
+    // 直接露出 `body` 的背景 —— 而我们给 body 写的是 `background-color:var(--dsw-alias-bg-base)` 实色。
+    // 于是：非玻璃模式看不出（body 实色 == 内容底色）；**一旦开侧栏透明度**，frame 上铺了照片/纹理、
+    // body 没铺，那条预留宽度就成了一条实色带（深色主题下深色、浅色主题下白色），
+    // 而且与右栏开关无关、随明暗变色 —— 三个现象全对上。
+    // 修法：body 也铺同一张图，并叠上与中间列同档的蒙层（1 − 图不透明度），
+    // 让那条预留带透出的东西与正文区留白完全一致。
+    // 用一条 background 简写而不是五条长写：!important 棘轮门（verify:important）只许降不许升，
+    // 五条长写会一次加 5 个 !important（实测 121→127 直接判红）。简写里把
+    // 尺寸/位置/重复/固定都带进去，颜色放在最后一层，只需一个 !important。
+    + 'html body{background:linear-gradient(' + baseTint + ',' + baseTint + '),url("' + cssUrl(bgUrl) + '")'
+      + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
     + mainSel + '::before{display:none !important;}'
     // ⚠️ 蒙层只能上在最外层那一栏：mainSel 同时匹配 `_centerCol` 与 `_mainPanel`，而它们是父子，
     //    两层各刷一次 rgba(…,0.753) 会复合出 0.939 的等效不透明度——实测主栏均值从 82 掉到 50，

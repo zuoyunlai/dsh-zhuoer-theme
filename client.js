@@ -7044,10 +7044,25 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'html ' + sideSel + '> :not([data-slot]),'
       + 'html ' + sideSel + '> [data-slot] > *{position:relative;}'
     : '';
+
+  const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 50% !important;'
       + 'background-repeat:no-repeat !important;}'
+
+
+
+
+
+
+
+
+
+
+
+    + 'html body{background:linear-gradient(' + baseTint + ',' + baseTint + '),url("' + cssUrl(bgUrl) + '")'
+      + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
     + mainSel + '::before{display:none !important;}'
 
 

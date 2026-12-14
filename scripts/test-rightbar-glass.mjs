@@ -72,6 +72,25 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['右栏列蒙层与侧栏同档（glassAlpha）', a && ealpha ? a[1] : null, ealpha ? ealpha[1] : null])
     cases.push(['右栏列不是完全透明', /transparent/.test(colRule[1]), false])
   }
+  // 2026-12-14 第四次修（用户点出的本质）：宿主布局给右侧栏**预留最小宽度**（约 376px），
+  // 右栏收起时那块没有任何元素覆盖，直接露出 body 背景。我们给 body 写的是 bg-base 实色，
+  // 于是玻璃模式下 frame 铺了图、body 没铺 → 那条预留宽度成了实色带。
+  // 修法：body 也铺同一张图 + 与中间列同档的蒙层。这里把「body 有图」和「蒙层同档」钉死。
+  {
+    const at = css.indexOf('html body{background:linear-gradient')
+    cases.push(['玻璃模式下 body 也铺底图（填住右栏预留宽度）', at >= 0, true])
+    if (at >= 0) {
+      const seg = css.slice(at, at + 240)
+      const bodyTint = /background:linear-gradient\((rgba\([^)]*\))/.exec(seg)
+      const center = /html \[class\*="_centerCol"\]\{background-color:(rgba\([^)]*\))/.exec(css)
+      assert.ok(bodyTint, '前提：body 蒙层必须是 rgba 形态')
+      assert.ok(center, '前提：中间列蒙层必须是 rgba 形态')
+      cases.push(['body 蒙层与中间列同档（都是 1 − 图不透明度）', bodyTint[1], center[1]])
+      cases.push(['body 的图与 frame 用同一个底图地址', /url\("[^"]+"\)/.test(seg), true])
+      cases.push(['body 只用一个 !important（棘轮门只许降不许升）',
+        (seg.match(/!important/g) || []).length, 1])
+    }
+  }
   // 深色态同样取主题底色（不应回落到 layer-1 与主题不一致）
   const dark = zrCaptureInjectedCss(clientPath, Object.assign({}, ZR_CSS_FIXTURES[k], { mode: 'dark' }))
   const dm = /\[data-rightbar-col\][^{]*_pane[^{]*\{([^}]*)\}/.exec(dark)
