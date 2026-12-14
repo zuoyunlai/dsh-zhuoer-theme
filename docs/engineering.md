@@ -113,6 +113,26 @@ JSON Schema 只发生在 `@deepseek-ai/dsh-tools` 的 `defineTool` 里。本插�
 of type object`）——一个工具不合规，整个请求连同其余一百多个工具一起被拒，会话每一轮都起不来。回归断言在
 `scripts/test-chat-tool.mjs` 第 7 组。
 
+**「覆盖层」类 token 必须保持半透明**（2026-12-14，issue #5）：有些 alias token 按宿主契约是
+**叠在别人内容之上**的覆盖层，不是普通表面色。判据很直接——看宿主自己的定义里有没有 `transparent`：
+`--dsw-alias-bg-document-selection` 在明暗两态都是
+`color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)`。这类 token 一旦写成实色，
+后果不是「颜色不搭」而是**遮挡**：PDF 预览把页面画在 canvas 上，DOM 里只叠一层
+`::selection{background:var(--dsw-alias-bg-document-selection);color:#0000}` 的文字透明选区层，
+底一不透明就等于在正文上盖一块实心板。
+
+我们的主题把 24 组值都写成了实色，注入又走 `!important`，所以压过宿主。修法是**注入前归一化**
+（`08-color.js` 的 `zrNormalizeDocumentSelection`）：按当前主题品牌色叠成 40%，
+内置/自定义/autoDark 走同一条路；品牌色缺失就删掉这个 token，交还宿主那条半透明蓝。
+40% 与宿主一致，且算过 24 组：白底黑字 PDF 上被选区盖过的正文对比度最低 6.10:1。
+回归在 `scripts/test-document-selection.mjs`（含负向自证：摘掉归一化后注入值退回 hex）。
+
+宿主当前共有 5 个这种「定义里含 transparent」的 alias token。另外四个
+（`card-tile-fill` 50% / `label-shimmer` 30% / `onboarding-card-fill` 80% /
+`onboarding-checkbox-border` 20%）逐个核过消费方：都叠在**我们自己的表面**上，
+实色只是把「合成结果」写死，不会遮挡外部内容，所以刻意保持实色。
+判据是「它下面是谁的内容」，而不是「宿主用了 transparent 所以我们也必须用」。
+
 官方对插件的硬要求（包契约 + 市场索引 schema）、本插件的逐条合规证据、以及自检工具的两个坑，
 统一记在 [docs/official-requirements.md](official-requirements.md) —— 发版前照着勾一遍。
 

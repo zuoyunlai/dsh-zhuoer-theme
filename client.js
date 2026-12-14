@@ -986,6 +986,49 @@ I18N_KEYS.forEach(function (k, i) {
 
 
 
+
+
+    function zrNormalizeDocumentSelection(t) {
+      if (!t || typeof t !== 'object') return t;
+      const KEY = '--dsw-alias-bg-document-selection';
+      const cur = t[KEY];
+      if (typeof cur !== 'string') return t;
+
+      if (/transparent/i.test(cur) || /rgba\([^)]*,\s*0?\.\d+\s*\)/i.test(cur)) return t;
+      const m = /^#([0-9a-f]{6})$/i.exec(cur.trim());
+      if (!m) { delete t[KEY]; return t; }
+      const bm = /^#([0-9a-f]{6})$/i.exec(String(t['--dsw-alias-brand-primary'] || '').trim());
+      if (!bm) { delete t[KEY]; return t; }
+      const n = parseInt(bm[1], 16);
+      t[KEY] = 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',0.4)';
+      return t;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     function zrLiftInk(fg, bg, min) {
       const hsl = hexHsl(fg);
       const bgLum = zrHexLum(bg);
@@ -7108,6 +7151,10 @@ function applyTokens(theme, prefIn) {
 
 
       zrNormalizeHostChips(tokens);
+
+
+
+      zrNormalizeDocumentSelection(tokens);
 
 
 

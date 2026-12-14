@@ -116,6 +116,49 @@
     }
 
     /**
+     * 「文档选区」必须保持**半透明**（2026-12-14，issue #5）。
+     *
+     * 宿主对这个 token 的契约就是半透明覆盖层，明暗两态都写成：
+     *   --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)
+     * （app.asar 取证：dsh-client-ui-theme/lib/client.js 的 body 与 body[data-ds-dark-theme] 各一处）
+     *
+     * 半透明在这里是**硬要求**而非审美：PDF 预览把页面画在 canvas 上，DOM 里只叠一层
+     * **文字透明**的选区层（app.asar 取证：client.pdf.js
+     *   `.text ::selection{background:var(--dsw-alias-bg-document-selection);color:#0000}`）。
+     * 选区一不透明，就把画布上的正文整块盖住 —— 选中即失明。
+     * CodeMirror 那侧（`.cm-selectionBackground` / `.cm-content::selection`）也读它，
+     * 只是底在字下不挡字，影响的是观感与对比度。
+     *
+     * 我们 24 组主题（12 套 × 明暗）都把它写成了 6 位实色，而注入走 importantDecls 的
+     * `!important`，会压过宿主的值 —— 于是「装主题 → PDF 选区变实心块」。自定义主题同理：
+     * buildCustomTokens 走 applyGroup(shift) 从 base 派生，派生的仍是实色。
+     *
+     * 修法：不写回 themes.mjs 的 24 个值（它们是「已经向页面底色混合过」的浅色，
+     * 再乘 40% 在浅色主题下几乎看不见），而是在注入前按宿主同一条契约统一重建：
+     * 取当前主题品牌色，以 40% 叠成覆盖层 —— 内置 / 自定义 / autoDark 走同一条路，
+     * `!important` 与 overrideTokens 两条通道拿到的都是半透明值。
+     * 40% 与宿主一致；实测（白底黑字 PDF，24 组品牌色）被选区压过的正文对比度
+     * 最低 6.10:1、中位 7.59:1；抬到 50% 就有主题掉到 4.23，所以不抬。
+     *
+     * 品牌色缺失时不注入这个 token：让宿主那条半透明蓝生效，永远好过我们写实色。
+     */
+    function zrNormalizeDocumentSelection(t) {
+      if (!t || typeof t !== 'object') return t;
+      const KEY = '--dsw-alias-bg-document-selection';
+      const cur = t[KEY];
+      if (typeof cur !== 'string') return t;
+      // 已经是半透明 → 一个字节都不动
+      if (/transparent/i.test(cur) || /rgba\([^)]*,\s*0?\.\d+\s*\)/i.test(cur)) return t;
+      const m = /^#([0-9a-f]{6})$/i.exec(cur.trim());
+      if (!m) { delete t[KEY]; return t; }
+      const bm = /^#([0-9a-f]{6})$/i.exec(String(t['--dsw-alias-brand-primary'] || '').trim());
+      if (!bm) { delete t[KEY]; return t; }
+      const n = parseInt(bm[1], 16);
+      t[KEY] = 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',0.4)';
+      return t;
+    }
+
+    /**
      * 反色面（tooltip / toast）上的文字。
      *
      * 宿主把这两面做成「跟正文相反的深色小面板」，底与字分属两个来源（app.asar 取证）：

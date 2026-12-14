@@ -4,6 +4,54 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · PDF 选区被实色盖住（issue #5，2026-12-14）
+
+**现象**（用户 Rosilliang 报，DSH 0.3.0-rc.1 + 本插件 0.7.23）：在任意 PDF 里拖选文字，
+选区变成一整块**不透明**实色块，下面的正文完全看不见；禁用插件后恢复成半透明、可读。
+
+**根因**：`--dsw-alias-bg-document-selection` 在宿主那边的契约是**半透明覆盖层**，
+明暗两态都定义成 `color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)`
+（app.asar 取证：`dsh-client-ui-theme/lib/client.js` 的 `body` 与 `body[data-ds-dark-theme]`）。
+而 PDF 预览把页面画在 canvas 上，DOM 里只叠一层**文字透明**的选区层：
+
+```css
+/* dsh-client-ui-sidebar-documentpreview/lib/client.pdf.js */
+.text ::selection{ background: var(--dsw-alias-bg-document-selection); color: #0000 }
+```
+
+`color:#0000` 意味着「选区里没有自己的字，靠底下画布透出来」。所以底一旦不透明，就等于
+在正文上盖了一块实心板 —— **选中即失明**。
+
+我们 12 套 × 明暗 = 24 个值全都是 6 位实色，而注入走 `importantDecls(tokens)` 的 `!important`，
+压过宿主的值；自定义主题同样中招（`buildCustomTokens` 走 `applyGroup(shift)` 从 base 派生，
+派生的仍是实色）。**这套环境里唯一改写这个 token 的就是本插件**。
+
+**修法**：在 `applyTokens` 里、tokens 组装与其它归一化之后，统一重建这个 token
+（`08-color.js` 的 `zrNormalizeDocumentSelection`）：取当前主题的品牌色，按宿主同一条契约
+叠成 40% 覆盖层。内置 / 自定义 / autoDark 走同一条路，`!important` 与 `overrideTokens`
+两条通道拿到的都是半透明值。品牌色缺失时**删掉这个 token**，让宿主那条半透明蓝生效 ——
+永远好过我们写实色。
+
+**为什么不直接给 24 个调色板值加 alpha**：那些实色本身就是「已经向页面底色混合过」的浅色，
+再乘 40% 在浅色主题下几乎看不见（tide/light `#dce6eb` → 叠白底后基本等于白），
+深色主题的值乘 40% 则是灰块。按品牌色重建才能既是半透明、又属于当前主题。
+
+**为什么是 40%**：与宿主一致，且算过——白底黑字 PDF 上、24 组品牌色，被选区盖过的正文对比度
+**最低 6.10:1、中位 7.59:1**；抬到 50% 时 `crt/dark` 掉到 4.23，所以不抬。
+
+**同一类问题的排查（顺手做完了）**：把宿主所有「定义为含 transparent」的 alias token 都点了名
+（共 5 个），另外四个 —— `card-tile-fill`(50%) / `label-shimmer`(30%) /
+`onboarding-card-fill`(80%) / `onboarding-checkbox-border`(20%) —— 逐个核了消费方，
+它们都叠在**我们自己的表面**上（文件卡片、shimmer 文字、引导卡与勾选框），
+实色只是「把合成结果写死」，不会遮挡外部内容，因此**刻意保持实色**，不在这批改。
+
+**验收**：新增 `scripts/test-document-selection.mjs`（18 例）——
+① 真实注入 CSS 里该 token 必须是 `rgba(…,0.4)` 而不是 hex，且取自当前主题品牌色；
+② 六个注入 fixture 全覆盖；③ 归一化语义（已是半透明不动 / 品牌色缺失删 token / 非 6 位 hex 也删）；
+④ 24 组可读性地板 ≥ 4.5；⑤ **负向自证**：把归一化调用摘掉后，同一条注入路径拿到的是
+`themes.mjs` 里那个实色 hex —— 证明这条门确实是靠归一化才绿的。
+`npm test` exit 0 / 441 OK / 0 FAIL / 2 WARN；注入 CSS 六 fixture 重采。
+
 ## 未发布 · 宿主 CSS Module 改名适配（2026-12-14）
 
 **为什么改**：DSH 把 CSS Module 的类名从「`_name_<hash>_<n>`」改成了「`<hash>_name`」。

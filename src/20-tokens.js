@@ -1169,6 +1169,10 @@ function applyTokens(theme, prefIn) {
       // 定死的，自定义主题按锚点现算时会掉到 4:1 以下。内置主题已在数据层调过，这里对它们
       // 是零改动（已达标的那几对直接返回），只有自定义/新主题会被兜住。见 08-color.js。
       zrNormalizeHostChips(tokens);
+      // 文档选区（PDF 选中文字）：宿主契约是「半透明覆盖层」，我们却写成了实色 ——
+      // PDF 预览的选区层文字本身是透明的，底一不透明就把画布上的正文整块盖住（issue #5）。
+      // 在注入前统一按品牌色 40% 重建，内置/自定义/autoDark 走同一条路。见 08-color.js。
+      zrNormalizeDocumentSelection(tokens);
       // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
       // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
       // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色
