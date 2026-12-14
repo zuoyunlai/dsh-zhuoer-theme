@@ -171,18 +171,17 @@ try {
   bad++
 }
 if (css) {
-  // 2026-12-14 口径变更：侧栏/右栏的遮罩不再单取「按地板折出的 glassAlpha」，
-  // 而是取 min(glassAlpha, 1 − 图不透明度) —— 即与中间主栏同档（用户反馈「右栏看着还是实色底」：
-  // 照片档地板把 glass=61 压到 alpha≈0.84，只让出约 16% 透光）。
-  // 所以期望值要跟主栏那一档取更透者；主栏 alpha 直接从中栏规则的 CSS 里读，避免硬编码 capMax。
-  const CENTER_ALPHA = /\[class\*="_centerCol"\]\{background-color:rgba\([^)]*?,\s*([0-9.]+)\s*\)/
-  const cm = CENTER_ALPHA.exec(css)
-  const centerAlpha = cm ? Number(cm[1]) : 1
-  const expectAlpha = Math.min(zrGlassBaseAlpha(GLASS_TYPICAL, TEX_FLOOR, VIS_DEFAULT), centerAlpha)
+  // 2026-12-14 口径变更（第二次）：侧栏/右栏的遮罩**不再走地板公式**，改由滑块直接线性控制透光：
+  //   alpha = clamp(1 − (玻璃/100) × 可见度 × 1.35, 0.12, 1)
+  // 原因：地板 floor=0.7 使 alpha 恒 ≥ 0.7，压在深色底图上只剩十几%的图，用户观感是「全不透底、全实」。
+  // 可读性改由 blur（14px）承担：模糊抹平高频后，文字与背景的局部对比仍够（A/B 实测 alpha 0.30 时文字清晰）。
+  // ⚠️ 因此上面 ①–⑥ 那几条基于 zrGlassBaseAlpha 的纯函数不变式仍然成立（该函数仍用于其它面），
+  //    但**不再约束左右栏**；左右栏的守卫改成这里这条 CSS 级断言。
+  const expectAlpha = +Math.max(0.12, Math.min(1, 1 - (GLASS_TYPICAL / 100) * VIS_DEFAULT * 1.35)).toFixed(3)
   const m = SIDEBAR_ALPHA.exec(css)
-  ok('⑦ 注入 CSS 的侧栏 alpha = min(按地板折出的值, 主栏档)',
+  ok('⑦ 注入 CSS 的侧栏 alpha = 1 − 玻璃×可见度×1.35（滑块直接控制透光）',
     !!m && Math.abs(Number(m[1]) - expectAlpha) < 1e-9,
-    'CSS=' + (m ? m[1] : '(未找到)') + ' 期望=' + expectAlpha + '（主栏=' + centerAlpha + '）')
+    'CSS=' + (m ? m[1] : '(未找到)') + ' 期望=' + expectAlpha)
   const oldAlpha = zrGlassBaseAlpha(GLASS_TYPICAL, TEX_FLOOR)
   ok('⑦b 注入 CSS 与「未折可见度」的旧值不同', !!m && Math.abs(Number(m[1]) - oldAlpha) > 1e-9,
     'CSS=' + (m ? m[1] : '(未找到)') + ' 旧值=' + oldAlpha)

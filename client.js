@@ -6423,7 +6423,8 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 
 
 
-const GLASS_BLUR_PX = 6;
+
+const GLASS_BLUR_PX = 14;
 
 
 
@@ -6817,7 +6818,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-  const paneAlpha = Math.min(glassAlpha, +(1 - imgOpacity).toFixed(3));
+
+
+
+
+
+
+
+  const paneAlpha = +Math.max(0.12, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
 
 
 
