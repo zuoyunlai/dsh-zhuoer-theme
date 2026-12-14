@@ -7790,7 +7790,7 @@ function applyTokens(theme, prefIn) {
             + 'rgba(' + bandRgb.join(',') + ',0.38) calc(100% - 51px),'
             + 'rgba(' + bandRgb.join(',') + ',0.66) calc(100% - 27px),'
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
-            + 'html [class*="_composerSeat"]{background-image:none !important;}';
+            + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
         }
 
 

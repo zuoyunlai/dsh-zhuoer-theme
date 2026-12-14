@@ -1808,7 +1808,7 @@ function applyTokens(theme, prefIn) {
             + 'rgba(' + bandRgb.join(',') + ',0.38) calc(100% - 51px),'
             + 'rgba(' + bandRgb.join(',') + ',0.66) calc(100% - 27px),'
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
-            + 'html [class*="_composerSeat"]{background-image:none !important;}';
+            + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
         }
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
