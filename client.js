@@ -5980,7 +5980,7 @@ const HOST_TEXT_RULES = [
         try { subs.clear(); } catch (e) {              }
       };
     }
-﻿
+
 
 
 
@@ -6987,7 +6987,10 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[class*="rqn-rail"]', paneAlpha)
 
 
-      + surfRule('[class*="_tabs"]', smallAlpha)
+
+
+
+
       + surfRule('[class*="_indicator"]', smallAlpha)
 
 
@@ -7160,8 +7163,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-    + 'html[data-windows-titlebar] [class*="_frame"]::before{'
-      + '--zr-topbar-band:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;}'
+
     + mainSel + '::before{display:none !important;}'
 
 
@@ -7850,16 +7852,21 @@ function applyTokens(theme, prefIn) {
 
 
 
+
+
+
+
+
         fxCss += 'html[data-windows-titlebar] [class*="_frame"]::before{'
           + '--zr-btn-fill:var(--zr-titlebar-btn-fill,'
           + ' var(--dsw-specific-sidebar-fill, #15171c));'
-          + '--zr-topbar-band:var(--zr-topbar-fill, #2a2322);'
+          + '--zr-topbar-band:transparent;'
           + '--zr-topbar-hold:var(--zr-topbar-hold-px, 320px);'
           + 'z-index:2 !important;'
-          + 'background-color:var(--zr-btn-fill) !important;'
+          + 'background-color:transparent !important;'
           + 'background-image:linear-gradient(to right,'
-          + 'var(--zr-topbar-band) 0,'
-          + 'var(--zr-topbar-band) calc(100% - 560px),'
+          + 'transparent 0,'
+          + 'transparent calc(100% - 560px),'
           + 'var(--zr-btn-fill) calc(100% - var(--zr-topbar-hold)),'
           + 'var(--zr-btn-fill) 100%) !important;}';
 

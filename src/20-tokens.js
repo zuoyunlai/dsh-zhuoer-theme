@@ -1,4 +1,4 @@
-﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -1005,7 +1005,10 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[class*="rqn-rail"]', paneAlpha)
       // 分段标签（「任务 / 定时」这类）：容器 `xxx_tabs` + 选中滑块 `xxx_indicator`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
-      + surfRule('[class*="_tabs"]', smallAlpha)
+      // ⚠️ 2026-12-14：去掉 `_tabs` 容器的底图（用户实拍「那个 tab 导航条好像有底色」）。
+      // 顶栏的 tab 导航（对话/轨迹/画廊…，宿主类名 `an3WzG_tabs`）也被这条命中，
+      // 于是整条导航被铺了一层半透明底 + 底图，与「原版默认顶栏」的干净观感不符。
+      // 容器不再铺底；下面几条只留选中/悬停态（`_indicator`、`[aria-selected]`、`:hover`）。
       + surfRule('[class*="_indicator"]', smallAlpha)
       // 标签的按钮本身（`_pill_` / `_tab_` / `_interactive_`）在选中与悬停时也会自己刷底色，
       // 只处理容器+滑块会留下一个实色按钮。这里只命中「选中」与「悬停」两态，未选中态保持透明。
@@ -1178,8 +1181,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     // 修法：玻璃模式把亮带那端换成与侧栏同档的 rgba，让它也透出底图。
     // 右端**保持实色**（--zr-btn-fill）：那里是 Electron 原生窗口按钮区，按钮由 Windows 画在网页之上，
     // 只能让紧邻的顶栏收敛到同一个实色，不能透明。
-    + 'html[data-windows-titlebar] [class*="_frame"]::before{'
-      + '--zr-topbar-band:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;}'
+    // （顶栏亮带已改为整条透明，见 fxCss 段的 titlebar 规则；这条旧的 rgba 覆盖已删。）
     + mainSel + '::before{display:none !important;}'
     // ⚠️ 蒙层只能上在最外层那一栏：mainSel 同时匹配 `_centerCol` 与 `_mainPanel`，而它们是父子，
     //    两层各刷一次 rgba(…,0.753) 会复合出 0.939 的等效不透明度——实测主栏均值从 82 掉到 50，
@@ -1868,16 +1870,21 @@ function applyTokens(theme, prefIn) {
         // 保持纯按钮色（320 > 264，留了 56px 余量）。这样既有亮带，又保证覆盖边界落在纯色区里。
         // --zr-topbar-hold 可调那 320px：换到更高 DPI 若按钮区变宽（按钮宽随缩放变大），
         // 把这个值调大即可；调小到 <264 就会重新出现硬边。
+        // 2026-12-14：顶栏整条**透明**（用户实拍「这个顶栏还是很难看」）。
+        // 之前左段是 `--zr-topbar-band`（rgba 半透明），叠在照片上仍是一条灰带、与主栏有分界。
+        // 现在左段直接 transparent：玻璃模式下露出 body 上那张整窗照片 → 与主栏完全连续；
+        // 非玻璃模式下露出 frame 自己的底色（sidebar-fill）→ 与侧栏同色，观感不变。
+        // 右端仍保留向 `--zr-btn-fill` 收敛（原生按钮区，Windows 画在网页之上，必须同色）。
         fxCss += 'html[data-windows-titlebar] [class*="_frame"]::before{'
           + '--zr-btn-fill:var(--zr-titlebar-btn-fill,'
           + ' var(--dsw-specific-sidebar-fill, #15171c));'
-          + '--zr-topbar-band:var(--zr-topbar-fill, #2a2322);'
+          + '--zr-topbar-band:transparent;'
           + '--zr-topbar-hold:var(--zr-topbar-hold-px, 320px);'
           + 'z-index:2 !important;'
-          + 'background-color:var(--zr-btn-fill) !important;'
+          + 'background-color:transparent !important;'
           + 'background-image:linear-gradient(to right,'
-          + 'var(--zr-topbar-band) 0,'
-          + 'var(--zr-topbar-band) calc(100% - 560px),'
+          + 'transparent 0,'
+          + 'transparent calc(100% - 560px),'
           + 'var(--zr-btn-fill) calc(100% - var(--zr-topbar-hold)),'
           + 'var(--zr-btn-fill) 100%) !important;}';
         // 右上角最小化/最大化/关闭那一组按钮自绘在 [data-window-drag-controls] 容器里，
