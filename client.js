@@ -8101,7 +8101,12 @@ function applyTokens(theme, prefIn) {
 
 
 
-          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;}';
+
+
+
+
+
+          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{min-width:100% !important;}';
 
 
 

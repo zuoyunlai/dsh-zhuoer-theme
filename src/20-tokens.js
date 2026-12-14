@@ -2119,7 +2119,12 @@ function applyTokens(theme, prefIn) {
           // 所以宽度交给宿主（它自己的 clamp + 用户设置都照常生效），只把滚动容器强制铺满。
           // 若这一条仍触发宿主 ResizeObserver 的尺寸反馈（表现为滚动条闪烁），
           // 就说明「铺满」与「不抖动」在宿主侧互斥，届时整条宽度干预全部撤掉、回到宿主原样。
-          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;}';
+          // ⚠️ 用 `min-width` 而不是 `width`（2026-12-14，最后一次收敛）：
+          // 直接写 `width:100%` 会改掉宿主的宽度语义，它的 ResizeObserver 读到尺寸变化后又写回
+          // 宽度变量，形成反复重排 —— 表现就是用户看到的「滚动条自身闪烁」。
+          // `min-width:100%` 只声明「至少铺满」，不改 width 属性本身，宿主观测到的值稳定，
+          // 因此同样能把滚动容器撑满（色带/滚动条/手柄到位），但不再抖。
+          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{min-width:100% !important;}';
           // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
           // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
           // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。
