@@ -77,6 +77,29 @@ qBtc6G_tabHost qBtc6G_pane rgba(26,18,16, 0.216)
 门禁 `test-chat-width` 的判据同步改为「不覆盖，或覆盖时必须合规」，并保留
 「固定像素 = 拖不动」的负向判据。
 
+### 底部色带改由 `_centerCol::after` 覆盖层承担
+
+色带既要有整列宽、又要能盖住滚动到底部的内容 —— 这两件事原先都压在 `composerSeat` 的渐变上，
+而它的宽度 = 内容列宽。把它设 `none` 后第二个职责也没了（滚动内容从输入框下方缝隙露出来），
+把渐变改画在 `_centerCol` 背景上则盖不住内容（背景在内容之下）。
+最终用 `_centerCol::after`（absolute、整列宽、z-index 1、pointer-events none、底部 170px 渐变）：
+滚动内容在 0 层、`composerSeat` 是 z-index 9，覆盖层正好落在两者之间 ——
+色带铺满整列、滚动内容被遮住、输入框不被压暗，三者同时成立。
+
+### 上下文刻度预览卡：贴回刻度右侧
+
+用户反馈点击/悬停左侧上下文刻度出现的预览卡跑到中间。实测它是 `xxx_preview`，
+绝对定位在刻度容器 `xxx_frame`（宽 28）里；但还有一条同为 `!important` 的规则
+`html nav[class*="_frame"] > [class*="_preview"] => translateX(calc(100% + 48px))` 把它又推走
+（300 + 48 = 348px，正是实测的 `matrix(…,348,0)`）。用更高特异性的 `html body nav…` 覆盖为
+`transform:none; left:32px`（刻度宽 28 + 4 间距），卡片回到刻度右侧。
+
+### 其它
+
+- 去掉侧栏/右栏在浅色下的 `text-shadow`（用户要求：可读性由遮罩底承担，不靠阴影）
+- `!important` 基线 122 → 124：新增的两处都在刻度预览卡那条规则上（`left` 与 `transform`，
+  两者都需压过宿主的 `!important`），已按棘轮门规矩写明理由并同步 `docs/engineering*.md`
+- 清理了十几轮迭代遗留的大段过时注释（宽度段约 3KB、居中段 35 行）
 ### 收口
 
 - `!important` 棘轮 122（基线 123，未升）
