@@ -7173,6 +7173,19 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
     + mainSel + '{background-color:transparent !important;}'
     + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
+
+
+
+
+
+
+    + 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
+      + 'rgba(' + baseRgb.join(',') + ',0) calc(100% - 170px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.06) calc(100% - 116px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.17) calc(100% - 82px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.38) calc(100% - 51px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.66) calc(100% - 27px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.95) 100%) !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
 
@@ -8065,8 +8078,6 @@ function applyTokens(theme, prefIn) {
 
 
 
-          const maxW = pref.chatWidth && pref.chatWidth > 0 ? Math.round(pref.chatWidth) : 920;
-          fxCss += '[style*="--dsh-conversation-column-width"]{'
 
 
 
@@ -8074,7 +8085,18 @@ function applyTokens(theme, prefIn) {
 
 
 
-            + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),' + maxW + 'px) !important;}'
+
+
+
+
+
+
+          if (pref.chatWidth && pref.chatWidth > 0) {
+            const maxW = Math.round(pref.chatWidth);
+            fxCss += '[style*="--dsh-conversation-column-width"]{'
+              + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
+              + maxW + 'px) !important;}';
+          }
 
 
 

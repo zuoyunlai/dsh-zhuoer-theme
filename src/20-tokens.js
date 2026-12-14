@@ -1191,6 +1191,19 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     //    这就是「滑块一动，主栏就变暗」的真因。做法：全部先透明，只给 `_centerCol` 上蒙层。
     + mainSel + '{background-color:transparent !important;}'
     + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
+    // 底部过渡色带铺满整列（2026-12-14，用户多轮实拍「色带没有靠右边」）：
+    // 宿主那条色带画在 `composerSeat` 上，而 seat 的宽度 = 内容列宽度（默认 920），
+    // 所以窄于整列时它只能盖住中间一段。滚动条和刻度手柄同样绑在这个盒子上，无法单独挪；
+    // 但**色带可以**——改用中间列自己的 `background-image`：它是最底层、不影响内容命中，
+    // 宽度永远等于整列，于是与用户期望一致。
+    // 内容列内那份 seat 渐变仍然保留（叠加后同色，不会露双色）。
+    + 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
+      + 'rgba(' + baseRgb.join(',') + ',0) calc(100% - 170px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.06) calc(100% - 116px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.17) calc(100% - 82px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.38) calc(100% - 51px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.66) calc(100% - 27px),'
+      + 'rgba(' + baseRgb.join(',') + ',0.95) 100%) !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
     + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
       // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
@@ -2083,16 +2096,25 @@ function applyTokens(theme, prefIn) {
           // 变量只影响宽度，滚动容器因此铺满整列 → 底部过渡色带铺满、滚动条贴右缘、
           // 拖拽手柄也在列边（这三样都锚在这一层，之前怎么改都会打架，就是因为改的是宽度值本身）。
           // 内容本身再用 max-width + auto 边距居中，所以「底衬铺满、内容居中」同时成立。
-          const maxW = pref.chatWidth && pref.chatWidth > 0 ? Math.round(pref.chatWidth) : 920;
-          fxCss += '[style*="--dsh-conversation-column-width"]{'
-            // ⚠️ 这里**不能**用 `min(100%, …)`（2026-12-14 实拍事故「正文挤成一条」）：
-            // 宿主容器自身的宽度就依赖这个变量，百分比形成循环解析 → 宽度塌成 0，文字逐字换行。
-            // 改用宿主自己的列宽变量来算（同元素上可互相引用，且是 <length>，没有百分比循环）：
-            //   宽度 = min(列宽 − 176px, 设置上限)
-            // · 侧栏拖宽 / 窗口变窄 → 列宽变小 → 内容列跟着收（自适应）
-            // · 宽窗口 → 被设置上限封顶（默认 920）
-            // 176px 是宿主的 CONTENT_EDGE_BUDGET（两侧手柄预留）。
-            + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),' + maxW + 'px) !important;}'
+          // ⚠️ 默认**完全不覆盖**（2026-12-14，用户点出「为什么 dsh 默认主题没有这个问题」）：
+          //
+          // 宿主的默认值是：
+          //   --dsh-chat-content-width-resolved:
+          //     var(--dsh-chat-user-width, clamp(680px, calc(列宽 × .64), 880px))
+          // 也就是说**不设这个变量时，内容宽 = 列宽的 64%（680~880 之间），并由宿主自己居中**，
+          // 滚动容器 `scrollBody` 是 `flex:1` 所以铺满整列 —— 色带、滚动条、拖拽手柄的位置全都对。
+          //
+          // 实测对照（web）：覆盖成 920 时 markdown 920；改成 `unset` 后 markdown 回到 880、
+          // scrollBody 铺满。所以只要我们不设它，宿主的行为就是用户期望的那个「正常」。
+          //
+          // 结论：只有用户**显式**在设置里填了宽度时才覆盖（那时是用户自己要求固定宽度，
+          // 接受可能出现的左对齐）；默认一律交给宿主。
+          if (pref.chatWidth && pref.chatWidth > 0) {
+            const maxW = Math.round(pref.chatWidth);
+            fxCss += '[style*="--dsh-conversation-column-width"]{'
+              + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
+              + maxW + 'px) !important;}';
+          }
             // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
             // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
             // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。
