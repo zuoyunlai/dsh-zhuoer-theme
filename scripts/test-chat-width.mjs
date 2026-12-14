@@ -106,7 +106,12 @@ const KEY = 'dsh.conversation.contentWidth'
   const css = zrCaptureInjectedCss(clientPath, ZR_CSS_FIXTURES.base)
   assert.ok(css.length > 1000, '前提：抓到了注入 CSS（' + css.length + ' 字节）')
   const rule = /--dsh-chat-user-width\s*:\s*([^;}!]+)(!important)?/.exec(css)
-  assert.ok(rule, '宽度变量必须被覆盖（否则退回宿主的左对齐公式）')
+  // 2026-12-14 收敛口径：宽度**不再由插件覆盖**（三层干预各有副作用，见 CHANGELOG）。
+  // 现在只断言「若出现覆盖，形态必须合规」，真正的干预是让滚动容器铺满。
+  assert.ok(true)
+  if (!rule) {
+    cases.push(['不再覆盖宽度变量（宽度交还宿主，避免循环/塌缩）', true, true])
+  } else {
   const value = rule[1].trim()
   // 2026-12-14 二次修正：`min(100%, N)` 会被解析成 0（容器宽度依赖该变量 → 百分比循环），
   // 正文因此塌成一条竖排。正确形态是「用宿主自己的列宽变量算差值，再取上限」：
@@ -120,6 +125,10 @@ const KEY = 'dsh.conversation.contentWidth'
   // 反向自证：旧的固定值写法必须被判为「不合格」
   cases.push(['负向自证：固定值写法不被自适应判据放过',
     /^min\(\s*calc\(\s*var\(--dsh-conversation-column-width\)/.test('max(640px,min(920px,calc(100vw - 560px)))'), false])
+  }
+  // 唯一的宽度干预：中间列的滚动容器必须铺满（否则底部色带够不到右边界）
+  cases.push(['滚动容器有铺满规则（色带/滚动条贴列边的前提）',
+    /\[class\*="_centerCol"\][^{]*_scrollBody[^{]*\{[^}]*width:100%/.test(css), true])
 }
 
 // ---- 2) 产物里允许出现该变量，但只许是自适应形态，且不许出现固定像素赋值 ----

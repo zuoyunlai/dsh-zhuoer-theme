@@ -2109,40 +2109,17 @@ function applyTokens(theme, prefIn) {
           //
           // 结论：只有用户**显式**在设置里填了宽度时才覆盖（那时是用户自己要求固定宽度，
           // 接受可能出现的左对齐）；默认一律交给宿主。
-          // 生效宽度 = 插件设置值；插件没设（0）时**尊重宿主键**（用户可能是在宿主侧设的）。
-          // 2026-12-14 用户实测：宿主键是 '960'（他自己设的），而插件 pref.chatWidth=0 ——
-          // 上一版把「自适应」理解成清掉这个键，等于抹掉用户的设置，方向错了。
-          const hostKeyWidth = zrHostWidthPref();
-          const wantW = pref.chatWidth && pref.chatWidth > 0
-            ? Math.round(pref.chatWidth)
-            : hostKeyWidth;
-          if (wantW > 0) {
-            // 用「列宽 − 176，再取 wantW」输出：宽度随侧栏自适应、且**由宿主居中**
-            // （实测覆盖成固定值 920 时 markdown 是居中的；宿主键直接生效时则左对齐）。
-            fxCss += '[style*="--dsh-conversation-column-width"]{'
-              + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
-              + wantW + 'px) !important;}';
-            if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
-            // 2026-12-14（用户窄窗口下多轮实拍「宽度对、但不居中」）：
-            // 宿主在窄视口下把他算好的内容宽度**左对齐**摆放（宽窗口才会居中），
-            // 这是它的响应式行为，插件改不了它的算法。
-            // 所以直接给正文一个**明确宽度** + auto 边距 ——
-            // 明确 width 时 flex 不会把它收缩到内容宽度（上一次用 max-width+auto 就栽在这，
-            // 正文被压成一条竖排），于是它会在滚动容器里居中。
-            // ⚠️ 这里**不能用** `calc(var(--dsh-conversation-column-width) - …)`（2026-12-14 事故）：
-            // 宿主把该变量声明为 `@property … {inherits:false}` —— 它只在自己那个容器元素上有效，
-            // 正文元素上取不到，整条 calc 失效 → 宽度回落塌缩 → 文字又挤成一条。
-            // 改用 `min(100%, 上限)`：100% 相对父容器（滚动容器），正文宽度不影响父容器，
-            // 因此不会像变量里写百分比那样形成循环。
-            // 只给 width 加 !important（压宿主宽度规则）；margin 不加，宿主本来 ml/mr 就是 0。
-            fxCss += 'html [class*="_markdown"]{'
-              + 'width:min(100%,' + wantW + 'px) !important;'
-              + 'flex:none;margin-inline:auto;}';
-          } else {
-            // 谁都设过就用宿主自己的默认 clamp(680px, 列宽×.64, 880px)
-            zrSetHostWidthPref(0);
-            zrApplyHostWidth(0);
-          }
+          // 2026-12-14 收敛：宽度这件事**只保留一条干预**。
+          //
+          // 之前这里叠了三层（覆盖 `--dsh-chat-user-width`、给正文写 width、清宿主键），
+          // 每层都有副作用：变量里写百分比 → 与容器宽度循环 → 正文塌成一条；
+          // 写 calc(var(--dsh-conversation-column-width)) → 该变量 `inherits:false` → 取不到 → 同样塌；
+          // 清宿主键 → 抹掉用户在设置里填的 960。
+          // 而用户真正要的其实只有一件事：**底部色带铺满整列**（滚动容器宽度 ≠ 100%）。
+          // 所以宽度交给宿主（它自己的 clamp + 用户设置都照常生效），只把滚动容器强制铺满。
+          // 若这一条仍触发宿主 ResizeObserver 的尺寸反馈（表现为滚动条闪烁），
+          // 就说明「铺满」与「不抖动」在宿主侧互斥，届时整条宽度干预全部撤掉、回到宿主原样。
+          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;}';
           // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
           // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
           // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。

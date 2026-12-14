@@ -8094,17 +8094,6 @@ function applyTokens(theme, prefIn) {
 
 
 
-          const hostKeyWidth = zrHostWidthPref();
-          const wantW = pref.chatWidth && pref.chatWidth > 0
-            ? Math.round(pref.chatWidth)
-            : hostKeyWidth;
-          if (wantW > 0) {
-
-
-            fxCss += '[style*="--dsh-conversation-column-width"]{'
-              + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
-              + wantW + 'px) !important;}';
-            if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
 
 
 
@@ -8112,19 +8101,7 @@ function applyTokens(theme, prefIn) {
 
 
 
-
-
-
-
-
-            fxCss += 'html [class*="_markdown"]{'
-              + 'width:min(100%,' + wantW + 'px) !important;'
-              + 'flex:none;margin-inline:auto;}';
-          } else {
-
-            zrSetHostWidthPref(0);
-            zrApplyHostWidth(0);
-          }
+          fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;}';
 
 
 
