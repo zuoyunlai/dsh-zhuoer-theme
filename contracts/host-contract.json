@@ -325,6 +325,18 @@
         "usedFor": "浮层/弹窗容器。玻璃模式下「自铺底图面」（`_card` 一族）要排除它的后代 —— 否则设置面板里的账号卡片这类元素会被铺上整张底图（用户实拍「为何设置-头像这里也是图像底」）",
         "breaksIfMissing": "宿主改名后排除失效，浮层里的卡片会重新铺上照片底，设置页读起来很乱",
         "note": "2026-12-14 新增。与 `[role=\"dialog\"] *` 一起排除：有的浮层用 role，有的用 `_overlay` 类名"
+      },
+      {
+        "fragment": "_composerSeat",
+        "usedFor": "输入区座位（承载输入框的那一块）。内容列在窄窗口下没有居中，实测它的 margin-left/right 都是 0（宽度 = 中间列 − 262），这里补 margin-inline:auto 让它居中",
+        "breaksIfMissing": "宿主改名后窄窗口/桌面版下对话内容继续贴左，右侧留一条空带",
+        "note": "2026-12-14 新增。宿主的 `--dsh-chat-user-width` 是 inherits:false、由 ResizeObserver 写内联，从外部改不动它的居中逻辑，只能在 CSS 侧补 auto 边距"
+      },
+      {
+        "fragment": "_composerStack",
+        "usedFor": "输入区外层堆栈（包住 composerSeat）。同上，一起补 margin-inline:auto",
+        "breaksIfMissing": "同上；若只有内层居中、外层仍左对齐，整体观感仍会偏",
+        "note": "2026-12-14 新增"
       }
     ],
     "attributes": [

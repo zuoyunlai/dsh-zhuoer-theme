@@ -1797,6 +1797,16 @@ function applyTokens(theme, prefIn) {
         // 也不跟圆角档位联动（上一版让它跟档位走，默认档就变圆角了，与预期相反）。
         // 只压这两个容器；对话框/菜单/卡片仍走 --zr-card-radius，照常跟随圆角设置。
         fxCss += 'html [class*="_centerCol"],html [class*="_mainPanel"]{border-radius:0 !important;}';
+        // 内容列在窄窗口下要居中（2026-12-14，用户实拍桌面版「对话靠左」）。
+        // 实测：composerSeat x=264 w=1144（centerCol 是 264..1670，宽 1406），
+        // 而它的 margin-left/right 都是 0 —— 宽度算对了（= col − 262），但**没有居中**，
+        // 于是右侧留了 262px 空、内容整体贴左。宽窗口下（web 实测 3291）宿主自己会居中，
+        // 所以这个缺陷只在窄窗口/桌面版显形，而且与玻璃无关（用户：「不止玻璃模式」）。
+        // 宿主 `--dsh-chat-user-width` 是 inherits:false、且由它的 ResizeObserver 写内联，
+        // 从外部改不动它的居中逻辑，所以在 CSS 侧直接补 `margin-inline:auto`：
+        // 固定宽度的内容列有了 auto 边距就会以父容器为基准居中。
+        fxCss += 'html [class*="_composerSeat"],html [class*="_composerStack"]{'
+          + 'margin-left:auto !important;margin-right:auto !important;}';
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
         //          ② 只差一两个色阶肉眼看不出来（v35 的教训）。
