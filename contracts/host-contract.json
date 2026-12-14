@@ -395,6 +395,12 @@
         "attribute": "data-zr-glass",
         "usedFor": "自建诊断标记：把照片限幅求解的输入与结果（cap / textHex / baseHex / kind / glassFloor）写到 <html> 属性上，Console 可直接读",
         "breaksIfMissing": "只是排查口径丢失，界面无影响"
+      },
+      {
+        "attribute": "data-sidebar-right-guide",
+        "usedFor": "右栏「开始」面板的引导区容器（宿主 dsh-client-ui-sidebar-right 的 `xxx_guide`，`overflow:auto` 自己滚动，里面是工作区文件/新建终端/时间线等 entry 卡片）。玻璃模式下要单独给它挂一层磨砂：挂在 pane 上的那层在这块区域看不出效果",
+        "breaksIfMissing": "宿主改掉这个标记后，右栏「开始」面板会没有磨砂底、底图清晰透出（用户实拍「就是这个没有磨砂透明底」）",
+        "note": "2026-12-14 新增。用属性而不是 `class*=\"_guide\"`：类名是 CSS Module 哈希，逐版会变（本次宿主改名适配的教训），属性是语义标记，稳定得多"
       }
     ]
   },

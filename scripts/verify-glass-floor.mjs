@@ -171,11 +171,18 @@ try {
   bad++
 }
 if (css) {
-  const expectAlpha = zrGlassBaseAlpha(GLASS_TYPICAL, TEX_FLOOR, VIS_DEFAULT)
+  // 2026-12-14 口径变更：侧栏/右栏的遮罩不再单取「按地板折出的 glassAlpha」，
+  // 而是取 min(glassAlpha, 1 − 图不透明度) —— 即与中间主栏同档（用户反馈「右栏看着还是实色底」：
+  // 照片档地板把 glass=61 压到 alpha≈0.84，只让出约 16% 透光）。
+  // 所以期望值要跟主栏那一档取更透者；主栏 alpha 直接从中栏规则的 CSS 里读，避免硬编码 capMax。
+  const CENTER_ALPHA = /\[class\*="_centerCol"\]\{background-color:rgba\([^)]*?,\s*([0-9.]+)\s*\)/
+  const cm = CENTER_ALPHA.exec(css)
+  const centerAlpha = cm ? Number(cm[1]) : 1
+  const expectAlpha = Math.min(zrGlassBaseAlpha(GLASS_TYPICAL, TEX_FLOOR, VIS_DEFAULT), centerAlpha)
   const m = SIDEBAR_ALPHA.exec(css)
-  ok('⑦ 注入 CSS 的侧栏 alpha = 按纹理地板 × 可见度折出的值',
+  ok('⑦ 注入 CSS 的侧栏 alpha = min(按地板折出的值, 主栏档)',
     !!m && Math.abs(Number(m[1]) - expectAlpha) < 1e-9,
-    'CSS=' + (m ? m[1] : '(未找到)') + ' 期望=' + expectAlpha)
+    'CSS=' + (m ? m[1] : '(未找到)') + ' 期望=' + expectAlpha + '（主栏=' + centerAlpha + '）')
   const oldAlpha = zrGlassBaseAlpha(GLASS_TYPICAL, TEX_FLOOR)
   ok('⑦b 注入 CSS 与「未折可见度」的旧值不同', !!m && Math.abs(Number(m[1]) - oldAlpha) > 1e-9,
     'CSS=' + (m ? m[1] : '(未找到)') + ' 旧值=' + oldAlpha)

@@ -6420,7 +6420,10 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 
 
 
-const GLASS_BLUR_PX = 3;
+
+
+
+const GLASS_BLUR_PX = 6;
 
 
 
@@ -6814,6 +6817,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
+  const paneAlpha = Math.min(glassAlpha, +(1 - imgOpacity).toFixed(3));
+
+
+
+
+
+
+
   const appFrame = '[class*="_frame"]:has(> [class*="sidebarCol" i])';
 
 
@@ -6931,8 +6942,9 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + glassAlpha + ') !important;}'
-      + surfRule('[class*="rqn-rail"]', glassAlpha)
+      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + paneAlpha + ') !important;}'
+
+      + surfRule('[class*="rqn-rail"]', paneAlpha)
 
 
       + surfRule('[class*="_tabs"]', smallAlpha)
@@ -6993,7 +7005,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;'
       + 'max-width:100%;min-width:0;}'
 
 
@@ -7051,6 +7063,15 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
+
+
+
+
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;}'
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
+      + 'pointer-events:none;z-index:0;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+      + 'html [data-rightbar-col] [data-sidebar-right-guide] > *{position:relative;}'
     : '';
 
 
@@ -7090,7 +7111,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + mainSel + '{background-color:transparent !important;}'
     + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
-    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
+    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
 
 
 

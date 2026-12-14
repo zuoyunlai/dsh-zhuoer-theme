@@ -438,7 +438,10 @@ function zrPhotoCapFor(url, textHex, baseHex, kind) {
 // 注意地板求解器（zrSolveGlassFloor）算的是**原图**最不利像素、不建模模糊半径，
 // 所以它不会因为半径变小而自动补不透明度；真觉得字难读，去动「侧栏通透度」。
 // 再调只改这一个数，然后重采 CSS 文本基线。
-const GLASS_BLUR_PX = 3;
+// 2026-12-14：3px → 6px。左右栏的底色被照片档地板压得偏实（glass=61 时 alpha≈0.84，
+// 只让出约 16% 透光），滑块拉到 61 几乎没有「玻璃」手感。透明度受对比度门约束不宜再降，
+// 所以把「玻璃感」补在模糊上：6px 已经能明显看出底图被糊过，又不至于糊到看不出内容。
+const GLASS_BLUR_PX = 6;
 // 玻璃地板 = 玻璃拉满时侧栏仍保留的不透明度。
 //
 // GLASS_FLOOR_FALLBACK（0.45）是**照片**那一档：照片有大面积低频区（天空、皮肤），压在字上
@@ -825,6 +828,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // 这条链是「可见度一改，侧栏/卡片/气泡/斑马纹一起变」的唯一实现点，别再各自乘一遍。
   const glassAlpha = zrGlassBaseAlpha(glass, floor, vis);
   const baseRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
+  // 左右栏的遮罩档（2026-12-14，用户反馈「右栏看着还是实色底」）：
+  // glassAlpha 经「照片档地板」算出，glass=61 时仍高达 0.84 —— 只让出约 16% 透光，
+  // 滑块几乎没有手感，观感就是一块实色。地板不宜再降（对比度门盯着它），
+  // 所以左右栏的遮罩取「与中间主栏同档」= 1 − 图不透明度，两者取更透的那个。
+  // 于是三栏透光一致，玻璃感靠 blur 补、可读性靠 blur + 文字色保。
+  // ⚠️ 必须定义在这里（glassAlpha 之后、各栏规则之前）：放到 return 前会 TDZ 报错，
+  //    而且 applyTokens 会整个抛穿、样式表根本不写（verify:glass-layer 报「抓不到 tokens 表」）。
+  const paneAlpha = Math.min(glassAlpha, +(1 - imgOpacity).toFixed(3));
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
   // 比接缝更碍眼。若以后又出现硬接缝，用更短的一段（≤80px）而不是 320px。
@@ -949,8 +960,9 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // ② 这一改会让竖条的 `background-color` 变成 transparent，而 30-quicknav 的提示框底色
       //    是从「竖条的计算底色」派生的 → 会派生出 rgb(0,0,0)（纯黑）。所以那边同时加了
       //    「底色透明时回落到 layer-2 令牌」的兜底（zrTipBaseRgb），两处必须一起改。
-      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + glassAlpha + ') !important;}'
-      + surfRule('[class*="rqn-rail"]', glassAlpha)
+      + 'html [class*="rqn-rail"]{--dsw-alias-bg-base:rgba(' + (layer2Rgb ? layer2Rgb.join(',') : '0,0,0') + ',' + paneAlpha + ') !important;}'
+      // 与侧栏同档（侧栏的 alpha 现在是 paneAlpha，轨道必须跟着，否则出现「侧栏透了、轨道还是实色」）
+      + surfRule('[class*="rqn-rail"]', paneAlpha)
       // 分段标签（「任务 / 定时」这类）：容器 `xxx_tabs` + 选中滑块 `xxx_indicator`，
       // 两者各自刷底色，只改容器会留下一个实色滑块。给两者都铺底图。
       + surfRule('[class*="_tabs"]', smallAlpha)
@@ -1011,7 +1023,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 同时给 pane 加 `max-width:100%;min-width:0`，让它永远不超过 rightbarCol 宽度 ——
       // 收起时容器宽 0 → pane 跟着 0 → 内容和衬底一起消失，没有中间态。
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;'
       + 'max-width:100%;min-width:0;}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
@@ -1069,6 +1081,15 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
+      // 「开始」面板的引导区（宿主 `[data-sidebar-right-guide]`，类名 `xxx_guide`）是右栏里一整块
+      // 自己的滚动容器：它 `overflow:auto`、内部是若干 entry 卡片。挂在 pane 上的那层 ::before
+      // 在这块区域里看不到效果（用户实拍「就是这个没有磨砂透明底」），
+      // 所以让它自己也挂一层同款磨砂 —— 选择器带 `[data-rightbar-col]`，仍在玻璃层允许集之内。
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;}'
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
+      + 'pointer-events:none;z-index:0;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+      + 'html [data-rightbar-col] [data-sidebar-right-guide] > *{position:relative;}'
     : '';
   // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
   // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
@@ -1108,7 +1129,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + mainSel + '{background-color:transparent !important;}'
     + 'html [class*="_centerCol"]{background-color:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ') !important;}'
     + 'html ' + sideSel + ' [class*="_root"],' + mainSel + ' [class*="_root"]{background:transparent !important;}'
-    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + glassAlpha + ') !important;'
+    + 'html ' + sideSel + '{background:rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + paneAlpha + ') !important;'
       // 侧栏底部的压暗必须与主栏 composerSeat 那条 170px 曲线同形同高，否则接缝处出现亮度断口
       // （用户实测：主栏压暗、侧栏没压 → x≈280 一条竖边）。同一组 α 值按 170px 折算成 calc：
       //   0@(100%-170px)  0.06@(100%-116px)  0.17@(100%-82px)  0.38@(100%-51px)  0.66@(100%-27px)  0.95@100%

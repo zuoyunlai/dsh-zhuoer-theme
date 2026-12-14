@@ -36,7 +36,9 @@ const photo = zrAuditGlassRules(photoCss, { imageBg: true });
 assert.equal(photo.ok, true, '照片底图的注入 CSS 必须合规：' + JSON.stringify(photo.findings));
 // 2026-12-14：右栏也加了磨砂（与侧栏同款），所以照片底图下是**两条**玻璃规则。
 // 之前只允许一条，是因为当时认为唯一合法的位置是侧栏；右栏缺磨砂正是用户实拍的那个 bug。
-assert.equal(photo.blurRuleCount, 2, '照片底图下应有两条玻璃规则（侧栏 + 右栏），实际 ' + photo.blurRuleCount);
+// 2026-12-14：右栏里「开始」面板的引导区（[data-sidebar-right-guide]）也单独挂了一层磨砂
+// （挂在 pane 上的那层在那块区域看不出效果），所以现在是**三**条：侧栏 + 右栏 pane + 右栏 guide。
+assert.equal(photo.blurRuleCount, 3, '照片底图下应有三条玻璃规则（侧栏 + 右栏 pane + 右栏 guide），实际 ' + photo.blurRuleCount);
 const texture = zrAuditGlassRules(textureCss, { imageBg: false });
 assert.equal(texture.ok, true, '纹理底图必须合规：' + JSON.stringify(texture.findings));
 assert.equal(texture.blurRuleCount, 0, '纹理底图下不该有玻璃规则，实际 ' + texture.blurRuleCount);
