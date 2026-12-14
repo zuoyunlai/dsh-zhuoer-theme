@@ -395,6 +395,12 @@
         "attribute": "data-zr-glass",
         "usedFor": "自建诊断标记：把照片限幅求解的输入与结果（cap / textHex / baseHex / kind / glassFloor）写到 <html> 属性上，Console 可直接读",
         "breaksIfMissing": "只是排查口径丢失，界面无影响"
+      },
+      {
+        "attribute": "data-rightbar-collapsed",
+        "usedFor": "右栏收起态标记（宿主 AppFrame 在 cols.rightbar === 0 时挂到 `_frame` 上）。玻璃模式要按它分两档：收起 → 右栏 pane/占位清成 transparent，让 body 铺的底图透上来、与左侧照片连续；展开 → rgba(base, glassAlpha) 半透明衬底，保证右栏里的文件列表/卡片可读",
+        "breaksIfMissing": "宿主若改掉这个状态属性，收起态的透明规则失效 → 右栏收起后那块又变回实色板（这正是 2026-12-14 用户连续多轮实拍「右侧还是实色」的那个现象）",
+        "note": "2026-12-14 第八次修时新增。注意它是**状态属性**而非结构片段：查的是「当前是否收起」，不是「元素叫什么名字」"
       }
     ]
   },

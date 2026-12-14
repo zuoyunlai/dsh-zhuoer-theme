@@ -46,16 +46,22 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
   const base = ZR_CSS_FIXTURES[k].theme === 'zhuoer'
     ? THEMES.zhuoer.light['--dsw-alias-bg-base']
     : null
-  // 2026-12-14 第七次修（最终形态）：pane / 空态占位一律 transparent。
-  // 第二轮我曾把它们调成「与侧栏同档的 rgba 蒙层」，但 0.63 的深色蒙层压在照片上
-  // 就是一块深色实色板 —— 用户两轮实拍「右侧还是实色」的真身就是它。
-  // 正确做法：清成透明，让 body 铺的那张图直接透上来。
+  // 2026-12-14 第八次修（最终形态）：按宿主状态分两档。
+  // 收起（`_frame[data-rightbar-collapsed]`）→ transparent：与左侧照片连续（用户要的）。
+  // 展开 → rgba(base, glassAlpha)：半透明衬底，否则文件列表直接压在照片上读不清。
+  // 历史：第二轮曾不分状态一律 rgba(0.63)（收起态变实色板）；第七轮一律 transparent（展开态透底看不清）。
   {
     const em = /\[data-rightbar-col\][^{]*_emptyTabHost[^{]*\{([^}]*)\}/.exec(css)
     assert.ok(em, '前提：空态占位规则必须存在')
-    cases.push(['pane 透明（不铺蒙层）', /background-color:transparent/.test(body), true])
-    cases.push(['pane 不含任何 rgba 蒙层', /rgba\(/.test(body), false])
-    cases.push(['空态占位透明（不铺蒙层）', /background-color:transparent/.test(em[1]), true])
+    cases.push(['展开态 pane 有半透明衬底', /rgba\(/.test(body), true])
+    cases.push(['展开态 pane 不是实色 hex', /background-color:#/.test(body), false])
+    cases.push(['展开态空态占位同样有衬底', /rgba\(/.test(em[1]), true])
+    // 收起态：必须有独立规则把它们清成 transparent，否则收起后那块又变实色
+    const collapsed = /\[data-rightbar-collapsed\][^{]*_pane[^{]*\{([^}]*)\}/.exec(css)
+    assert.ok(collapsed, '收起态必须有透明规则')
+    cases.push(['收起态 pane 透明', /transparent/.test(collapsed[1]), true])
+    cases.push(['收起态规则靠宿主状态属性命中（不是靠宽度）',
+      css.includes('[class*="_frame"][data-rightbar-collapsed]'), true])
     cases.push(['不再写死旧版白纸 240,241,234', css.includes('240,241,234'), false])
   }
   // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。
@@ -89,8 +95,8 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
   const dark = zrCaptureInjectedCss(clientPath, Object.assign({}, ZR_CSS_FIXTURES[k], { mode: 'dark' }))
   const dm = /\[data-rightbar-col\][^{]*_pane[^{]*\{([^}]*)\}/.exec(dark)
   if (dm) {
-    // 第七次修后 pane 一律透明，深色态同样不铺蒙层
-    cases.push(['深色 pane 也是透明的（不铺 rgba 蒙层）', /rgba\(/.test(dm[1]), false])
+    // 第八次修后：展开态按主题底色给半透明衬底，深色态同样是 rgba（不是 hex、不是 transparent）
+    cases.push(['深色展开态 pane 也有半透明衬底', /rgba\(/.test(dm[1]), true])
   }
 }
 

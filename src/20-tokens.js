@@ -1002,16 +1002,18 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // ⚠️ 2026-12-14 第二次修（用户补报关键条件：「只在左侧栏开透明度的情况下出现」）：
       // 原来这里用 **0.85 的独立实度**（`zrFoldVisAlpha(0.85, vis)`），而左栏与中间内容区用的是
       // `glassAlpha`（玻璃对照片底图实测约 0.7x）。0.85 比它们都**更实**，于是右栏在玻璃模式里
-      // ⚠️ 2026-12-14 第七次修：右栏 pane / 空态占位一律**透明**，不要任何蒙层。
-      // 前几轮我给它们铺过 rgba(base, glassAlpha)=0.631 的蒙层（当时旧宿主把这块画成写死的浅色纸面，
-      // 需要压低它）。新宿主已经把这块改成 `background: var(--dsw-alias-bg-base)`，
-      // 我们这层 0.631 的深色蒙层压在照片上，就是一块**深色实色板** —— 用户连续两轮实拍
-      // 「右侧还是实色」的真身就是它（那块从顶部贯通到底、边界是一条直垂线，还盖住标题栏右侧）。
-      // 现在 body 已铺同一张图（见下面那条），所以只要把它们清成 transparent，
-      // 右栏就与左侧照片连续。
-      // 只碰 pane 与空态占位：有内容的 tabHost 里是编辑器/文件预览，它们自带底色，不受影响。
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:transparent !important;}'
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
+      // ⚠️ 2026-12-14 第八次修（用户实拍「右栏打开后完全透底，文字压在照片上看不清」）：
+      // 第七次一律清成 transparent 是矫枉过正 —— 收起态要透明（露出 body 的照片），
+      // 但**展开态必须有衬底**，否则右栏里的文件列表/快捷卡片直接压在照片上。
+      // 宿主在 `_frame` 上给了状态属性 `data-rightbar-collapsed`（cols.rightbar === 0 时挂载，
+      // 见 dsh-client-ui-layout/client.js 的 frame 属性表），正好用来区分两种状态：
+      //   收起 → transparent（与左侧照片连续，这是用户要的）
+      //   展开 → rgba(base, glassAlpha)（半透明衬底，与侧栏同档）
+      // 两条规则各 1 个 !important，与改动前的两条持平，不抬棘轮。
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_pane"],'
+      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
       // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。

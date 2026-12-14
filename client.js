@@ -6992,8 +6992,10 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:transparent !important;}'
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_pane"],'
+      + 'html [class*="_frame"][data-rightbar-collapsed] [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
 
 
 
