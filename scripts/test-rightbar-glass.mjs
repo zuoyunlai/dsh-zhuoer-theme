@@ -56,13 +56,13 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['展开态 pane 有半透明衬底', /rgba\(/.test(body), true])
     cases.push(['展开态 pane 不是实色 hex', /background-color:#/.test(body), false])
     cases.push(['展开态空态占位同样有衬底', /rgba\(/.test(em[1]), true])
-    // 第九次修：**不要**再按收起/展开分档。
-    // 收起时 rightbarCol 宽度为 0、pane 本来就不显示（那块实色带是布局预留区露 body，已由 body 铺图解决），
-    // 而状态属性在收放动画期间会切换 —— 分档会让底色在动画中跳一下（用户实拍「一闪而过」）。
-    cases.push(['不再按 data-rightbar-collapsed 分档（否则动画期间会闪）',
-      css.includes('[data-rightbar-collapsed]'), false])
-    cases.push(['展开态 pane 用 rgba 而非 transparent（动画期间恒定）',
-      /background-color:transparent/.test(body), false])
+    // 2026-12-14 第十次修（最终形态）：分档 + 过渡，两者缺一不可。
+    // 一律 rgba → 收起时仍有深色块；分档无过渡 → 动画期间底色突跳（用户两次实拍）。
+    const collapsed = /\[data-rightbar-collapsed\][^{]*_pane[^{]*\{([^}]*)\}/.exec(css)
+    assert.ok(collapsed, '收起态必须有 transparent 规则')
+    cases.push(['收起态 pane 透明', /transparent/.test(collapsed[1]), true])
+    cases.push(['展开态底色带 transition（否则切换会突跳）', /transition:background-color/.test(body), true])
+    cases.push(['展开态用 rgba 而非 hex', /rgba\(/.test(body), true])
     cases.push(['不再写死旧版白纸 240,241,234', css.includes('240,241,234'), false])
   }
   // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。
