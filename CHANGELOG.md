@@ -4,7 +4,37 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布 · PDF 选区被实色盖住（issue #5，2026-12-14）
+### 右栏白底 + 聊天不居中（真机反馈，宿主改名适配引入的两处回归）
+
+用户实拍两处：① 右侧边栏打开后**白底**，与周围米色主题不搭；② 打开右栏后**中间聊天不居中**。
+两处都出在改名适配「把片段放宽」的那一步，且都不报错。
+
+**① 右栏白底**：玻璃模式那条规则原来把 pane 写死成宿主旧版那张纸 `rgb(240,241,234)`。
+旧宿主的 pane 确实写死那个色，所以「同色降到 85%」当时是对的；新宿主改成了
+`.tabHost:not(.float), .emptyTabHost{ background: var(--dsw-alias-bg-base) }`（跟着主题走），
+此时再写字死白纸就等于给右栏强行刷一层比主题更亮的色 —— 用户那套自定义主题
+`bg-base=#ebe5d5`，刷成 `#f0f1ea`，整块右栏白一截。
+修法：两个明暗分支都取**当前主题的 bg-base**（`baseRgb`），与宿主完全同源。
+这条规则此前长期是死的（旧片段 `_pane_` 在新宿主匹配不到），片段修好后才「复活」成白块。
+
+**② 聊天不居中**：分隔条曾用「共有段」`ivider` 一条通吃主布局 `divider` 与 dock 内
+`tabLayoutDivider`。但宿主里**还有两个**名字含 Divider 的元素：聊天流的 `runningDivider`
+（宿主写的是 `position:absolute`）与工具面板的 `ioDivider`。我们那条
+`[class*="ivider"]{position:relative}` 特异性 (0,1,1) 压过宿主的 (0,1,0)，
+把 `runningDivider` 从 absolute 改成 relative —— absolute 脱离文档流、relative 不脱离，
+聊天流里凭空多出占位，内容随之偏移。
+修法：改成**显式两个片段** `[class*="_divider"],[class*="_tabLayoutDivider"]`，只认真正要接管的两条拖拽分隔条。
+
+**这一轮教训**：改名适配的正确姿势是「片段取到命名的共有前缀」，但**共有前缀必须是语义边界**；
+`ivider` 跨过了 `Divider` 与 `runningDivider` 的语义边界，于是把不相干的元素也吸了进来。
+另外「长期失灵的规则被修好」这件事本身需要复核：它现在的宿主前提可能早就变了（本条 ① 正是如此）。
+
+**验收**：新增 `scripts/test-rightbar-glass.mjs`（9 例）——玻璃 fixture 里 pane 底色必须等于
+当前主题 bg-base、且不含旧的 `240,241,234`；分隔条两个片段必须命中 `divider`/`tabLayoutDivider`、
+且**不命中** `runningDivider`/`ioDivider`；产物里不许再有宽泛的 `class*="ivider"`。
+该用例做变异自证：把 `ZR_DIV` 改回 `ivider` 后「不命中 runningDivider」这条立刻红。
+
+### PDF 选区被实色盖住（issue #5）
 
 **现象**（用户 Rosilliang 报，DSH 0.3.0-rc.1 + 本插件 0.7.23）：在任意 PDF 里拖选文字，
 选区变成一整块**不透明**实色块，下面的正文完全看不见；禁用插件后恢复成半透明、可读。
@@ -52,7 +82,9 @@
 `themes.mjs` 里那个实色 hex —— 证明这条门确实是靠归一化才绿的。
 `npm test` exit 0 / 441 OK / 0 FAIL / 2 WARN；注入 CSS 六 fixture 重采。
 
-## 未发布 · 宿主 CSS Module 改名适配（2026-12-14）
+## 0.7.24（2026-12-14）· 宿主改名适配 + PDF 选区半透明 + 右栏白底与分隔条收窄
+
+### 宿主 CSS Module 改名适配
 
 **为什么改**：DSH 把 CSS Module 的类名从「`_name_<hash>_<n>`」改成了「`<hash>_name`」。
 我们一直靠 `[class*="_markdown_"]` 这类**子串**选择器认宿主，而旧子串里的**前后两个下划线**在新命名里不存在

@@ -167,10 +167,16 @@
         "breaksIfMissing": "预览浮层跑到屏幕外"
       },
       {
-        "fragment": "ivider",
-        "usedFor": "侧栏拖拽分隔条悬停高亮",
-        "breaksIfMissing": "拖动时无高亮反馈",
+        "fragment": "_divider",
+        "usedFor": "主布局的左右拖拽分隔条（宿主 dockkit 的 xxx_divider，元素宽 0 + ::before 画 0.5px 线）：补 4px 透明热区与品牌色 hover 反馈",
+        "breaksIfMissing": "边线只有半像素宽，拖动时没有任何反馈，很难压住",
         "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
+      },
+      {
+        "fragment": "_tabLayoutDivider",
+        "usedFor": "右侧 dock 内的标签页拖拽分隔条（宿主 dockkit 的 xxx_tabLayoutDivider）：同上",
+        "breaksIfMissing": "dock 内改宽度时无热区、无 hover 反馈",
+        "note": "⚠️ 片段要写全，不能用共有段 ivider：宿主还有 runningDivider（position:absolute）与 ioDivider 含同名，被我们的 position:relative 命中会把 runningDivider 拖回文档流、挤偏聊天内容（2026-12-14 用户实拍）"
       },
       {
         "fragment": "_markdown",

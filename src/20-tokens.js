@@ -985,18 +985,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[class*="_newSession"]', smallAlpha)
       // 侧栏会话行的悬停/选中：状态切换只加一个类，所以按类名命中后同样自铺底图。
       + surfRule(':is([class*="sessionRow"]:hover, [class*="sessionRow"][class*="selected"])', smallAlpha)
-      // 右侧栏：真机 dump 显示只有一个实色层在刷底色——`xxx_pane` 的 rgb(240,241,234)（宿主自己的浅色纸面，
-      // 不是我们的 token）。按用户选择的「只去掉死白」：同色降到 85% 不透明度，底图隐约透出，文字仍清楚。
-      // 只作用于右栏内的 pane，且不动编辑器/终端本身（它们有自己的底色，85% 下观感几乎不受影响）。
+      // 右侧栏：把 pane 的实底降到 85% 不透明度，让底图隐约透出、文字仍清楚。
+      // 只作用于右栏内的 pane，且不动编辑器/终端本身（它们有自己的底色）。
       //
-      // 2026-11-29 修（用户实拍「深色下右栏是白色微透底」）：这个浅色是写死的，深色主题下就成了深底上的白块。
-      // 改成按当前明暗取纸面色：浅色仍用宿主那张纸 rgb(240,241,234)，深色改用本主题的 layer-1。
-      // 只换底不换字会出现「黑底黑字」，所以深色分支同时把 pane 的正文与边框指回主题 token
-      // （层级：子元素若有自己的颜色规则会覆盖它，但继承链从这里开始跟着主题走）。
-      // 0.7.10：0.85 是**唯一不派生自 glassAlpha** 的实度（它写死的是宿主那张纸），所以
-      // 可见度折叠必须在这里单独做一次：0.85 → 1 − 0.15×vis。否则可见度 0 时右栏还透着一块底图。
+      // ⚠️ 2026-12-14 修（用户实拍「右侧边栏白底，与周围的米色主题不搭」）：
+      // 这条规则原来在浅色下**写死**宿主旧版那张纸 rgb(240,241,234)。旧宿主的 pane 确实写死了那个色，
+      // 所以当时「同色降到 85%」是对的；但新宿主已经改成
+      //   `.tabHost:not(.float), .emptyTabHost{ background: var(--dsw-alias-bg-base) }`
+      // —— 底色跟着主题走。此时再写字死的白纸，就等于**给右栏强行刷一层比主题更亮的色**：
+      // 用户那套自定义主题 bg-base = #ebe5d5，而这里刷的是 #f0f1ea，整块右栏白一截。
+      // 这也是宿主改名适配（片段从 `_pane_` 变成 `_pane`）之后才暴露的：旧片段在新宿主里匹配不到，
+      // 规则长期是死的，一修好片段就「复活」成白块。
+      // 现在两个明暗分支都取**当前主题的 bg-base**，与宿主完全同源；深色分支仍补正文/边框 token
+      // （只换底不换字会出现「黑底黑字」；浅色下宿主本来就用主题墨色，不需要额外指定）。
+      // 0.7.10：0.85 是唯一不派生自 glassAlpha 的实度，所以可见度折叠要在这里单独做一次。
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
-        + (o.scheme === 'light' ? '240,241,234' : layer1Rgb.join(','))
+        + baseRgb.join(',')
         + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
         + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
       // 右栏未开标签时的占位宿主（宿主 dockkit 的 `xxx_emptyTabHost`）用
@@ -1768,14 +1772,19 @@ function applyTokens(theme, prefIn) {
         // 这里补两件事：
         //   1) ::after 撑出 4px 透明热区（absolute，不占布局），让边线变得好按；
         //   2) hover / 按住时把线换成本主题品牌色并加粗到 2px —— 颜色走 token，换主题自动跟。
-        // 类名用 "ivider" 而不是 "_divider"：主布局是 xxx_divider，右侧 dock 是
-        // xxx_tabLayoutDivider，两者只有 "ivider" 这段共有，一条规则通吃。
-        // （2026-12-14 宿主 CSS Module 改成「哈希前缀+语义后缀」后，旧片段 _divider_ 不再出现；
-        //  去掉尾部下划线后 "ivider" 对新旧命名都成立，所以是「收窄到共有段」这一步救的场。）
-        fxCss += 'html [class*="ivider"]{position:relative;}'
-          + 'html [class*="ivider"]::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
-          + 'html [class*="ivider"]:hover::before,'
-          + 'html [class*="ivider"]:active::before{'
+        // ⚠️ 2026-12-14 用户实拍「打开右侧边栏后中间聊天不居中」后收窄：
+        // 这里原本用「共有段」`ivider`（旧片段 `ivider_` 去尾部下划线）一条通吃，理由是
+        // 主布局是 xxx_divider、右侧 dock 是 xxx_tabLayoutDivider。但宿主里**还有两个名字含
+        // Divider 的元素**：聊天流里的 runningDivider（宿主写的是 position:absolute）与
+        // 工具面板里的 ioDivider。我们这条 `[class*="ivider"]{position:relative}` 特异性 (0,1,1)
+        // 压过宿主的 (0,1,0)，把 runningDivider 从 absolute 改成了 relative ——
+        // absolute 脱离文档流、relative 不脱离，于是聊天流里凭空多出一个占位，内容随之偏移。
+        // 所以改成**显式两个片段**，只认我们真正想接管的那两条拖拽分隔条。
+        const ZR_DIV = '[class*="_divider"],[class*="_tabLayoutDivider"]';
+        fxCss += 'html ' + ZR_DIV + '{position:relative;}'
+          + 'html ' + ZR_DIV + '::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
+          + 'html ' + ZR_DIV + ':hover::before,'
+          + 'html ' + ZR_DIV + ':active::before{'
           + 'background:var(--dsw-alias-brand-primary) !important;'
           + 'width:2px !important;left:-1px !important;}';
         // 通用兜底：不认宿主的类名，只认 cursor。命中时由 JS 往 body 挂一根

@@ -525,7 +525,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    const PVERSION = '0.7.23';
+    const PVERSION = '0.7.24';
 
 
 
@@ -6977,8 +6977,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
+
+
+
+
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
-        + (o.scheme === 'light' ? '240,241,234' : layer1Rgb.join(','))
+        + baseRgb.join(',')
         + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
         + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
 
@@ -7754,10 +7758,15 @@ function applyTokens(theme, prefIn) {
 
 
 
-        fxCss += 'html [class*="ivider"]{position:relative;}'
-          + 'html [class*="ivider"]::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
-          + 'html [class*="ivider"]:hover::before,'
-          + 'html [class*="ivider"]:active::before{'
+
+
+
+
+        const ZR_DIV = '[class*="_divider"],[class*="_tabLayoutDivider"]';
+        fxCss += 'html ' + ZR_DIV + '{position:relative;}'
+          + 'html ' + ZR_DIV + '::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;}'
+          + 'html ' + ZR_DIV + ':hover::before,'
+          + 'html ' + ZR_DIV + ':active::before{'
           + 'background:var(--dsw-alias-brand-primary) !important;'
           + 'width:2px !important;left:-1px !important;}';
 
