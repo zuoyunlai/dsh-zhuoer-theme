@@ -2109,22 +2109,24 @@ function applyTokens(theme, prefIn) {
           //
           // 结论：只有用户**显式**在设置里填了宽度时才覆盖（那时是用户自己要求固定宽度，
           // 接受可能出现的左对齐）；默认一律交给宿主。
-          if (pref.chatWidth && pref.chatWidth > 0) {
-            const maxW = Math.round(pref.chatWidth);
+          // 生效宽度 = 插件设置值；插件没设（0）时**尊重宿主键**（用户可能是在宿主侧设的）。
+          // 2026-12-14 用户实测：宿主键是 '960'（他自己设的），而插件 pref.chatWidth=0 ——
+          // 上一版把「自适应」理解成清掉这个键，等于抹掉用户的设置，方向错了。
+          const hostKeyWidth = zrHostWidthPref();
+          const wantW = pref.chatWidth && pref.chatWidth > 0
+            ? Math.round(pref.chatWidth)
+            : hostKeyWidth;
+          if (wantW > 0) {
+            // 用「列宽 − 176，再取 wantW」输出：宽度随侧栏自适应、且**由宿主居中**
+            // （实测覆盖成固定值 920 时 markdown 是居中的；宿主键直接生效时则左对齐）。
             fxCss += '[style*="--dsh-conversation-column-width"]{'
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
-              + maxW + 'px) !important;}';
-            // 宿主的偏好键同步一份，供它自己的拖拽手势读写
-            zrSyncHostWidthPref(pref.chatWidth);
+              + wantW + 'px) !important;}';
+            if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
           } else {
-            // ⚠️ 自适应（chatWidth = 0）必须**清掉残留**（2026-12-14，用户：「没有任何变化」）：
-            // 宿主会读它自己的偏好键 `dsh.conversation.contentWidth` 并写内联变量 ——
-            // 只要那个键还在（以前拖过 / 我们写过），即使我们不覆盖变量，宽度仍是旧的固定值 → 照样偏左。
-            // 实测：web 上把 `--dsh-chat-user-width` 强制 unset 后，scrollBody 立刻铺满、
-            // 内容回到宿主默认 880 并居中。所以「自适应」就该把键和内联一起清掉，
-            // 让宿主回落到它自己的 clamp(680px, 列宽×.64, 880px)。
-            zrSetHostWidthPref(0);   // 删宿主偏好键
-            zrApplyHostWidth(0);     // 清所有残留内联变量
+            // 谁都设过就用宿主自己的默认 clamp(680px, 列宽×.64, 880px)
+            zrSetHostWidthPref(0);
+            zrApplyHostWidth(0);
           }
           // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
           // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，

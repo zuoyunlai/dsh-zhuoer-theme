@@ -8091,19 +8091,21 @@ function applyTokens(theme, prefIn) {
 
 
 
-          if (pref.chatWidth && pref.chatWidth > 0) {
-            const maxW = Math.round(pref.chatWidth);
+
+
+
+          const hostKeyWidth = zrHostWidthPref();
+          const wantW = pref.chatWidth && pref.chatWidth > 0
+            ? Math.round(pref.chatWidth)
+            : hostKeyWidth;
+          if (wantW > 0) {
+
+
             fxCss += '[style*="--dsh-conversation-column-width"]{'
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
-              + maxW + 'px) !important;}';
-
-            zrSyncHostWidthPref(pref.chatWidth);
+              + wantW + 'px) !important;}';
+            if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
           } else {
-
-
-
-
-
 
             zrSetHostWidthPref(0);
             zrApplyHostWidth(0);
