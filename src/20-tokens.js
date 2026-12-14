@@ -1810,7 +1810,13 @@ function applyTokens(theme, prefIn) {
         // （由宿主的宽度变量算出来），压过了没有 !important 的 width:100%，
         // 所以色带始终只有 1144 宽、够不着右边。`!important` 必须落在 width 上。
         // 同时把 margin:0 的 !important 去掉（宿主本来 ml/mr 都是 0，不需要抢），总计数不变。
-        fxCss += 'html [class*="_composerSeat"]{width:100% !important;margin:0;}'
+        // ⚠️ 缩小的那一层是 **scrollBody**，不是 composerSeat（两次改错位置的教训）：
+        //   composerSeat 的宽度天然 = 父容器内容宽（宽窗口实测 seat 2950 = scrollBody 2955），
+        //   所以给 seat 写 width:100% 等于没改。
+        //   桌面版实测 scrollBody 的 CSS width 是固定值 1143.65px（rect 却 1404），
+        //   它才是把内容列夹窄的元凶。
+        // 处理：让中间列里的滚动容器铺满，seat 与内容仍按各自宽度居中。
+        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;}'
           + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
           + 'html [class*="_markdown"]{margin-inline:auto !important;}';
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
