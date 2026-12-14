@@ -7083,6 +7083,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
       + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;'
       + 'background-color:transparent !important;}'
+
+
+
+
+
+      + (layer1Rgb ? 'html [data-rightbar-col] [data-sidebar-right-guide] [class*="_entry"]{'
+        + 'background-color:rgba(' + layer1Rgb.join(',') + ',1) !important;}' : '')
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'

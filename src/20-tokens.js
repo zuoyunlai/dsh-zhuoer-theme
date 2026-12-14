@@ -1101,6 +1101,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 磨砂仍挂 guide 自己的 ::before（它取到的 backdrop 正是 pane 已经压过的那层合成结果）。
       + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;'
       + 'background-color:transparent !important;}'
+      // 引导区里的入口卡片（文件 / 侧边对话 / Git / 线索收集 / 任务管理 / 更多）用**纯色底**
+      // （2026-12-14 用户要求）。原先它们是 rgba(…,0.91) 的半透明卡片，压在磨砂玻璃上时
+      // 边缘与文字都在跟背后的照片抢注意力；换成不透明的 layer-1 后卡片自己「立」起来，
+      // 与磨砂背景形成清晰层次，读起来也更稳。
+      // 用 layer-1 而不是 bg-base：后者与玻璃底色几乎同值，卡片会「消失」。
+      + (layer1Rgb ? 'html [data-rightbar-col] [data-sidebar-right-guide] [class*="_entry"]{'
+        + 'background-color:rgba(' + layer1Rgb.join(',') + ',1) !important;}' : '')
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
