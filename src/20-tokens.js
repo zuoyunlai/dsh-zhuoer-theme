@@ -966,7 +966,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 图只剩 25%，再乘 0.69 只剩 ~7% ——用户反馈「气泡和卡片头没有透明度」就是这个原因。
       // 所以让每个面自己铺一张**与视口对齐的固定图**，再压一层半透明底色：
       //   linear-gradient(底色@α) 叠在 url(图) 上，attachment:fixed 保证与整窗图同一取景，接缝不错位。
-      + surfRule('[class*="_card"]:not([data-composer-seat] *)')
+      // ⚠️ 排除浮层/弹窗内部（2026-12-14，用户实拍设置页「账号卡片为什么也是图像底」）：
+      // 这条通用规则会给**所有**含 `_card` 的元素铺底图，本意是对话里的卡片/代码块在玻璃下也透底图。
+      // 但设置面板这类浮层自己也用 `_card` 命名，于是账号卡片被铺上了照片 —— 浮层里出现图底
+      // 既不符合"浮层该有自己的实底"的直觉，也让设置页读起来很乱。
+      // 所以把 `[role="dialog"]` 与常见浮层容器内的卡片排除掉。
+      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *)')
 
       // ⚠ 必须排掉 role="tooltip"：宿主的提示气泡类名是 `._bubble_gm1ra_1`（(role=tooltip,
       //   背景 var(--dsw-alias-tooltip-bg)、字 var(--dsw-alias-tooltip-label)），与聊天气泡

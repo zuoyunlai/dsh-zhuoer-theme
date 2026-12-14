@@ -6948,7 +6948,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + surfRule('[class*="_card"]:not([data-composer-seat] *)')
+
+
+
+
+
+      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *)')
 
 
 
