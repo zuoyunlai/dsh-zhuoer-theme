@@ -93,23 +93,24 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['右栏列没有蒙层（必须透明，露出 body 底图）',
       /html \[data-rightbar-col\]\{[^}]*background-color/.test(css), false])
   }
-  // 2026-12-14 第四次修（用户点出的本质）：宿主布局给右侧栏**预留最小宽度**（约 376px），
-  // 右栏收起时那块没有任何元素覆盖，直接露出 body 背景。我们给 body 写的是 bg-base 实色，
-  // 于是玻璃模式下 frame 铺了图、body 没铺 → 那条预留宽度成了实色带。
-  // 修法：body 也铺同一张图 + 与中间列同档的蒙层。这里把「body 有图」和「蒙层同档」钉死。
+  // 2026-12-14 架构调整（用户提出「三栏填同一张图，拖动时像素对齐」）：
+  // **底图只铺 body 一份**（fixed/cover，定位区域永远是视口），`_frame` 完全透明，
+  // 三栏各自只负责半透明遮罩 + 可选磨砂。这样拖任何一栏，图都不动一个像素。
+  // 之前是 frame 铺一份 + body 铺一份，两份 cover 基准不同 → 拖动时接缝对不上。
   {
-    const at = css.indexOf('html body{background:linear-gradient')
-    cases.push(['玻璃模式下 body 也铺底图（填住右栏预留宽度）', at >= 0, true])
+    const at = css.indexOf('html body{background:url(')
+    cases.push(['底图只铺 body 一份（单源，拖动时像素对齐）', at >= 0, true])
     if (at >= 0) {
       const seg = css.slice(at, at + 240)
-      const bodyTint = /background:linear-gradient\((rgba\([^)]*\))/.exec(seg)
-      const center = /html \[class\*="_centerCol"\]\{background-color:(rgba\([^)]*\))/.exec(css)
-      assert.ok(bodyTint, '前提：body 蒙层必须是 rgba 形态')
-      assert.ok(center, '前提：中间列蒙层必须是 rgba 形态')
-      cases.push(['body 蒙层与中间列同档（都是 1 − 图不透明度）', bodyTint[1], center[1]])
-      cases.push(['body 的图与 frame 用同一个底图地址', /url\("[^"]+"\)/.test(seg), true])
-      cases.push(['body 只用一个 !important（棘轮门只许降不许升）',
-        (seg.match(/!important/g) || []).length, 1])
+      cases.push(['body 的图固定在视口（fixed，栏宽变化不重排）', /fixed/.test(seg), true])
+      cases.push(['body 的图用 cover 铺满', /cover/.test(seg), true])
+    }
+    // frame 必须完全透明：它一旦自己铺图或留实色，就会挡住 body 上那一份，
+    // 而且 frame 尺寸随栏宽变 → 又变回「每栏各自缩放」的老问题。
+    const frameRule = /html \[class\*="_frame"\]\{([^}]*)\}/.exec(css)
+    if (frameRule) {
+      cases.push(['frame 不再自己铺图（否则与 body 双源）', /background-image:none/.test(frameRule[1]), true])
+      cases.push(['frame 背景透明（不挡 body 的图）', /background-color:transparent/.test(frameRule[1]), true])
     }
   }
   // 深色态同样取主题底色（不应回落到 layer-1 与主题不一致）

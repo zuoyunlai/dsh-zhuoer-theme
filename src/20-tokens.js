@@ -1070,30 +1070,29 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
     : '';
-  // body 蒙层色：与中间列同档（1 − 图不透明度），让「右栏预留宽度」那块与正文留白同色
-  const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
+  // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
+  // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
   return surfacesCss
-    // ⚠️ 必须用 `background-attachment:fixed`（2026-12-14 第六次修，实测踩到）：
-    // 没有 fixed 时 cover 的定位区域是**元素自身尺寸**（frame 的宽度小于视口），
-    // 而 body 那条是 fixed（定位区域 = 视口）。两段照片按不同基准缩放，
-    // 接缝处就是一块对不上的灰 —— 用户看到「右侧还是实色」，其实那是照片的另一段。
-    // 加上 fixed 之后两者共用视口基准，整窗一张图、天然连续。
-    + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
-      + 'background-size:cover !important;background-position:50% 50% !important;'
-      + 'background-repeat:no-repeat !important;background-attachment:fixed !important;}'
+    // ── 底图只铺一份，铺在 body 上（2026-12-14 架构调整，用户提出）──
+    //
+    // 用户的原话：「能否改变图片填充方式，左侧栏底、中间主栏底、右侧栏底填充同一张图，
+    // 左右侧栏可设置透明度毛玻璃效果，保证左右栏在拖动宽度改变的时候图片像素对齐就可以了？」
+    //
+    // 这个方向是对的，也终结了前十几轮反复出现的一类 bug。原因：
+    // 之前是 **frame 铺一份图 + body 也铺一份**（为了让「右栏预留区」不露实色），
+    // 两份图的 cover 基准不同（frame 按自身尺寸、body 按视口），拖动栏宽时 frame 尺寸变化，
+    // 它的图就跟着重新缩放 → 接缝对不上、右侧时而发亮时而发暗。
+    //
+    // 现在改成单源：**只有 body 铺图**（fixed / cover，定位区域永远是视口），
+    // `_frame` 完全透明，三栏各自只负责「半透明遮罩 + 可选磨砂」：
+    //   · 左栏 / 右栏  → rgba(base, glassAlpha) + backdrop-filter（透明度由滑块控制）
+    //   · 中间主栏      → rgba(base, 1 − 图不透明度)
+    // 于是拖任何一栏，图都不动一个像素——它本来就不属于任何一栏。
+    + 'html ' + appFrame + '{background-color:transparent !important;background-image:none !important;}'
+    + 'html body{background:url("' + cssUrl(bgUrl) + '")'
+      + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
     // ⚠️ 2026-12-14（用户实拍两轮、并由他自己一句话点出本质）：
     // 宿主布局给右侧栏**预留了最小宽度**（约 376px）。右栏收起时那块没有任何元素覆盖，
-    // 直接露出 `body` 的背景 —— 而我们给 body 写的是 `background-color:var(--dsw-alias-bg-base)` 实色。
-    // 于是：非玻璃模式看不出（body 实色 == 内容底色）；**一旦开侧栏透明度**，frame 上铺了照片/纹理、
-    // body 没铺，那条预留宽度就成了一条实色带（深色主题下深色、浅色主题下白色），
-    // 而且与右栏开关无关、随明暗变色 —— 三个现象全对上。
-    // 修法：body 也铺同一张图，并叠上与中间列同档的蒙层（1 − 图不透明度），
-    // 让那条预留带透出的东西与正文区留白完全一致。
-    // 用一条 background 简写而不是五条长写：!important 棘轮门（verify:important）只许降不许升，
-    // 五条长写会一次加 5 个 !important（实测 121→127 直接判红）。简写里把
-    // 尺寸/位置/重复/固定都带进去，颜色放在最后一层，只需一个 !important。
-    + 'html body{background:linear-gradient(' + baseTint + ',' + baseTint + '),url("' + cssUrl(bgUrl) + '")'
-      + ' 50% 50%/cover no-repeat fixed,var(--dsw-alias-bg-base) !important;}'
     // 顶栏那条（宿主 `_frame::before` 画的 34px 拖拽条）：亮带走 `--zr-topbar-band: var(--zr-topbar-fill)`，
     // 而那个 token 是实色（10% 文字 + 90% 底色）。非玻璃模式下它与侧栏同色，看不出问题；
     // 玻璃模式下主区是照片，这条实色横带就成了硬边（用户实拍「顶部那条导航变得有点难看」）。
