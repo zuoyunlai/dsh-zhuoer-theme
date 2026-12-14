@@ -8105,6 +8105,21 @@ function applyTokens(theme, prefIn) {
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
               + wantW + 'px) !important;}';
             if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
+
+
+
+
+
+
+
+
+
+
+
+
+            fxCss += 'html [class*="_markdown"]{'
+              + 'width:min(100%,' + wantW + 'px) !important;'
+              + 'flex:none;margin-inline:auto;}';
           } else {
 
             zrSetHostWidthPref(0);

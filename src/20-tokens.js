@@ -2123,6 +2123,21 @@ function applyTokens(theme, prefIn) {
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
               + wantW + 'px) !important;}';
             if (pref.chatWidth && pref.chatWidth > 0) zrSyncHostWidthPref(pref.chatWidth);
+            // 2026-12-14（用户窄窗口下多轮实拍「宽度对、但不居中」）：
+            // 宿主在窄视口下把他算好的内容宽度**左对齐**摆放（宽窗口才会居中），
+            // 这是它的响应式行为，插件改不了它的算法。
+            // 所以直接给正文一个**明确宽度** + auto 边距 ——
+            // 明确 width 时 flex 不会把它收缩到内容宽度（上一次用 max-width+auto 就栽在这，
+            // 正文被压成一条竖排），于是它会在滚动容器里居中。
+            // ⚠️ 这里**不能用** `calc(var(--dsh-conversation-column-width) - …)`（2026-12-14 事故）：
+            // 宿主把该变量声明为 `@property … {inherits:false}` —— 它只在自己那个容器元素上有效，
+            // 正文元素上取不到，整条 calc 失效 → 宽度回落塌缩 → 文字又挤成一条。
+            // 改用 `min(100%, 上限)`：100% 相对父容器（滚动容器），正文宽度不影响父容器，
+            // 因此不会像变量里写百分比那样形成循环。
+            // 只给 width 加 !important（压宿主宽度规则）；margin 不加，宿主本来 ml/mr 就是 0。
+            fxCss += 'html [class*="_markdown"]{'
+              + 'width:min(100%,' + wantW + 'px) !important;'
+              + 'flex:none;margin-inline:auto;}';
           } else {
             // 谁都设过就用宿主自己的默认 clamp(680px, 列宽×.64, 880px)
             zrSetHostWidthPref(0);
