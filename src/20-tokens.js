@@ -1798,15 +1798,17 @@ function applyTokens(theme, prefIn) {
         // 只压这两个容器；对话框/菜单/卡片仍走 --zr-card-radius，照常跟随圆角设置。
         fxCss += 'html [class*="_centerCol"],html [class*="_mainPanel"]{border-radius:0 !important;}';
         // 内容列在窄窗口下要居中（2026-12-14，用户实拍桌面版「对话靠左」）。
-        // 实测：composerSeat x=264 w=1144（centerCol 是 264..1670，宽 1406），
-        // 而它的 margin-left/right 都是 0 —— 宽度算对了（= col − 262），但**没有居中**，
-        // 于是右侧留了 262px 空、内容整体贴左。宽窗口下（web 实测 3291）宿主自己会居中，
-        // 所以这个缺陷只在窄窗口/桌面版显形，而且与玻璃无关（用户：「不止玻璃模式」）。
-        // 宿主 `--dsh-chat-user-width` 是 inherits:false、且由它的 ResizeObserver 写内联，
-        // 从外部改不动它的居中逻辑，所以在 CSS 侧直接补 `margin-inline:auto`：
-        // 固定宽度的内容列有了 auto 边距就会以父容器为基准居中。
-        fxCss += 'html [class*="_composerSeat"],html [class*="_composerStack"]{'
-          + 'margin-left:auto !important;margin-right:auto !important;}';
+        // 实测：composerSeat x=264 w=1144（centerCol 是 264..1670，宽 1406），margin 全是 0。
+        // ⚠️ 第一版我把 `margin-inline:auto` 加在 composerSeat 上 —— 错了：
+        //   composerSeat 是**承载底部渐变底衬的层**，它一缩，那条过渡色带也跟着缩到中间
+        //   （用户实拍：「底部过渡色带收到中间来了，它应该横向铺满」）。
+        // 正确结构：底衬层铺满整列，只有**内部内容**居中。所以：
+        //   · composerSeat → width:100% + margin:0（铺满，渐变覆盖整列）
+        //   · composerSeat 的直接子元素 → margin-inline:auto（内容居中）
+        //   · markdown → margin-inline:auto（正文同样居中）
+        fxCss += 'html [class*="_composerSeat"]{width:100%;margin:0 !important;}'
+          + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
+          + 'html [class*="_markdown"]{margin-inline:auto !important;}';
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
         //          ② 只差一两个色阶肉眼看不出来（v35 的教训）。
