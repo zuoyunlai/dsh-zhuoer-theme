@@ -5980,7 +5980,7 @@ const HOST_TEXT_RULES = [
         try { subs.clear(); } catch (e) {              }
       };
     }
-
+﻿
 
 
 
@@ -6832,7 +6832,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-  const sideMinAlpha = o.scheme === 'light' ? 0.55 : 0.12;
+  const sideMinAlpha = o.scheme === 'light' ? 0.62 : 0.12;
   const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
 
 
@@ -7096,8 +7096,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
+
+
+
+
       + (layer1Rgb ? 'html [data-rightbar-col] [data-sidebar-right-guide] [class*="_entry"]{'
-        + 'background-color:rgba(' + layer1Rgb.join(',') + ',1) !important;}' : '')
+        + 'background-color:rgba(' + layer1Rgb.join(',') + ',0.92) !important;}' : '')
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'

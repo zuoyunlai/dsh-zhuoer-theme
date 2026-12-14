@@ -1,4 +1,4 @@
-    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -850,7 +850,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // —— 实测侧栏条目文字发灰。
   // 所以下限按明暗分档：深色 0.12（尽量透）、浅色 0.55（保住可读）。
   // 上界仍是滑块线性控制，浅色用户想要更透可以继续拉滑块，但不会低于 0.55。
-  const sideMinAlpha = o.scheme === 'light' ? 0.55 : 0.12;
+  const sideMinAlpha = o.scheme === 'light' ? 0.62 : 0.12;
   const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
@@ -1114,8 +1114,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 边缘与文字都在跟背后的照片抢注意力；换成不透明的 layer-1 后卡片自己「立」起来，
       // 与磨砂背景形成清晰层次，读起来也更稳。
       // 用 layer-1 而不是 bg-base：后者与玻璃底色几乎同值，卡片会「消失」。
+      // 2026-12-14：从「完全纯色」收到 0.92。用户先要纯色（卡片立起来），随后又提出
+      // 「左右侧栏透明度不能同步吗」—— 两栏的遮罩本是同一个 paneAlpha（实测都是 0.30），
+      // 观感差的来源正是这六张**不透明**卡片：它们面积大，右栏看着就比左栏实。
+      // 0.92 几乎仍是纯色（肉眼与纯色无异），但留 8% 的透，与左栏的呼吸感对齐。
       + (layer1Rgb ? 'html [data-rightbar-col] [data-sidebar-right-guide] [class*="_entry"]{'
-        + 'background-color:rgba(' + layer1Rgb.join(',') + ',1) !important;}' : '')
+        + 'background-color:rgba(' + layer1Rgb.join(',') + ',0.92) !important;}' : '')
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
