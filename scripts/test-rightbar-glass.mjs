@@ -48,6 +48,30 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     : null
   cases.push(['pane 底色取自当前主题 bg-base', body.includes('rgba(' + rgbText(base) + ','), true])
   cases.push(['不再写死旧版白纸 240,241,234', body.includes('240,241,234'), false])
+  // 2026-12-14 第二次修：pane 的实度必须与「空态占位」同档（都取 glassAlpha）。
+  // 曾经 pane 用 0.85 的独立实度、左栏与中间用 glassAlpha（约 0.63），右栏比周围更实更亮，
+  // 用户看到的就是「右侧一块白」——颜色对了但不透明度档位错了。
+  {
+    const alpha = /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(body)
+    const em = /\[data-rightbar-col\][^{]*_emptyTabHost[^{]*\{([^}]*)\}/.exec(css)
+    const ealpha = em ? /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(em[1]) : null
+    assert.ok(alpha, '前提：pane 规则必须是 rgba 形态')
+    assert.ok(ealpha, '前提：空态占位规则也必须是 rgba 形态')
+    cases.push(['pane 与空态占位实度一致（同为 glassAlpha）', alpha[1], ealpha[1]])
+    cases.push(['pane 不再用 0.85 那档独立实度', alpha[1] === '0.85', false])
+  }
+  // 2026-12-14 第三次修：右栏「列」本身也要有蒙层。
+  // Windows 宿主只给 _centerCol 设背景，_rightbarCol 自身没有背景 —— 收起后那块直接露出
+  // frame 上的底图（浅色底纹时就是一条白带），且「右栏没打开也存在」。
+  {
+    const colRule = /html \[data-rightbar-col\]\{([^}]*)\}/.exec(css)
+    assert.ok(colRule, '右栏列本身必须有玻璃蒙层（否则收起态露出未蒙的底图）')
+    const a = /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(colRule[1])
+    const em = /\[data-rightbar-col\][^{]*_emptyTabHost[^{]*\{([^}]*)\}/.exec(css)
+    const ealpha = em ? /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(em[1]) : null
+    cases.push(['右栏列蒙层与侧栏同档（glassAlpha）', a && ealpha ? a[1] : null, ealpha ? ealpha[1] : null])
+    cases.push(['右栏列不是完全透明', /transparent/.test(colRule[1]), false])
+  }
   // 深色态同样取主题底色（不应回落到 layer-1 与主题不一致）
   const dark = zrCaptureInjectedCss(clientPath, Object.assign({}, ZR_CSS_FIXTURES[k], { mode: 'dark' }))
   const dm = /\[data-rightbar-col\][^{]*_pane[^{]*\{([^}]*)\}/.exec(dark)

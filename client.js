@@ -6981,9 +6981,15 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
+
+
+
+
+
+
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
         + baseRgb.join(',')
-        + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
+        + ',' + glassAlpha + ') !important;'
         + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
 
 
@@ -6993,6 +6999,16 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+
+
+
+
+
+
+
+
+
+      + 'html [data-rightbar-col]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
 
 

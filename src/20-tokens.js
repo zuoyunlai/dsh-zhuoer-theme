@@ -998,10 +998,16 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 规则长期是死的，一修好片段就「复活」成白块。
       // 现在两个明暗分支都取**当前主题的 bg-base**，与宿主完全同源；深色分支仍补正文/边框 token
       // （只换底不换字会出现「黑底黑字」；浅色下宿主本来就用主题墨色，不需要额外指定）。
-      // 0.7.10：0.85 是唯一不派生自 glassAlpha 的实度，所以可见度折叠要在这里单独做一次。
+      //
+      // ⚠️ 2026-12-14 第二次修（用户补报关键条件：「只在左侧栏开透明度的情况下出现」）：
+      // 原来这里用 **0.85 的独立实度**（`zrFoldVisAlpha(0.85, vis)`），而左栏与中间内容区用的是
+      // `glassAlpha`（玻璃对照片底图实测约 0.7x）。0.85 比它们都**更实**，于是右栏在玻璃模式里
+      // 比周围亮一截 —— 用户看到的就是「右侧一块白」。第一次修只把写死的旧版白纸 rgb(240,241,234)
+      // 换成了主题 bg-base，实度没动，所以「看着还是白」：颜色对了、**不透明度档位错了**。
+      // 现在统一用 glassAlpha，与左栏/中间同档，三栏透出的底图程度一致。
       + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
         + baseRgb.join(',')
-        + ',' + zrFoldVisAlpha(0.85, vis) + ') !important;'
+        + ',' + glassAlpha + ') !important;'
         + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
       // 右栏未开标签时的占位宿主（宿主 dockkit 的 `xxx_emptyTabHost`）用
       // `background: var(--dsw-alias-bg-base)` 铺了一整块**不透明**纸面 —— 玻璃模式下它就是右栏那一整块浅色
@@ -1011,6 +1017,16 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 修法：把它也降到与侧栏同一个 alpha，三栏观感一致。
       // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      // ⚠️ 2026-12-14 第三次修（用户补报：「右栏没打开，白条就存在」+「只在左侧栏开透明度时出现」）：
+      // 桌面端（Windows）的宿主只给 `_centerCol` 设了背景（`[data-windows-titlebar] .centerCol{bg-base}`），
+      // `_rightbarCol` **自身没有背景**（macOS 那条 `[data-platform=darwin] .rightbarCol` 在 Windows 不命中），
+      // 它收起后那块就直接露出 `_frame` 上铺的底图。
+      // 底图是浅色线稿/照片时，那块就是一片接近白的亮色 —— 而中间的 `_centerCol` 被我们刷了
+      // `rgba(base, glassAlpha)`，透出的底图更少。于是右侧出现一条比中间亮的竖带：
+      // **不是多画了一条白，而是那一列没人盖**。也因此「右栏没打开也在」——收起时这块照样露着。
+      // 修法：玻璃模式下给右栏列本身也铺同档半透明底，与左栏/中间/空态占位一致（四者同为 glassAlpha）。
+      // 打开右栏时内层 `_pane` 会用同一档覆盖，不叠加出更深的两层。
+      + 'html [data-rightbar-col]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
   // ── 侧栏真磨砂（2026-11-30，借 dsh-ui-appearance；见 docs/report-ui-appearance-glass-borrowing-2026-11-30.md）──
   // ① `backdrop-filter` 只许挂 `::before`，不许挂容器本体：挂本体时该元素立刻成为
