@@ -8068,60 +8068,10 @@ function applyTokens(theme, prefIn) {
 
 
 
-        {
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        }
         if (pref.uiFont) {
 
 
