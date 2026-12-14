@@ -1085,7 +1085,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 自己的滚动容器：它 `overflow:auto`、内部是若干 entry 卡片。挂在 pane 上的那层 ::before
       // 在这块区域里看不到效果（用户实拍「就是这个没有磨砂透明底」），
       // 所以让它自己也挂一层同款磨砂 —— 选择器带 `[data-rightbar-col]`，仍在玻璃层允许集之内。
-      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;}'
+      // ⚠️ 2026-12-14（实测证据）：桌面版截图取样显示，右栏中位亮度比中间列**高 30–50 级**
+      // （中间 rgb(51,50,54) / 右栏 rgb(80–102)），说明挂在父级 pane 上的那层遮罩**没有落到这块**，
+      // 照片以接近原样的亮度透出 —— 用户看到的「卡片像填了图片」就是它。
+      // 模糊本身是生效的（A/B 实测加 28px 有差异），但只差 0.5 级、看不出；
+      // 根因是这块区域缺底色，不是缺模糊。
+      // 所以直接给 guide 自己铺底 + 挂磨砂，不再依赖父级。
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;'
+      + 'background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;}'
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'

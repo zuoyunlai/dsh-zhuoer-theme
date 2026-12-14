@@ -7067,7 +7067,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;}'
+
+
+
+
+
+
+      + 'html [data-rightbar-col] [data-sidebar-right-guide]{position:relative;'
+      + 'background-color:rgba(' + baseRgb.join(',') + ',' + paneAlpha + ') !important;}'
       + 'html [data-rightbar-col] [data-sidebar-right-guide]::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
