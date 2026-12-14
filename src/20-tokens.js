@@ -1,4 +1,4 @@
-﻿    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
+    // 主题底图：走宿主官方 package-assets 通道（2026-11-30 修订 4）。
     // 路径形如 plugins/dsh-zhuoer-theme/assets/bg/bg-miami-<revision>.webp，
     // <revision> 是内容指纹（SHA-1 前 12 位），一个 URL 永远对应一份内容。
     // 真源：lib/assets-manifest.json -> src/09-assets.js（生成物）。
@@ -1801,13 +1801,24 @@ function applyTokens(theme, prefIn) {
         // ⚠️ 必须放在全局段（fxCss）而不是玻璃分支：玻璃没开时用户同样要这条色带。
         {
           const bandRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-          fxCss += 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
-            + 'rgba(' + bandRgb.join(',') + ',0) calc(100% - 170px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.06) calc(100% - 116px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.17) calc(100% - 82px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.38) calc(100% - 51px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.66) calc(100% - 27px),'
+          // ⚠️ 改由 `_centerCol::after` 覆盖层承担（2026-12-14，用户：「聊天内容滚动时输入框面板下面
+          // 缝隙出现了内容，遮不住了」）：
+          // 原来那条 `composerSeat` 渐变有**两个职责** —— 底部色带 **和** 盖住滚到底部的内容。
+          // 把它设 none 之后第二个职责也没了，滚动内容就从输入框下方缝隙露出来。
+          // 覆盖层必须满足三点：整列宽（不留断线）、在滚动内容之上（遮得住）、在输入框之下（不压暗输入框）。
+          // 所以挂在 `_centerCol::after`，`z-index:1` —— 滚动内容在 0 层、composerStack 是 9，
+          // 1 正好落在两者之间。
+          fxCss += 'html [class*="_centerCol"]{position:relative;}'
+            + 'html [class*="_centerCol"]::after{content:"";position:absolute;left:0;right:0;bottom:0;'
+            + 'height:170px;pointer-events:none;z-index:1;'
+            + 'background:linear-gradient(180deg,'
+            + 'rgba(' + bandRgb.join(',') + ',0) 0,'
+            + 'rgba(' + bandRgb.join(',') + ',0.06) 32%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.17) 52%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.38) 70%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.66) 84%,'
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
+            // 色带改由整列覆盖层承担后，`_centerCol` 的 background-image 恢复原样（不再叠这条渐变）
             + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
         }
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。

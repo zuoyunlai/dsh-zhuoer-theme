@@ -5980,7 +5980,7 @@ const HOST_TEXT_RULES = [
         try { subs.clear(); } catch (e) {              }
       };
     }
-﻿
+
 
 
 
@@ -7783,13 +7783,24 @@ function applyTokens(theme, prefIn) {
 
         {
           const bandRgb = parseHexColor(tokens['--dsw-alias-bg-base']) || [0, 0, 0];
-          fxCss += 'html [class*="_centerCol"]{background-image:linear-gradient(180deg,'
-            + 'rgba(' + bandRgb.join(',') + ',0) calc(100% - 170px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.06) calc(100% - 116px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.17) calc(100% - 82px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.38) calc(100% - 51px),'
-            + 'rgba(' + bandRgb.join(',') + ',0.66) calc(100% - 27px),'
+
+
+
+
+
+
+
+          fxCss += 'html [class*="_centerCol"]{position:relative;}'
+            + 'html [class*="_centerCol"]::after{content:"";position:absolute;left:0;right:0;bottom:0;'
+            + 'height:170px;pointer-events:none;z-index:1;'
+            + 'background:linear-gradient(180deg,'
+            + 'rgba(' + bandRgb.join(',') + ',0) 0,'
+            + 'rgba(' + bandRgb.join(',') + ',0.06) 32%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.17) 52%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.38) 70%,'
+            + 'rgba(' + bandRgb.join(',') + ',0.66) 84%,'
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
+
             + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
         }
 
