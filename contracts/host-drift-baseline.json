@@ -33,6 +33,13 @@
       "reason": "shell-tabs-wrap / shell-segmented 属 dsh-st 插件运行时类名，宿主 asar 内不匹配",
       "since": "2026-11-29",
       "breaksIfMissing": "包裹层留一条实色边，与内层透明面割裂"
+    },
+    {
+      "fragment": "_pane ",
+      "kind": "class",
+      "reason": "片段 _pane 故意带尾随空格以排除宿主 _panel/_panelBody；源码里是 _pane\\ 故子串查不到，属预期",
+      "since": "2026-12-14",
+      "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）"
     }
   ]
 }

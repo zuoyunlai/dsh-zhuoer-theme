@@ -862,14 +862,18 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     ? 'text-shadow:0 1px 2px rgba(0,0,0,.16),0 0 1px rgba(0,0,0,.10);'
     : '';
   const paneAlpha = +Math.max(sideMinAlpha, Math.min(1, 1 - (glass / 100) * vis * 1.35)).toFixed(3);
-  // 右栏单独一档，比左栏更透（2026-12-14，按用户「观感对齐」的要求）：
-  // 两栏的 alpha 数值完全相同（实测都是 0.45），代码也同源，但**看起来**右栏明显更实。
-  // 原因是右栏几乎没有裸底：它被 tab 条 + 六张接近不透明的入口卡片占满，露出的 pane 只剩缝隙；
-  // 而左栏是「底 + 文字」，大片裸底直接对着照片。数值相同、可见面积不同，观感就差一截。
-  // 按用户的既定原则「按实际观感对齐而非数值相等」，给右栏单独降一档补偿面积差。
+  // 右栏遮罩档 = 与左栏同档。
+  //
+  // 曾经这里乘过 0.72 做「观感补偿」——那是在**误以为**右栏只有一层的前提下，为了让右栏
+  // 看着更透而硬降一档。后来遍历右栏子树才发现真因：选择器 `[class*="_pane"]` 把
+  // `_panel` / `_panelBody` 也命中了（`_panel` 内部含 `_pane` 子串），
+  // 于是 panel + panelBody + pane **三层各叠一次 alpha**，复合后远实于左栏。
+  // 选择器收窄成 `:is([class*="_pane "],[class$="_pane"])` 之后右栏只剩一层，
+  // 补偿也就不需要了——两栏回到同一档（浅色 0.45 / 深色 0.12，均由滑块线性控制）。
+  // 保留独立变量名，便于日后真要单独微调右栏时不必再动结构。
   // ⚠️ 必须定义在 paneAlpha **之后**（TDZ：放到前面会让 applyTokens 整个抛穿、
   //    样式表根本不写，verify:glass-layer 报「抓不到 tokens 表」——本轮又踩了一次）。
-  const rightAlpha = +Math.max(0.12, paneAlpha * 0.72).toFixed(3);
+  const rightAlpha = paneAlpha;
   // 底部渐隐已去掉（用户明确说「那条过渡色带很讨厌」）：图直接铺到底边。
   // 之前加它是为了盖住「图 → composer 实心区」的接缝，但那条 320px 的渐变在照片上本身就是一条明显的色带，
   // 比接缝更碍眼。若以后又出现硬接缝，用更短的一段（≤80px）而不是 320px。
@@ -1056,7 +1060,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 修法：底色一律 rgba（不切透明度，就不存在「透明的那一帧」），
       // 同时给 pane 加 `max-width:100%;min-width:0`，让它永远不超过 rightbarCol 宽度 ——
       // 收起时容器宽 0 → pane 跟着 0 → 内容和衬底一起消失，没有中间态。
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]),'
+      + 'html [data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"]),'
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + rightAlpha + ') !important;'
       + 'max-width:100%;min-width:0;' + lightInkShadow + '}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
@@ -1110,11 +1114,11 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     // `min-height:100%` 是必须的：右栏 pane 的高度只按内容撑开（卡片列表有多高就多高），
     // 底下那一截没有它 → 用户实拍「整个右侧栏并无底色，下面出现了全透」。
     // 加了之后衬底与磨砂才覆盖整列。
-    ? 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){position:relative;min-height:100%;}'
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])::before{content:"";position:absolute;inset:0;'
+    ? 'html [data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"]){position:relative;min-height:100%;}'
+      + 'html [data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"])::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]) > *{position:relative;}'
+      + 'html [data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"]) > *{position:relative;}'
       // 「开始」面板的引导区（宿主 `[data-sidebar-right-guide]`，类名 `xxx_guide`）是右栏里一整块
       // 自己的滚动容器：它 `overflow:auto`、内部是若干 entry 卡片。挂在 pane 上的那层 ::before
       // 在这块区域里看不到效果（用户实拍「就是这个没有磨砂透明底」），
@@ -1214,7 +1218,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     //    直接传 sideSel，规则才是 `html[data-…] :is([class*="sidebarCol" i],…)::before`，真的连得上。
     + hiddenInEmpty(sideSel)
     // 右栏磨砂同款：底图关掉时它也必须一起关，否则「底图关了、右栏还是磨砂」。
-    + hiddenInEmpty('[data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"])')
+    + hiddenInEmpty('[data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"])')
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','

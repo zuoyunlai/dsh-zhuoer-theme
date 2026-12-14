@@ -297,10 +297,10 @@
         "breaksIfMissing": "包裹层留一条实色边，与内层透明面割裂"
       },
       {
-        "fragment": "_pane",
+        "fragment": "_pane ",
         "usedFor": "右栏面板容器（dsh-st/dockkit 的 xxx_pane）；玻璃模式下把它的浅色纸面降到 85% 不透明度；选择器额外用 :not([class*=\"_paneBody\"]) 排除 new 命名下新增的内层 body，保持「只染一层」",
         "breaksIfMissing": "右栏退回不透明白纸（玻璃对右栏不生效）",
-        "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
+        "note": "⚠️ 尾随空格是**故意的**：裸写 `_pane` 会同时命中宿主的 `xxx_panel` / `xxx_panelBody`（它们的类名内部含 `_pane` 子串），导致 panel + panelBody + pane **三层各叠一次遮罩**，复合后远实于左栏 —— 这是 2026-12-14 用户反复反馈「右栏明显更实」的真因。配合 `[class$=\"_pane\"]` 兜住「类名在末尾」的情形。drift 门因源码里是 \"..._pane`\" 查不到带空格的形态，已在基线记账（故意保留）。"
       },
       {
         "fragment": "_emptyTabHost",
