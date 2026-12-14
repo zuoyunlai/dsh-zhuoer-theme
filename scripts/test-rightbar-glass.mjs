@@ -46,19 +46,17 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
   const base = ZR_CSS_FIXTURES[k].theme === 'zhuoer'
     ? THEMES.zhuoer.light['--dsw-alias-bg-base']
     : null
-  cases.push(['pane 底色取自当前主题 bg-base', body.includes('rgba(' + rgbText(base) + ','), true])
-  cases.push(['不再写死旧版白纸 240,241,234', body.includes('240,241,234'), false])
-  // 2026-12-14 第二次修：pane 的实度必须与「空态占位」同档（都取 glassAlpha）。
-  // 曾经 pane 用 0.85 的独立实度、左栏与中间用 glassAlpha（约 0.63），右栏比周围更实更亮，
-  // 用户看到的就是「右侧一块白」——颜色对了但不透明度档位错了。
+  // 2026-12-14 第七次修（最终形态）：pane / 空态占位一律 transparent。
+  // 第二轮我曾把它们调成「与侧栏同档的 rgba 蒙层」，但 0.63 的深色蒙层压在照片上
+  // 就是一块深色实色板 —— 用户两轮实拍「右侧还是实色」的真身就是它。
+  // 正确做法：清成透明，让 body 铺的那张图直接透上来。
   {
-    const alpha = /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(body)
     const em = /\[data-rightbar-col\][^{]*_emptyTabHost[^{]*\{([^}]*)\}/.exec(css)
-    const ealpha = em ? /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(em[1]) : null
-    assert.ok(alpha, '前提：pane 规则必须是 rgba 形态')
-    assert.ok(ealpha, '前提：空态占位规则也必须是 rgba 形态')
-    cases.push(['pane 与空态占位实度一致（同为 glassAlpha）', alpha[1], ealpha[1]])
-    cases.push(['pane 不再用 0.85 那档独立实度', alpha[1] === '0.85', false])
+    assert.ok(em, '前提：空态占位规则必须存在')
+    cases.push(['pane 透明（不铺蒙层）', /background-color:transparent/.test(body), true])
+    cases.push(['pane 不含任何 rgba 蒙层', /rgba\(/.test(body), false])
+    cases.push(['空态占位透明（不铺蒙层）', /background-color:transparent/.test(em[1]), true])
+    cases.push(['不再写死旧版白纸 240,241,234', css.includes('240,241,234'), false])
   }
   // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。
   // 第三次我给 `[data-rightbar-col]` 加了 rgba(base, glassAlpha) 蒙层，结果它在照片底图上
@@ -91,8 +89,8 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
   const dark = zrCaptureInjectedCss(clientPath, Object.assign({}, ZR_CSS_FIXTURES[k], { mode: 'dark' }))
   const dm = /\[data-rightbar-col\][^{]*_pane[^{]*\{([^}]*)\}/.exec(dark)
   if (dm) {
-    cases.push(['深色 pane 底色取自深色 bg-base',
-      dm[1].includes('rgba(' + rgbText(THEMES.zhuoer.dark['--dsw-alias-bg-base']) + ','), true])
+    // 第七次修后 pane 一律透明，深色态同样不铺蒙层
+    cases.push(['深色 pane 也是透明的（不铺 rgba 蒙层）', /rgba\(/.test(dm[1]), false])
   }
 }
 

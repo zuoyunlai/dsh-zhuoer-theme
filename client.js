@@ -6987,18 +6987,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
-        + baseRgb.join(',')
-        + ',' + glassAlpha + ') !important;'
-        + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
 
 
 
 
 
-
-
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:transparent !important;}'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
 
 
 

@@ -1002,21 +1002,16 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // ⚠️ 2026-12-14 第二次修（用户补报关键条件：「只在左侧栏开透明度的情况下出现」）：
       // 原来这里用 **0.85 的独立实度**（`zrFoldVisAlpha(0.85, vis)`），而左栏与中间内容区用的是
       // `glassAlpha`（玻璃对照片底图实测约 0.7x）。0.85 比它们都**更实**，于是右栏在玻璃模式里
-      // 比周围亮一截 —— 用户看到的就是「右侧一块白」。第一次修只把写死的旧版白纸 rgb(240,241,234)
-      // 换成了主题 bg-base，实度没动，所以「看着还是白」：颜色对了、**不透明度档位错了**。
-      // 现在统一用 glassAlpha，与左栏/中间同档，三栏透出的底图程度一致。
-      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:rgba('
-        + baseRgb.join(',')
-        + ',' + glassAlpha + ') !important;'
-        + (o.scheme === 'light' ? '}' : 'color:var(--dsw-alias-label-primary) !important;border-color:var(--dsw-alias-border-l2) !important;}')
-      // 右栏未开标签时的占位宿主（宿主 dockkit 的 `xxx_emptyTabHost`）用
-      // `background: var(--dsw-alias-bg-base)` 铺了一整块**不透明**纸面 —— 玻璃模式下它就是右栏那一整块浅色
-      // （用户实拍「右侧栏是白的」，而且左栏明明是深色）。
-      // 为什么左栏深而它白：底图铺在 `_frame` 上，左栏是 `rgba(base, glassAlpha)` 半透明、透出深色底图；
-      // 这个占位块不透明，直接盖住底图，露出的是 bg-base 的实色。
-      // 修法：把它也降到与侧栏同一个 alpha，三栏观感一致。
-      // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
-      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      // ⚠️ 2026-12-14 第七次修：右栏 pane / 空态占位一律**透明**，不要任何蒙层。
+      // 前几轮我给它们铺过 rgba(base, glassAlpha)=0.631 的蒙层（当时旧宿主把这块画成写死的浅色纸面，
+      // 需要压低它）。新宿主已经把这块改成 `background: var(--dsw-alias-bg-base)`，
+      // 我们这层 0.631 的深色蒙层压在照片上，就是一块**深色实色板** —— 用户连续两轮实拍
+      // 「右侧还是实色」的真身就是它（那块从顶部贯通到底、边界是一条直垂线，还盖住标题栏右侧）。
+      // 现在 body 已铺同一张图（见下面那条），所以只要把它们清成 transparent，
+      // 右栏就与左侧照片连续。
+      // 只碰 pane 与空态占位：有内容的 tabHost 里是编辑器/文件预览，它们自带底色，不受影响。
+      + 'html [data-rightbar-col] [class*="_pane"]:not([class*="_paneBody"]){background-color:transparent !important;}'
+      + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:transparent !important;}'
       // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
       // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
       // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。
