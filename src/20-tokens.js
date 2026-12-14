@@ -1816,12 +1816,15 @@ function applyTokens(theme, prefIn) {
         //   桌面版实测 scrollBody 的 CSS width 是固定值 1143.65px（rect 却 1404），
         //   它才是把内容列夹窄的元凶。
         // 处理：让中间列里的滚动容器铺满，seat 与内容仍按各自宽度居中。
-        // ⚠️ 必须配 `scrollbar-gutter:stable`（2026-12-14，用户实拍「右侧滚动条一直闪烁」）：
-        // 把容器强制成 width:100% 后，内容宽度一变就会触发「出现滚动条 → 可用宽变小 → 重排 →
-        // 滚动条消失 → 再变大」的来回抖动（经典 scrollbar flicker），而且宿主的 ResizeObserver
-        // 还在观察这一层，会把这个循环放大。
-        // `scrollbar-gutter:stable` 让滚动条槽位**常驻预留**，宽度不再随滚动条出现/消失变化。
-        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;scrollbar-gutter:stable;}'
+        // ⚠️ 不要动这一层的 `width`（2026-12-14，两次踩坑的结论）：
+        // 宿主的 ResizeObserver 正在观察滚动容器，并据它的尺寸写回 `--dsh-conversation-column-width`
+        // 与 `--dsh-chat-user-width`。我们强制 `width:100%` 之后形成反馈循环：
+        //   我们改宽 → observer 读到尺寸变化 → 宿主重算并写回 → 我们又改宽 → ……
+        // 表现就是用户看到的「右侧滚动条一直闪烁」（先加 scrollbar-gutter:stable 也没用，
+        // 因为根本原因是尺寸反馈，不是滚动条占位）。
+        // 正确做法：**改位置不改尺寸** —— 宽度保持宿主算好的固定值（1144），用 auto 边距把它居中。
+        // ResizeObserver 只看尺寸、不看位置，所以不会再触发循环。
+        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{margin-inline:auto !important;}'
           + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
           + 'html [class*="_markdown"]{margin-inline:auto !important;}';
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。

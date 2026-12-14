@@ -7803,7 +7803,10 @@ function applyTokens(theme, prefIn) {
 
 
 
-        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{width:100% !important;scrollbar-gutter:stable;}'
+
+
+
+        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{margin-inline:auto !important;}'
           + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
           + 'html [class*="_markdown"]{margin-inline:auto !important;}';
 
