@@ -22,7 +22,7 @@ export const THEME_SYSTEM_PROMPT = [
   'brand-primary 与 trajectory-accent 要来自同一色相族或成互补关系；',
   '复古/终端风格：radiusScale 设 0、font.chat 设 "__mono__"；扁平/极简：radiusScale 设 0；',
   '两套都必须给全 8 个 key；任一不足 4 个即视为无效。',
-  '可选覆盖（每套最多 4 个，通常不需要）：只有当某个「面」必须与派生结果不同时才给额外键，例如 --dsw-specific-bubble（用户气泡）、--dsw-alias-card-fill（卡片面）、--dsw-alias-markdown-code-block（代码块底）、--dsw-alias-bg-mask-1（遮罩）。没把握就别给——派生已经会保证层次与对比度。',
+  '可选覆盖（每套最多 4 个，通常不需要）：只有当某个「面」必须与派生结果不同时才给额外键，例如 --dsw-specific-bubble（用户气泡）、--dsw-alias-card-fill（卡片面）、--dsw-alias-markdown-code-block（代码块底）。没把握就别给——派生已经会保证层次与对比度。遮罩类（bg-mask-*）由插件按宿主契约统一生成半透明层，不要给。',
 ].join('\n');
 
 // ---- 生成路径的对比度体检（R-07 / F-11）----

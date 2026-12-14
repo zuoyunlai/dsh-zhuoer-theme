@@ -1,4 +1,4 @@
-﻿# 工程与门禁
+# 工程与门禁
 
 这份文档是从 README 里搬出来的**工程细节**：门禁清单、宿主契约、目录结构与发版流程。
 读者对象是改这个仓的人，不是装这个插件的人——使用说明见 [README](../README.md) 与 [Wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki)。
@@ -126,6 +126,15 @@ of type object`）——一个工具不合规，整个请求连同其余一百�
 内置/自定义/autoDark 走同一条路；品牌色缺失就删掉这个 token，交还宿主那条半透明蓝。
 40% 与宿主一致，且算过 24 组：白底黑字 PDF 上被选区盖过的正文对比度最低 6.10:1。
 回归在 `scripts/test-document-selection.mjs`（含负向自证：摘掉归一化后注入值退回 hex）。
+
+**遮罩层同样是覆盖层**（2026-12-14，issue #6）：`--dsw-alias-bg-mask-1/2/3/photo/drop` 在宿主明暗两态
+都是半透明（浅色黑 24%/12%/48%/88%，深色黑 50%/20%/48%/88%，拖放遮罩浅色白 70% / 深色 `#272730` 70%）。
+我们 24 组主题却写成了不透明 hex（vintage-paper 的 rgba 浓度也不符合宿主层级），注入又走 `!important`，
+于是浅色主题下打开设置/任意模态，背后界面被整块替换成纯色；自定义主题同样走这条派生链。
+修法是注入前统一归一化（`08-color.js` 的 `zrNormalizeOverlayMasks`）：内置 / 自定义 / autoDark 同一条路，
+五个 token 一律按宿主同源的 rgba 重建；自定义主题的「遮罩浓度」`veilStrength` 乘在 **alpha** 上（夹到 1），
+不再乘在明度上。之所以不保留主题色相：浅色幕布与页面底只差一档明度，压不住又像换屏；看图遮罩需要近黑暗场。
+回归在 `scripts/test-overlay-masks.mjs`（24 组内置主题 + 6 fixture + 自定义浓度/autoDark + 语义 + 负向自证）。
 
 宿主当前共有 5 个这种「定义里含 transparent」的 alias token。另外四个
 （`card-tile-fill` 50% / `label-shimmer` 30% / `onboarding-card-fill` 80% /

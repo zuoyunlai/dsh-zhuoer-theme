@@ -4,6 +4,59 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-14）· issue #6：弹窗/看图/拖放遮罩保持半透明
+
+**现象**（用户 Rosilliang 报，DSH 0.3.0-rc.1 Desktop + 本插件 0.7.24）：内置浅色 `tide` 下打开设置
+（或任意模态/图片查看器/右栏抽屉遮罩），背后会话列表与正文整屏消失，只剩对话框浮在一块纯色上；
+自定义主题（base `tide`，底色 `#eef4fa`）同样复现，拖「遮罩浓度」只会在浅蓝↔白之间变，永远不透明。
+禁用插件即恢复宿主的半透明黑压暗。
+
+**根因**：宿主对 5 个 `--dsw-alias-bg-mask-*` token 的契约是**半透明覆盖层**（app.asar 取证：
+`dsh-client-ui-theme/lib/client.js` 明暗两套主题；宿主 README 原文「模态遮罩保留黑色半透明填充，不模糊背景」）：
+
+| token | 浅色 | 深色 |
+|---|---|---|
+| `mask-1` | `#0000003d`（24%） | `#00000080`（50%） |
+| `mask-2` | `#0000001f`（12%） | `#0003`（4 位 hex = 20%） |
+| `mask-3` | `#0000007a`（48%） | `#0000007a`（48%） |
+| `mask-photo` | `#000000e0`（88% 近黑） | `#000000e0`（88% 近黑） |
+| `mask-drop` | `#ffffffb3`（白 70%） | `#272730b3`（`#272730` 70%） |
+
+宿主设置面板 `.mask`、模板基件 `.mask:after`、图片查看器 `.mask`、侧栏抽屉 `.drawerMask` 都只是
+`background: var(--dsw-alias-bg-mask-1)` 的读者。我们 12 套 × 明暗 = 24 组却把这 5 个 token 全写成了
+不透明 hex（vintage-paper 的 `mask-1/2/3/photo` 虽是 rgba，但浓度 0.6/0.8/0.92/0.4 既不符合宿主的
+强弱层级、photo 反而更淡）；注入走 `importantDecls(tokens)` 的 `!important`，于是压过宿主，
+浅色主题盖上的实色与页面底只差一档明度 = 整屏纯色。自定义主题走同一条派生链（`applyGroup` → `veilMember`
+对 hex 只改明度、产出的仍是 hex），浓度滑块也只改明度不碰 alpha，所以滑块永远得不到透明。
+
+**修法**：在注入前的归一化链里统一重建这 5 个 token（`src/08-color.js` 的 `zrNormalizeOverlayMasks`，
+在 `zrNormalizeDocumentSelection` 之后接线）：内置 / 自定义 / autoDark 全走同一条路，
+一律按宿主同源的 rgba 取值（见上表）；自定义主题的 `veilStrength` 乘在 **alpha** 上并夹到 1，
+不再乘在明度上。`mask-1/2/3` 恢复三级强弱信号，`mask-photo` 恢复压掉背景的近黑暗场，
+`mask-drop` 也改为带 alpha 的拖放遮罩。
+
+**为什么不保留主题色相（像 vintage-paper 那样用主题底色的 rgba）**：浅色幕布的 RGB 本就与页面底
+只差一档，即便带 alpha 也压不住又显得像换了整屏底色；读图遮罩需要的是近黑暗场而不是浅灰纸面。
+遮罩层统一用宿主同源的黑幕/洗淡，主题身份由 bg-base、文字与品牌色承担。
+这与 issue #5 选「注入前归一化、不改 themes.mjs 的 24 组数据」是同一条思路。
+
+**改动**
+- `src/08-color.js`：新增 `zrNormalizeOverlayMasks`（含宿主取证与取舍注释）
+- `src/20-tokens.js`：归一化链接线；浓度取当前自定义主题的 `veilStrength`
+- `scripts/test-overlay-masks.mjs`（新，247 例）：24 组内置主题的真实注入 CSS + 6 fixture +
+  自定义主题/浓度 0.5×/1.8×/2×/autoDark + 归一化语义（旧 rgba 也重建、幂等、非法倍率回默认、
+  越界夹取、缺 token 补齐、三级彼此不同）+ **负向自证**（摘掉归一化调用后 5 个 token 全退回实色 hex）
+- `contracts/css-text-baseline.json`：六个注入 fixture 重采（base 57112 B 等）
+- `theme-gen.js`：AI 生成提示不再建议覆盖 `bg-mask-*`（该族由插件统一生成）
+- README 中英：遮罩浓度行改为「幕布一律半透明 rgba，倍率改的是 alpha，1× 与宿主默认一致」
+- `docs/engineering.md`：覆盖层一节补遮罩族的宿主契约、归一化与回归位置
+- 未升版本号（按 `docs/engineering.md` 的攒批约定，发版时一次升）
+
+**验收**：`npm test` exit 0 / 0 FAIL / 2 WARN（既有已知负债）；新增用例 247 例全过；
+注入实测 `zhuoer/light`：`mask-1/2/3/photo = rgba(0,0,0,0.24/0.12/0.48/0.88)`、
+`mask-drop = rgba(255,255,255,0.7)`；自定义 `tide/#eef4fa` 不再输出 `#b0c6dc`。
+未做可视化真机复检：本次以宿主 asar 定义/消费方源码取证 + 真实注入路径的逐字节断言为准。
+
 ## 0.7.25（2026-12-14）· 右栏遮罩三层叠加 / 浮层图底 / 底图单源 / 玻璃口径
 
 这一版的主体是**玻璃模式**的一串修复，其中第一条是真正的 bug，其余是设计与口径的重做。

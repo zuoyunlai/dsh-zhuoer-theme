@@ -1314,6 +1314,12 @@ function applyTokens(theme, prefIn) {
       // PDF 预览的选区层文字本身是透明的，底一不透明就把画布上的正文整块盖住（issue #5）。
       // 在注入前统一按品牌色 40% 重建，内置/自定义/autoDark 走同一条路。见 08-color.js。
       zrNormalizeDocumentSelection(tokens);
+      // 模态/看图/拖放遮罩：宿主契约是「半透明覆盖层」，我们却把 5 个 bg-mask token
+      // 写成了不透明 hex（设置面板/弹窗打开后整屏被替换成一块纯色，issue #6）。
+      // 注入前按宿主同源的 rgba 重建；自定义主题的「遮罩浓度」乘在 alpha 上（不再乘明度）。
+      // 内置 / 自定义 / autoDark 全走这一条路。见 08-color.js 的 zrNormalizeOverlayMasks。
+      const veilSpec = customSpec(pref);
+      zrNormalizeOverlayMasks(tokens, scheme, veilSpec ? veilSpec.veilStrength : 1);
       // markdown 字体 token 解冻（2026-11-29 真机 P1 / E5）。
       // themes.mjs 里存的是**冻结副本**：`calc(14px - 14px)` 恒等于 0，
       // 于是插件的 markdown 字号永远不跟随宿主的 delta —— 真机实测：宿主把正文角色

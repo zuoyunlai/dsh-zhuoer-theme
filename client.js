@@ -1029,6 +1029,62 @@ I18N_KEYS.forEach(function (k, i) {
 
 
 
+
+
+
+    function zrNormalizeOverlayMasks(t, scheme, strength) {
+      if (!t || typeof t !== 'object') return t;
+      const k = (typeof strength === 'number' && isFinite(strength) && strength > 0)
+        ? Math.max(0.4, Math.min(2, strength)) : 1;
+      const dark = scheme === 'dark';
+      const rows = dark
+        ? [
+          ['--dsw-alias-bg-mask-1', '0,0,0', 0.5],
+          ['--dsw-alias-bg-mask-2', '0,0,0', 0.2],
+          ['--dsw-alias-bg-mask-3', '0,0,0', 0.48],
+          ['--dsw-alias-bg-mask-photo', '0,0,0', 0.88],
+          ['--dsw-alias-bg-mask-drop', '39,39,48', 0.7],
+        ]
+        : [
+          ['--dsw-alias-bg-mask-1', '0,0,0', 0.24],
+          ['--dsw-alias-bg-mask-2', '0,0,0', 0.12],
+          ['--dsw-alias-bg-mask-3', '0,0,0', 0.48],
+          ['--dsw-alias-bg-mask-photo', '0,0,0', 0.88],
+          ['--dsw-alias-bg-mask-drop', '255,255,255', 0.7],
+        ];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const a = Math.round(Math.min(1, row[2] * k) * 1000) / 1000;
+        t[row[0]] = 'rgba(' + row[1] + ',' + a + ')';
+      }
+      return t;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     function zrLiftInk(fg, bg, min) {
       const hsl = hexHsl(fg);
       const bgLum = zrHexLum(bg);
@@ -7296,6 +7352,12 @@ function applyTokens(theme, prefIn) {
 
 
       zrNormalizeDocumentSelection(tokens);
+
+
+
+
+      const veilSpec = customSpec(pref);
+      zrNormalizeOverlayMasks(tokens, scheme, veilSpec ? veilSpec.veilStrength : 1);
 
 
 

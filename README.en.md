@@ -288,7 +288,7 @@ Beyond the 8 colour values, the bottom of the anchors section has two **relation
 | Multiplier | Controls | Range / meaning of 1× |
 |---|---|---|
 | Layer separation | Distance between each surface and the page background (the dark-mode 4/8/12/16% ladder scales with it) | 0.4×–2×; 1× = identical to the cloned theme |
-| Scrim strength | How deep the modal scrim reads (for rgba scrims it scales alpha) | 0.4×–2×; 1× = identical to the cloned theme |
+| Scrim strength | How deep the modal / photo / drop scrims read (all scrims are semi-transparent rgba; the multiplier scales alpha; 1× matches the host defaults) | 0.4×–2× |
 
 Both default to 1×, so **older saved themes stay byte-for-byte unchanged**; light themes previously had no layer-separation control at all (the depth ladder only applied to dark).
 

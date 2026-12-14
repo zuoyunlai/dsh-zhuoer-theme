@@ -159,6 +159,62 @@
     }
 
     /**
+     * 模态遮罩 / 看图遮罩 / 拖放遮罩必须保持**半透明**（2026-12-14，issue #6）。
+     *
+     * 宿主契约（app.asar 取证：dsh-client-ui-theme/lib/client.js 的 body 与
+     * body[data-ds-dark-theme]；README 原文「模态遮罩保留黑色半透明填充，不模糊背景」）：
+     *   light: mask-1 #0000003d(24%) · mask-2 #0000001f(12%) · mask-3 #0000007a(48%)
+     *          mask-photo #000000e0(88%) · mask-drop #ffffffb3(白 70%)
+     *   dark : mask-1 #00000080(50%) · mask-2 #0003(20%) · mask-3 #0000007a(48%)
+     *          mask-photo #000000e0(88%) · mask-drop #272730b3(#272730 70%)
+     * 消费方（设置面板 .mask、模板基件 .mask:after、图片查看器 .mask、侧栏抽屉 .drawerMask）
+     * 都只是 `background: var(--dsw-alias-bg-mask-1)` 的读者：它们要的是一层叠在内容上的半透罩，
+     * 后面的会话列表/正文应当透出来。我们 12 套 × 两态却把这五个 token 写成了不透明 hex
+     * （vintage-paper 的 mask-1/2/3/photo 虽然带 alpha，浓度与层级也不符合宿主契约），
+     * 注入又走 importantDecls 的 !important，于是浅色主题打开设置 = 整屏被替换成一块浅灰/浅蓝，
+     * 只剩对话框浮在纯色上；自定义主题走同一派生链，同样中招。
+     *
+     * 修法：在注入前统一按宿主契约重建这五个 token（rgba），内置 / 自定义 / autoDark 同一条路：
+     *   - mask-1/2/3 与 photo 明暗两态都是黑色半透明，alpha 按宿主逐档取值；
+     *     photo 是看图模式「压掉背景」的近黑 88%，三档弹窗遮罩保持 24/12/48 或 50/20/48 的强弱层级。
+     *   - drop 按宿主：浅色白 70%，深色 slate(#272730) 70%。
+     *   - 自定义主题的「遮罩浓度」veilStrength 乘在 alpha 上（夹到 1），不再乘在明度上：
+     *     对不透明 hex 乘明度只会让幕布在近底色↔白之间移动，永远没有透明；乘 alpha 才真的加减浓度。
+     *
+     * 为什么不保留主题色相（像 vintage-paper 那样用主题底色的 rgba）：宿主契约与视觉预期都是
+     * 「压暗 / 洗淡背景」的遮罩，主题色相会让浅色主题的幕布与页面底只差一档明度，压不住又显得
+     * 像换了整屏底色；读图遮罩更需要近黑暗场而不是浅灰纸面。所有主题统一走宿主同源的黑幕，
+     * 主题身份由 bg-base / 文字 / 品牌色承担，不靠弹窗那一层。
+     */
+    function zrNormalizeOverlayMasks(t, scheme, strength) {
+      if (!t || typeof t !== 'object') return t;
+      const k = (typeof strength === 'number' && isFinite(strength) && strength > 0)
+        ? Math.max(0.4, Math.min(2, strength)) : 1;
+      const dark = scheme === 'dark';
+      const rows = dark
+        ? [
+          ['--dsw-alias-bg-mask-1', '0,0,0', 0.5],
+          ['--dsw-alias-bg-mask-2', '0,0,0', 0.2],
+          ['--dsw-alias-bg-mask-3', '0,0,0', 0.48],
+          ['--dsw-alias-bg-mask-photo', '0,0,0', 0.88],
+          ['--dsw-alias-bg-mask-drop', '39,39,48', 0.7],
+        ]
+        : [
+          ['--dsw-alias-bg-mask-1', '0,0,0', 0.24],
+          ['--dsw-alias-bg-mask-2', '0,0,0', 0.12],
+          ['--dsw-alias-bg-mask-3', '0,0,0', 0.48],
+          ['--dsw-alias-bg-mask-photo', '0,0,0', 0.88],
+          ['--dsw-alias-bg-mask-drop', '255,255,255', 0.7],
+        ];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const a = Math.round(Math.min(1, row[2] * k) * 1000) / 1000;
+        t[row[0]] = 'rgba(' + row[1] + ',' + a + ')';
+      }
+      return t;
+    }
+
+    /**
      * 反色面（tooltip / toast）上的文字。
      *
      * 宿主把这两面做成「跟正文相反的深色小面板」，底与字分属两个来源（app.asar 取证）：
