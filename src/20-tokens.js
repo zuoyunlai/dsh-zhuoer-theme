@@ -1017,16 +1017,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 修法：把它也降到与侧栏同一个 alpha，三栏观感一致。
       // 只碰空态占位：有内容的 `_tabHost_` 里是编辑器/文件预览，它们自带底色，透出底图只会更乱。
       + 'html [data-rightbar-col] [class*="_emptyTabHost"]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
-      // ⚠️ 2026-12-14 第三次修（用户补报：「右栏没打开，白条就存在」+「只在左侧栏开透明度时出现」）：
-      // 桌面端（Windows）的宿主只给 `_centerCol` 设了背景（`[data-windows-titlebar] .centerCol{bg-base}`），
-      // `_rightbarCol` **自身没有背景**（macOS 那条 `[data-platform=darwin] .rightbarCol` 在 Windows 不命中），
-      // 它收起后那块就直接露出 `_frame` 上铺的底图。
-      // 底图是浅色线稿/照片时，那块就是一片接近白的亮色 —— 而中间的 `_centerCol` 被我们刷了
-      // `rgba(base, glassAlpha)`，透出的底图更少。于是右侧出现一条比中间亮的竖带：
-      // **不是多画了一条白，而是那一列没人盖**。也因此「右栏没打开也在」——收起时这块照样露着。
-      // 修法：玻璃模式下给右栏列本身也铺同档半透明底，与左栏/中间/空态占位一致（四者同为 glassAlpha）。
-      // 打开右栏时内层 `_pane` 会用同一档覆盖，不叠加出更深的两层。
-      + 'html [data-rightbar-col]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
+      // ⚠️ 2026-12-14 第五次修：这里**不要**给 `[data-rightbar-col]` 加蒙层。
+      // 第三次修时我加过一条 `rgba(base, glassAlpha)`，结果它在照片底图上变成一块**深色半透明**，
+      // 反而成了新的「实色条」（用户刷新后实拍：右侧是深色实心块，与左侧照片不连续）。
+      // 根本原因在别处：宿主布局给右侧栏预留了宽度，右栏收起时那块没有元素覆盖，
+      // 直接露出 body —— 所以修法是让 **body 铺底图**（见下面那条），那块自然与左侧连续，
+      // 而右栏列本身必须保持**透明**，不能盖任何蒙层。
     : '';
   // ── 侧栏真磨砂（2026-11-30，借 dsh-ui-appearance；见 docs/report-ui-appearance-glass-borrowing-2026-11-30.md）──
   // ① `backdrop-filter` 只许挂 `::before`，不许挂容器本体：挂本体时该元素立刻成为
@@ -1065,9 +1061,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // body 蒙层色：与中间列同档（1 − 图不透明度），让「右栏预留宽度」那块与正文留白同色
   const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
+    // ⚠️ 必须用 `background-attachment:fixed`（2026-12-14 第六次修，实测踩到）：
+    // 没有 fixed 时 cover 的定位区域是**元素自身尺寸**（frame 的宽度小于视口），
+    // 而 body 那条是 fixed（定位区域 = 视口）。两段照片按不同基准缩放，
+    // 接缝处就是一块对不上的灰 —— 用户看到「右侧还是实色」，其实那是照片的另一段。
+    // 加上 fixed 之后两者共用视口基准，整窗一张图、天然连续。
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 50% !important;'
-      + 'background-repeat:no-repeat !important;}'
+      + 'background-repeat:no-repeat !important;background-attachment:fixed !important;}'
     // ⚠️ 2026-12-14（用户实拍两轮、并由他自己一句话点出本质）：
     // 宿主布局给右侧栏**预留了最小宽度**（约 376px）。右栏收起时那块没有任何元素覆盖，
     // 直接露出 `body` 的背景 —— 而我们给 body 写的是 `background-color:var(--dsw-alias-bg-base)` 实色。

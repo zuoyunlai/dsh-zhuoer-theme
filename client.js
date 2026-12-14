@@ -7005,10 +7005,6 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-
-
-
-      + 'html [data-rightbar-col]{background-color:rgba(' + baseRgb.join(',') + ',' + glassAlpha + ') !important;}'
     : '';
 
 
@@ -7047,9 +7043,14 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
   const baseTint = 'rgba(' + baseRgb[0] + ',' + baseRgb[1] + ',' + baseRgb[2] + ',' + (1 - imgOpacity).toFixed(3) + ')';
   return surfacesCss
+
+
+
+
+
     + 'html ' + appFrame + '{background-image:url("' + cssUrl(bgUrl) + '") !important;'
       + 'background-size:cover !important;background-position:50% 50% !important;'
-      + 'background-repeat:no-repeat !important;}'
+      + 'background-repeat:no-repeat !important;background-attachment:fixed !important;}'
 
 
 

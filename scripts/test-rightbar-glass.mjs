@@ -60,17 +60,13 @@ const rgbText = (hex) => hex2rgb(hex).join(',')
     cases.push(['pane 与空态占位实度一致（同为 glassAlpha）', alpha[1], ealpha[1]])
     cases.push(['pane 不再用 0.85 那档独立实度', alpha[1] === '0.85', false])
   }
-  // 2026-12-14 第三次修：右栏「列」本身也要有蒙层。
-  // Windows 宿主只给 _centerCol 设背景，_rightbarCol 自身没有背景 —— 收起后那块直接露出
-  // frame 上的底图（浅色底纹时就是一条白带），且「右栏没打开也存在」。
+  // 2026-12-14 第五次修（撤掉第三次的错误做法）：右栏列**必须保持透明**。
+  // 第三次我给 `[data-rightbar-col]` 加了 rgba(base, glassAlpha) 蒙层，结果它在照片底图上
+  // 变成一块深色半透明，反而成了新的「实色条」。正确做法是让 body 铺底图、右栏列透明，
+  // 那块预留宽度自然与左侧照片连续。
   {
-    const colRule = /html \[data-rightbar-col\]\{([^}]*)\}/.exec(css)
-    assert.ok(colRule, '右栏列本身必须有玻璃蒙层（否则收起态露出未蒙的底图）')
-    const a = /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(colRule[1])
-    const em = /\[data-rightbar-col\][^{]*_emptyTabHost[^{]*\{([^}]*)\}/.exec(css)
-    const ealpha = em ? /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(em[1]) : null
-    cases.push(['右栏列蒙层与侧栏同档（glassAlpha）', a && ealpha ? a[1] : null, ealpha ? ealpha[1] : null])
-    cases.push(['右栏列不是完全透明', /transparent/.test(colRule[1]), false])
+    cases.push(['右栏列没有蒙层（必须透明，露出 body 底图）',
+      /html \[data-rightbar-col\]\{[^}]*background-color/.test(css), false])
   }
   // 2026-12-14 第四次修（用户点出的本质）：宿主布局给右侧栏**预留最小宽度**（约 376px），
   // 右栏收起时那块没有任何元素覆盖，直接露出 body 背景。我们给 body 写的是 bg-base 实色，
