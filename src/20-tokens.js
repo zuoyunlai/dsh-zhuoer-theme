@@ -2114,13 +2114,21 @@ function applyTokens(theme, prefIn) {
             fxCss += '[style*="--dsh-conversation-column-width"]{'
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
               + maxW + 'px) !important;}';
+            // 宿主的偏好键同步一份，供它自己的拖拽手势读写
+            zrSyncHostWidthPref(pref.chatWidth);
+          } else {
+            // ⚠️ 自适应（chatWidth = 0）必须**清掉残留**（2026-12-14，用户：「没有任何变化」）：
+            // 宿主会读它自己的偏好键 `dsh.conversation.contentWidth` 并写内联变量 ——
+            // 只要那个键还在（以前拖过 / 我们写过），即使我们不覆盖变量，宽度仍是旧的固定值 → 照样偏左。
+            // 实测：web 上把 `--dsh-chat-user-width` 强制 unset 后，scrollBody 立刻铺满、
+            // 内容回到宿主默认 880 并居中。所以「自适应」就该把键和内联一起清掉，
+            // 让宿主回落到它自己的 clamp(680px, 列宽×.64, 880px)。
+            zrSetHostWidthPref(0);   // 删宿主偏好键
+            zrApplyHostWidth(0);     // 清所有残留内联变量
           }
-            // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
-            // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
-            // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。
-            // 宽度统一由上面的变量控制（min(100%, 上限)），正文随容器自然铺满即居中。
-          // 宿主的偏好键仍同步一份，供它自己的拖拽手势与设置面板读写，但**不再由我们写内联变量**。
-          zrSyncHostWidthPref(pref.chatWidth);
+          // ⚠️ 不要再给 `_markdown` 加 `max-width + margin-inline:auto`（2026-12-14 实拍事故）：
+          // 宿主把正文放在 flex 容器里，`margin-inline:auto` 会让它**收缩到内容宽度**，
+          // 于是每行只剩几个字、整段文字竖排成一条（用户实拍「挤成一条」）。
         }
         if (pref.uiFont) {
           // 字体名走 cssStr：原来的 replace(/"/g,'') 挡得住引号，挡不住反斜杠

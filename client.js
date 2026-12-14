@@ -8096,13 +8096,21 @@ function applyTokens(theme, prefIn) {
             fxCss += '[style*="--dsh-conversation-column-width"]{'
               + '--dsh-chat-user-width:min(calc(var(--dsh-conversation-column-width) - 176px),'
               + maxW + 'px) !important;}';
+
+            zrSyncHostWidthPref(pref.chatWidth);
+          } else {
+
+
+
+
+
+
+            zrSetHostWidthPref(0);
+            zrApplyHostWidth(0);
           }
 
 
 
-
-
-          zrSyncHostWidthPref(pref.chatWidth);
         }
         if (pref.uiFont) {
 
