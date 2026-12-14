@@ -325,18 +325,6 @@
         "usedFor": "浮层/弹窗容器。玻璃模式下「自铺底图面」（`_card` 一族）要排除它的后代 —— 否则设置面板里的账号卡片这类元素会被铺上整张底图（用户实拍「为何设置-头像这里也是图像底」）",
         "breaksIfMissing": "宿主改名后排除失效，浮层里的卡片会重新铺上照片底，设置页读起来很乱",
         "note": "2026-12-14 新增。与 `[role=\"dialog\"] *` 一起排除：有的浮层用 role，有的用 `_overlay` 类名"
-      },
-      {
-        "fragment": "_composerSeat",
-        "usedFor": "输入区座位（承载底部渐变底衬）。窄窗口下内容偏左：底衬层改为 width:100% + margin:0 铺满整列，改由它的直接子元素 margin-inline:auto 做居中 —— 这样过渡色带仍横向铺满，内容居中",
-        "breaksIfMissing": "宿主改名后底部过渡色带不再铺满整列（缩成中间一块），内容也仍贴左",
-        "note": "2026-12-14 新增。宿主的 `--dsh-chat-user-width` 是 inherits:false、由 ResizeObserver 写内联，从外部改不动它的居中逻辑，只能在 CSS 侧补 auto 边距"
-      },
-      {
-        "fragment": "_scrollBody",
-        "usedFor": "中间列的滚动容器。窄窗口（桌面版）下它的 CSS width 是固定值（实测 1143.65px，而 rect 1404），把内容列夹窄 —— 底部过渡色带因此够不着右边界、内容整体靠左。这里在 `[class*=\"_centerCol\"]` 限定下把它改成 width:100%",
-        "breaksIfMissing": "宿主改名后窄窗口下内容列继续被夹窄，过渡色带只铺到中间一块",
-        "note": "2026-12-14 新增。限定在中间列内，避免影响左栏里的同名滚动容器。注意 composerSeat 的宽度天然等于它的内容宽（宽窗口实测 seat 2950 = scrollBody 2955），所以给 seat 写 width:100% 是无效的 —— 要改的是这一层。"
       }
     ],
     "attributes": [

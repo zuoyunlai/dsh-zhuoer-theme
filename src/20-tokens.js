@@ -1816,17 +1816,22 @@ function applyTokens(theme, prefIn) {
         //   桌面版实测 scrollBody 的 CSS width 是固定值 1143.65px（rect 却 1404），
         //   它才是把内容列夹窄的元凶。
         // 处理：让中间列里的滚动容器铺满，seat 与内容仍按各自宽度居中。
-        // ⚠️ 不要动这一层的 `width`（2026-12-14，两次踩坑的结论）：
-        // 宿主的 ResizeObserver 正在观察滚动容器，并据它的尺寸写回 `--dsh-conversation-column-width`
-        // 与 `--dsh-chat-user-width`。我们强制 `width:100%` 之后形成反馈循环：
-        //   我们改宽 → observer 读到尺寸变化 → 宿主重算并写回 → 我们又改宽 → ……
-        // 表现就是用户看到的「右侧滚动条一直闪烁」（先加 scrollbar-gutter:stable 也没用，
-        // 因为根本原因是尺寸反馈，不是滚动条占位）。
-        // 正确做法：**改位置不改尺寸** —— 宽度保持宿主算好的固定值（1144），用 auto 边距把它居中。
-        // ResizeObserver 只看尺寸、不看位置，所以不会再触发循环。
-        fxCss += 'html [class*="_centerCol"] [class*="_scrollBody"]{margin-inline:auto !important;}'
-          + 'html [class*="_composerSeat"] > *{margin-inline:auto !important;}'
-          + 'html [class*="_markdown"]{margin-inline:auto !important;}';
+        // ⚠️ 内容列居中这条路**整体放弃**（2026-12-14，第三轮迭代后的结论）：
+        //
+        // 用户要的是「对话内容居中于中间列」。实测发现这一层同时挂着四样东西：
+        //   · 滚动条      （锚在 scrollBody 右缘）
+        //   · 底部过渡色带（画在 composerSeat 上，宽度 = 内容列宽）
+        //   · 左右拖拽手柄（`an3WzG_widthHandle`，absolute 定位在内容列两侧）
+        //   · 宿主 ResizeObserver 的观测（据这一层尺寸写回宽度变量）
+        // 于是无论怎么动这层都有副作用，三种尝试各换来一个症状：
+        //   ① 强制 width:100%  → 与 ResizeObserver 形成尺寸反馈循环，滚动条持续闪烁
+        //   ② 加 margin-inline:auto → 色带、滚动条**和手柄**一起缩到中间（用户三次实拍）
+        //   ③ 加 scrollbar-gutter:stable → 无效（真因是①②里的尺寸/位置，不是滚动条占位）
+        //
+        // 结论：这是宿主的布局设计（滚动容器宽度 == 内容列宽度），不是我们的缺陷。
+        // 插件侧的居中会连带破坏另外三样，收益不抵代价，所以这一条撤掉、回到宿主原布局。
+        // 真要居中，应由宿主的宽度偏好（`dsh.conversation.contentWidth`）去表达，
+        // 那属于宿主的能力边界。
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
         //          ② 只差一两个色阶肉眼看不出来（v35 的教训）。
