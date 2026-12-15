@@ -19,6 +19,9 @@ window.__ModuleLoader__.load({
   factory(require) {
     'use strict';
     const React = require('react');
+    // 宿主的模块加载器同时提供 react-dom；拿不到时快捷导航退回 utilities 行内渲染（不 portal）。
+    let ReactDOMLib = null;
+    try { ReactDOMLib = require('react-dom'); } catch (e) { ReactDOMLib = null; }
     const h = React.createElement;
     const { useEffect, useState, useRef } = React;
 
@@ -525,7 +528,7 @@ window.__ModuleLoader__.load({
     }
 
     // 版本号唯一源：面板文案与自检回传都用它，别再出现「构建 0.1.101」这种漂移。
-    const PVERSION = '0.7.27';
+    const PVERSION = '0.7.28';
     // 诊断探针总闸：默认关闭，开启方式 localStorage['dsh-zhuoer-theme:debug'] = '1'。
     // 下面若干探针会在每次 apply 时全文档遍历 DOM、逐元素 getComputedStyle、扫 styleSheets，
     // 是「启动 / 切主题卡顿」的主要来源之一，只在排障时打开。
@@ -538,5 +541,3 @@ window.__ModuleLoader__.load({
     const onWindowError = function (ev) {
       report({ phase: 'window-error', message: String((ev && ev.message) || ev).slice(0, 300), file: String((ev && ev.filename) || '').slice(0, 200), line: ev && ev.lineno });
     };
-
-    

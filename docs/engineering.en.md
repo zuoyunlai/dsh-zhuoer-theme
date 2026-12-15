@@ -1,4 +1,4 @@
-﻿# Engineering
+# Engineering
 
 The engineering detail that used to sit at the tail of the README: the gate list, the host contract,
 the layout map, and the release process. Written for people changing this repo, not for people
@@ -40,7 +40,7 @@ npm run coverage      # token coverage and the "deliberately not derived" allowl
 | `verify:host-filter` | **Host-body filter gate**: any rule in the injected CSS that carries `filter` / `backdrop-filter` must have a selector ending in `::before` / `::after` — a filter on the element body makes it a containing block for `position: fixed` descendants and a CSS Backdrop Root (misplaced / clipped overlays), while a pseudo-element has no descendants and therefore neither trap. Ships 6 negative self-proofs (a body-level filter must be detected), otherwise the gate is a no-op |
 | `verify:readme` | **README gate**: image links must exist and be non-empty (raw.githubusercontent URLs are mapped back to local files), the zh/en versions must be structurally aligned (same counts of headings/images/code fences/table rows), the version string must match `package.json`, and stale wording is banned (e.g. "bilingual UI" or "why there is no pixel baseline any more" — both were real drifts found by hand) |
 | `verify:claims` | **Public-claim gate**: theme count, version, background count, string count and the bare-Chinese baseline in README / market index / locale / package.json must equal the freshly computed truth (add a theme, forget the docs → red) |
-| `verify:i18n` | Bare-Chinese **ratchet**: per-file baseline that may only go down; new strings must go through the dictionary. Currently 46 |
+| `verify:i18n` | Bare-Chinese **ratchet**: per-file baseline that may only go down; new strings must go through the dictionary. Currently 44 |
 | `verify:panel` | **Panel smoke test**: loads `client.js` with a minimal host stand-in in Node, calls `apply()` and renders `settings.section` once; any render-time throw is red (this is the gate for the 0.6.11 `t is not defined` class of bug) |
 | `verify:git` | Checks `.git` metadata (HEAD/config/index) integrity; `node scripts/git-doctor.mjs --fix` rebuilds it in one command (see `docs/git-integrity.md`) |
 | `verify:release` | Release preflight: content-hash comparison of the working tree against HEAD (catches same-length edits swallowed by git's stat cache) plus the version triple |

@@ -1,5 +1,5 @@
 {
-  "total": 256,
+  "total": 253,
   "files": {
     "00-core.js": 11,
     "02-boot-probe.js": 6,
@@ -18,7 +18,7 @@
     "23-runtime.js": 14,
     "25-chat-card.js": 10,
     "26-settings-entries.js": 1,
-    "30-quicknav.js": 55
+    "30-quicknav.js": 52
   },
   "note": "棘轮：只许降不许升"
 }

@@ -4,6 +4,18 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.28（2026-12-15）· 右侧快捷导航改为视图标签行最右的行内图标组
+
+**背景**：宿主 0.3.0-rc.2 重启后出现的恢复卡挂在 `shell.overlay`，按 `right:16px` 贴整窗右缘；主题自己的快捷导航竖条（同为 `position:fixed;z-index:900`）也占着这条右缘，于是竖条压在恢复卡上，把“关闭”和行尾按钮盖住。冲突不是靠调高谁的 `z-index` 能解决的——两个独立浮层在抢同一块地。
+
+**改动**
+- **挂载点**：快捷导航从 `shell.overlay`（id `dsh-rqn-rail`，order 300）迁出。仍注册在宿主的 `conversation.session.header.utilities` 插槽（`order: -20`）作为稳定锚点，但内容通过宿主 `react-dom` 的 `createPortal` 驻进会话标题下方的视图标签行（`.tabs`，以 `[data-conversation-tabs]` 定位）：在行末挂一个 `dsh-rqn-tabs-seat` 真实子项，`margin-left:auto;margin-right:-16px` 靠最右并伸出标签行内容区、对齐宿主右栏开关（headerCorner）的右缘（骨架里 headerCorner 有 `margin-right:-16px`，否则看着比顶栏最右图标差一截）、与 `.tab` 同高同基线；标签行出现/消失时自动重挂（MutationObserver 去抖）。宿主不渲染标签行（单视图会话）或拿不到 `react-dom` 时，退回 utilities 行内渲染，不报错、不消失。它是真正的行内 flex 项，不再是 `position:fixed` 的浮条；恢复卡（`top: chrome+84px`）与 header 底边（约 `chrome+76px`）不再重叠。（取证：宿主 `ConversationSession.tsx:214-262`；`ConversationRoot.module.css:184-190`；标签行几何：`.tabs` flex、`margin-top:10px`、无插槽；headerCorner `rect [1224,11,28,28]` 右缘 1252 vs `.tabs` 右缘 1236，差 16px 由本改动补平）
+- **形态**：横向 `role="toolbar"`，按钮 28px、透明底、无竖条容器/边框/阴影；hover 与焦点用 `--dsw-alias-interactive-bg-hover` / `--dsw-alias-label-primary`，提示气泡改用宿主 `--dsw-alias-tooltip-bg` / `--dsw-alias-tooltip-label`。旧的宿主展开按钮几何查找（`findToggleEl` / `RAIL_W`）与气泡底色派生 `zrTipBaseRgb` 整段删除；`20-tokens.js` 里 `rqn-rail` 与侧栏同档的玻璃规则一并撤掉。
+- **三档语义**：`off` 不渲染；`three` 收起只露前 3 项，鼠标或键盘焦点进入时在**同一行内**向左展开到前 8 项（视觉顺序把展开项放左、常驻 3 项放右，所以已有图标原地不动、只是往左的空白里长出来）；总数超过 8 时出现 `…` 按钮，点击打开剩余项的短暂菜单（`aria-haspopup="menu"`；Escape / 外部点击 / resize 关闭；点项直达）。`all` 仍全部常驻。切片规则收成纯函数 `zrQuicknavSlice(mode, expanded, total)` 供门禁单测。
+- **点击直达不变**：仍是 `goTab` → `sidebarRight.openTab(kind)`；不新增中间弹层。无可用标签时不渲染空文案（旧竖条的“无可直达标签”占位不再出现在工具条里）。
+- **收尾视觉**：去掉 `…` 右侧的尾部竖线；`dsh-rqn-tabs-seat` 加 `margin-right:-16px` 对齐 headerCorner（顶栏最右图标）的右缘；设置面板说明与 `三个常驻 · 悬停展开` 文案同步 8 语。
+- **文案与测试**：8 个语言词典新增 `rail.more`，更新 `panel.qn.note`（改为“会话标题下方、视图标签行最右端”）与 `panel.qn.optThree`（“三个常驻 · 悬停展开”）；`scripts/test-rqn.mjs` 由旧的“竖条与侧栏同档透明 + 气泡底色回落”三条关系改写为行内槽位 / 切片 / 静态结构 / 竖条玻璃规则已撤四组断言；`contracts/host-contract.json`、`contracts/css-text-baseline.json`、`contracts/text-snapshot/{zh,en}.json`、`contracts/i18n-baseline.json` 随真实改动重采。
+
 ## 0.7.27（2026-12-15）· DSH 0.3.0-rc.2 兼容性修订与宿主快照刷新
 
 **背景**：本机桌面端已升级到 DSH `0.3.0-rc.2`（`app.asar` 244,547,552 B）。运行时实测 `0.7.26` 已加载生效（宿主工具注册、Web 端点挂载、客户端 `--zr-*` 令牌都已到位），但版本走廊上界仍是 `<0.3.0`——宿主兼容判定用 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，所以 rc 预发布能过、`0.3.0` 正式版会被 `engines.dsh` 拒载；字号表、宿主契约指纹、快捷键与锚点快照也停在旧宿主。本次只修订这些声明与快照，不改主题渲染逻辑；发版 0.7.27 只做版本载体与发布流水线。

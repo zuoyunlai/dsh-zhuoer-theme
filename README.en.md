@@ -11,7 +11,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.27**, MIT.
+- Current version **0.7.28**, MIT.
 
 ## At a glance
 
@@ -107,7 +107,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Transcript width | Empty = follow the host's own adaptive width (narrows on small windows); 640–1600 writes **the host's** transcript-width preference (`localStorage['dsh.conversation.contentWidth']`), which the host turns into the real width with its own formula (`min(max(w,640), max(640, column−176))`). It shares **one channel** with the drag handle on the conversation column's right edge, so the number in the panel follows a drag (since 0.7.23; before that the plugin overrode the host's inline variable with an `!important` stylesheet rule — a stylesheet `!important` beats a non-important inline value, so the handle showed a ↔ cursor but would not drag, springing back each frame) |
 | Accent colour | Candidate colours per theme plus a free colour picker; button foregrounds are derived to stay readable |
 | UI font | Override the UI font family; CJK glyphs fall back to the bundled subsets |
-| Right-sidebar quick nav | Three modes: off / show three with hover expansion / show all. The rail is drawn by the theme itself (`dsh-rqn-rail`) and, under glass, shares the **sidebar's tier**: whatever transparency the sidebar is set to, the rail follows (since 0.7.10; it used to ride the "small control" tier that kept only ~16% of the image and read as solid). The hover bubble's fill is derived from the rail surface and falls back to the tint token when the rail is transparent — before 0.7.10 that derivation resolved to pure black |
+| Right-sidebar quick nav | Three modes: off / three pinned (hover or focus expands leftwards to 8 tabs, the rest go into a `…` menu) / show all. Drawn by the theme itself (`dsh-rqn-rail`): its content is portaled into the far right end of the session's view-tab row (`.tabs`, located via `[data-conversation-tabs]`) as a real flex child with `margin-left:auto`; when the host renders no tab row it falls back to the session title's inline right toolbar (slot `conversation.session.header.utilities`, order -20). It is not a floating rail: clicking an icon opens the matching right-sidebar tab directly. Icons are transparent and use the host hover tokens; under glass it has no surface or tooltip derivation of its own (the old `rqn-rail` tier rule is gone) |
 | The current session in the sidebar list | Three signals (since 0.7.23): a 3 px **brand-coloured bar** on the leading edge, a **28% brand tint**, and 600-weight titles. Why it is needed: the host's session-row hover and selected states use the **same** token (`--dsw-alias-interactive-bg-hover`), so the selection can never be told apart from hover by fill alone — and that token sits at only 1.00–1.20:1 against the sidebar fill across this plugin's 24 theme variants (12 themes × light/dark), with **0/24** reaching the WCAG 3:1 threshold for non-text UI. The brand bar reaches **24/24 ≥ 3:1** (lowest 3.78:1, "Zhuoer dark"). Both the bar and the tint are drawn with `box-shadow: inset`, so they **occupy no pseudo-element** — the host's drag-reorder insert marker reuses `.sessionRow::before` / `::after`, and stealing it would drop the reorder hint; the tint also avoids `background-color`, which would smother the background image in glass mode. 28% is computed, not picked: sweeping 24%–30% over all 24 variants, it is the largest strength that still keeps title text at ≥ 4.5:1 (lowest 4.62:1), and at that point the selected row reaches a median 1.57 contrast against unselected rows (lowest 1.35) where the host alone sat near 1.05 |
 | Import & export | Custom themes and all preferences export to JSON and import back; "Restore default settings" requires two clicks |
 | Multilingual | UI copy in **8 languages** (中文 / English / 日本語 / Español / Français / Deutsch / Русский / Português), switching live with the host language; the set matches the host's own list exactly, and the gate fails if one is missing (theme names are localised as poetic translations, see the list below) |
@@ -142,10 +142,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.27
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.28
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.27
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.28
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -181,7 +181,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (36 entries today: 0.7.27 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (37 entries today: 0.7.28 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 

@@ -5,13 +5,15 @@
      * 服务就绪由 ctx.inject 保证（只影响它自己，不塞进本插件的 inject 列表 ——
      * 否则任一服务缺失会把整个主题插件一起拖成不激活）。
      *
-     * 与上游同步时：**不要整文件覆盖**。合并版刻意改过三处，覆盖会丢：
+     * 与上游同步时：**不要整文件覆盖**。合并版刻意改过四处，覆盖会丢：
      *   ① 版本号去重 —— 上游的 QUICKNAV_VERSION 独立常量已删，现与 package.json 同源；
      *   ② 语言与服务改为吃本插件的全局（上游自带的 navLang / serviceOf / t 已移除）；
      *   ③ 三态读写改用共享的 SKIN_STORE key，与设置面板同一份。
+     *   ④ 0.7.28 起竖条浮层改为挂进会话标题右侧工具条行内（utilities 槽，order -20），
+     *      不再 fixed 定位；上游的几何/指针逻辑整段不要往回搬。
      * 同步流程：先 diff 上游 client.js，把**未被这三处覆盖的**改动手工挪进来，
      * 再跑 verify:all + 真机看一眼导航是否仍在（服务缺失时会静默不激活，这是设计）。 */
-    function makeQuicknavModule(ReactLib) {
+    function makeQuicknavModule(ReactLib, ReactDOMLib) {
       // 形参不能叫 React：下面原样保留的 factory 体里自己还有一行
       // const React = require('react')，同名会直接报重复声明。
       const require = function (name) {
@@ -21,6 +23,8 @@
     const React = require('react')
     const h = React.createElement
     const { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } = React
+    /** 宿主 react-dom 的 createPortal（拿不到时为 null，组件退回 utilities 行内渲染）。 */
+    const createPortal = ReactDOMLib && typeof ReactDOMLib.createPortal === 'function' ? ReactDOMLib.createPortal : null
 
     /* ================= 常量 ================= */
 
@@ -29,75 +33,19 @@
     // 结果控制台打的和 package.json 对不上。合并进同一包之后没必要再有第二个版本号。
     const QUICKNAV_VERSION = PVERSION
 
-    /** 每格图标按钮边长 / 轨道内边距 / 图标本身。 */
-    const ITEM = 26
-    const RAIL_PAD = 4
+    /** 每个图标按钮边长 / 图标本身 / 组内间距。 */
+    const ITEM = 28
     const ICON = 16
-    /** 轨道总宽（左右内边距 + 图标格 + 边框）。 */
-    const RAIL_W = ITEM + RAIL_PAD * 2 + 2
-    /** 轨道右缘与视口右缘留白 / 轨道顶部与展开按钮底部的间距。 */
-    const RIGHT_GAP = 10
-    const TOP_GAP = 50
-    /** 收起态只露几格；悬停向下展开全部。 */
+    const GAP = 2
+    /** 收起态只露 3 项；悬停/聚焦向左展开到前 8 项；其余进溢出菜单。 */
     const COLLAPSED_COUNT = 3
-    /** 标题气泡的 DOM id 前缀（每实例唯一：shell.overlay 是 list 槽，可能有多实例）。 */
+    const EXPANDED_COUNT = 8
+    /** 标题气泡的 DOM id 前缀（每实例唯一：槽位是 list 槽，可能有多实例）。 */
     const TIP_ID_PREFIX = 'dsh-rqn-tip-'
     /** locale 命名空间（若宿主 locale 服务可用则注册）。 */
     const NS = 'rightbarQuicknav'
-    /** 宿主展开按钮的稳定属性（优先用它定位，避开文案与类名）。 */
-    const TOGGLE_ATTR = 'data-sidebar-right-expand'
     /** 收起延时（毫秒）。 */
     const CLOSE_DELAY = 200
-    /** 兜底位置：宿主展开按钮找不到时的默认顶部坐标。 */
-    const DEFAULT_TOP = 64
-
-    /**
-     * 标题气泡的底色来源（0.7.10）。两段式：先用轨道自己的计算底色，它不可信时回落到 layer-2。
-     *
-     * 为什么要回落：玻璃模式下主题给轨道写了 `background-color: transparent !important`
-     * （见 20-tokens.js 的 surfRule 与 rqn-rail 那两条），于是 `getComputedStyle(rail).backgroundColor`
-     * 读到的是 `rgba(0, 0, 0, 0)`；旧实现把它的 rgb 直接拿去「往黑/往白偏 8%」，
-     * 结果在浅色下算出 **rgb(0,0,0) —— 纯黑气泡**（用户报的就是这个），
-     * 深色下也只有 rgb(25,25,25)。透明底色不是「很深的颜色」，而是**没有颜色**，
-     * 所以这里必须把 α 一起读出来：α < 0.5 就认为不可信，改用主题的表面令牌。
-     *
-     * 返回 { r, g, b } 或 null；接受 #rgb / #rgba / #rrggbb / #rrggbbaa / rgb() / rgba()
-     * （令牌以十六进制字符串下发，所以 hex 分支是必需的）。
-     */
-    function zrTipBaseRgb(computedBg, layer2) {
-      const parse = (s) => {
-        const t = String(s == null ? '' : s).trim()
-        if (!t) return null
-        let m = t.match(/^#([0-9a-fA-F]{3,8})$/)
-        if (m) {
-          const hx = m[1]
-          if (hx.length === 3 || hx.length === 4) {
-            return {
-              r: parseInt(hx[0] + hx[0], 16), g: parseInt(hx[1] + hx[1], 16), b: parseInt(hx[2] + hx[2], 16),
-              a: hx.length === 4 ? parseInt(hx[3] + hx[3], 16) / 255 : 1,
-            }
-          }
-          if (hx.length === 6 || hx.length === 8) {
-            return {
-              r: parseInt(hx.slice(0, 2), 16), g: parseInt(hx.slice(2, 4), 16), b: parseInt(hx.slice(4, 6), 16),
-              a: hx.length === 8 ? parseInt(hx.slice(6, 8), 16) / 255 : 1,
-            }
-          }
-          return null
-        }
-        m = t.match(/rgba?\(([^)]+)\)/i)
-        if (!m) return null
-        const p = m[1].split(',').map((v) => parseFloat(v))
-        if (p.length < 3 || p.slice(0, 3).some((v) => !isFinite(v))) return null
-        const a = p.length > 3 ? parseFloat(String(p[3])) : 1
-        return { r: p[0], g: p[1], b: p[2], a: isFinite(a) ? a : 1 }
-      }
-      const own = parse(computedBg)
-      if (own && own.a >= 0.5) return { r: own.r, g: own.g, b: own.b }
-      const fb = parse(layer2)
-      if (fb) return { r: fb.r, g: fb.g, b: fb.b }
-      return own ? { r: own.r, g: own.g, b: own.b } : null
-    }
 
     /* ---- 三态与主题设置共享（同一个 localStorage key，由设置面板写入） ---- */
     const SKIN_STORE = 'dsh-zhuoer-theme:v1'
@@ -112,6 +60,21 @@
       } catch (e) {
         return 'three'
       }
+    }
+
+    /**
+     * 行内导航的可见/溢出切片（纯函数，便于门禁单测）：
+     *  - all：全部常驻、无溢出；
+     *  - three：收起只渲染前 3 项，展开渲染前 8 项；溢出菜单只装第 9 项及之后。
+     *    收起态点 … 也能直接看到这些剩余项，所以 overflowStart 不随 expanded 变化。
+     */
+    function zrQuicknavSlice(mode, expanded, total) {
+      const n = Math.max(0, Number(total) || 0)
+      if (mode === 'all') return { visible: n, overflowStart: n, overflow: 0 }
+      const cap = expanded ? EXPANDED_COUNT : COLLAPSED_COUNT
+      const visible = Math.min(n, cap)
+      const overflowStart = Math.min(n, EXPANDED_COUNT)
+      return { visible: visible, overflowStart: overflowStart, overflow: n - overflowStart }
     }
 
     /* ================= 词典与语言（真源在 05-i18n.js） =================
@@ -132,65 +95,6 @@
       } catch (e) {
         return false
       }
-    }
-
-    /** 定位宿主的「打开右侧边栏」按钮元素（只读属性与身份，不读几何）。 */
-    function findToggleEl() {
-      // ① 宿主稳定属性优先：与语言、类名都无关
-      try {
-        const el = document.querySelector('[' + TOGGLE_ATTR + ']')
-        if (el) return el
-      } catch (e) {
-        /* ignore */
-      }
-      // ② 回退：按 aria-label 文案匹配（只读属性，不触发布局）
-      let nodes = []
-      try {
-        nodes = Array.prototype.slice.call(document.querySelectorAll('[aria-label]'))
-      } catch (e) {
-        return null
-      }
-      const expand = []
-      const collapse = []
-      for (const el of nodes) {
-        try {
-          if (el.closest && el.closest('.dsh-rqn-rail')) continue
-        } catch (e) {
-          /* ignore */
-        }
-        let label = ''
-        try {
-          label = String(el.getAttribute('aria-label') || '')
-        } catch (e) {
-          label = ''
-        }
-        if (!/侧边栏|侧栏|sidebar/i.test(label)) continue
-        // 「收起 / collapse」的是右栏面板内的按钮，不是我们要的展开按钮
-        if (/收起|折叠|关闭|collapse|hide|close/i.test(label)) collapse.push(el)
-        else expand.push(el)
-      }
-      // 优先展开按钮；多个时取最靠上（顶栏那个），需要时读一次几何
-      const pick = (list) => {
-        if (!list.length) return null
-        if (list.length === 1) return list[0]
-        let best = null
-        let bestTop = Infinity
-        for (const el of list) {
-          let r = null
-          try {
-            r = el.getBoundingClientRect()
-          } catch (e) {
-            continue
-          }
-          if (!r) continue
-          if (r.top < bestTop) {
-            bestTop = r.top
-            best = el
-          }
-        }
-        return best || list[0]
-      }
-      return pick(expand) || pick(collapse)
     }
 
     /* ================= 图标 ================= */
@@ -354,7 +258,7 @@
       }
     }
 
-    /* ================= 轨道 ================= */
+    /* ================= 行内导航（0.7.28 起：挂会话标题的 utilities 工具条，不再浮在右缘） ================= */
 
     function Rail(props) {
       const ctx = (props && props.ctx) || null
@@ -365,15 +269,23 @@
       const [activeIndex, setActiveIndex] = useState(0)
       const [focusIndex, setFocusIndex] = useState(null)
       const [flash, setFlash] = useState(null)
+      const [menu, setMenu] = useState(null)
+      const [menuHover, setMenuHover] = useState(-1)
       const [, setLangTick] = useState(0)
       const [mode, setMode] = useState(readQuicknavMode)
+      const [portalHost, setPortalHost] = useState(null)
 
-      const railRef = useRef(null)
+      const rootRef = useRef(null)
       const tipRef = useRef(null)
+      const flashRef = useRef(null)
+      const menuRef = useRef(null)
+      const moreRef = useRef(null)
       const btnRefs = useRef([])
       const closeTimer = useRef(0)
       const flashTimer = useRef(0)
-      /** 每实例唯一的 tooltip id（shell.overlay 是 list 槽，可能挂多个实例）。 */
+      /** 当前是否有键盘焦点留在工具条内（有则鼠标移出也不收起）。 */
+      const kbdRef = useRef(null)
+      /** 每实例唯一的 tooltip id（槽位是 list 槽，可能挂多个实例）。 */
       const tipIdRef = useRef(null)
       if (tipIdRef.current === null) {
         instanceSeq += 1
@@ -382,7 +294,6 @@
       const tipId = tipIdRef.current
 
       const tabsReg = serviceOf(ctx, 'sidebarRightTabs')
-      const sidebarRight = serviceOf(ctx, 'sidebarRight')
 
       /* ---------- 条目与语言 ---------- */
 
@@ -393,9 +304,7 @@
       useEffect(() => {
         const detectLang = () => {
           try {
-            // 宿主有语言偏好就听宿主的：zrLangFromHost 认全部 8 门（= 宿主支持的 UI 语言集，
-            // 认不出来才回落 en）。这里原来只判「zh* → zh，其余 → en」，
-            // 结果 ja/es/fr/de/ru/pt 的用户只能拿到英文界面，与 i18n 已备好的 8 门对不上。
+            // 宿主有语言偏好就听宿主的：zrLangFromHost 认全部 8 门，认不出来才回落 en。
             const next = zrLangFromHost(ctx) || zrLang()
             if (next !== zrLang()) {
               zrSetLang(next)
@@ -408,7 +317,9 @@
         const readEntries = () => {
           try {
             const list = (tabsReg && typeof tabsReg.guide === 'function' ? tabsReg.guide() : []) || []
-            setEntries(list.filter((e) => e && e.kind))
+            const next = list.filter((e) => e && e.kind)
+            setEntries(next)
+            setActiveIndex((cur) => Math.max(0, Math.min(cur, next.length - 1)))
           } catch (e) {
             try {
               console.error(TAG, 'guide() 读取失败：', e)
@@ -417,9 +328,11 @@
             }
             setEntries([])
           }
-          // 条目集合变了 ⇒ 旧的悬停项可能已不存在，气泡不能变成孤儿（审计 P1）
+          // 条目集合变了 ⇒ 旧的悬停项/溢出菜单可能已不存在，气泡与菜单不能变成孤儿。
           setTip(null)
           setHover(null)
+          setMenu(null)
+          setMenuHover(-1)
         }
         detectLang()
         readEntries()
@@ -459,233 +372,7 @@
         })
       }, [ctx, tabsReg])
 
-      /* ---------- 定位宿主展开按钮（事件驱动，稳态零轮询零布局） ---------- */
-
-      const anchorRef = useRef(null)
-      const keyRef = useRef('')
-      const warnedRef = useRef(false)
-      const roRef = useRef(null)
-      const moRef = useRef(null)
-      const rafRef = useRef(0)
-
-      const hideRail = useCallback(() => {
-        const node = railRef.current
-        if (node && node.style.display !== 'none') node.style.display = 'none'
-      }, [])
-
-      /** 默认位置（宿主按钮找不到时的兜底）：右上角下移一段。 */
-      const placeDefault = useCallback(() => {
-        const node = railRef.current
-        if (!node) return
-        try {
-          const vw = window.innerWidth || 1200
-          node.style.left = Math.max(4, Math.round(vw - RAIL_W - RIGHT_GAP)) + 'px'
-          node.style.top = Math.round(DEFAULT_TOP) + 'px'
-          node.style.display = 'flex'
-        } catch (e) {
-          hideRail()
-        }
-      }, [hideRail])
-
-      const placeRail = useCallback(
-        (el) => {
-          const node = railRef.current
-          if (!node) return
-          try {
-            const r = el.getBoundingClientRect()
-            const vh = window.innerHeight || 800
-            // 有效性闸门：**只查纵向**（必须在顶栏区域内、没被裁掉）。
-            // 横向不设限 —— 轨道是视口锚定（右缘固定 RIGHT_GAP），锚点的横向位置与落点无关；
-            // 早前用「右缘 < 55% 视口宽」做闸门，窗口一缩小按钮往左挪就越线，轨道整条消失（2026-11-06 用户实测）。
-            if (r.width < 8 || r.height < 8 || r.top > 96 || r.bottom > vh - 40) {
-              hideRail()
-              return
-            }
-            node.style.left = Math.max(4, Math.round((window.innerWidth || 1200) - RAIL_W - RIGHT_GAP)) + 'px'
-            node.style.top = Math.round(r.bottom + TOP_GAP) + 'px'
-            node.style.display = 'flex'
-          } catch (e) {
-            hideRail()
-          }
-        },
-        [hideRail],
-      )
-
-      /**
-       * 廉价通道：只读属性与身份，不触发布局；
-       * 只有「锚点身份 / 右栏开合 / 有无座位」三者任一变化时才做一次几何测量。
-       * force=true 用于「几何必然变了」的场景（窗口缩放），必须重定位，不能被变更键挡掉。
-       */
-      const cheapPass = useCallback(
-        (force) => {
-          const el = findToggleEl()
-          let expandedNow = false
-          try {
-            expandedNow = sidebarRight && typeof sidebarRight.isExpanded === 'function' ? sidebarRight.isExpanded() : false
-          } catch (e) {
-            expandedNow = false
-          }
-          let seat = 'unknown'
-          try {
-            const m = sidebarRight && sidebarRight.mounted
-            if (m && typeof m.getSnapshot === 'function') seat = m.getSnapshot() === undefined ? 'none' : 'ok'
-          } catch (e) {
-            seat = 'unknown'
-          }
-          const key = (el ? '1' : '0') + '|' + expandedNow + '|' + seat
-          // 锚点身份也进判定：换了锚点必须重新定位并重新挂观察（审计 P1）
-          const anchorChanged = el !== anchorRef.current
-          if (!force && key === keyRef.current && !anchorChanged) return
-          keyRef.current = key
-        if (expandedNow || seat === 'none') {
-          hideRail()
-          anchorRef.current = null
-          return
-        }
-        if (!el) {
-          // 兜底：宿主若改了按钮文案/属性，轨道仍以默认位置出现（而不是整条消失）
-          if (!warnedRef.current) {
-            warnedRef.current = true
-            try {
-              console.warn(TAG, '找不到宿主展开按钮（' + TOGGLE_ATTR + ' 与 aria-label 均未命中），轨道改用默认位置。')
-            } catch (e) {
-              /* ignore */
-            }
-          }
-          placeDefault()
-          anchorRef.current = null
-          return
-        }
-        placeRail(el)
-        anchorRef.current = el
-        // 锚点换了才重新挂尺寸观察（不轮询）
-        if (roRef.current) {
-          try {
-            roRef.current.disconnect()
-          } catch (e) {
-            /* ignore */
-          }
-          try {
-            roRef.current.observe(el)
-          } catch (e) {
-            /* ignore */
-          }
-        }
-      }, [sidebarRight, hideRail, placeRail])
-
-      const schedulePass = useCallback(
-        (force) => {
-          if (rafRef.current) return
-          try {
-            rafRef.current = requestAnimationFrame(() => {
-              rafRef.current = 0
-              cheapPass(force)
-            })
-          } catch (e) {
-            rafRef.current = 0
-            cheapPass(force)
-          }
-        },
-        [cheapPass],
-      )
-
-      /* 首次定位必须在绘制前完成，避免左上角闪一帧。
-         依赖必须带 mode：mode === 'off' 时组件返回 null，DOM 不存在，
-         railRef.current 为空 → hideRail / cheapPass 都会早退；从 off 切回来时
-         DOM 重建，但这个 effect 若只依赖 [] 就不会再跑，left/top 一直为空，
-         position:fixed 于是停在 (0,0)（表现为「打开后跑到左上角」）。 */
-      useLayoutEffect(() => {
-        hideRail()
-        cheapPass(true)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [mode])
-
-      useEffect(() => {
-        let disposed = false
-
-        /* DOM 变化 → 只跑廉价通道（身份没变就不碰布局）。
-           注意：MutationObserver 会把 (mutations, observer) 当参数传进来，
-           这里必须显式传 force=false，否则每次 DOM 变动都会强制重测几何。 */
-        try {
-          const mo = new MutationObserver(() => schedulePass(false))
-          mo.observe(document.body, { childList: true, subtree: true })
-          moRef.current = mo
-        } catch (e) {
-          moRef.current = null
-        }
-
-        /* 锚点尺寸变化 → 重新测量一次（唯一读几何的路径） */
-        try {
-          if (window.ResizeObserver) {
-            const ro = new ResizeObserver(() => {
-              const el = anchorRef.current
-              if (el && !disposed) placeRail(el)
-            })
-            roRef.current = ro
-          }
-        } catch (e) {
-          roRef.current = null
-        }
-
-        // 具名函数：装与卸必须是**同一个函数对象**，否则 removeEventListener 静默无效，
-        // 每次热更新/重挂载都多留一个 resize 监听器。
-        const onResize = () => schedulePass(true)
-        window.addEventListener('resize', onResize, true)
-
-        return () => {
-          disposed = true
-          if (rafRef.current) {
-            try {
-              cancelAnimationFrame(rafRef.current)
-            } catch (e) {
-              /* ignore */
-            }
-            rafRef.current = 0
-          }
-          if (moRef.current) {
-            try {
-              moRef.current.disconnect()
-            } catch (e) {
-              /* ignore */
-            }
-            moRef.current = null
-          }
-          if (roRef.current) {
-            try {
-              roRef.current.disconnect()
-            } catch (e) {
-              /* ignore */
-            }
-            roRef.current = null
-          }
-          window.removeEventListener('resize', onResize, true)
-        }
-      }, [schedulePass, placeRail])
-
-      /* 座位变化（会话切换 / 退屏）→ 重新判定可见性：mounted 是可订阅的响应式 store */
-      useEffect(() => {
-        const m = sidebarRight && sidebarRight.mounted
-        if (!m || typeof m.subscribe !== 'function') return undefined
-        let off = null
-        try {
-          off = m.subscribe(() => {
-            schedulePass(true)
-          })
-        } catch (e) {
-          off = null
-        }
-        return () => {
-          if (typeof off === 'function') {
-            try {
-              off()
-            } catch (e) {
-              /* ignore */
-            }
-          }
-        }
-      }, [sidebarRight, cheapPass, schedulePass])
-
-      /* ---------- 交互 ---------- */
+      /* ---------- 收起/展开与模式 ---------- */
 
       const cancelCollapse = useCallback(() => {
         if (closeTimer.current) {
@@ -704,21 +391,36 @@
             setTip(null)
             return
           }
+          // 键盘焦点还在工具条里：鼠标移出不应把正在键盘操作的项目收掉
+          if (kbdRef.current !== null) {
+            setHover(null)
+            setTip(null)
+            return
+          }
           setExpanded(false)
           setHover(null)
           setTip(null)
         }, CLOSE_DELAY)
       }, [cancelCollapse])
 
-      /* 卸载时清掉两个定时器：组件消失后仍回调 setState 会警告并泄漏（doctor K3）。 */
+      /* 卸载时清掉定时器：组件消失后仍回调 setState 会警告并泄漏。 */
       useEffect(() => () => {
         try { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = 0 } } catch (e) { /* ignore */ }
         try { if (flashTimer.current) { clearTimeout(flashTimer.current); flashTimer.current = 0 } } catch (e) { /* ignore */ }
       }, [])
 
-      /* 主题设置改了三态要立刻生效：同窗口靠自定义事件，跨窗口靠 storage */
+      useEffect(() => cancelCollapse, [cancelCollapse])
+
+      /* 主题设置改了档位要立刻生效：同窗口靠自定义事件，跨窗口靠 storage */
       useEffect(() => {
-        const onPref = () => setMode(readQuicknavMode())
+        const onPref = () => {
+          const next = readQuicknavMode()
+          setMode(next)
+          setExpanded(false)
+          setTip(null)
+          setMenu(null)
+          setMenuHover(-1)
+        }
         window.addEventListener(SKIN_PREF_EVENT, onPref)
         window.addEventListener('storage', onPref)
         return () => {
@@ -727,13 +429,82 @@
         }
       }, [])
 
-      useEffect(() => cancelCollapse, [cancelCollapse])
-      useEffect(
-        () => () => {
-          if (flashTimer.current) clearTimeout(flashTimer.current)
-        },
-        [],
-      )
+      /**
+       * 0.7.28：优先驻进宿主标题行下面的视图标签行（`.tabs`，含 `[data-conversation-tabs]`），
+       * 作为该 flex 行的最后一个真实子项、margin-left:auto 靠最右。
+       * 为什么用 portal 而不是宿主插槽：宿主只在 header.utilities 提供了工具图标槽，
+       * 标签行没有对外插槽；portal 把导航节点作为标签行的真子节点参与换行/布局，不是浮层。
+       * 宿主没有渲染标签行（会话只有单个视图）时 portalHost 保持 null，导航仍按 utilities 行内兜底渲染。
+       * 守卫：找不到 react-dom 的 createPortal 时同样不 portal；宿主结构变了自己不报错，只是退回兜底。
+       */
+      useLayoutEffect(() => {
+        if (!createPortal) return undefined
+        if (mode === 'off' || !entries.length) {
+          setPortalHost((cur) => (cur ? null : cur))
+          return undefined
+        }
+        let host = null
+        let row = null
+        let scheduled = 0
+        const detach = () => {
+          try {
+            if (host && host.parentNode) host.parentNode.removeChild(host)
+          } catch (e) {
+            host = null
+          }
+          host = null
+          row = null
+        }
+        const sync = () => {
+          scheduled = 0
+          let nextRow = null
+          try {
+            const tabs = document.querySelector('[data-conversation-tabs]')
+            nextRow = tabs && tabs.parentElement ? tabs.parentElement : null
+          } catch (e) {
+            nextRow = null
+          }
+          if (!nextRow) {
+            if (host) detach()
+            setPortalHost((cur) => (cur ? null : cur))
+            return
+          }
+          if (row === nextRow && host && host.isConnected) return
+          detach()
+          host = document.createElement('div')
+          host.className = 'dsh-rqn-tabs-seat'
+          // 与宿主 .tab 的盒子几何对齐：35px 高、上提 10px，让 28px 图标与标签文字中线齐平；
+          // margin-right:-16px 对齐 headerCorner 的右缘（宿主的右栏开关有 margin-right:-16px，
+          // 顶栏最后那个图标比标签行内容区多伸出 16px；不加就会看着差一截、`…` 没到最右）。
+          host.style.cssText = 'display:flex;align-items:center;flex:none;margin-left:auto;margin-right:-16px;height:35px;margin-top:-10px;'
+          nextRow.appendChild(host)
+          row = nextRow
+          setPortalHost(host)
+        }
+        const schedule = () => {
+          if (scheduled) return
+          try {
+            scheduled = requestAnimationFrame(sync)
+          } catch (e) {
+            scheduled = 0
+            sync()
+          }
+        }
+        sync()
+        let mo = null
+        try {
+          mo = new MutationObserver(schedule)
+          mo.observe(document.body, { childList: true, subtree: true })
+        } catch (e) {
+          mo = null
+        }
+        return () => {
+          try { if (mo) mo.disconnect() } catch (e) { mo = null }
+          try { if (scheduled) cancelAnimationFrame(scheduled) } catch (e) { scheduled = 0 }
+          detach()
+          setPortalHost((cur) => (cur ? null : cur))
+        }
+      }, [mode, entries.length])
 
       const showFlash = useCallback((msg) => {
         setFlash(msg)
@@ -741,12 +512,12 @@
         flashTimer.current = setTimeout(() => {
           flashTimer.current = 0
           setFlash(null)
-        }, 2400)
+        }, 2600)
       }, [])
 
       const goTab = useCallback(
         (kind) => {
-          // 点击时重新解析服务：不在渲染期捕获引用（审计 P2-1）
+          // 点击时重新解析服务：不在渲染期捕获引用。
           const svc = serviceOf(ctx, 'sidebarRight')
           if (!svc || typeof svc.openTab !== 'function') {
             try {
@@ -771,86 +542,7 @@
         [ctx, showFlash],
       )
 
-      /* 收起态只渲染前 3 项 → 高度自然精确、无裁切、无隐藏可聚焦项（审计 P1-6 / P2-2） */
-      const items = useMemo(() => {
-        const list = entries.filter((e) => e && e.kind)
-        // all：常驻全部条目，不参与收起
-        if (mode === 'all') return list
-        return expanded ? list : list.slice(0, COLLAPSED_COUNT)
-      }, [entries, expanded, mode])
-
-      /* 可见项变少时把活动项夹回范围内，避免 toolbar 失去唯一 Tab 停靠点 */
-      const act = items.length ? Math.min(activeIndex, items.length - 1) : 0
-      /* 方向键按「全部条目」算下标：收起态先展开再移动，不会跳过被折叠的条目（审计 P2） */
-      const totalCount = entries.length
-      const actFull = totalCount ? Math.min(activeIndex, totalCount - 1) : 0
-
-      const onKeyDown = useCallback(
-        (e) => {
-          const n = totalCount
-          if (e.key === 'Escape') {
-            setTip(null)
-            setHover(null)
-            return
-          }
-          if (!n) return
-          let next = -1
-          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (actFull + 1) % n
-          else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (actFull - 1 + n) % n
-          else if (e.key === 'Home') next = 0
-          else if (e.key === 'End') next = n - 1
-          else return
-          e.preventDefault()
-          setActiveIndex(next)
-          setExpanded(true)
-          try {
-            requestAnimationFrame(() => {
-              const el = btnRefs.current[next]
-              if (el && el.focus) el.focus()
-            })
-          } catch (err) {
-            /* ignore */
-          }
-        },
-        [totalCount, actFull],
-      )
-
-      /* ---------- 渲染 ---------- */
-
-      /**
-       * 气泡配色 + 定位：
-       *  - 底色**由轨道实际底色按明暗方向微调**（深色模式调浅一档、亮色模式调深一档），
-       *    再不用边框，靠这点明度差把它和背景分开（2026-11-06 用户要求）；
-       *  - 用 JS 混色而不是 color-mix，避免宿主浏览器差异，也便于把尖头染成同色；
-       *  - 坐标每次按当前布局重测（不用悬停瞬间的快照）。
-       */
-      const tipStyle = useCallback(() => {
-        const railEl = railRef.current
-        if (!railEl) return null
-        let base = ''
-        let layer2 = ''
-        try {
-          base = getComputedStyle(railEl).backgroundColor
-          // 玻璃模式下轨道的 background-color 被主题压成 transparent（要透出底图），
-          // 这时底色的真值是 tint 令牌本身，读它做回落（见 zrTipBaseRgb 的注释）。
-          layer2 = getComputedStyle(railEl).getPropertyValue('--dsw-alias-bg-layer-2')
-        } catch (e) {
-          return null
-        }
-        const c = zrTipBaseRgb(base, layer2)
-        if (!c) return null
-        // 深色模式往白偏（变浅），亮色模式往黑偏（变深）
-        let dark = false
-        try {
-          dark = !!(document.body && document.body.hasAttribute('data-ds-dark-theme'))
-        } catch (e) {
-          dark = false
-        }
-        const target = dark ? 255 : 0
-        const ratio = dark ? 0.1 : 0.08
-        const mix = (v) => Math.round(v + (target - v) * ratio)
-        return 'rgb(' + mix(c.r) + ',' + mix(c.g) + ',' + mix(c.b) + ')'
-      }, [])
+      /* ---------- 短暂气泡（标题提示 / 错误胶囊 / 溢出菜单）的定位与关闭 ---------- */
 
       useLayoutEffect(() => {
         const el = tipRef.current
@@ -859,80 +551,197 @@
         if (!btn) return
         try {
           const r = btn.getBoundingClientRect()
-          const bg = tipStyle() || ''
-          if (bg) {
-            el.style.background = bg
-            el.style.backgroundColor = bg
-          }
-          const tail = el.querySelector('[data-rqn-tail]')
+          const vw = window.innerWidth || 1200
+          el.style.top = Math.round(r.bottom + 6) + 'px'
           const w = el.offsetWidth || 0
-          const leftSpace = r.left - 10
-          const flip = w > 0 && leftSpace - w < 8
-          el.style.top = r.top + r.height / 2 + 'px'
-          if (flip) {
-            // 左侧放不下 → 翻到图标右侧，尖头朝左
-            el.style.left = r.right + 10 + 'px'
-            el.style.transform = 'translate(0, -50%)'
-            if (tail) {
-              tail.style.right = 'auto'
-              tail.style.left = '-5px'
-              tail.style.borderRight = '5px solid ' + (bg || 'transparent')
-              tail.style.borderLeft = '0'
-            }
-          } else {
-            el.style.left = leftSpace + 'px'
-            el.style.transform = 'translate(-100%, -50%)'
-            if (tail) {
-              tail.style.left = 'auto'
-              tail.style.right = '-5px'
-              tail.style.borderLeft = '5px solid ' + (bg || 'transparent')
-              tail.style.borderRight = '0'
-            }
-          }
+          const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), Math.max(8, vw - 8 - w))
+          el.style.left = Math.round(left) + 'px'
         } catch (e) {
           /* ignore */
         }
-      }, [tip, expanded, entries, tipStyle])
+      }, [tip, expanded, entries, mode])
+
+      useLayoutEffect(() => {
+        const el = flashRef.current
+        const root = rootRef.current
+        if (!flash || !el || !root) return
+        try {
+          const r = root.getBoundingClientRect()
+          const vw = window.innerWidth || 1200
+          el.style.top = Math.round(r.bottom + 8) + 'px'
+          el.style.right = Math.max(8, Math.round(vw - r.right)) + 'px'
+        } catch (e) {
+          /* ignore */
+        }
+      }, [flash, entries, mode])
+
+      useEffect(() => {
+        if (!menu) return undefined
+        const onDown = (e) => {
+          try {
+            if (menuRef.current && menuRef.current.contains(e.target)) return
+            if (moreRef.current && moreRef.current.contains(e.target)) return
+          } catch (err) {
+            /* fall through to close */
+          }
+          setMenu(null)
+        }
+        const onResize = () => setMenu(null)
+        const onKey = (e) => {
+          if (e.key === 'Escape') setMenu(null)
+        }
+        document.addEventListener('mousedown', onDown, true)
+        window.addEventListener('resize', onResize)
+        window.addEventListener('keydown', onKey, true)
+        let raf = 0
+        try {
+          raf = requestAnimationFrame(() => {
+            const el = menuRef.current
+            if (!el) return
+            const first = el.querySelector('button')
+            if (first && typeof first.focus === 'function') first.focus()
+          })
+        } catch (e) {
+          raf = 0
+        }
+        return () => {
+          document.removeEventListener('mousedown', onDown, true)
+          window.removeEventListener('resize', onResize)
+          window.removeEventListener('keydown', onKey, true)
+          try { if (raf) cancelAnimationFrame(raf) } catch (e) { /* ignore */ }
+        }
+      }, [menu])
+
+      /* ---------- 渲染 ---------- */
 
       const reduced = prefersReduced()
-      const kids = []
-      let lastProvider = null
-
-      items.forEach((entry, i) => {
+      const rows = []
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i]
         let title = ''
         try {
           title = typeof entry.title === 'function' ? String(entry.title()) : String(entry.title || entry.kind)
         } catch (e) {
           title = entry.kind
         }
-        const provider = entry.providerId || ''
-        if (lastProvider !== null && provider !== lastProvider) {
+        rows.push({ entry: entry, title: title, provider: entry.providerId || '' })
+      }
+
+      const slice = zrQuicknavSlice(mode, expanded, entries.length)
+
+      /* 视觉顺序（左→右）：展开项从高索引向低索引排在左侧，常驻前 3 项在右。
+         这样条目增加或展开更多项时，常驻 3 项与紧邻的 index 3 都原地不动，
+         新图标只往更左的空白处生长，不会让鼠标追着图标跑。 */
+      const order = []
+      if (mode === 'all') {
+        for (let i = 0; i < slice.visible; i++) order.push(i)
+      } else {
+        const pinned = Math.min(COLLAPSED_COUNT, slice.visible)
+        for (let i = slice.visible - 1; i >= pinned; i--) order.push(i)
+        for (let i = 0; i < pinned; i++) order.push(i)
+      }
+      const tabStop = order.indexOf(activeIndex) >= 0 ? activeIndex : (order.length ? order[0] : 0)
+
+      const iconFor = (row, size) => (
+        row.entry.icon && typeof row.entry.icon === 'function'
+          ? safeIcon(row.entry.icon, size, defaultIcon(row.entry.kind, row.title, size))
+          : defaultIcon(row.entry.kind, row.title, size)
+      )
+
+      const buttonStyle = (active, focused) => ({
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flex: 'none',
+        width: ITEM,
+        height: ITEM,
+        padding: 0,
+        margin: 0,
+        border: 'none',
+        borderRadius: 8,
+        cursor: 'pointer',
+        background: active
+          ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16))'
+          : 'transparent',
+        color: active
+          ? 'var(--dsw-alias-label-primary, #f5f6f7)'
+          : 'var(--dsw-alias-label-secondary, #8a8f98)',
+        transition: reduced ? 'none' : 'background .12s ease, color .12s ease',
+        // 焦点轮廓：类样式在宿主上不生效（宿主无 styles 服务），故内联
+        outline: focused ? '2px solid var(--dsw-alias-brand-primary, #4c78ff)' : 'none',
+        outlineOffset: focused ? '1px' : '0',
+      })
+
+      const onRootKeyDown = (e) => {
+        if (e.key === 'Escape') {
+          setMenu(null)
+          setTip(null)
+          if (mode !== 'all') setExpanded(false)
+          return
+        }
+        try {
+          if (e.target && e.target.closest && e.target.closest('[role="menu"]')) return
+        } catch (err) {
+          /* ignore */
+        }
+        if (!order.length) return
+        let pos = order.indexOf(activeIndex)
+        if (pos < 0) pos = 0
+        let next = -1
+        if (e.key === 'ArrowRight') next = order[(pos + 1) % order.length]
+        else if (e.key === 'ArrowLeft') next = order[(pos - 1 + order.length) % order.length]
+        else if (e.key === 'Home') next = order[0]
+        else if (e.key === 'End') next = order[order.length - 1]
+        else return
+        e.preventDefault()
+        setActiveIndex(next)
+        try {
+          const el = btnRefs.current[next]
+          if (el && typeof el.focus === 'function') el.focus()
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      // 关闭态 / 无可直达标签：不渲染（放在所有 hooks 之后，调用顺序稳定）
+      if (mode === 'off' || !rows.length) return null
+
+      const kids = []
+      let lastProvider = null
+      for (let k = 0; k < order.length; k++) {
+        const i = order[k]
+        const row = rows[i]
+        if (!row) continue
+        const entry = row.entry
+        const title = row.title
+        if (lastProvider !== null && row.provider !== lastProvider) {
           kids.push(
-            h('div', {
+            h('span', {
               key: 'sep-' + i,
               role: 'separator',
               'aria-hidden': 'true',
               style: {
-                width: 18,
-                height: 1,
-                margin: '2px 0',
+                width: 1,
+                height: 14,
+                margin: '0 2px',
                 flex: 'none',
                 alignSelf: 'center',
-                background: 'var(--dsw-alias-border-l1, rgba(127,127,127,.28))',
+                background: 'var(--dsw-alias-border-l2, rgba(127,127,127,.28))',
               },
             }),
           )
         }
-        lastProvider = provider
-        const active = i === hover
-        const focused = i === focusIndex
+        lastProvider = row.provider
+        const active = hover === i
+        const focused = focusIndex === i
         const described = tip && tip.index === i ? tipId : undefined
 
         kids.push(
           h(
             'button',
             {
-              key: (provider || '') + '/' + (entry.id || i),
+              key: (row.provider || '') + '/' + (entry.id || i),
               ref: (el) => {
                 btnRefs.current[i] = el
               },
@@ -941,16 +750,16 @@
               'aria-label': title,
               'aria-describedby': described,
               // roving tabindex：toolbar 只占一个 Tab 停靠点
-              tabIndex: i === act ? 0 : -1,
+              tabIndex: i === tabStop ? 0 : -1,
               onClick: (e) => {
                 e.preventDefault()
                 e.stopPropagation()
+                setMenu(null)
+                setTip(null)
                 goTab(entry.kind)
               },
               onMouseEnter: () => {
                 setHover(i)
-                setExpanded(true)
-                cancelCollapse()
                 setTip({ index: i, title: title })
               },
               onMouseLeave: () => {
@@ -965,72 +774,101 @@
                 } catch (err) {
                   keyboard = true
                 }
+                kbdRef.current = keyboard ? i : null
                 setFocusIndex(keyboard ? i : null)
                 setActiveIndex(i)
-                setExpanded(true)
-                setTip({ index: i, title: title })
+                cancelCollapse()
+                if (mode !== 'all') setExpanded(true)
               },
               onBlur: () => {
                 setFocusIndex((cur) => (cur === i ? null : cur))
                 setTip((cur) => (cur && cur.index === i ? null : cur))
               },
-              style: {
-                position: 'relative',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: ITEM,
-                height: ITEM,
-                padding: 0,
-                margin: 0,
-                border: 'none',
-                borderRadius: 8,
-                cursor: 'pointer',
-                background: active
-                  ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16))'
-                  : 'transparent',
-                color: active
-                  ? 'var(--dsw-alias-label-primary, #f5f6f7)'
-                  : 'var(--dsw-alias-label-secondary, #8a8f98)',
-                transition: reduced ? 'none' : 'background .12s ease, color .12s ease',
-                // 焦点轮廓：类样式在宿主上不生效（宿主无 styles 服务），故内联
-                outline: focused ? '2px solid var(--dsw-alias-brand-primary, #4c78ff)' : 'none',
-                outlineOffset: focused ? '1px' : '0',
-              },
+              style: buttonStyle(active, focused),
             },
             h(
               'span',
               { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: ICON, height: ICON } },
               // 条目自带图标就用自带的（可能是彩色位图/SVG，不改造）；
               // 没带图标则按 kind/title 语义给一个，避免所有条目都长成同一个立方体。
-              entry.icon && typeof entry.icon === 'function'
-                ? safeIcon(entry.icon, ICON, defaultIcon(entry.kind, title, ICON))
-                : defaultIcon(entry.kind, title, ICON),
+              iconFor(row, ICON),
             ),
           ),
         )
-      })
-
-      if (!items.length) {
-        kids.push(
-          h(
-            'div',
-            {
-              key: 'empty',
-              role: 'status',
-              style: {
-                fontSize: 12,
-                lineHeight: 1.35,
-                color: 'var(--dsw-alias-label-tertiary, #9aa0a6)',
-                maxWidth: 160,
-                padding: '4px 6px',
-                textAlign: 'center',
-              },
-            },
-            t('rail.empty'),
-          ),
-        )
       }
+
+      // 溢出按钮：放在常驻 3 项右侧，展开时位置不动
+      const moreBtn = slice.overflow > 0
+        ? h(
+            'button',
+            {
+              key: 'more',
+              ref: moreRef,
+              type: 'button',
+              className: 'dsh-rqn-more' + (menu ? ' is-open' : ''),
+              'aria-label': t('rail.more'),
+              'aria-haspopup': 'menu',
+              'aria-expanded': menu ? 'true' : 'false',
+              tabIndex: 0,
+              onClick: (e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                if (menu) {
+                  setMenu(null)
+                  return
+                }
+                let top = 64
+                let right = 16
+                try {
+                  const r = moreRef.current.getBoundingClientRect()
+                  top = Math.round(r.bottom + 6)
+                  right = Math.max(8, Math.round((window.innerWidth || 1200) - r.right))
+                } catch (err) {
+                  /* keep fallback */
+                }
+                setTip(null)
+                setMenuHover(-1)
+                setMenu({ top: top, right: right })
+              },
+              onMouseEnter: () => {
+                setHover('more')
+                cancelCollapse()
+              },
+              onMouseLeave: () => {
+                setHover((cur) => (cur === 'more' ? null : cur))
+              },
+              onFocus: (e) => {
+                let keyboard = true
+                try {
+                  keyboard = !e.currentTarget.matches || e.currentTarget.matches(':focus-visible')
+                } catch (err) {
+                  keyboard = true
+                }
+                kbdRef.current = keyboard ? 'more' : null
+                setFocusIndex(keyboard ? 'more' : null)
+                cancelCollapse()
+                if (mode !== 'all') setExpanded(true)
+              },
+              onBlur: () => {
+                setFocusIndex((cur) => (cur === 'more' ? null : cur))
+              },
+              style: buttonStyle(hover === 'more' || !!menu, focusIndex === 'more'),
+            },
+            h(
+              'svg',
+              {
+                width: ICON,
+                height: ICON,
+                viewBox: '0 0 16 16',
+                fill: 'currentColor',
+                'aria-hidden': 'true',
+              },
+              h('circle', { cx: 3.2, cy: 8, r: 1.25 }),
+              h('circle', { cx: 8, cy: 8, r: 1.25 }),
+              h('circle', { cx: 12.8, cy: 8, r: 1.25 }),
+            ),
+          )
+        : null
 
       const tipEl = tip
         ? h(
@@ -1041,41 +879,22 @@
               role: 'tooltip',
               style: {
                 position: 'fixed',
-                zIndex: 901,
+                zIndex: 1001,
                 top: 0,
                 left: 0,
-                transform: 'translate(-100%, -50%)',
                 padding: '4px 8px',
                 borderRadius: 8,
-                // 单行不换行，宽度自适应内容（2026-11-06 用户要求）
                 whiteSpace: 'nowrap',
                 fontSize: 12,
                 lineHeight: 1.3,
                 pointerEvents: 'none',
-                // 底色由 effect 按「轨道实际底色 + 明暗方向」混色写入；无边框（2026-11-06 用户要求）
-                background: 'inherit',
+                background: 'var(--dsw-alias-tooltip-bg, var(--dsw-alias-bg-layer-2, #1c1c1f))',
+                color: 'var(--dsw-alias-tooltip-label, var(--dsw-alias-label-primary, #f5f6f7))',
                 border: 'none',
-                color: 'var(--dsw-alias-label-primary, #f5f6f7)',
-                boxShadow: '0 2px 8px rgba(0,0,0,.14)',
+                boxShadow: '0 2px 8px rgba(0,0,0,.18)',
               },
             },
             tip.title,
-            // 小尖头：指向图标一侧（贴在气泡右缘，向外指）
-            h('span', {
-              'data-rqn-tail': '1',
-              'aria-hidden': 'true',
-              style: {
-                position: 'absolute',
-                top: '50%',
-                right: '-5px',
-                width: 0,
-                height: 0,
-                transform: 'translateY(-50%)',
-                borderTop: '5px solid transparent',
-                borderBottom: '5px solid transparent',
-                borderLeft: '5px solid transparent',
-              },
-            }),
           )
         : null
 
@@ -1083,65 +902,166 @@
         ? h(
             'div',
             {
+              ref: flashRef,
               role: 'status',
               style: {
-                marginTop: 4,
-                padding: '4px 6px',
-                borderRadius: 6,
-                fontSize: 11,
-                lineHeight: 1.3,
+                position: 'fixed',
+                zIndex: 1002,
+                top: 64,
+                right: 16,
+                padding: '5px 9px',
+                borderRadius: 8,
+                fontSize: 12,
+                lineHeight: 1.35,
+                maxWidth: 280,
                 color: 'var(--dsw-alias-state-error-primary, #ef4444)',
-                background: 'var(--dsw-alias-state-error-secondary, rgba(239,68,68,.12))',
-                maxWidth: 180,
+                background: 'var(--dsw-alias-bg-layer-2, #1c1c1f)',
+                border: '1px solid var(--dsw-alias-state-error-primary, rgba(239,68,68,.4))',
+                boxShadow: '0 2px 8px rgba(0,0,0,.18)',
               },
             },
             flash,
           )
         : null
 
-      // 关闭态：不渲染任何东西（hooks 已全部调用完，这里 return null 合法）
-      if (mode === 'off') return null
+      const menuEl = menu && slice.overflow > 0
+        ? h(
+            'div',
+            {
+              ref: menuRef,
+              role: 'menu',
+              className: 'dsh-rqn-menu',
+              'aria-label': t('rail.more'),
+              onMouseEnter: cancelCollapse,
+              onMouseLeave: () => setMenuHover(-1),
+              style: {
+                position: 'fixed',
+                zIndex: 1003,
+                top: menu.top,
+                right: menu.right,
+                boxSizing: 'border-box',
+                minWidth: 180,
+                maxWidth: 260,
+                maxHeight: 'min(320px, calc(100vh - 80px))',
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                padding: 4,
+                borderRadius: 10,
+                background: 'var(--dsw-alias-bg-layer-2, #1c1c1f)',
+                border: '1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.22))',
+                boxShadow: 'var(--dsw-shadow-lv3, 0 8px 24px rgba(0,0,0,.24))',
+                fontFamily: 'inherit',
+              },
+            },
+            entries.slice(slice.overflowStart).map((entry, j) => {
+              const idx = slice.overflowStart + j
+              const row = rows[idx]
+              if (!row) return null
+              const hovered = menuHover === idx
+              return h(
+                'button',
+                {
+                  key: 'menu-' + (row.provider || '') + '/' + (entry.id || idx),
+                  type: 'button',
+                  role: 'menuitem',
+                  className: 'dsh-rqn-menu-item',
+                  onClick: (e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setMenu(null)
+                    setTip(null)
+                    goTab(entry.kind)
+                  },
+                  onMouseEnter: () => setMenuHover(idx),
+                  style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    width: '100%',
+                    height: 30,
+                    padding: '0 8px',
+                    margin: 0,
+                    border: 'none',
+                    borderRadius: 6,
+                    cursor: 'pointer',
+                    background: hovered
+                      ? 'var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16))'
+                      : 'transparent',
+                    color: 'var(--dsw-alias-label-primary, #f5f6f7)',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    lineHeight: '30px',
+                    textAlign: 'left',
+                  },
+                },
+                h(
+                  'span',
+                  { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: ICON, height: ICON, flex: 'none' } },
+                  iconFor(row, ICON),
+                ),
+                h(
+                  'span',
+                  { style: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                  row.title,
+                ),
+              )
+            }),
+          )
+        : null
 
-      return h(
+      const tree = h(
         'div',
         {
-          ref: railRef,
+          ref: rootRef,
           className: 'dsh-rqn-rail',
-          // 没有条目时不用 toolbar（空工具栏不合语义），改用 group + status 文案
-          role: items.length ? 'toolbar' : 'group',
-          'aria-orientation': items.length ? 'vertical' : undefined,
+          role: 'toolbar',
+          'aria-orientation': 'horizontal',
           'aria-label': t('rail.ariaLabel'),
-          'aria-expanded': items.length ? (expanded ? 'true' : 'false') : undefined,
+          'aria-expanded': mode === 'all' ? undefined : (expanded ? 'true' : 'false'),
           onMouseEnter: () => {
             cancelCollapse()
-            setExpanded(true)
+            if (mode !== 'all') setExpanded(true)
           },
-          onMouseLeave: scheduleCollapse,
-          onKeyDown: onKeyDown,
+          onMouseLeave: () => {
+            scheduleCollapse()
+          },
+          onFocus: () => {
+            cancelCollapse()
+          },
+          onBlur: (e) => {
+            const next = e && e.relatedTarget
+            try {
+              if (next && rootRef.current && rootRef.current.contains(next)) return
+            } catch (err) {
+              /* fall through */
+            }
+            kbdRef.current = null
+            setFocusIndex(null)
+            setTip(null)
+            scheduleCollapse()
+          },
+          onKeyDown: onRootKeyDown,
           style: {
-            // left / top / display 由 effect 命令式写入：
-            // 不放进 React style 里，否则每次重渲染都会被 React 覆盖回初值。
-            position: 'fixed',
-            zIndex: 900,
-            boxSizing: 'border-box',
-            width: RAIL_W,
-            flexDirection: 'column',
+            display: 'inline-flex',
             alignItems: 'center',
-            gap: 1,
-            padding: RAIL_PAD,
-            borderRadius: 12,
-            // 底色与主栏同色（--dsw-alias-bg-base），阴影只做轻微托起
-            // （2026-11-06 用户反馈：亮色模式下原来的 0 10px 28px 太重，只要一点点）
-            background: 'var(--dsw-alias-bg-base, #1b1c1f)',
-            border: '1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.18))',
-            boxShadow: '0 2px 8px rgba(0,0,0,.10)',
+            gap: GAP,
+            flex: 'none',
+            height: ITEM,
             fontFamily: 'inherit',
           },
         },
         kids,
+        moreBtn,
         tipEl,
         flashEl,
+        menuEl,
       )
+
+      // portal 到标签行末端的 seat；拿不到 seat/portal 时退回把 tree 直接渲染在 utilities 槽里。
+      if (portalHost && createPortal) {
+        return createPortal(tree, portalHost)
+      }
+      return tree
     }
 
     /* ================= 插件入口 ================= */
@@ -1152,7 +1072,7 @@
       apply(ctx) {
         try {
           // 收进调试闸门：每次加载都打一行，生产环境属于噪声。
-          if (zrDebug()) console.info(TAG, 'v' + QUICKNAV_VERSION + ' loaded · rail mode')
+          if (zrDebug()) console.info(TAG, 'v' + QUICKNAV_VERSION + ' loaded · inline toolbar mode')
         } catch (e) {
           /* ignore */
         }
@@ -1165,7 +1085,7 @@
           // 这里原来只注册 en/zh 两门，宿主语言是 ja/fr/de/… 时读到的仍是英文。
           // 返回 null 表示没注册成（宿主没有 locale 服务）；否则注册成功，
           // 但宿主不一定回 disposer，所以只在它是函数时才登记清理。
-          const off = zrRegisterLocale(ctx, NS, ['rail.ariaLabel', 'rail.anchorLabel'])
+          const off = zrRegisterLocale(ctx, NS, ['rail.ariaLabel', 'rail.anchorLabel', 'rail.more'])
           localeReady = off !== null
           if (typeof off === 'function') {
             ctx.effect(() => () => {
@@ -1196,10 +1116,12 @@
           }
         }
 
-        // 图标轨本体：帧级浮动层，fixed 定位在宿主展开按钮正下方
-        const spec = { name: 'shell.overlay', id: 'dsh-rqn-rail', order: 300, label: t('rail.ariaLabel') }
+        // 图标组本体：会话标题右侧工具条（conversation.session.header.utilities）的行内一项。
+        // order:-20 排在宿主已有 utilities（session-panel -10 / liveshare -7 / schedule -5 / …菜单 0）最左；
+        // 它随 flex 行布局、向左生长，不再 fixed 浮在右缘，因此不会与 shell.overlay 的恢复卡争位置。
+        const spec = { name: 'conversation.session.header.utilities', id: 'dsh-rqn-rail', order: -20, label: t('rail.ariaLabel') }
         if (localeReady) spec.locale = NS
-        mountSlot('shell.overlay', spec, Rail, { ctx })
+        mountSlot('conversation.session.header.utilities', spec, Rail, { ctx })
       },
     }
     }
@@ -1233,7 +1155,7 @@
           }
           // 右侧栏快捷导航：只在这里挂一次（effect 只跑一次，apply 会被主题切换重复调用）
           try {
-            const qn = makeQuicknavModule(React);
+            const qn = makeQuicknavModule(React, ReactDOMLib);
             const need = ['slots', 'sidebarRightTabs', 'sidebarRight'];
             const boot = function () { try { qn.apply(ctx); } catch (e) { try { console.warn('[zhuoer-theme] 快捷导航未激活:', e && e.message); } catch (e2) {} } };
             if (typeof ctx.inject === 'function') ctx.inject(need, boot); else boot();
