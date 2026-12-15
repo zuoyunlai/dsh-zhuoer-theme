@@ -4,6 +4,28 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-16）· 启动画面不再被玻璃卡片规则铺上底图
+
+**现象**：用户实拍 DSH 启动过程：HARNESS 字标 / 转圈 / `Loading plugins…` 外面多出一个 28px 圆角方块，方块里透出主题底纹（线稿或照片），HARNESS 字标背后还多叠了一条底色。
+
+**根因**：宿主 `dsh-web-frontend` 的启动页 DOM 是
+`[data-dsh-boot] > div._card_so0he_24 > (div._wordmark_so0he_31, div._spinner_so0he_45, div._hint_so0he_39)`。
+卡片类名 `_card_so0he_24` 也含 `_card`。主题插件 apply 之后、其余插件尚未全部 active 时，启动 DOM 仍在页面上：
+`bgCssFor` 的通用玻璃面规则 `html [class*="_card"]:not(…浮层…)` 给它铺上 `linear-gradient(底色) + url(底图)`（`background-attachment:fixed`），
+`html [class*="_card"] > :first-child` 又给第一个子元素 HARNESS 字标再铺一层；通用圆角规则 `[class*="_card"],[class*="_card_"]` 把卡片裁成 28px 圆角，
+于是出现「转圈的方块里装着图片」。这是同一类 `_card` 误伤（前两次：设置面板账号卡片、卡片眉头）的第三处受害元素。
+
+**修法**：`src/20-tokens.js` 里三条以 `_card` 为根/祖先的玻璃面规则（卡片本体、内部 `_header_`、第一个子元素）以及卡片圆角规则，
+统一追加 `:not([data-dsh-boot] *)`，排除宿主启动页整棵子树。`[data-dsh-boot]` 是宿主写在启动页根节点上的稳定标记（不随 CSS Modules hash 变），
+不用 `_boot_so0he_3` 这类会随宿主升级漂移的类名。启动页的底色（首屏 `body` 主题色）与字号（`15-host-text.js` 的 `_so0he_31/39`）不受影响。
+
+**验证**：新增 `scripts/test-boot-surface.mjs`（已接入 `npm test`）：用 `glass-texture` / `glass-photo` 两份真实产出的玻璃 CSS，
+逐条检查会命中启动页类名子串且写 `background-*` / `border-radius` 的规则必须带 `:not([data-dsh-boot] *)`；负向把排除去掉后必须报出 ≥3 处泄漏（证明门会红）。
+离线复现页（宿主真实启动 DOM + 宿主启动 CSS + 主题注入 CSS）在 Chromium 实测：修前卡片 `background-image: linear-gradient(...), url(...)`、`border-radius:28px`、字标同样有 `background-image`；
+修后卡片与字标 `background-image:none`、`border-radius:0px`，根节点底色保持主题深色。`contracts/css-text-baseline.json` 随 CSS 改动重采（6 fixture）；
+`contracts/host-contract.json` 登记 `[data-dsh-boot]` 属性（16 → 17 条属性锚点，说明用途与缺失后果）。
+**验收**：`npm test` exit 0（日志 815 行：291 行 OK / 53 行 PASS / 0 行 FAIL；3 条 WARN 全是存量提醒——纹理对比度已知负债、采集时间早于 src、165 个未用词典键）。
+
 ## 0.7.28（2026-12-15）· 右侧快捷导航改为视图标签行最右的行内图标组
 
 **背景**：宿主 0.3.0-rc.2 重启后出现的恢复卡挂在 `shell.overlay`，按 `right:16px` 贴整窗右缘；主题自己的快捷导航竖条（同为 `position:fixed;z-index:900`）也占着这条右缘，于是竖条压在恢复卡上，把“关闭”和行尾按钮盖住。冲突不是靠调高谁的 `z-index` 能解决的——两个独立浮层在抢同一块地。

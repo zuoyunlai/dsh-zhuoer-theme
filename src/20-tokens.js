@@ -966,7 +966,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 但设置面板这类浮层自己也用 `_card` 命名，于是账号卡片被铺上了照片 —— 浮层里出现图底
       // 既不符合"浮层该有自己的实底"的直觉，也让设置页读起来很乱。
       // 所以把 `[role="dialog"]` 与常见浮层容器内的卡片排除掉。
-      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *)')
+      // ⚠️ 还要排除宿主启动画面（2026-12-16 用户实拍「转圈的方块底色被填充了图片」）：
+      //   宿主 web 启动页的根节点带 `[data-dsh-boot]`，里面的卡片 CSS Modules 类名是
+      //   `_card_so0he_24`，同样含 `_card`。主题插件 apply 之后、其余插件还没全部 active 时，
+      //   启动 DOM 仍在页面上，这条通用规则会给它铺上半透明底色 + 底图，圆角再把它们裁成
+      //   「转圈的方块」。`[data-dsh-boot]` 是宿主写在根上的稳定标记（不随 hash 变），排除其子树。
+      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
 
       // ⚠ 必须排掉 role="tooltip"：宿主的提示气泡类名是 `._bubble_gm1ra_1`（(role=tooltip,
       //   背景 var(--dsw-alias-tooltip-bg)、字 var(--dsw-alias-tooltip-label)），与聊天气泡
@@ -982,11 +987,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
       // 同样排除浮层：账号卡片里「头像 + 名字 + 余额」那一条就是 `_card` 的 header，
       // 只排卡片本身不够 —— 用户实拍时卡片已变实色，但头像那条仍是图底（2026-12-14）。
-      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *)')
+      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
       // 兜底：卡片里的「眉头」不一定是 `_header_` 命名（「已编辑 N 个文件」那张卡就取不到类名）。
       // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
       // 比「卡片内所有子元素」安全得多。
-      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *)')
+      // 启动页卡片的首个子元素是 HARNESS 字标（`_wordmark_so0he_31`），同样不能铺底图——否则字标
+      // 自己那一小块会再叠一层，出现截图中字标背后比卡片更亮/更暗的一条。启动态整棵子树一并排除。
+      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
       // 右侧栏快捷导航（0.7.28 起）：已从右缘浮动竖条迁入会话标题工具条行内
       // （30-quicknav.js 的 dsh-rqn-rail，挂 conversation.session.header.utilities）。
       // 它不再有自己的一块底——图标按钮透明、悬停只亮宿主 interactive-bg-hover；
@@ -1995,7 +2002,9 @@ function applyTokens(theme, prefIn) {
           // 用 `:is()` 而非逗号列表：`:is()` 宽容，老宿主不认 `:has()` 只丢那一条分支，类名兜底仍在。
           // DSH 的对话卡片圆角是写死的 28px，不读 --dsw-radius-*，单独用变量接管。
           // var() 未定义时整条声明失效，所以内置主题不受影响。
-          + '[class*="_card"],[class*="_card_"],[role="dialog"],[class*="_modal"]{'
+          // 宿主启动页的 `_card_so0he_24` 也含 `_card`：圆角只属于应用里的卡片，别把启动画面
+          // 的透明卡片裁成 28px 圆角方块（与上面的玻璃面排除同一处启动 DOM，见 bgCssFor 注释）。
+          + '[class*="_card"]:not([data-dsh-boot] *),[class*="_card_"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
           + 'border-radius:var(--zr-card-radius) !important;}'
         fxCss += 'html svg:has(#dsh-wordmark-badge-clip) [fill^="var(--dsw-alias-label-primary-inverted"]{'
           + 'fill:var(--dsw-alias-bg-base) !important;}'

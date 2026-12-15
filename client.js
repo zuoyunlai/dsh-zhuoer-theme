@@ -7005,7 +7005,12 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *)')
+
+
+
+
+
+      + surfRule('[class*="_card"]:not([data-composer-seat] *):not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
 
 
 
@@ -7021,11 +7026,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *)')
+      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
 
 
 
-      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *)')
+
+
+      + surfRule('[class*="_card"] > :first-child:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
 
 
 
@@ -8034,7 +8041,9 @@ function applyTokens(theme, prefIn) {
 
 
 
-          + '[class*="_card"],[class*="_card_"],[role="dialog"],[class*="_modal"]{'
+
+
+          + '[class*="_card"]:not([data-dsh-boot] *),[class*="_card_"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
           + 'border-radius:var(--zr-card-radius) !important;}'
         fxCss += 'html svg:has(#dsh-wordmark-badge-clip) [fill^="var(--dsw-alias-label-primary-inverted"]{'
           + 'fill:var(--dsw-alias-bg-base) !important;}'
