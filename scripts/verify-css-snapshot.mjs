@@ -51,6 +51,12 @@ const ZR_INVERSE = new Function(
 const ZR_HOVERCARD = new Function(
   ['zrLin', 'parseHexColor', 'toHexColor', 'zrMixHex', 'hexHsl', 'hslHex', 'zrHexLum', 'zrRatio', 'zrContrast', 'zrLiftInk', 'zrEnsureInk', 'zrNormalizeHovercardInk']
     .map(zrGrabFn).join('\n') + '\nreturn zrNormalizeHovercardInk;')()
+// 0.7.26 / issue #5、#6 起，注入前还会重建两族 token（顺序同 applyTokens）：
+//   · 文档选区 --dsw-alias-bg-document-selection：品牌色 40% 半透明覆盖层；
+//   · 遮罩 --dsw-alias-bg-mask-{1,2,3,photo,drop}：宿主同源的黑幕 / 浅色 drop（veilStrength=1 时）。
+// 2026-12-16 重采运行时 CSS 基线时补进校验；不补的话，基线越新反而越红（误报 6 个 token 漂移）。
+const ZR_SELECTION = new Function(zrGrabFn('zrNormalizeDocumentSelection') + '\nreturn zrNormalizeDocumentSelection;')()
+const ZR_MASKS = new Function(zrGrabFn('zrNormalizeOverlayMasks') + '\nreturn zrNormalizeOverlayMasks;')()
 const baselineDir = join(root, 'contracts', 'css-snapshot')
 const currentDir = join(root, 'visual', 'css-current')
 const manifestPath = join(baselineDir, 'manifest.json')
@@ -177,6 +183,8 @@ function verify() {
       // 所以这里不能拿字面量比 —— 但**不是放行**：下面单独按归一化后的真值校验。
       const NORMALIZED = (k) => k === '--dsw-alias-label-primary-inverted'
         || k === '--dsw-specific-sidebar-nav-item-active-accent'
+        || k === '--dsw-alias-bg-document-selection'
+        || /^--dsw-alias-bg-mask-(1|2|3|photo|drop)$/.test(k)
         || k === '--dsw-alias-tooltip-label' || k === '--dsw-alias-tooltip-key-bg'
         || k === '--dsw-alias-toast-label' || k === '--dsw-alias-toast-action'
         || /^--dsw-alias-hovercard-label-(primary|secondary|tertiary)$/.test(k)
@@ -189,6 +197,8 @@ function verify() {
       const norm = ZR_NORMALIZE(Object.assign({}, t))
       ZR_INVERSE(norm)
       ZR_HOVERCARD(norm)
+      ZR_SELECTION(norm)
+      ZR_MASKS(norm, scheme, 1)
       const normMiss = Object.keys(t).filter(NORMALIZED).filter((k) => norm[k] && !want[scheme].includes(k + ':' + norm[k] + ' !important'))
       if (normMiss.length) {
         console.error('FAIL  ' + scheme + ' 基线里有 ' + normMiss.length + ' 个语义色阶梯与归一化真值不一致（首个：' + normMiss[0] + '）')

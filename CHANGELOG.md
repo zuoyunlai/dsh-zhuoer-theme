@@ -4,7 +4,7 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布（2026-12-16）· 启动画面不再被玻璃卡片规则铺上底图
+## 0.7.29（2026-12-16）· 启动画面不再被玻璃卡片规则铺上底图
 
 **现象**：用户实拍 DSH 启动过程：HARNESS 字标 / 转圈 / `Loading plugins…` 外面多出一个 28px 圆角方块，方块里透出主题底纹（线稿或照片），HARNESS 字标背后还多叠了一条底色。
 
@@ -24,7 +24,11 @@
 离线复现页（宿主真实启动 DOM + 宿主启动 CSS + 主题注入 CSS）在 Chromium 实测：修前卡片 `background-image: linear-gradient(...), url(...)`、`border-radius:28px`、字标同样有 `background-image`；
 修后卡片与字标 `background-image:none`、`border-radius:0px`，根节点底色保持主题深色。`contracts/css-text-baseline.json` 随 CSS 改动重采（6 fixture）；
 `contracts/host-contract.json` 登记 `[data-dsh-boot]` 属性（16 → 17 条属性锚点，说明用途与缺失后果）。
-**验收**：`npm test` exit 0（日志 815 行：291 行 OK / 53 行 PASS / 0 行 FAIL；3 条 WARN 全是存量提醒——纹理对比度已知负债、采集时间早于 src、165 个未用词典键）。
+**发布收口（0.7.29）**：六类版本载体一次改全——`package.json`、`src/00-core.js` 的 `PVERSION`、重建后的 `client.js` 三方为 `0.7.29`；中英 README 的当前版本行、两条安装命令、市场索引条数（37 → 38）同步；`market/index.json` 头插 `0.7.29`（只改 `version` 与 `publishTimestamp`，其余字段逐字沿用头条）；`CHANGELOG.md` 的未发布段改名为 `0.7.29`。
+
+**§2b 收口**：本轮改了注入 CSS 的卡片规则，在隔离的 `zr-exp7` profile（`dev-sync --apply` 装入 0.7.29 新 bundle）+ 固定端口 12987 的宿主 web 实例 + 无头 Chrome CDP 上重采两态运行时注入 CSS：`contracts/css-snapshot/plugin-light.css` = 79,881 B、`plugin-dark.css` = 79,853 B（按 `docs/live-verify.md` 的 `style` 过滤口径按 DOM 序拼接）。重采时发现 `verify-css-snapshot.mjs` 的 token 校验还停在 0.7.20：没有纳入 0.7.26 起在注入前重建的两族 token（`--dsw-alias-bg-document-selection` 与 5 个 `--dsw-alias-bg-mask-*`），于是新基线会误报 6 个 token 漂移；已把 `zrNormalizeDocumentSelection` / `zrNormalizeOverlayMasks` 从 `client.js` 原样取出、按 `applyTokens` 同序做归一值校验（不是放行），`verify-css-snapshot --strict` exit 0，`docs/engineering{,.en}.md` 的字节数回填为 `79,853 / 79,881 B`。9 张面板 / 抽屉 / 弹层截图**未重采**：本改动只命中 `[data-dsh-boot]` 启动页（不在 9 张截图覆盖面内），面板视觉与 token 未动，`verify-visual` 九张仍全部 0.000%、`shot-docs --check` 9 张通过；在宿主 rc.2 上强制重采面板会混入 5px 级宿主改版漂移，与本次修复无关。
+
+**验收**：`npm test` exit 0（最终日志 812 行：291 行 OK / 53 行 PASS / 0 行 FAIL / 0 SKIP；2 条 WARN 均为存量提醒——纹理对比度已知负债、165 个未用词典键）；`verify-version` = `0.7.29`、`verify-market-index` = 38 个版本、`verify-claims` / `verify-readme` / `verify-build` 全 0；`verify:csssnap --strict` 两态逐字节一致、`verify-visual` 0.000%。
 
 ## 0.7.28（2026-12-15）· 右侧快捷导航改为视图标签行最右的行内图标组
 
