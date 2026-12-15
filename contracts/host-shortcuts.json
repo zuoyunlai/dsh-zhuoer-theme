@@ -8,12 +8,12 @@
     "刷新时 asarBytes 会一起更新，verify-shortcut-defaults 据此判断快照是否过期。"
   ],
   "verifiedAgainst": {
-    "asarBytes": "209083008",
-    "date": "2026-11-30",
+    "asarBytes": "244547552",
+    "date": "2026-12-15",
     "runtime": "web",
     "platform": "windows"
   },
-  "total": 18,
+  "total": 19,
   "commands": [
     {
       "id": "shortcuts.open",
@@ -262,6 +262,24 @@
       "fixed": false
     },
     {
+      "id": "session.toggleRead",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "U"
+      ],
+      "binding": {
+        "code": "KeyU",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
+    },
+    {
       "id": "settings.open",
       "keys": [
         "Ctrl",
@@ -373,6 +391,9 @@
     ],
     "KeyA+control+alt": [
       "session.archive"
+    ],
+    "KeyU+control+shift": [
+      "session.toggleRead"
     ],
     "Comma+control+alt": [
       "settings.open"

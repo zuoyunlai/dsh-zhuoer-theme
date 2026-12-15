@@ -4,6 +4,19 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-15）· DSH 0.3.0-rc.2 兼容性修订与宿主快照刷新
+
+**背景**：本机桌面端已升级到 DSH `0.3.0-rc.2`（`app.asar` 244,547,552 B）。运行时实测 `0.7.26` 已加载生效（宿主工具注册、Web 端点挂载、客户端 `--zr-*` 令牌都已到位），但版本走廊上界仍是 `<0.3.0`——宿主兼容判定用 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，所以 rc 预发布能过、`0.3.0` 正式版会被 `engines.dsh` 拒载；字号表、宿主契约指纹、快捷键与锚点快照也停在旧宿主。本次只修订这些声明与快照，不改主题渲染逻辑、不升版本号。
+
+**改动**
+- **版本走廊**：`package.json` 的 `engines.dsh`、`dsh.compatibility.dsh` 与两个 `peerDependencies` 的 0.2+ 分支统一从 `>=0.2.0-0 <0.3.0` 放宽为 `>=0.2.0-0 <0.4.0-0`（peer 保留 `>=0.1.2-rc.1 <0.2.0` 安装走廊）；`market/index.json` 的当前版本 `0.7.26` 条目同步，历史版本条目不回改。**为什么上界写 `<0.4.0-0` 而不是 `<0.4.0`**：宿主的 `includePrerelease` 会把 `<0.4.0` 下的 `0.4.0-rc.*` 也放进来；实测 `<0.4.0-0` 接受 `0.3.0-rc.2` / `0.3.0` / `0.3.1`，拒绝 `0.4.0-rc.1` 与 `0.4.0`。
+- **宿主字号表**：`npm run gen:hosttext` 基于当前 rc.2 宿主重抽，613 条类名→px 规则与旧表逐条一致（新增 0 / 删除 0 / 变化 0）；`src/15-host-text.js` 只有两行宿主字节指纹改变，重建后的 `client.js` 只有一行 `HOST_ASAR_STAMP` 改变。
+- **宿主契约指纹**：`contracts/host-contract.json` 的 `verifiedAgainst.asarBytes` 243,496,048 → 244,547,552，`date` → 2026-12-15；`verify:host-contract --strict` 不再报宿主已换。
+- **快捷键占用快照**：在隔离 web profile（rc.2）+ 真机 CDP 用 `verify-shortcut-claim.mjs --write-contract` 重采，18 → 19 条：宿主新增 `session.toggleRead`（`Ctrl+Shift+U`），旧快照漏了它；插件 `zhuoer-theme.quickPick`（`Ctrl+Shift+K`）仍在官方目录且无冲突，宿主 `session.search`（`Ctrl+Alt+K`）实测未被抢占。
+- **语义锚点清单**：用同一隔离实例重采默认会话页 `[data-slot]` 全集，44 → 47 个：新增 `conversation.input.placeholder`、`settings.notice`、`sidebar.panellist.trailing`，无删除；`hostVersion` 记 `0.3.0-rc.2`。
+
+**验收**：`npm test` exit 0（日志 443 行 `OK` / 53 行 `PASS` / 0 行 `FAIL`；2 条 WARN 分别是已知纹理负债与「采集时间早于 src」提醒）；定向门禁 `verify:host-contract --strict`、`verify:host-drift`、`verify:shortcut-defaults`、`verify:anchors`、`verify:scale`、`verify:token-contract`、`verify:build`、`verify:version`、`verify:market --strict`、`verify:claims`、`verify:readme` 全部 exit 0。真机走查（隔离 `web` profile + headless Chrome CDP，用完即删）：`verify-host-fixture` 确认主题已注入且 6 条关键锚点全中；内置 `tide` 浅色/深色切换、设置面板、会话页、右栏入口卡片渲染正常；设置弹窗遮罩保持半透明（暗色实测 `AnXs9G_mask` 背景 `rgba(0,0,0,0.5)`，背后会话列表可见）。范围限制：隔离实例是 web 形态，未对 Electron 独占的桌面端原生标题栏/窗口按钮区做像素级复检；实际桌面端仅确认为运行时已挂载。
+
 ## 0.7.26（2026-12-15）· issue #6：弹窗/看图/拖放遮罩保持半透明
 
 **现象**（用户 Rosilliang 报，DSH 0.3.0-rc.1 Desktop + 本插件 0.7.24）：内置浅色 `tide` 下打开设置
