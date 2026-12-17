@@ -2159,7 +2159,20 @@
           zrPrefMirrorInfo().state === 'failed'
             ? h('div', { className: 'zp-hint is-warn', role: 'status' },
                 t('panel.foot.mirrorFailed'))
-            : null
+            : null,
+          // 「关于 / 反馈」入口（2026-12-17）：宿主插件详情页顶栏本来就有「查看仓库↗」，
+          // 但用户日常根本不开那个页——真正的高频入口是这里。语义按「关于」写：
+          // 一个绝对链接 + 一句请求，不做弹窗、不做常驻横幅、不在主界面出现。
+          // 必须写绝对 URL：宿主的详情页把**相对链接**降级成纯文本，绝对链接才留得下。
+          h('div', { className: 'zp-foot-links' },
+            h('a', {
+              className: 'zp-btn zp-btn-a',
+              href: 'https://github.com/zuoyunlai/dsh-zhuoer-theme',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            }, t('panel.foot.repo')),
+            h('div', { className: 'zp-hint' }, t('panel.foot.star'))
+          )
         )
       );
     }

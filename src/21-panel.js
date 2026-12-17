@@ -180,6 +180,10 @@
       '.zp-btn-pri{background:var(--dsw-alias-button-primary-fill);',
       'color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-bg-base));border-color:transparent;}',
       '.zp-btn-pri:hover{background:var(--dsw-alias-button-primary-hover);}',
+      // 链接版按钮（2026-12-17 页脚「关于 / 反馈」入口）：<a> 默认带下划线，这里只去装饰，
+      // 其余全都复用 .zp-btn（含 hover / focus-visible / token 底色）。
+      '.zp-btn-a{text-decoration:none;}',
+      '.zp-foot-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;flex:1 0 100%;}',
       '.zp-file{position:relative;}',
       '.zp-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}',
       '.zp-file:focus-within{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;}',
@@ -570,4 +574,3 @@
         )
       );
     }
-

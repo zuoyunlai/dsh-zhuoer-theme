@@ -5,13 +5,15 @@
 > README 只维护中英两版（界面本身支持 8 种语言）；市场卡片的多语言标题与描述见 `locale/*.json`。
 >
 > **使用手册**：[wiki](https://github.com/zuoyunlai/dsh-zhuoer-theme/wiki)（安装升级 / 设置面板导览 / 自定义主题 / AI 生成 / 底图与玻璃 / 字号与排版 / 常见问题 / 安全与隐私）
+>
+> **好用就[点个 ★](https://github.com/zuoyunlai/dsh-zhuoer-theme)，坏了就[开个 issue](https://github.com/zuoyunlai/dsh-zhuoer-theme/issues)** —— 不收钱、无账号、无遥测，我这边收不到任何反馈：★ 决定别人愿不愿意试，issue 决定我改不改得动。
 
 给 DSH 换整套配色的皮肤插件：**12 套内置主题 + 12 套风格预设 + 自定义主题编辑器（AI 生成 / 图片取色 / 逐色微调）**，还能**直接在对话框里用一句话生成整套主题**。
 
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.30**，MIT。
+- 当前版本 **0.7.31**，MIT。
 
 ## 一眼看清
 
@@ -139,10 +141,10 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # 需要可复现的固定版本时（把 x.y.z 换成你要的版本）
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.30
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.31
 
 # 从 GitHub 安装（锁定带 provenance 的发布 tag）
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.30
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.31
 ```
 
 `<profile>` 换成你在用的那个，例如 `desktop` 或 `web`（对应 `~/.dsh/profiles/<profile>`）。装完**重启 DSH** 生效。
@@ -180,7 +182,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-them
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引列出已发布过的版本（当前 39 条：0.7.30 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
+索引列出已发布过的版本（当前 40 条：0.7.31 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题

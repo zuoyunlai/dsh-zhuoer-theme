@@ -549,6 +549,8 @@
   "panel.tag.neutral": "Neutral",
   "panel.foot.mirrorTooBig": "Einstellungs-Spiegel nicht synchronisiert: der Inhalt ist {n} KB groß und überschreitet das Limit von 512 KiB (meist ein zu großes globales Hintergrundbild). Lokal wirkt es, wandert aber nicht mit.",
   "panel.foot.mirrorFailed": "Einstellungs-Spiegel nicht synchronisiert: der Host-Endpunkt startet neu oder ist nicht erreichbar. Lokal wirkt es weiter, ein erneuter Versuch folgt.",
+  "panel.foot.repo": "GitHub ★",
+  "panel.foot.star": "Nützlich? Ein Stern. Kaputt? Ein Issue.",
   "panel.live.queueRow": "Warteschlangen-Linie",
   "panel.live.queueOn": "Bei Warteschlange zeigen",
   "panel.live.queueNote": "Bei wartenden Nachrichten erscheint eine kurze atmende Linie im Eingabefeld; Queue leer = weg"

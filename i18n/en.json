@@ -549,6 +549,8 @@
   "panel.tag.neutral": "Neutral",
   "panel.foot.mirrorTooBig": "Preference mirror not synced: the payload is {n} KB, over the 512 KiB limit (usually a large global background). It still works on this machine but will not travel with you.",
   "panel.foot.mirrorFailed": "Preference mirror not synced: the host endpoint is restarting or unavailable. It still works locally and retries later.",
+  "panel.foot.repo": "GitHub ★",
+  "panel.foot.star": "Useful? Star it. Broken? Open an issue.",
   "panel.live.queueRow": "Queue line",
   "panel.live.queueOn": "Show while queued",
   "panel.live.queueNote": "A short breathing line appears inside the composer while messages are queued or steering; removed when the queue empties"

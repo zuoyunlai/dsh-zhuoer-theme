@@ -549,6 +549,8 @@
   "panel.tag.neutral": "ニュートラル",
   "panel.foot.mirrorTooBig": "設定ミラーの同期に失敗：内容が {n} KB で上限 512 KiB を超えています（多くは全体背景画像が大きすぎるため）。この端末では有効ですが、別の端末には引き継がれません。",
   "panel.foot.mirrorFailed": "設定ミラーの同期に失敗：ホストのエンドポイントが再起動中か利用できません。この端末では有効で、後で自動再試行します。",
+  "panel.foot.repo": "GitHub ★",
+  "panel.foot.star": "役に立ったら ★ を。壊れていたら issue を。",
   "panel.live.queueRow": "キューの線",
   "panel.live.queueOn": "キューがあるとき表示",
   "panel.live.queueNote": "キューやステアリング中のメッセージがあると、入力欄内に 2.4 秒で呼吸する短い線が出ます。空になると消えます"

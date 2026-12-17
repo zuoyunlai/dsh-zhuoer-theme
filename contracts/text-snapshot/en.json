@@ -235,7 +235,9 @@
     "Off",
     "Export everything first",
     "Restore default settings",
-    "Build <ver> · keeps our stylesheet last so it wins over other plugins · settings live in local localStorage and are mirrored to the host directory"
+    "Build <ver> · keeps our stylesheet last so it wins over other plugins · settings live in local localStorage and are mirrored to the host directory",
+    "GitHub ★",
+    "Useful? Star it. Broken? Open an issue."
   ],
   "attrs": [
     "title=Color theme",

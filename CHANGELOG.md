@@ -4,6 +4,24 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.31（2026-12-17）· 加「关于 / 反馈」入口（设置面板页脚 + README 一行）
+
+**背景**：`docs/review-2026-12-02.md` §4 早先就提过「设置面板页脚加一行非侵入的 GitHub ★ / 反馈链接」，理由是「npm 直装用户全程不经过 GitHub，产品里没有任何东西给用户一个去仓库的理由」。那条建议一直停在建议层没落地；本次连同两处落点一起做。设计边界是：**不做弹窗、不做常驻横幅、不出现在主界面**，文案按「关于 / 反馈」写，★ 只是顺带——主题插件是每次打开 DSH 都在眼前的东西，任何常驻位都会被记成广告。
+
+**落点取证（为什么先实测再动手）**：宿主插件详情页不是插件渲染的，它读 `locale/*.json` 的 `meta.title` / `meta.description`，详情文档取 `meta.detail`，**没有就到 README**。本插件 8 个 locale 的 `meta.detail` 全空，所以那个页面显示的就是 `README.md` 正文。在真机 web 实例（`127.0.0.1:5829`）实测两件事：**绝对链接保留为可点链接**（宿主自动补 `target=_blank` + `rel=noopener noreferrer`），**相对链接被降级成纯文本**（`[English](README.en.md)` 在那页上是死字），相对图片则被宿主改写成 `/api/plugin-manager/detail-file` 代理 URL 后正常显示。由此两处落点各自成立：README 一行**同时覆盖 GitHub 仓库页与 DSH 详情页且零 i18n 成本**；设置面板页脚一行覆盖真正的日常高频入口。
+
+**改动**
+- **README 中英各加一行**（第 7 行 wiki 之后，绝对 URL）：★ 与 issue 并列，前提写清楚——不收钱、无账号、无遥测，所以作者这边收不到任何反馈，★ 决定别人愿不愿意试、issue 决定改不改得动。刻意不写成「求星」，因为 ★ 不参与任何分发（awesome 主榜是人工 triage 收录，npm 直装也不经过 GitHub），它只是仓库页上的社交证明；真正缺的是 issue。
+- **设置面板页脚**：新增 `.zp-foot-links` 行，一个 `GitHub ★` 链接（复用 `.zp-btn`，新增 `.zp-btn-a` 只去掉 `<a>` 默认下划线）+ 一句 `panel.foot.star`。链接走绝对 URL、`target="_blank"` + `rel="noopener noreferrer"`。
+- **i18n**：新增 2 键 × 8 语（`panel.foot.repo` / `panel.foot.star`），`npm run sync:i18n` 重生成内联块；`panel.foot.repo` 八语同值（`GitHub ★`，符号不译），只有 hint 分语。
+- **顺带修正**：`locale/ja.json` 与 `market/index.json` 的 `ja` 描述原本仍是**中文**（日语用户在插件页看到的第一段说明是中文），一并改写成日文。
+
+**验收**：`npm test` exit 0（21 套件全过）；`verify:all` exit 0。`verify:text` 文案快照重采 329 → 331 条（新增的就是页脚那 2 条文本，条数差 +2 与索引位移一致），`docs/engineering.md` / `.en.md` 的对外数字同步为 331，否则 `verify:claims` 判红。真机面板实测：页脚新行 883×28 px 单行排布、链接 81×28、`text-decoration-line: none`、无横向溢出。
+
+**视觉与注入 CSS 基线**：注入 CSS 未变——`verify:csssnap` 逐字节一致（79,853 / 79,881 B），因为改的是面板内部 `.zp-*` 样式，不碰注入到宿主的 token CSS。9 张视觉基线**本轮未重采**，两个原因都记下来：① 改动只在 `.zp-root` 文档流**末尾**加一行（面板总高 3,351 px，页脚占最末 83 px），而基线裁剪区只取顶部 693 px，两者不重叠；② 更根本的是那份基线**本来就过期**——它采于 2026-11-27（`contracts/visual-baseline/labels.json` 的 `capturedAt`），0.7.21–0.7.30 连续十版都没重采，而宿主升到 `0.3.0-rc.3` 后设置面板在同一 1264×771 视口下宽度已由 559 变成 883（本轮在隔离 profile `zr-exp7` 实测）。所以 `verify:visual` 现在报的 `0.000%` 是「旧 current 图 vs 旧基线」，不代表当前渲染。重采要连带重定 `shot-docs.mjs` 的 `EXPECT` 尺寸并重出 `docs/images/`，属于一次独立的基线整体刷新，不塞进这个提交。
+
+**未验证（如实记下）**：详情页正文是宿主**加载插件时**读入的，工作区 README 改完后当前会话的详情页仍显示旧文；`%USERPROFILE%\.dsh\profiles\{web,desktop}\node_modules\dsh-zhuoer-theme` 都是指向工作区的符号链接、磁盘上已是新内容，需重载插件或重启 DSH 才在详情页可见。
+
 ## 0.7.30（2026-12-17）· DSH 0.3.0-rc.3 兼容性快照刷新
 
 **背景**：本机桌面端已升级到 DSH `0.3.0-rc.3`（`app.asar` 244,850,868 B）。运行时实测 `0.7.29` 已加载生效：`Runtime.getVersion` = `0.3.0-rc.3`，桌面 profile 的 `dsh-zhuoer-theme` 条目 `enabled: true` 且无 `error`；真机 DOM 上 `data-dsh-zhuoer`、`data-zr-base`、`data-zr-glass` 与四个 `dsh-zhuoer-theme-*` 样式表都在，按 `Ctrl+Shift+K` 能打开主题速选。`engines.dsh` 已是 `>=0.2.0-0 <0.4.0-0`，rc.3 无需再动版本走廊；宿主升级指南中与本次升级相关的一节只有 Chat 工具与 Computer Use 默认项，不触及主题的 token、CSS、slot、快捷键或接口。本次只刷新宿主相关快照，不改主题渲染逻辑；发版 0.7.30 只做版本载体与发布流水线。

@@ -36,7 +36,7 @@
       "description": {
         "zh": "12 套内置配色 + 12 套风格预设 + 自定义主题编辑器；纯本地 token 注入，界面支持 8 种语言。",
         "en": "12 built-in colour themes, 12 style presets and a custom theme editor; pure local token injection, 8-language UI.",
-        "ja": "12 套内置配色、12 套风格预设与自定义主题编辑器；纯本地 token 注入，8 语界面。",
+        "ja": "12 種類の内蔵配色、12 種類のスタイルプリセット、カスタムテーマエディター。トークン注入は完全にローカル、UI は 8 言語対応。",
         "es": "12 temas de color integrados, 12 preajustes de estilo y un editor de temas personalizados; inyección local de tokens, interfaz en 8 idiomas.",
         "fr": "12 thèmes de couleur intégrés, 12 préréglages de style et un éditeur de thèmes personnalisés ; injection locale de tokens, interface en 8 langues.",
         "de": "12 eingebaute Farbthemen, 12 Stil-Voreinstellungen und ein Editor für eigene Themen; rein lokales Token-Injection, Oberfläche in 8 Sprachen.",
@@ -50,6 +50,16 @@
         "url": "https://github.com/zuoyunlai/dsh-zhuoer-theme"
       },
       "versions": [
+        {
+          "version": "0.7.31",
+          "publishTimestamp": 1797523565,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.0-0 <0.4.0-0"
+          }
+        },
         {
           "version": "0.7.30",
           "publishTimestamp": 1797488053,

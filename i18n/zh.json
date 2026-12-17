@@ -549,6 +549,8 @@
   "panel.tag.neutral": "中性",
   "panel.foot.mirrorTooBig": "偏好镜像没同步：当前内容 {n} KB、超过 512 KiB 上限（多半是全局底图太大）。本机照常生效，但换机器带不走。",
   "panel.foot.mirrorFailed": "偏好镜像没同步：宿主端点在重启或不可用。本机照常生效，稍后自动重试。",
+  "panel.foot.repo": "GitHub ★",
+  "panel.foot.star": "好用就给个 ★；坏了就开 issue",
   "panel.live.queueRow": "队列提示线",
   "panel.live.queueOn": "排队时显示",
   "panel.live.queueNote": "有排队或转向中的消息时，输入框内出现一条 2.4 s 呼吸的短线；清空即撤"
