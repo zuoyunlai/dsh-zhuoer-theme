@@ -4,6 +4,18 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-17）· DSH 0.3.0-rc.3 兼容性快照刷新
+
+**背景**：本机桌面端已升级到 DSH `0.3.0-rc.3`（`app.asar` 244,850,868 B）。运行时实测 `0.7.29` 已加载生效：`Runtime.getVersion` = `0.3.0-rc.3`，桌面 profile 的 `dsh-zhuoer-theme` 条目 `enabled: true` 且无 `error`；真机 DOM 上 `data-dsh-zhuoer`、`data-zr-base`、`data-zr-glass` 与四个 `dsh-zhuoer-theme-*` 样式表都在，按 `Ctrl+Shift+K` 能打开主题速选。`engines.dsh` 已是 `>=0.2.0-0 <0.4.0-0`，rc.3 无需再动版本走廊；宿主升级指南中与本次升级相关的一节只有 Chat 工具与 Computer Use 默认项，不触及主题的 token、CSS、slot、快捷键或接口。本次只刷新宿主相关快照，不改主题渲染逻辑、不升版本号。
+
+**改动**
+- **宿主字号表**：`npm run gen:hosttext` 基于 rc.3 宿主重抽，613 → 614 条类名→px 规则：唯一新增 `[class*="_lead"],[class*="_hint"]` → 13px（宿主新的提示/引导文字，纳入界面文字缩放）；无删除、无改值。`src/15-host-text.js` 的宿主字节指纹同步改为 244,850,868，重建 `client.js` 只多这一条规则并改 `HOST_ASAR_STAMP`。
+- **宿主契约指纹**：`contracts/host-contract.json` 的 `verifiedAgainst.asarBytes` 244,547,552 → 244,850,868、`date` → 2026-12-17；片段清单不变（41 个类名 + 17 个属性在 rc.3 中全部命中；`verify-host-drift` 49 片段中 45 命中、4 条基线已知缺失，无新增缺失）。
+- **快捷键占用快照**：在升级后的真实桌面实例（DSH rc.3，web 运行时 + ego Chrome CDP）读取 `ctx.shortcuts.catalog`，19 → 21 条：新增 `browser.new`（`Ctrl+Alt+T`）与 `inspector.toggle`（`Ctrl+Shift+.`），无删除、已有条目键位不变。插件 `zhuoer-theme.quickPick`（`Ctrl+Shift+K`）仍在官方目录且无冲突；宿主 `session.search`（`Ctrl+Alt+K`）实测未被抢占。快照的 `verifiedAgainst.asarBytes` 同步为 244,850,868。
+- **语义锚点清单**：在隔离 web profile `zr-rc3-verify`（DSH `0.3.0-rc.3`）首屏默认会话页重采，47 个 `[data-slot]` 与 rc.2 快照逐一相同（无增删），只更新 `hostVersion` → `0.3.0-rc.3` 与采集指纹。另在桌面端已有会话的页面上观察到条件挂载的 `conversation.input.model.label`（默认空态不出现，插件不引用该锚点）。
+
+**验收**：`npm test` exit 0（日志 467 行 `OK` / 53 行 `PASS` / 0 行 `FAIL` / 2 条既有 `WARN`：已知纹理对比度负债 1 项、词典未用键 165 个；末尾 node --test 21 pass / 0 fail）。定向门禁 `verify-host-contract --strict`、`verify-host-drift`、`verify-shortcut-defaults`、`verify-anchors`、`verify-host-filter`、`verify-build`、`verify-version`、`verify-market-index --strict` 全部 exit 0；`verify-shortcut-defaults` 报「快照新鲜 244850868 B」。真机走查：`verify-host-fixture` 对 rc.3 桌面实例 PASS（主题已注入，`data-zr-base=vintage-paper`，6 条关键锚点全中）；`verify-shortcut-claim` 对 rc.3 桌面实例 PASS（插件命令已进官方目录、无冲突，宿主 `session.search` 未被抢占）。视觉与注入 CSS 基线未重采：未改渲染逻辑、token 或面板 CSS，只读复验 `verify-css-snapshot` 两态 79,853 / 79,881 B 逐字节一致。
+
 ## 0.7.29（2026-12-16）· 启动画面不再被玻璃卡片规则铺上底图
 
 **现象**：用户实拍 DSH 启动过程：HARNESS 字标 / 转圈 / `Loading plugins…` 外面多出一个 28px 圆角方块，方块里透出主题底纹（线稿或照片），HARNESS 字标背后还多叠了一条底色。

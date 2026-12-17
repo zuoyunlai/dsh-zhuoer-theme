@@ -8,12 +8,12 @@
     "刷新时 asarBytes 会一起更新，verify-shortcut-defaults 据此判断快照是否过期。"
   ],
   "verifiedAgainst": {
-    "asarBytes": "244547552",
-    "date": "2026-12-15",
+    "asarBytes": "244850868",
+    "date": "2026-12-17",
     "runtime": "web",
     "platform": "windows"
   },
-  "total": 19,
+  "total": 21,
   "commands": [
     {
       "id": "shortcuts.open",
@@ -146,6 +146,24 @@
       ],
       "binding": {
         "code": "KeyR",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "browser.new",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "T"
+      ],
+      "binding": {
+        "code": "KeyT",
         "modifiers": [
           "control",
           "alt"
@@ -347,6 +365,24 @@
         ]
       },
       "fixed": false
+    },
+    {
+      "id": "inspector.toggle",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "."
+      ],
+      "binding": {
+        "code": "Period",
+        "modifiers": [
+          "control",
+          "shift"
+        ]
+      },
+      "fixed": false
     }
   ],
   "occupancy": {
@@ -373,6 +409,9 @@
     ],
     "KeyR+control+alt": [
       "page.refresh"
+    ],
+    "KeyT+control+alt": [
+      "browser.new"
     ],
     "KeyN+control+alt": [
       "session.new"
@@ -406,6 +445,9 @@
     ],
     "Backquote+control": [
       "terminal.new"
+    ],
+    "Period+control+shift": [
+      "inspector.toggle"
     ]
   }
 }

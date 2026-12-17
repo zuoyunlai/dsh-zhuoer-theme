@@ -1,8 +1,8 @@
 {
   "$comment": "宿主语义锚点清单：DOM 里 [data-slot] 的取值全集，用于 verify:anchors 校验我们 CSS 引用的锚点仍然存在。由 scripts/verify-anchors.mjs --capture 生成，不要手改。",
-  "hostVersion": "0.3.0-rc.2",
-  "capturedAt": "2026-12-15T04:47:54.209Z",
-  "capturedFrom": "isolated web profile zr-rc2-verify (DSH 0.3.0-rc.2) + headless Chrome CDP, default conversation page",
+  "hostVersion": "0.3.0-rc.3",
+  "capturedAt": "2026-12-17T06:11:18.217Z",
+  "capturedFrom": "isolated web profile zr-rc3-verify (DSH 0.3.0-rc.3) + ego Chrome CDP, fresh default conversation page (first load)",
   "note": "这些元素全部是 display:contents 的 0×0 包装：不能上色、量不到尺寸，只能作祖先限定或 :has(> …) 反选真实盒子。",
   "slots": [
     "conversation.composer",
