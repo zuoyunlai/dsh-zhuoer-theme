@@ -39,9 +39,9 @@ const CROP_H = 676
 // 2026-11-27 的基线就是这么坏掉的，verify:visual 比它自己当然 0.000%（假绿）。
 // 真实用户看到的也只是一屏，所以基线就该是一屏。
 const EXPECT = {
-  'settings-light.png': { w: 559, h: 693, tol: 30 },
-  'settings-dark.png': { w: 559, h: 693, tol: 30 },
-  'settings-narrow.png': { w: 323, h: 666, tol: 30 },
+  'settings-light.png': { w: 564, h: 693, tol: 30 },
+  'settings-dark.png': { w: 564, h: 693, tol: 30 },
+  'settings-narrow.png': { w: 328, h: 666, tol: 30 },
   // 特写（0.6.45 补）：抽屉取可见的 392×771，虽然抽屉自身高 1973（内部滚动）
   'editor-light.png': { w: 392, h: 771, tol: 30 },
   'editor-dark.png': { w: 392, h: 771, tol: 30 },

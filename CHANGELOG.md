@@ -21,7 +21,14 @@
 
 **验收**：`npm test` exit 0（884 行日志：670 行 `OK` / 53 行 `PASS` / 0 行 `FAIL` / 3 条存量 `WARN`；末尾 `node --test` 21 pass / 0 fail），`verify:all` exit 0。新增用例 `test-font-family` 62 条断言全绿（含 21 条中文族名识别正/负例与 6 条分组断言）（含「全量 12 套主题 × 两态 1320 条 font token 改造后结构完好」）。基线随真实改动重采：`contracts/css-text-baseline.json`（6 个 fixture，base 63,614 → 44,258 B 等）、`contracts/text-snapshot/{zh,en}.json` 331 → 351 条（新增 12 键），`docs/engineering{,.en}.md` 的对外数字同步 331 → 351，`contracts/host-contract.json` −2 片段（`_msg` / `_content`）且 `features.font.uses` 改为 `_root` + `sidebarCol`。视觉基线未重采：`verify-visual` 9 张仍 0.000%（默认设置下字体与旧版逐字相同，只是族名换成了 var() 链）。**真机实测（本轮 web 实例）**：`--zr-font-ui` 存在时 `--dsw-font-s-14` 解析为 Inter；把它压成 `initial` 后解析为主题栈（Lora）；再注入 `--dsh-font-family-text: Georgia` → `14px/22px Georgia`，撤销后回到原值。侧栏字体设为 Lora 时容器与子文字均为 Lora、body 仍是 Inter，改回「跟随全局」后那条作用域规则**整条消失**（零开销路径确认）。中文兜底同上法取证：注入 `--dsh-font-family-text: Consolas` 后，token 变成 `Consolas, "Libre Baskerville", "Lora", Georgia, "Zhuoer Serif SC", …`，CJK 墨迹度量由「Microsoft YaHei」变为「Zhuoer Serif SC」。
 
-**§2b 基线（本轮未重采，如实记下）**：视觉与注入 CSS 基线都**没有**重采，理由与 0.7.31 同源 —— `contracts/visual-baseline/` 停在 2026-11-27（那时面板宽度 559，宿主 rc.3 起已是 883），重采要连带重定 `shot-docs.mjs` 的 `EXPECT` 尺寸并重出 `docs/images/`，属一次独立的基线整体刷新；`contracts/css-snapshot/` 同样停在旧采集（`verify:csssnap` 那句「采集时间早于 src 约 3725 分钟」的 WARN 就是它）。本轮确实动了注入 CSS（字体 token 换成 final 变量），所以这两个门当前的 0.000% 只能读成「旧采集 vs 旧基线」，**不能**当成「本轮 CSS 未变」。CI 里这两个门在没有 `visual/current`、`visual/css-current` 时本就平凡通过，所以发版不受影响。留作独立一轮，别让这次发布把旧基线洗成「新基线」。
+**§2b 基线（本轮已真机重采）**：在隔离 profile `zr-exp7`（`dev-sync --apply` 装入 0.7.32 bundle）+ 固定端口 12987 的宿主实例 + 自建无头 Chrome CDP 上重采了两类基线。
+
+- **注入 CSS**：按 `docs/live-verify.md` 的口径（`style` 文本过滤 + `adoptedStyleSheets`，按 DOM 序拼接）采两态 → `plugin-light.css` **64,045 B**、`plugin-dark.css` **64,017 B**（旧基线 79,881 / 79,853），少掉的那 ~20% 与 A 把 54 个 font token 换成两条 final 变量对得上；`docs/engineering{,.en}.md` 的字节数已回填。
+- **9 张截图**：`settings-{light,dark}` 564×693、`settings-narrow` 328×666、`editor-{light,dark}` 392×771、`dialog-{light,dark}` 359×270、`card-{light,dark}` 135×100；`shot-docs.mjs` 的 `EXPECT` 随之 559→564、323→328（rc.3 下设置面板与窄栏宽了 5px），`docs/images/panel-{light,dark}.png` 重出。
+
+采图过程踩到并修掉三个坑，都记下来：① **ego 浏览器的 `Emulation.setDeviceMetricsOverride` 不生效**（页面固守 3846×1973，窗口还报 minimized），只能自建无头 Chrome（`--window-size=1264,771` 精确生效）；② **`el.click()` 打不开宿主设置面板**，必须走 `Input.dispatchMouseEvent` 真鼠标事件，且点击后要等 dialog 挂载（曾误判成「面板不可用」）；③ **深色不能靠写 localStorage 的 `mode`**——偏好镜像 `<profile>/dsh-zhuoer-theme/pref.json` 在加载时把它覆盖回旧值，采出来的深浅两张**字节完全相同**，正是 `shot-docs.mjs` 注释里警告的那类假绿。最终改为在面板里点「深色」，并在脚本里加了一条「深浅两张字节相同即报错」的自证；那一次它确实报错拦住了，没把错的深色图写成基线。
+
+重采后：`verify:visual` 九张全部 `0.000%`、`verify:csssnap` 两态逐字节一致、`shot-docs --check` 通过、`verify-visual --integrity` 通过。
 **未验证**：`queryLocalFonts()` 只在**可见窗口**里可用 —— 本轮自动化浏览器（DSH 页与 example.com 都试过）拿到的是 `SecurityError: Page needs to be visible`，因此「扫描成功后系统字体真的进了下拉、并且选它确实换字」这一步只能在真实窗口里复看。插件侧已把失败路径、超时收口与「本机没有这个族名」都做成可见文案，不会静默失败。
 ## 0.7.31（2026-12-17）· 加「关于 / 反馈」入口（设置面板页脚 + README 一行）
 
