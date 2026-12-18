@@ -1,9 +1,9 @@
 {
   "$comment": "宿主漂移基线：这里记「已确认在宿主里消失、但还没改代码」的片段。每条必须写原因。出现基线外的新缺失时 verify:host-drift 会红。",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-18",
   "host": {
     "path": "D:/Programs/DeepSeek Harness/resources/app.asar",
-    "bytes": 243496048
+    "bytes": 244857701
   },
   "missing": [
     {
@@ -12,13 +12,6 @@
       "reason": "sidebarSurface 是桌面壳专有类名，Web 运行时本就不存在；已在 host-contract 登记语义",
       "since": "2026-11-28",
       "breaksIfMissing": "桌面端侧栏保持宿主原色：与主栏不同色，玻璃与底纹只在 web 侧栏生效"
-    },
-    {
-      "fragment": "rqn-rail",
-      "kind": "class",
-      "reason": "rqn-rail 属于 dsh-rqn 插件运行时注入的类名，不在宿主 app.asar 内，缺失属预期",
-      "since": "2026-11-29",
-      "breaksIfMissing": "右栏出现一条原色/黑条，与主题脱节"
     },
     {
       "fragment": "shell-segmented",

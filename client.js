@@ -4696,7 +4696,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-const HOST_ASAR_STAMP = '244850868';
+const HOST_ASAR_STAMP = '244857701';
 
 const HOST_TEXT_RULES = [
   ["[class*=\"_accountInfo\"]", 13],
