@@ -4,6 +4,20 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · 词典死键清查：165 个「未用键」里只有 2 个是真的
+
+**背景**：`verify:keys` 一直报「词典里没用到的键 165 个」。清查后发现**只有 2 个是真死键**，其余 163 个是门禁自己的判据盲区误判——它们都通过三种间接写法在用：
+
+1. **先拼进变量再 `t(key)`**：`22-editor.js` 的 `zrTokenNote`（`const key = 'tok.' + slug; t(key)`）—— 159 条 `tok.*`；
+2. **模板字符串**：`21-panel.js` 的 `` t(`panel.tag.${tagId}`) `` —— 3 条（暖色 / 冷色 / 中性）；
+3. **键以字面量出现在别处**：`18-quick-pick-ui.js` 的分组表（`{ theme: 'pick.group.theme', … }` 之后再 `t(key)`）与 `30-quicknav.js` 传给 `zrRegisterLocale` 的键数组 —— 4 条。
+
+**改动**
+- `scripts/verify-keys.mjs` 补三条判据（赋值形 / 模板字符串 / **剥掉注释后**的字面量），并加**判据自检**：`tok.`、`panel.tag.` 必须被识别成动态前缀，`pick.group.theme`、`rail.anchorLabel` 必须经字面量路径命中；任一条失效直接 FAIL —— 否则判据被改坏时那些键只会退回 WARN，门静默失效。
+- 删掉两个真死键：`rail.empty`、`pick.key`（右侧快捷导航改版后遗留的提示文案）。8 语各删 2 条 → **567 → 565 键**，`sync:i18n` 重建内联块。
+- **负向验证**：临时把「赋值形」正则改成恒不匹配，门确实报 `FAIL 间接引用判据失效（动态前缀没被识别）：tok.` 并把 156 条打回未用清单（exit 1）；恢复后 exit 0。
+
+**验收**：`npm test` exit 0 —— 883 行：672 OK / 53 PASS / 0 FAIL / **1 条 WARN**（只剩纹理已知负债；原先那条「词典里没用到的键 165 个」消失，OK 多了两条动态前缀校验）。`verify-i18n` 8 语 × 565 键全对齐。`test-token-notes` 仍然钉住 `tok.*` 三件事（每个 token 有说明 / 无孤立键 / 8 语键集一致），所以这次不是「把门放宽」，而是把判据补齐到代码的实际写法。客户端 996.0 → 995.3 KB。
 ## 0.7.32（2026-12-18）· issue #7：字体三档（宿主优先 / 侧栏独立 / 系统字体）
 
 **背景**：issue #7（magicyuuu，2026-12-17）要「除了插件自带字体，还要能读系统字体，且侧边栏 / 正文 / 代码分开配」。查证后不是缺功能：宿主外观设置本来就有三档字体族（正文 / 代码 / 终端，自由文本、可填系统字体名），由 `theme-presenter.ts` 写到 **body 行内**的 `--dsh-font-family-<role>`（留空是 removeProperty，不是写空串）；**是主题把它们全压死了** —— 主题把族名写死进 54 个 `--dsw-font-*` token 并以内联样式写到 body，`var()` 链在 body 上就被替换成字面量。真机实测：把 `--dsh-font-family-text` 设成 Georgia，`font:var(--dsw-font-s-14)` 与 `font-family:var(--dsw-font-family)` 两种探针的计算值都纹丝不动。**代码字体反而是好的**：主题没有 code token，宿主自己的 `--dsw-font-markdown-code*` 定义为 `var(--ds-font-family-code)`，实测改 `--dsh-font-family-code` 立即生效（上一轮的评估把这一条判错了，已更正）。

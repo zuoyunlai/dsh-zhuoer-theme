@@ -73,6 +73,14 @@ for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.js'))) {
   const dyn = /(?<![\w$.])t\(\s*'([A-Za-z0-9_.-]+)\.'\s*\+/g
   let dm
   while ((dm = dyn.exec(code))) dynPrefix.set(dm[1] + '.', f)
+  // ① 先拼进变量再 t(key)：const key = 'tok.' + slug（22-editor.js 的 zrTokenNote）
+  const assigned = /(?:const|let|var)\s+[\w$]+\s*=\s*'([A-Za-z0-9_.-]+)\.'\s*\+/g
+  let am
+  while ((am = assigned.exec(code))) dynPrefix.set(am[1] + '.', f)
+  // ② 模板字符串：t(`panel.tag.${id}`)
+  const templ = /(?<![\w$.])t\(\s*`([A-Za-z0-9_.-]+)\.\$\{/g
+  let tm
+  while ((tm = templ.exec(code))) dynPrefix.set(tm[1] + '.', f)
   const re = /(?<![\w$.])t\(\s*'([^']+)'/g
   let m
   while ((m = re.exec(code))) {
@@ -121,6 +129,41 @@ for (const [prefix, file] of dynPrefix) {
     used.set(k, file)
   }
   console.log('OK    动态前缀 ' + prefix + '：' + fam.length + ' 条词条，两侧占位符一致')
+}
+
+// ③ 键以**字面量**出现在别处（宿主 locale 注册用的键数组、分组表这类间接引用）。
+// 只认剥掉注释后的代码，避免「注释里提到过」把真死键洗成在用。
+const bareCode = []
+for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.js'))) {
+  if (f === '05-i18n.js') continue
+  const code = readFileSync(join(srcDir, f), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:'"])\/\/[^\n]*/g, '$1 ')
+  bareCode.push(code)
+}
+const bare = bareCode.join('\n')
+for (const k of zh.keys()) {
+  if (used.has(k)) continue
+  if (bare.indexOf("'" + k + "'") >= 0) used.set(k, 'literal')
+}
+
+// 判据自检（2026-12-18）：下面这些间接引用写法在代码里是**必然存在**的。
+// 它们一旦识别不出来，键只会退回「未用」的 WARN，门不会红 —— 等于静默失效。
+// 三条判据各钉一个代表：
+//   ① 先拼进变量（tok.，22-editor.js 的 zrTokenNote）
+//   ② 模板字符串（panel.tag.，21-panel.js 的暖/冷/中性标签）
+//   ③ 键以字面量出现在别处（pick.group.* 的分组表、rail.* 的宿主 locale 键数组）
+const REQUIRED_DYN = ['tok.', 'panel.tag.']
+const REQUIRED_LITERAL = ['pick.group.theme', 'rail.anchorLabel']
+const missingDyn = REQUIRED_DYN.filter((k) => !dynPrefix.has(k))
+if (missingDyn.length) {
+  console.error('FAIL  间接引用判据失效（动态前缀没被识别）：' + missingDyn.join(', '))
+  bad++
+}
+const missingLit = REQUIRED_LITERAL.filter((k) => used.get(k) !== 'literal')
+if (missingLit.length) {
+  console.error('FAIL  间接引用判据失效（字面量引用没被识别）：' + missingLit.join(', '))
+  bad++
 }
 
 const unused = [...zh.keys()].filter((k) => !used.has(k))
