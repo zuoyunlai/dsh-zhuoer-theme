@@ -4,6 +4,18 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · 补上宿主自身的 peer 走廊声明
+
+**背景**：`peerDependencies` 里一直只有两个宿主 UI 包（`dsh-client-ui-theme` / `dsh-client-ui-settings`），宿主 `@deepseek-ai/dsh` 本身没有 peer 声明。三处版本门因此只齐了两处：`engines.dsh` 与 `dsh.compatibility.dsh` 一致，第三处永远是空的。宿主在 0.2.1-alpha.4 之后只读 `engines.dsh`，所以这不是运行期故障；但 npm 与第三方工具（如 `dsh-standards` 的 `DSC-02`）只读 peer 范围，读到空等于「任意版本都满足」——版本走廊在这条通道上无人兜，一旦哪天为了兼容旧线临时摘掉 `engines.dsh`，就彻底没有门了。这不是新判断：`dsh-plugin-guide` 的声明面自查（A6）报的就是这一条，报了很久。
+
+**改动**
+- `package.json` 的 `peerDependencies` 增加 `"@deepseek-ai/dsh": ">=0.1.2-rc.1 <0.2.0 || >=0.2.0-0 <0.4.0-0"`，与既有两个 UI 包**共用同一条走廊**（0.1.x 只在安装走廊、0.2+ 才是声明线），不引入新口径。
+- 不加 `peerDependenciesMeta`：仓库此前没有这个字段，只给宿主一项标 `optional` 会变成孤例，反而更难解释；走廊本身已经足够宽。
+- `SECURITY.md`「依赖与供应链」由「只声明两个宿主 UI 包」改为「宿主本身与两个宿主 UI 包，范围与 `engines.dsh` 同源」，否则该句会变成假陈述。
+- `scripts/verify-version.mjs` 未改：它的判据是「每个 peer 范围必须包含声明线」，新条目天然满足，门不需要为改动让路。
+
+**验收**：`verify-version` exit 0（三处同源 + 走廊 ⊇ 声明线）；`verify-syntax` / `verify-claims` / `verify-readme` 三个受影响的门 exit 0；`dsh-plugin-checklist` 的 A6 由 WARN 转 PASS（并标注「走廊比声明线宽，属于有意设计」）。未改任何渲染代码，未 bump 版本。
+
 ## 未发布 · 词典死键清查：165 个「未用键」里只有 2 个是真的
 
 **背景**：`verify:keys` 一直报「词典里没用到的键 165 个」。清查后发现**只有 2 个是真死键**，其余 163 个是门禁自己的判据盲区误判——它们都通过三种间接写法在用：

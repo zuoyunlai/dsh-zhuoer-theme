@@ -118,7 +118,7 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 
 ## 依赖与供应链
 
-- 运行时依赖：**零**（`dependencies` 为空）。只 `peerDependencies` 声明两个宿主 UI 包。
+- 运行时依赖：**零**（`dependencies` 为空）。只 `peerDependencies` 声明宿主本身与两个宿主 UI 包，范围与 `engines.dsh` 同源（安装走廊见下）。
 - 字体与底图随包分发在本机 `assets/`，不引用任何 CDN。
 - 仓库声明 `engines.dsh` 与 peer 走廊；不相交的宿主会静默禁用该插件（见 README「已知边界」）。
 
