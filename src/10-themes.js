@@ -146,6 +146,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       };
       return face(file, 'normal') + (italic ? face(italic, 'italic') : '');
     }).join('');
+    // #region font-family  (scripts/test-font-family.mjs 会抠出这一段做无头验证，别把标记删了)
     // 把 font token 值里的字体族尾巴整段换掉（简写形如 600 24px/32px "X", ...）。
     function swapFamily(value, stack) {
       const m = String(value).match(/"[^"]+"[\s\S]*$/);
@@ -157,6 +158,93 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         .replace(/[\x00-\x1f\x7f]/g, '');
       return m ? String(value).slice(0, m.index) + safe : value;
     }
+    // ---- A：字体族引用宿主用户设置（2026-12-18 · issue #7）----
+    //
+    // 宿主外观设置里有三档字体族（正文字体 / 代码字体 / 终端字体），由 theme-presenter.ts
+    // 写到 **body 行内**的 --dsh-font-family-<role>；用户留空时是 removeProperty（不是写空串），
+    // 所以 `var(--dsh-font-family-text, X)` 的兜底分支会真正生效。
+    //
+    // 主题这边把族名写死进了 54 个 --dsw-font-* token，于是宿主那三档整条失效
+    // （真机实测：设 --dsh-font-family-text=Georgia 之后，font:var(--dsw-font-s-14)
+    // 与 font-family:var(--dsw-font-family) 两种探针的计算值纹丝不动）。
+    //
+    // 这里把族名尾巴换成 var() 链，优先级：
+    //     宿主用户设置  >  插件显式选择(--zr-font-ui / --zr-font-chat)  >  主题自带栈
+    // 「主题自带栈」就是原来那段族名，原样留在最里层当兜底 —— 用户什么都不设时行为与旧版一致。
+    // 宿主排第一是有意的：外观设置里那一栏是用户全局自选的字体（issue #7 要的正是它），
+    // 主题层不该把它压掉；插件侧的选择只在宿主留空时生效。
+    //
+    // ⚠️ 中文（2026-12-18 实测补）：`var(--dsh-font-family-text, S)` 里的 S **只在宿主留空时**
+    // 才生效。用户在外观里填的是纯西文字体（Consolas 这类）时，中文就没有随包字形可用，
+    // 会回落到浏览器默认 CJK —— 实测 canvas 字体度量从 asc/desc 70/17 变成 66/18，说明换了一支字。
+    // 修法与宿主自己 base.css 的做法一致：把兜底栈**再接一次到尾上**
+    //     var(--dsh-font-family-text, <链>), <兜底栈>
+    // 设了 → 用户字体在前、主题栈兜底（重复项被字体匹配忽略）；没设 → 主题栈写两遍，等价于一遍。
+    //
+    // 为了不把这 90 字符的兜底栈在 54 个 token 里各写一遍（那会让注入 CSS 从 63 KB 涨到 68 KB），
+    // 这里只写两个「最终族名」变量（--zr-font-ui-final / --zr-font-chat-final），
+    // token 值缩成 `前缀 + var(--zr-font-*-final)` —— 比改造前还短。
+    //
+    // 代码族不参与：主题数据里没有 code token，宿主自己的 --dsw-font-markdown-code*
+    // 定义成 var(--ds-font-family-code)，已经能跟宿主的代码字体设置走（真机实测有效）。
+    // 品牌位（--dsw-font-family-brand）也不参与：宿主自己的 base.css 同样让它独立于用户设置。
+    const ZR_FONT_FAMILY_VAR_RE = /"[^"]+"[\s\S]*$/;
+    /** 取 token 值里的族名尾巴（第一个带引号的族名到结尾）；没有则返回空串。 */
+    function zrFontTail(value) {
+      const m = String(value).match(ZR_FONT_FAMILY_VAR_RE);
+      return m ? m[0] : '';
+    }
+    /**
+     * 生成两条「最终族名」声明：链 + 兜底栈再追加一次（中文兜底见上面那段注释）。
+     * @param {string} uiTail - 主题自带的界面族名栈。
+     * @param {string} chatTail - 主题自带的 markdown 族名栈（可与 uiTail 相同）。
+     * @returns {{ui: string, chat: string}} 可直接写进 token 表的两条声明值。
+     */
+    function zrFontFinal(uiTail, chatTail) {
+      const ui = String(uiTail || '');
+      const chat = String(chatTail || '') || ui;
+      const out = { ui: '', chat: '' };
+      if (ui) out.ui = 'var(--dsh-font-family-text, var(--zr-font-ui, ' + ui + ')), ' + ui;
+      if (chat) out.chat = 'var(--dsh-font-family-text, var(--zr-font-chat, var(--zr-font-ui, '
+        + chat + '))), ' + chat;
+      return out;
+    }
+    /**
+     * 把一个 --dsw-font-* token 的族名尾巴换成「最终族名」变量。
+     * @param {string} key - token 名（用来判断 markdown / 品牌位）。
+     * @param {string} value - 当前 token 值。
+     * @returns {string} 改写后的值；不适用时原样返回。
+     */
+    function zrDeferFontFamily(key, value) {
+      const s = String(value);
+      const tail = zrFontTail(s);
+      // 没有引号族名尾巴 = 已经是 var()/变量形态，再套一层只会把 var 套坏。
+      if (!tail) return s;
+      if (key === '--dsw-font-family-brand') return s;
+      // '-markdown' 判定与下面 applyTokens 里换族名那条通路一致（chat 档）。
+      const fam = /-markdown/.test(key) ? 'var(--zr-font-chat-final)' : 'var(--zr-font-ui-final)';
+      return swapFamily(s, fam);
+    }
+    /**
+     * 把用户选的族名整理成一条能用的字体栈（补 generic，随后交给 withCJK 接中文回退）。
+     * 下拉里存的只是族名（如 Inter、'DM Sans, Zhuoer Kai SC'），自身没有 generic，
+     * 不补的话中文会落到系统雅黑/宋体，与主题自带用字不一致。
+     * @param {string} fam - 族名或逗号分隔的族名列表。
+     * @returns {string} 可放进 font-family 的栈；空输入返回空串。
+     */
+    function zrFontStack(fam) {
+      // 结构字符一律剔除：这条值最终会进 <style> 文本（importantDecls 会整条丢弃带 { } ; 的
+      // 声明），与其静默丢一行，不如在这里就净化成一条可用的字体栈。
+      const s = String(fam == null ? '' : fam)
+        .replace(/[\x7b\x7d\x3b\x3c\x3e\x5c]/g, '')
+        .replace(/[\x00-\x1f\x7f]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!s) return '';
+      return /(?:sans-serif|serif|monospace|cursive|fantasy|system-ui)\s*$/i.test(s)
+        ? s : s + ', sans-serif';
+    }
+    // #endregion font-family
     // 各主题的阴影梯度（取自 Zhuoer /themes/<id>.css 的 --shadow-sm / --shadow-lg；
     // --shadow-xl 主题里没单独定义，按同色相递增一档补出）。
     // DSH 侧对应 elevation 三档：soft / panel / prominent，另加 shadow-lv3。
@@ -336,6 +424,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
      * @property {number} chatWidth - 对话宽度 px（0=跟随宿主）
      * @property {string} accent - 强调色 #rrggbb（空串=跟随主题）
      * @property {string} uiFont - 界面字体族名（空串=默认）
+     * @property {string} sidebarFont - 侧栏字体族名（空串=跟随全局）
      * @property {'off'|'three'|'all'} quicknav - 右侧快捷导航
      * @property {boolean} brandLogo - 品牌位开关
      * @property {string} brandImage - 品牌图 data URL
@@ -361,7 +450,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         bgOpacity: 85, bgImage: '', bgOnEmpty: true, bgOnSession: true, sidebarGlass: 0, sharp: false,
         a11yHit: false, mdLineHeight: 'normal', mdParaGap: 'normal', mdHeadSize: 'theme', mdCode: 'none',
         mdTable: 'plain', mdQuote: 'plain', procIconColor: false, mdHeading: 'soft',
-        fontScale: 100, chatWidth: 0, accent: '', uiFont: '', quicknav: 'off',
+        fontScale: 100, chatWidth: 0, accent: '', uiFont: '', sidebarFont: '', quicknav: 'off',
         brandLogo: false, brandImage: '', editorWidth: ZR_ED_W_DEFAULT,
         autoTheme: false, autoSlots: AUTO_SLOT_FALLBACK.slice(), autoThemePrev: '', pureColor: false,
         // 状态联动：三项默认全开（见 normalizeSpec 的迁移逻辑）。
@@ -458,6 +547,9 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
           chatWidth: typeof p.chatWidth === 'number' && p.chatWidth >= 640 && p.chatWidth <= 1600 ? Math.round(p.chatWidth) : 0,
           accent: typeof p.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.accent) ? p.accent : '',
           uiFont: typeof p.uiFont === 'string' ? p.uiFont.slice(0, 60) : '',
+          // 侧栏独立字体（issue #7 · 方案 B）：只在这一档非空时才生成侧栏作用域的 token 覆盖，
+          // 空串 = 跟随全局，零 CSS 开销。
+          sidebarFont: typeof p.sidebarFont === 'string' ? p.sidebarFont.slice(0, 60) : '',
           // 右侧栏快捷导航：off 关闭 / three 只露三个（悬停展开）/ all 全部常驻
           // 右侧导航：解码规则见 zrQuicknavDecode（新装 'off'；老存档无键保持 'three'）。
           // hasStore 用「STORE 里有没有原文」：JSON.parse 不会产出 undefined 值，键不存在 ⟺ p.quicknav === undefined。

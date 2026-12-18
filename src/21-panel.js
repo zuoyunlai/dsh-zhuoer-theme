@@ -419,12 +419,188 @@
       );
     }
 
+    // ---- 系统字体（2026-12-18 · issue #7 方案 C）----
+    //
+    // 「只列随包分发的字体」是刻意的：写错族名浏览器会静默回落，用户只会觉得功能没用。
+    // 但这样也就永远用不上系统字体。这里的做法是：**能枚举就枚举**（Local Font Access），
+    // 枚举不到就退化成「只在扫到的时候才列」，绝不凭猜测给出一个可能不存在的选项。
+    //
+    // 真实约束（真机实测，见 docs/backlog.md 的 issue #7 条目）：
+    //   · queryLocalFonts() 要求页面**可见**，自动化/后台窗口会抛 SecurityError: Page needs to be visible；
+    //   · 宿主权限处理器对非 media 权限直接放行（app.asar: lib/main.js），所以不弹授权框；
+    //   · 不支持时 window.queryLocalFonts 就是 undefined（老 Chromium / 非安全上下文）。
+    // 三种失败都只是「少一份列表」，不阻断任何已选项。
+    let zrSysFontsCache = null;      // null=没扫过；[]=扫了但拿不到
+    let zrSysFontsState = 'idle';    // idle | busy | ok | unsupported | denied | failed
+    let zrSysFontsPromise = null;
+
+    /**
+     * 扫一次系统字体（结果常驻模块作用域，面板重开不再扫）。
+     * @returns {Promise<string[]>} 排好序的族名；失败返回空数组。
+     */
+    function zrLoadSystemFonts() {
+      if (zrSysFontsPromise) return zrSysFontsPromise;
+      if (typeof window === 'undefined' || typeof window.queryLocalFonts !== 'function') {
+        zrSysFontsState = 'unsupported';
+        zrSysFontsCache = [];
+        zrSysFontsPromise = Promise.resolve(zrSysFontsCache);
+        return zrSysFontsPromise;
+      }
+      zrSysFontsState = 'busy';
+      const adopt = function (fonts) {
+        const set = new Set();
+        (fonts || []).forEach(function (f) {
+          if (f && typeof f.family === 'string' && f.family) set.add(f.family);
+        });
+        zrSysFontsCache = Array.from(set).sort(function (a, b) { return a.localeCompare(b); });
+        zrSysFontsState = zrSysFontsCache.length ? 'ok' : 'failed';
+        return zrSysFontsCache;
+      };
+      // 超时是必需的（真机踩到）：页面不可见/授权被挡时，Chromium 可能让这个 Promise
+      // **一直挂起而不 reject**，按钮就永远停在「扫描中…」。到点按失败收口，并清掉
+      // pending 以便用户把窗口切到前台后再点一次能真的重试。
+      const TIMEOUT = 6000;
+      let timer = 0;
+      const guard = new Promise(function (resolve) {
+        timer = setTimeout(function () {
+          zrSysFontsState = 'failed';
+          zrSysFontsCache = [];
+          zrSysFontsPromise = null;
+          resolve(zrSysFontsCache);
+        }, TIMEOUT);
+      });
+      const real = window.queryLocalFonts().then(function (fonts) {
+        clearTimeout(timer);
+        return adopt(fonts);
+      }).catch(function (e) {
+        clearTimeout(timer);
+        // SecurityError 两种来源：页面不可见（自动化/最小化）、或用户拒绝。
+        // 两者对用户的处置不同，但不猜：只把「没拿到」如实说出来。
+        const msg = String((e && (e.name + ': ' + e.message)) || e);
+        zrSysFontsState = /SecurityError|NotAllowed|denied/i.test(msg) ? 'denied' : 'failed';
+        zrSysFontsCache = [];
+        zrSysFontsPromise = null;
+        return zrSysFontsCache;
+      });
+      zrSysFontsPromise = Promise.race([real, guard]);
+      return zrSysFontsPromise;
+    }
+
+    // #region font-choices  (scripts/test-font-family.mjs 会抠出这一段做无头验证，别把标记删了)
+    //
+    // 中文族名识别（2026-12-18 · issue #7 后续）。
+    // 为什么需要：`localeCompare` 把「微软雅黑 / 宋体 / 等线」这类族名和 Inter、Lora 混在一起排，
+    // 而中文用户扫到系统字体时，第一个想找的恰恰是这几个；混在几十条拉丁族名中间等于没有。
+    //
+    // 判据两条，宁可漏判也不误判（误判会把拉丁族名塞进中文组，比不分组更糟）：
+    //   ① 族名里含汉字 / 全角标点 —— '微软雅黑'、'思源宋体'、'ＭＳ ゴシック' 之外的全角形；
+    //   ② 拉丁转写的中文族名白名单 —— Microsoft YaHei / SimSun / PingFang SC / Source Han Sans 这类
+    //      在 `queryLocalFonts` 里返回的是拉丁名，光靠 ① 一条都识别不到。
+    // 刻意不收日文/韩文专有族（Yu Gothic / Meiryo / Malgun Gothic）：它们不是中文字体，
+    // 混进「中文字体」组只会让分组失去意义。
+    const ZR_CJK_NAME_RE = /[\u2e80-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+    const ZR_ZH_LATIN_RE = new RegExp('^(?:'
+      + 'microsoft\\s+yahei|microsoft\\s+jhenghei|msyh|simsun|nsimsun|simhei|simkai|kaiti|fangsong|dengxian'
+      + '|songti|heiti|stheiti|stkaiti|stfangsong|stsong|hiragino\\s+sans\\s+gb|pingfang'
+      + '|source\\s+han|noto\\s+(?:sans|serif)\\s+(?:sc|cjk)|sarasa|lxgw|wenquanyi|wqy'
+      + ')\\b', 'i');
+
+    /**
+     * 一个族名看起来是不是「中文字体」。
+     * @param {string} fam - 单个族名。
+     * @returns {boolean} 是则 true。
+     */
+    function zrIsChineseFamily(fam) {
+      const s = String(fam == null ? '' : fam);
+      if (!s) return false;
+      return ZR_CJK_NAME_RE.test(s) || ZR_ZH_LATIN_RE.test(s);
+    }
+
+    /**
+     * 把系统字体族名分成「中文」与「其余」两组（纯函数，便于单测）。
+     * 组内用 zh-Hans 排序：中文按拼音、拉丁按字母，各自读起来都顺。
+     * @param {string[]} list - 已去重的系统族名。
+     * @param {Set<string>} [seen] - 已有选项（随包字体），命中则跳过。
+     * @returns {{cjk: string[], latin: string[]}} 两组族名。
+     */
+    function zrGroupSystemFonts(list, seen) {
+      const out = { cjk: [], latin: [] };
+      const skip = seen || new Set();
+      (list || []).forEach(function (fam) {
+        if (!fam || skip.has(fam)) return;
+        (zrIsChineseFamily(fam) ? out.cjk : out.latin).push(fam);
+      });
+      out.cjk.sort(function (a, b) { return a.localeCompare(b, 'zh-Hans'); });
+      out.latin.sort(function (a, b) { return a.localeCompare(b); });
+      return out;
+    }
+
+    /**
+     * 下拉选项：随包字体在平铺区；系统字体按「中文字体 / 系统字体」分组，中文组置顶。
+     * @returns {{options: Array<[string,string]>, groups: Array<{label: string, options: Array<[string,string]>}>}}
+     */
+    function zrFontChoices() {
+      const options = FONT_CHOICES.slice();
+      const seen = new Set(options.map(function (r) { return r[0]; }));
+      const split = zrGroupSystemFonts(zrSysFontsCache || [], seen);
+      const groups = [];
+      // 中文组排在最前：它是中文用户打开下拉时最想找的一组。
+      if (split.cjk.length) {
+        groups.push({ label: t('panel.type.groupCjk'), options: split.cjk.map(function (f) { return [f, f]; }) });
+      }
+      if (split.latin.length) {
+        groups.push({ label: t('panel.type.groupSys'), options: split.latin.map(function (f) { return [f, f]; }) });
+      }
+      return { options: options, groups: groups };
+    }
+    // #endregion font-choices
+
+    /**
+     * 本机是否真的装了这个字体族（canvas 宽度比对：装了就与 generic 宽度不同）。
+     * 用于「枚举不可用、用户手填」时的诚实反馈——避免又回到静默回落。
+     * @param {string} fam - 单个族名（不含逗号列表）。
+     * @returns {boolean} 存在返回 true；无法判断时也返回 true（宁可不冤枉）。
+     */
+    function zrFontExists(fam) {
+      const name = String(fam == null ? '' : fam).split(',')[0].replace(/["']/g, '').trim();
+      if (!name) return true;
+      try {
+        const cvs = document.createElement('canvas');
+        const c2d = cvs.getContext('2d');
+        if (!c2d) return true;
+        const probe = 'mmmmmmmmmmlli1O0';
+        const generics = ['monospace', 'serif', 'sans-serif'];
+        for (let i = 0; i < generics.length; i++) {
+          c2d.font = '72px ' + generics[i];
+          const w1 = c2d.measureText(probe).width;
+          c2d.font = '72px "' + name + '", ' + generics[i];
+          const w2 = c2d.measureText(probe).width;
+          if (Math.abs(w1 - w2) > 0.5) return true;
+        }
+        return false;
+      } catch (e) { return true; }
+    }
+
+    /**
+     * 宿主当前设的正文字体（外观设置里那一栏）。用于把「以宿主为准」这条规则说清楚。
+     * @returns {string} 用户设的族名列表；没设返回空串。
+     */
+    function zrHostTextFont() {
+      try {
+        return String(getComputedStyle(document.body).getPropertyValue('--dsh-font-family-text') || '')
+          .split(',')[0].replace(/["']/g, '').trim();
+      } catch (e) { return ''; }
+    }
+
     // 下拉选择：比自由输入稳，选项外的历史值单独保留一项，不让用户丢配置
+    // `groups` 可选：原生 <optgroup> 分组（系统字体里的「中文字体 / 系统字体」两档靠它区分）。
     function Select(props) {
-      const { label, options, value, noEmpty, emptyLabel, onChange } = props;
+      const { label, options, groups, value, noEmpty, emptyLabel, onChange } = props;
       const opts = options || [];
+      const grps = (groups || []).filter(function (g) { return g && g.options && g.options.length; });
+      const all = opts.concat.apply(opts, grps.map(function (g) { return g.options; }));
       const cur = value || '';
-      const known = opts.map(([optValue]) => optValue).includes(cur);
+      const known = all.map(([optValue]) => optValue).includes(cur);
       return h('div', { className: 'zp-sel-wrap' },
         h('select', {
           className: 'zp-txt zp-sel',
@@ -434,6 +610,8 @@
         },
           noEmpty ? null : h('option', { value: '__empty__' }, emptyLabel || t('panel.sel.follow')),
           opts.map(([optValue, optText]) => h('option', { key: optValue, value: optValue }, optText)),
+          grps.map((g) => h('optgroup', { key: g.label, label: g.label },
+            g.options.map(([optValue, optText]) => h('option', { key: optValue, value: optValue }, optText)))),
           cur && !known ? h('option', { key: '__cur__', value: cur }, t('panel.sel.current', { value: cur })) : null
         )
       );

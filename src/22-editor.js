@@ -120,6 +120,8 @@
 
     function ThemeEditor(props) {
       const [draft, setDraft] = useState(function () { return JSON.parse(JSON.stringify(props.spec)); });
+      // 与面板共用同一个选项源（分组见 21-panel.js 的 zrFontChoices）
+      const fontSets = zrFontChoices();
       // 模态语义（打开聚焦 / Tab 环 / Esc / 焦点归还）由 useModalA11y 统一提供，
       // 第三个参数是「打开时要聚焦的元素」——这里给名称输入框，而不是 DOM 第一个 button（× ）。
       const panelRef = useRef(null);
@@ -733,7 +735,8 @@
               h(Select, {
                 label: t('panel.ed.bodyFont'),
                 value: (draft.font && draft.font.body) || '',
-                options: FONT_CHOICES,
+                // 与面板共用同一个选项源：在面板里扫过系统字体，这里也就跟着有（issue #7）。
+                options: fontSets.options, groups: fontSets.groups,
                 emptyLabel: t('panel.ed.followBase', { theme: themeLabelOf((THEMES[draft.base] && THEMES[draft.base].label) || draft.base) }),
                 onChange: function (v) {
                   const n = JSON.parse(JSON.stringify(draft));
@@ -747,7 +750,7 @@
               h(Select, {
                 label: t('panel.ed.chatFont'),
                 value: (draft.font && draft.font.chat) || '',
-                options: FONT_CHOICES,
+                options: fontSets.options, groups: fontSets.groups,
                 emptyLabel: t('panel.ed.followBase', { theme: themeLabelOf((THEMES[draft.base] && THEMES[draft.base].label) || draft.base) }),
                 onChange: function (v) {
                   const n = JSON.parse(JSON.stringify(draft));
@@ -1082,6 +1085,33 @@
         if (!res.ok) { try { alert(t('panel.alert.prefStore')); } catch (e) { /* ignore */ } }
         return res;
       };
+      // ---- 系统字体（issue #7 · 方案 C）：扫描是异步+可能失败的，用两个 state 驱动 UI ----
+      // fontBusy：扫描在飞（按钮置灰 + 文案换「扫描中」）；
+      // fontTick：只当重渲染计数器用（扫完一次把新选项画出来）。
+      const [fontBusy, setFontBusy] = useState(false);
+      const [, setFontTick] = useState(0);
+      const scanFonts = function () {
+        if (fontBusy) return;
+        setFontBusy(true);
+        zrLoadSystemFonts().then(function () {
+          setFontBusy(false);
+          setFontTick(function (n) { return n + 1; });
+        });
+      };
+      // 扫描结果的实况文案（三种失败分开说，别用一句「失败了」糊过去）。
+      const scanHint = function () {
+        if (zrSysFontsState === 'ok') return t('panel.type.scanOk', { n: (zrSysFontsCache || []).length });
+        if (zrSysFontsState === 'unsupported' || zrSysFontsState === 'denied' || zrSysFontsState === 'failed') {
+          return t('panel.type.scanFail');
+        }
+        // busy 时按钮自己写「扫描中」，这行就留通用说明，别同一句话出现两次。
+        return t('panel.type.fontHint');
+      };
+      // 宿主外观里设的正文字体：设了就以它为准，必须在这一行说清楚（否则「选了半天没反应」）。
+      const hostText = zrHostTextFont();
+      // 字体下拉的选项集合（随包 + 扫描到的系统字体；系统字体按「中文字体 / 系统字体」分组，
+      // 中文组置顶 —— 理由见 21-panel.js 的 font-choices 那段注释）。
+      const fontSets = zrFontChoices();
       // 按时段自动换主题：三个下拉只列内置主题（理由见 10-themes 的 AUTO_SLOT_FALLBACK 注释）。
       const autoSlots = Array.isArray(pref.autoSlots) ? pref.autoSlots : AUTO_SLOT_FALLBACK;
       const autoThemeOptions = function () {
@@ -1970,16 +2000,41 @@
               h('span', { className: 'zp-hint' }, t('panel.type.widthHint'))
             ),
             h(Row, { label: t('panel.type.fontRow') },
-              // 受控下拉：只列包内真正 @font-face 注册过的族名。自由输入一旦写错，
-              // 浏览器会静默回落到系统默认，用户只会觉得「这个功能没用」。
+              // 受控下拉：随包字体 + 已扫到的系统字体。不再给「自由输入」，因为写错的族名
+              // 会被浏览器静默回落，用户只会觉得「这个功能没用」；系统字体只在真扫到时才出现。
               h(Select, {
                 label: t('panel.type.fontAria'),
                 value: pref.uiFont || '',
-                options: FONT_CHOICES,
+                options: fontSets.options, groups: fontSets.groups,
                 emptyLabel: t('panel.type.fontPh'),
                 onChange: function (v) { set({ uiFont: v === '__empty__' ? '' : v }); },
               }),
-              h('span', { className: 'zp-hint' }, t('panel.type.fontHint'))
+              h('button', {
+                type: 'button', className: 'zp-btn', disabled: fontBusy,
+                onClick: function () { scanFonts(); },
+              }, fontBusy ? t('panel.type.scanBusy') : t('panel.type.scanFonts')),
+              // 三条补充说明按优先级只出一条，避免同一行堆三句：
+              // ① 宿主已设正文字体 → 这里是「不生效」的实话；
+              // ② 选中的族名在本机不存在 → 会回落，必须说；
+              // ③ 其余情况给扫描结果的实况。
+              hostText
+                ? h('span', { className: 'zp-hint is-warn' }, t('panel.type.fontHostOn', { font: hostText }))
+                : (pref.uiFont && !zrFontExists(pref.uiFont)
+                  ? h('span', { className: 'zp-hint is-warn' }, t('panel.type.fontMissing', { font: pref.uiFont }))
+                  : h('span', { className: 'zp-hint' }, scanHint()))
+            ),
+            // 侧栏字体（issue #7）：宿主的字体档位里没有「侧栏」，这是插件补的一档。
+            h(Row, { label: t('panel.type.sidebarRow') },
+              h(Select, {
+                label: t('panel.type.sidebarAria'),
+                value: pref.sidebarFont || '',
+                options: fontSets.options, groups: fontSets.groups,
+                emptyLabel: t('panel.type.sidebarPh'),
+                onChange: function (v) { set({ sidebarFont: v === '__empty__' ? '' : v }); },
+              }),
+              pref.sidebarFont && !zrFontExists(pref.sidebarFont)
+                ? h('span', { className: 'zp-hint is-warn' }, t('panel.type.fontMissing', { font: pref.sidebarFont }))
+                : h('span', { className: 'zp-hint' }, t('panel.type.sidebarHint'))
             )
           ),
 

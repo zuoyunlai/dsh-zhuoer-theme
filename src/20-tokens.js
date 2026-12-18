@@ -285,6 +285,37 @@ function extraCssFor() {
 // SVG 子节点只认 fill / stroke，不认 background，也没法塞文字 —— 换图只有一条路：
 // 内部节点置透明，再给 <svg> 这个 HTML 盒子铺背景图。
 // 来源优先级：用户上传 > 主题自带 logo；开了但没选图 = 用自带的，不是「不生效」。
+// 侧栏独立字体（2026-12-18 · issue #7 方案 B）：生成「只作用于左侧栏」的覆盖规则。
+//
+// 为什么必须是一整条规则、而不是在 body 上多定义几个变量：
+//   自定义属性在**声明它的那个元素**上就完成了 var() 替换（计算值即替换后的值），
+//   所以在 body 上改 `--zr-font-*` 动不了已经继承下去的那些 `--dsw-font-*` 字族。
+//
+// 两条都要有（真机各踩过一次「设了没反应」）：
+//   ① `font-family` 直接压在侧栏容器上 —— 宿主侧栏文字是从 body **继承** font-family 的，
+//      只重声明 token 不动这层，侧栏一个字都不会变；
+//   ② 把非 markdown 的 font token 一起重声明 —— 少数确实读 token 的元素（键帽等）靠它跟着走。
+// token 用 `前缀 + var(--zr-font-sidebar-stack)` 的写法：栈只写一次（约 120 字符），
+// 不然后 32 个 token 每个都要重复一整条族名栈（≈4 KB）。
+//
+// @param {Object<string,string>} prefixMap - token 名 → 族名之前的前缀（字重/字号/行高）。
+// @param {string} uiTail - 主题自带的界面族名栈，作为最里层兜底。
+// @returns {string} 一条 `html :is(...)` 规则；入参不全时返回空串（调用方据此跳过）。
+function zrSidebarFontCss(prefixMap, uiTail) {
+  if (!uiTail || !prefixMap || !Object.keys(prefixMap).length) return '';
+  // 兜底栈接两次（与 zrFontFinal 同一条理由）：宿主设了纯西文字体时，
+  // 侧栏的中文仍然要有随包字形可用，否则会掉到浏览器默认 CJK。
+  const stack = 'var(--dsh-font-family-text,var(--zr-font-sidebar,var(--zr-font-ui,'
+    + uiTail + '))), ' + uiTail;
+  let body = 'font-family:var(--zr-font-sidebar-stack);'
+    + '--zr-font-sidebar-stack:' + stack + ';';
+  Object.keys(prefixMap).forEach((k) => {
+    body += k + ':' + prefixMap[k] + 'var(--zr-font-sidebar-stack);';
+  });
+  // 与侧栏竖线共用同一个锚点（类名 + data-slot 反选），宿主改名也不至于全丢。
+  return 'html :is([class*="sidebarCol"],div:has(> [data-slot="sidebar"])){' + body + '}';
+}
+
 // 品牌图的铺法按**宽高比**分两档（纯函数，便于单测）：
 //   宽图（≥4:1，典型是"图标+字标"或纯字标）→ '100% auto'，宽度撑满可用区域，
 //     上下允许 1–3px 裁切——这是用户要的"填满"，而不是缩在 156×24 盒子里；
@@ -1488,19 +1519,25 @@ function applyTokens(theme, prefIn) {
 
       applyHostTextScale((pref.fontScale && pref.fontScale !== 100) ? (pref.fontScale / 100) : 1);
       // 自定义主题可单独指定字体（空则沿用 base 主题算出来的那一套）
+      //
+      // 2026-12-18（issue #7 · 方案 A）：改为写「插件显式选择」两个变量，而不是逐个 token
+      // 换族名。A 之后每个 token 的族名是
+      //   var(--zr-font-chat, var(--zr-font-ui, var(--dsh-font-family-text, 主题自带栈)))
+      // 所以这里只要把用户的显式选择放进最外层变量，全站（含 markdown）一起跟随，
+      // 且不再需要自己拼 generic / 中文回退之外的族名尾巴逻辑。
       const csFont = customSpec(pref);
-      if (csFont && csFont.font && (csFont.font.body || csFont.font.chat)) {
-        Object.keys(tokens).forEach((k) => {
-          if (!/^--dsw-font/.test(k)) return;
-          const isMd = /-markdown/.test(k);
-          const fam = isMd ? csFont.font.chat : csFont.font.body;
-          if (!fam) return;
-          // 下拉里存的只是族名：没有 generic，也没有中文回退。以前只换族名，导致自选字体的中文
-          // 落到系统雅黑/宋体，与主题自带用字不一致。这里补 generic 再走一次 withCJK。
-          const stack = /(?:sans-serif|serif|monospace)\s*$/.test(fam) ? fam : fam + ', sans-serif';
-          tokens[k] = swapFamily(tokens[k], withCJK(stack));
-        });
+      if (csFont && csFont.font && csFont.font.body) {
+        tokens['--zr-font-ui'] = withCJK(zrFontStack(csFont.font.body));
       }
+      if (csFont && csFont.font && csFont.font.chat) {
+        tokens['--zr-font-chat'] = withCJK(zrFontStack(csFont.font.chat));
+      }
+      // 面板「界面字体」是全局偏好，优先级高于单个自定义主题：同一个 --zr-font-ui 后写者赢。
+      // 宿主用户设置仍压在最前面（见 10-themes.js 的 zrDeferFontFamily 链序）。
+      if (pref.uiFont) tokens['--zr-font-ui'] = withCJK(zrFontStack(pref.uiFont));
+      // B（issue #7）：侧栏独立字体。这里只落变量，真正的「作用域覆盖」在 fxCss 段生成——
+      // 自定义属性是**声明处替换**，光在 body 上定义变量改不动已经继承下去的那些 token 值。
+      if (pref.sidebarFont) tokens['--zr-font-sidebar'] = withCJK(zrFontStack(pref.sidebarFont));
       // 圆角：按 base 主题的现值等比缩放（--dsw-radius-* 不在 alias 白名单里，单独算）
       // 卡片/对话框的 28px 在 DSH 里是写死的，不读 --dsw-radius-*，只能靠变量单独接管。
       // 关键：--zr-card-radius 必须**无条件定义**（主栏另有一条常量直角规则，不用变量）。
@@ -1534,6 +1571,36 @@ function applyTokens(theme, prefIn) {
       // 所有主题的字体统一接中文回退（含 themes.mjs 里已转好的 DM Sans / Lora / IBM Plex 等）
       Object.keys(tokens).forEach((k) => {
         if (/^--dsw-font/.test(k)) tokens[k] = withCJK(tokens[k]);
+      });
+      // A（issue #7）：族名尾巴改成 var() 链，让宿主的三档字体设置真正生效。
+      // 必须放在**所有**改族名的通路之后（base 主题 FONTS / 自定义主题 / withCJK），
+      // 否则后一步会把 var() 链再当成族名换一次。见 10-themes.js 的 zrDeferFontFamily。
+      //
+      // 顺带把「族名之前的字重/字号/行高前缀」留下来：B 的侧栏覆盖要复用它，
+      // 否则就得为每个 token 再写一遍完整值（33 个 token ≈ 4 KB，每档还各不相同）。
+      //
+      // 两趟：先收两条兜底栈（ui / chat），再拿它们生成 --zr-font-*-final（见 zrFontFinal），
+      // 最后才改写 token。一遍做不到，因为 token 要引用 final，而 final 由族名尾巴拼出来。
+      const fontMeta = { uiTail: '', chatTail: '', prefix: {} };
+      Object.keys(tokens).forEach((k) => {
+        if (!/^--dsw-font/.test(k)) return;
+        const before = String(tokens[k]);
+        const tail = zrFontTail(before);
+        if (!tail || k === '--dsw-font-family-brand') return;
+        // 同一主题里同类 token 的族名尾巴是同一份，取第一条即可。
+        if (/-markdown/.test(k)) {
+          if (!fontMeta.chatTail) fontMeta.chatTail = tail;
+          return;
+        }
+        if (!fontMeta.uiTail) fontMeta.uiTail = tail;
+        fontMeta.prefix[k] = before.slice(0, before.indexOf(tail));
+      });
+      const fontFinal = zrFontFinal(fontMeta.uiTail, fontMeta.chatTail);
+      if (fontFinal.ui) tokens['--zr-font-ui-final'] = fontFinal.ui;
+      if (fontFinal.chat) tokens['--zr-font-chat-final'] = fontFinal.chat;
+      Object.keys(tokens).forEach((k) => {
+        if (!/^--dsw-font/.test(k)) return;
+        tokens[k] = zrDeferFontFamily(k, tokens[k]);
       });
       // 桌面端标题栏（window titlebar）走 --dsw-specific-sidebar-fill；Zhuoer 的竖条色是
       // color-mix(text 4%, bg-content)，必须按「我们实际渲染的底色」现算，否则像 zhuoer 这种
@@ -1996,6 +2063,10 @@ function applyTokens(theme, prefIn) {
           + 'border-right:1px solid var(--dsw-alias-border-l3,transparent) !important;}'
           + 'html[data-zr-base="beacon"] :is([class*="sidebarCol"],div:has(> [data-slot="sidebar"])){'
           + 'border-right:1px solid var(--dsw-alias-border-l4,#9a9a9a) !important;}'
+          // B（issue #7 · 侧栏独立字体）：那段规则由 zrSidebarFontCss 生成（纯函数，可单测）。
+          // 只在用户真的设了侧栏字体时才发（空 = 零开销）。
+          // 栈序与全局一致：宿主正文字体 > 侧栏字体 > 界面字体 > 主题自带栈。
+          + (pref.sidebarFont ? zrSidebarFontCss(fontMeta.prefix, fontMeta.uiTail) : '')
           // 语义锚点兜底（宿主 CSS Modules 类名改了就失效）：真机实测 `[data-slot="sidebar"]` 是
           // `_sidebarCol` 的**子节点**且 display:contents（0×0，不能上色），只能用 `:has(> …)` 反选回
           // 那个真正上色的盒子——实测与 `[class*="sidebarCol"]` 命中同一个元素。
@@ -2076,14 +2147,14 @@ function applyTokens(theme, prefIn) {
         //   · 强制滚动容器铺满（width / min-width）→ 触发宿主 ResizeObserver → 滚动条持续闪烁
         //   · margin-inline:auto 居中 → 色带、滚动条、手柄一起缩到内容列边
         // 「窄窗口下内容偏左」是宿主自身行为（停用插件后同样存在），插件侧无法同时满足铺满与不闪。
-        if (pref.uiFont) {
-          // 字体名走 cssStr：原来的 replace(/"/g,'') 挡得住引号，挡不住反斜杠
-          //（尾部一个反斜杠能把闭合引号吃掉，后面整段 CSS 都被并进字体名）。
-          const fam = '"' + cssStr(pref.uiFont) + '", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          // html body 提高特异性：宿主用 font shorthand 写在 body 上，单条 body 规则会被重置。
-          fxCss += ':root{--dsw-font-family:' + fam + ' !important;}'
-            + 'html body,html body [class*="_root"],html body [class*="_msg"],html body [class*="_content"]{font-family:' + fam + ' !important;}';
-        }
+        //
+        // 界面字体（2026-12-18 · issue #7 方案 A）：**不再在这里下发**。
+        // 以前是 `:root{--dsw-font-family:X !important}` + 四条 `html body [class*="_root"]` 之类的
+        // font-family !important 兜底 —— 只有「自己没声明字体」的元素吃得到，而绝大多数文字走的是
+        // `font: var(--dsw-font-s-14)` 这类 shorthand，族名烘在里面，那四条规则压不住，
+        // 于是「选了大字却只有侧栏变了」这类半生效很难解释。
+        // 现在统一走 token 里的 var() 链（上面 tokens['--zr-font-ui'] 那一段），
+        // 由宿主用户设置 > 插件选择 > 主题自带栈三级决定，覆盖率也不再取决于元素有没有自带声明。
         // 只在内容真的变了才重写：一次 textContent 赋值等于整表重新解析 + 全文档样式重算，
         // 而 apply 会被主题切换、底图可见度、字号滑块反复触发（每次 26–45 KB）。
         // @font-face 是常量：单独一张表，只写一次，避免每次 apply 把 4.6 MB 字体声明

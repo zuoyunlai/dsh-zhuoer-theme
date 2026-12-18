@@ -31,10 +31,9 @@
     "font": {
       "uses": [
         "_root",
-        "_msg",
-        "_content"
+        "sidebarCol"
       ],
-      "note": "字体族继承点；缺则正文回落到宿主默认字体"
+      "note": "字体族接线点：_root 是继承根，sidebarCol 是「侧栏字体」那一档的作用域锚点（`--dsw-font-*` 走 var() 链，不依赖类名）"
     },
     "empty-state": {
       "uses": [
@@ -125,16 +124,6 @@
         "fragment": "_root",
         "usedFor": "根容器；字体族继承点",
         "breaksIfMissing": "字体回落到宿主默认"
-      },
-      {
-        "fragment": "_msg",
-        "usedFor": "消息列表；字体族继承点",
-        "breaksIfMissing": "消息正文不跟主题字体"
-      },
-      {
-        "fragment": "_content",
-        "usedFor": "内容区；字体族继承点",
-        "breaksIfMissing": "内容区不跟主题字体"
       },
       {
         "fragment": "composerHero",

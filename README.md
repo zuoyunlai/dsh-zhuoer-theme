@@ -13,7 +13,7 @@
 - 配色走宿主主题服务：`ctx.theme.overrideTokens()` 把每套主题映射到 DSH 的 `--dsw-alias-*` token（每套 224 个），不劫持 DOM 结构、不注入宿主组件。
 - **纯本地**：没有账号、没有遥测、不请求外部网络。唯一的联网行为是你在编辑器里点「AI 生成」时，插件通过**宿主自己的模型**补一组锚点色。
 - 明暗三态（浅色 / 深色 / 跟随系统）与宿主「通用设置 → 外观」**双向同步**，两边改任一边都会一起变。
-- 当前版本 **0.7.31**，MIT。
+- 当前版本 **0.7.32**，MIT。
 
 ## 一眼看清
 
@@ -107,7 +107,7 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 | Markdown 节奏 | 行高与段距拆成**两条独立轴**（各自 紧凑 / 标准 / 舒展）：行高只改正文行距；段距同时管段落、列表、引用、表格的间距与内边距。旧存档里那个单一「排版节奏」会自动迁移成两轴同档（对角三条与解耦前逐字段相等） |
 | 对话宽度 | 留空 = 跟随宿主自己的自适应宽度（窄窗口自动收窄）；填 640–1600 则写入**宿主的**对话宽度偏好（`localStorage['dsh.conversation.contentWidth']`），由宿主按它自己的公式（`min(max(w,640), max(640, 列宽−176))`）算成实际宽度。与对话列右缘的拖动手柄**共用同一条通道**：拖完面板里的数字也跟着变（0.7.23 起；此前插件用 `!important` 的样式表规则去盖宿主写的内联变量，样式表的 `!important` 赢过内联，手柄就变成「有 ↔ 光标但拖不动、跟手回弹」） |
 | 强调色 | 每套主题给一组候选色，也可自由取色；写入后会派生按钮前景色保证可读 |
-| 界面字体 | 可覆盖 UI 字体族；中文字形由随包子集兜底 |
+| 字体 | 三处分开配：**界面字体**（面板「排版 → 字体」）、**侧栏字体**（面板「排版 → 侧栏字体」，只作用于左侧栏）、**对话正文 / Markdown 字体**（自定义主题里的「正文字体 / 对话字体」）。**优先级从高到低：DSH 外观设置里的「正文字体」> 插件里选的族名 > 主题自带栈** —— 你在 DSH 设置里填了系统字体，主题跟着走（0.7.32 起；此前主题把族名写死进 54 个 `--dsw-font-*` token，宿主那三档整条失效，见 issue #7）。**代码字体不归插件管**：宿主自己的 `--dsw-font-markdown-code*` 就定义为 `var(--ds-font-family-code)`，在 DSH 设置里改「代码字体」直接生效。**系统字体**：面板里点「扫描系统字体」用 Local Font Access 枚举本机族名并入下拉；扫不到会明说原因（浏览器不允许 / 窗口不在前台），不假装成功。手填或已选的族名会用 canvas 宽度比对判断本机是否真有该字体，没有就提示「会回落到主题字体」，不静默回落。扫到的系统族按原生分组列出：**中文字体**（置顶，组内按拼音序）与**其他系统字体** —— 判据是「族名含汉字 / 全角标点」或「命中拉丁转写白名单（Microsoft YaHei / SimSun / PingFang / Source Han / Noto Sans SC / Sarasa / LXGW …）」，日韩专有族（Yu Gothic / Meiryo / Malgun）刻意不收。**中文兜底**：宿主或插件选了纯西文字体时，主题会把自带中文子集**再接一次到栈尾**（`var(--dsh-font-family-text, …), 主题栈`），于是西文用你选的字体、中文仍有随包字形 —— 修前这条链只在宿主留空时才兜底，选 Consolas 这类会整段掉到浏览器默认 CJK（真机用 canvas 墨迹度量取证：修前匹配 Microsoft YaHei，修后匹配 Zhuoer Serif SC）。中文最终仍由随包 GB2312 一级字（3,755 字）子集兜底，二级字与生僻字回落系统字体 |
 | 右侧快捷导航 | 三个档位：关闭 / 三个常驻（悬停或聚焦时向左展开到 8 个，其余收进 `…` 菜单）/ 全部常驻。它由主题自己绘制（`dsh-rqn-rail`）：内容通过 portal 驻进会话视图标签行（`.tabs`，以 `[data-conversation-tabs]` 定位）最右端，是该 flex 行的真实子项、`margin-left:auto` 靠右；宿主不渲染标签行时退回会话标题右侧工具条行内（`conversation.session.header.utilities` 槽，order -20）。不是浮动竖条：点图标直接打开右侧栏对应标签。图标透明底、用宿主 hover 令牌；玻璃模式下它不再有自己的底与气泡派生规则（旧竖条的 `rqn-rail` 同档规则已撤） |
 | 导入导出 | 自定义主题与全部偏好可导出 JSON、导入还原；「恢复默认设置」需两步确认 |
 | 会话列表的「当前会话」 | 三条信号（0.7.23 起）：左缘 3px **品牌色竖条**、**28% 品牌底染**、标题 600 字重。为什么需要：宿主的会话行 hover 与 selected 用的是**同一个** token（`--dsw-alias-interactive-bg-hover`），选中态天生不可能靠底色区别于悬停，而该 token 在本插件 24 组主题（12 套 × 明暗）里对侧栏底色只有 1.00–1.20:1，**0/24** 达到 WCAG 非文字组件 3:1；竖条的品牌色则是 **24/24 ≥ 3:1**（最低 3.78:1「卓尔 深色」）。竖条与底染都用 `box-shadow: inset` 画（**不占用伪元素** —— 宿主拖拽排序的插入标记复用了 `.sessionRow::before/::after`，抢了会把排序提示弄丢；底染也不走 `background-color`，否则会把玻璃模式的底图压死）。底染强度 28% 是算出来的：它是对 24 组主题扫 24%–30% 后「标题文字仍 ≥ 4.5」的最大值（最低 4.62:1），此时选中行对未选中行的对比中位 **1.57**（最低 1.35），而宿主原本只有约 1.05 |
@@ -141,10 +141,10 @@ _真机截图：左侧抽屉只放 8 组锚点，右侧是宿主真实界面在�
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # 需要可复现的固定版本时（把 x.y.z 换成你要的版本）
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.31
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.32
 
 # 从 GitHub 安装（锁定带 provenance 的发布 tag）
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.31
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.32
 ```
 
 `<profile>` 换成你在用的那个，例如 `desktop` 或 `web`（对应 `~/.dsh/profiles/<profile>`）。装完**重启 DSH** 生效。
@@ -182,7 +182,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/zuoyunlai/dsh-zhuoer-them
 
 兜底：把 [`market/index.json`](market/index.json) 镜像到你能访问的静态主机（对象存储 / 自己的服务器 / 内网 http；HTTP 即可，不要求 https），再添加那个 URL。
 
-索引列出已发布过的版本（当前 40 条：0.7.31 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
+索引列出已发布过的版本（当前 41 条：0.7.32 → 0.6.29），并**刻意跳过 0.6.11** 那版面板报错的版本。宿主按 `versions[]` 里版本号最高的那条决定「默认安装哪个」，所以索引里的版本顺序不重要，但**必须包含 `package.json` 的当前版本**——`verify:market` 现在对「缺当前版本」判红（原来只 WARN）。改完跑 `npm run verify:market`——它按官方 schema 校验 LocalizedText 必含 `en`、SemVer、`source.type`、`engines.dsh`，并与 `package.json` 交叉对账（版本比较按 semver，不是字符串）。
 
 
 ## 在对话框里生成主题
@@ -367,6 +367,7 @@ npm test                      # 全部门禁 + 派生纯函数测试
   换缩放都会变；它报的是「那一刻实测」，不能被当成恒定契约。
 - **主题名已本地化**（2026-11-28 起，取代决策 A1）：12 套内置主题的名字按色调氛围重新起过，并在 8 种语言里各给译名；风格预设名仍不译。改名的原则是「名字描述色温与光线」，不是描述隐喻。
 - **DSH 升级可能打破契约**：类名子串与属性名不是公开 API。`verify:host` 只对账「代码用了什么 ↔ 契约登记了什么」；`verify:drift` 补上了「这个名字在**本机宿主里还存不存在**」（对本机 `app.asar` 做子串匹配）。这两条都判不了**语义**——名字还在、但那块 DOM 已经不做原来那件事。`verify:host-fixture` 补上了其中一部分：它用 CDP 载入真实页面，断言强依赖出现在**渲染后的 DOM** 里，而不只是躺在 bundle 里。
+- **系统字体枚举依赖 Local Font Access**：`queryLocalFonts()` 要求页面可见；自动化/最小化/后台窗口会抛 `SecurityError: Page needs to be visible`，部分环境还会让 Promise **一直挂起**（所以插件侧加了 6 秒超时收口，按钮不会永远停在「扫描中…」）。拿不到列表时只剩随包字体可选，或者直接在 DSH 外观里填族名 —— 枚举失败**不影响**手填与已选项生效。桌面端与 Web 端行为可能不同，取决于宿主窗口是否可见。
 - **设置页分区图标走槽、不走字段**：在 `settings.section` 注册对象上写 `icon` 字段无效（0.6.2 实测被丢弃，显示内置齿轮）；正确做法是往 `settings.section.icon` 槽注册，且注册 `id` 必须等于分区 `id`，宿主按 `{ size, active }` 调用它（0.6.6 起自带红 Z）。三件事——`package.json` 的 `icon`、槽贡献、注册字段——互不通用，证据都在 `contracts/host-contract.json` 的 `positives` / `negatives` 里。
 
 ## 隐私
