@@ -80,7 +80,11 @@ const RIGHTBAR_SEL = /\[data-rightbar-col\]/i
 // 实验分支 exp/glass-composer（2026-12-26）：允许输入框锚点 [data-composer-card] 挂 ::before 磨砂垫层。
 // 只放行这一个稳定锚点；_frame / _centerCol / _mainPanel 仍然禁止。
 const COMPOSER_SEL = /\[data-composer-card\]/i
-const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source, 'i')
+// 实验分支 exp/glass-composer（2026-12-26 追加）：宿主插件页 / 设置页的顶栏 `.pageBar[data-natural]::before`
+// 原本用 `var(--dsw-alias-bg-base)` 刷实色（玻璃模式下的主栏顶部黑带），放行它挂同款轻磨砂。
+// 只放行 `[data-natural]` 这一形态；`_frame / _centerCol / _mainPanel` 仍然禁止。
+const PAGEBAR_SEL = /\[class\*="_pageBar"\]\[data-natural\]/i
+const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source + '|' + PAGEBAR_SEL.source, 'i')
 const GLASS_FORBIDDEN = /\[class\*=["']?(?:_frame|_centerCol|_mainPanel)/i
 // `html[attr] html …`：html 不可能是 html 的后代，这类选择器永不命中。
 const DEAD_HTML = /^html(\[[^\]]*\])+\s+html\b/

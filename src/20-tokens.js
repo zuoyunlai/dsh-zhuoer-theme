@@ -1203,6 +1203,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'pointer-events:none;border-radius:inherit;'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
     : '';
+  // ── 实验分支 exp/glass-composer（2026-12-26 追加）：插件页 / 设置页的顶栏 ──
+  // 宿主 `.pageBar[data-natural]::before` 用 `var(--dsw-alias-bg-base)` 刷了一整条实色
+  // （高 130px，见宿主 `plugin-page` 模块的 `.pageBar[data-natural]::before` 规则）。玻璃模式下
+  // 它就是主栏顶部那块「实色黑带」（用户 2026-12-26 实拍：左侧栏点「插件」，右边主栏顶部一条实色）。
+  // 修法与侧栏同源：把这条 ::before 改成与主栏 overlay 同一档的半透明底（1−imgOpacity）+ 同款
+  // 轻磨砂，滚动时后面的内容被糊住。底图被关掉（empty/session 的 data-zr-bg-*="0"）时用 :not()
+  // 让本规则不命中，宿主的实色 ::before 自动回来（不另发「还原」规则）。
+  const PAGEBAR_SEL = '[class*="_pageBar"][data-natural]';
+  const pageBarGlass = frostOn
+    // 垫层的定位三件套（position/inset/pointer-events）宿主已声明；这里重述一遍让本规则自足，
+    // 同时满足 verify-glass-layer 的 A2（每条含 backdrop-filter 的规则都要自带这三项）。
+    ? 'html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) '
+      + PAGEBAR_SEL + '::before{position:absolute;inset:0 0 auto;pointer-events:none;'
+      + 'background:rgba(' + baseRgb.join(',') + ',' + +(1 - imgOpacity).toFixed(3) + ');'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
   // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
   // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
   return surfacesCss
@@ -1265,6 +1281,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + sideGlass
     + rightGlass
     + composerGlass
+    + pageBarGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。

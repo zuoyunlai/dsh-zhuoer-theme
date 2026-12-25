@@ -7337,6 +7337,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     : '';
 
 
+
+
+
+
+
+  const PAGEBAR_SEL = '[class*="_pageBar"][data-natural]';
+  const pageBarGlass = frostOn
+
+
+    ? 'html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) '
+      + PAGEBAR_SEL + '::before{position:absolute;inset:0 0 auto;pointer-events:none;'
+      + 'background:rgba(' + baseRgb.join(',') + ',' + +(1 - imgOpacity).toFixed(3) + ');'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
+
+
   return surfacesCss
 
 
@@ -7397,6 +7413,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + sideGlass
     + rightGlass
     + composerGlass
+    + pageBarGlass
 
 
 

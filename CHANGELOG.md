@@ -21,6 +21,13 @@
 
 **验收**：`node build.mjs` 23 分片 1006.3 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 4 条 / texture 0；`test-glass-layer-gate` 全过；`verify-host-contract` / `verify-host-drift` / `verify-anchors` 全过。
 
+### 同分支追加 · 插件页 / 设置页顶栏去实色（2026-12-26）
+
+**现象**（用户实拍）：玻璃模式下从左侧栏点「插件」，主栏顶部约 130px 是一条实色黑带。
+**根因**（真机 DOM + 宿主 CSS 核到）：宿主 plugin-page 模块的 `.pageBar[data-natural]::before` 写 `background: var(--dsw-alias-bg-base)`（不透明）；主题玻璃只重发了 layer-1/2 / hover/active，没动 `bg-base`，也没碰这条 `::before`。
+**改动**：`src/20-tokens.js` 新增 `pageBarGlass`（`frostOn` 时）：`html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) [class*="_pageBar"][data-natural]::before` → `background: rgba(base, 1−imgOpacity)`（与主栏 overlay 同一档）+ `blur(3px) saturate(110%)`，并重申 `position:absolute;inset:0 0 auto;pointer-events:none` 让规则自足（满足 A2）；底图关闭时 `:not()` 不命中，宿主实色自动回来。`scripts/verify-glass-layer.mjs` 的 A4 放行该选择器；`scripts/test-glass-layer-gate.mjs` 照片规则数 4→5；`contracts/host-contract.json` 登记 `_pageBar` / `data-natural`；`contracts/css-text-baseline.json` 只重采 `glass-photo`（57540→57870 B）。
+**验收**：`node build.mjs` 23 分片 1006.8 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 5 条 / texture 0；`verify-host-contract` / `verify-host-drift` 全过。
+
 ## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
 
 **背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。

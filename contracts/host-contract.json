@@ -316,6 +316,12 @@
         "usedFor": "浮层/弹窗容器。玻璃模式下「自铺底图面」（`_card` 一族）要排除它的后代 —— 否则设置面板里的账号卡片这类元素会被铺上整张底图（用户实拍「为何设置-头像这里也是图像底」）",
         "breaksIfMissing": "宿主改名后排除失效，浮层里的卡片会重新铺上照片底，设置页读起来很乱",
         "note": "2026-12-14 新增。与 `[role=\"dialog\"] *` 一起排除：有的浮层用 role，有的用 `_overlay` 类名"
+      },
+      {
+        "fragment": "_pageBar",
+        "usedFor": "实验分支 exp/glass-composer（2026-12-26）：宿主插件页/设置页的页头条 `.pageBar[data-natural]`（plugin-page 模块）——它的 ::before 用 `var(--dsw-alias-bg-base)` 刷实色，玻璃模式下成为主栏顶部黑带；主题给该 ::before 换半透明底 + 轻磨砂（20-tokens.js pageBarGlass）",
+        "breaksIfMissing": "玻璃模式时插件页/设置页顶部退回一整条实色带（2026-12-26 用户实拍「主栏上面那块实色」）；其他页面不受影响",
+        "note": "2026-12-26 新增（仅实验分支）。宿主 `.pageBar[data-natural]::before` 规则原文见报告 §3 批次 C 追加"
       }
     ],
     "attributes": [
@@ -442,6 +448,12 @@
         "usedFor": "实验分支 exp/glass-composer：输入框胶囊的稳定锚点，给它挂 ::before 磨砂垫层与半透明底色（20-tokens.js bgCssFor 的 composerGlass）",
         "breaksIfMissing": "输入框真磨砂原型失效：胶囊保持宿主实底、无磨砂垫层（不影响 main 的既有玻璃，只在实验分支使用）",
         "note": "2026-12-26 新增（仅实验分支）。本机 app.asar 字符串扫描命中 20 处；非官方契约，按 data-* 锚点使用"
+      },
+      {
+        "attribute": "data-natural",
+        "usedFor": "实验分支 exp/glass-composer：pageBar 的「自然高度 + sticky」形态标记（宿主 `.pageBar[data-natural]::before` 实色底、`[data-natural][data-compact]::after` 底边线都只在它身上）；主题只对这一形态放行磨砂与半透明底",
+        "breaksIfMissing": "选择器命不中 → 页头规则失效，玻璃模式下插件页顶部仍是一整条实色（与 main 的既有玻璃无关，仅实验分支）",
+        "note": "2026-12-26 新增（仅实验分支）。本机 app.asar 实测该属性存在"
       }
     ]
   },
