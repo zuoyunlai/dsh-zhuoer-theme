@@ -7369,6 +7369,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     : '';
 
 
+
+
+
+
+
+
+  const LUNHENG_SEL = '[data-slot="conversation.input.dock"] [data-plugin="lunheng-article-pipeline"] > div > div';
+  const lunhengGlass = frostOn
+    ? MARKET_GUARD + LUNHENG_SEL + '{position:relative;isolation:isolate;'
+      + '--dsw-alias-bg-layer-1:rgba(' + (layer1Rgb ? layer1Rgb.join(',') : baseRgb.join(',')) + ',0.45) !important;}'
+      + MARKET_GUARD + LUNHENG_SEL + '::before{content:"";position:absolute;inset:0;z-index:-1;'
+      + 'pointer-events:none;border-radius:inherit;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
+
+
   return surfacesCss
 
 
@@ -7431,6 +7447,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + composerGlass
     + pageBarGlass
     + marketGlass
+    + lunhengGlass
 
 
 

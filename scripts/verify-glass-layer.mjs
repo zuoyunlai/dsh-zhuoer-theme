@@ -88,7 +88,11 @@ const PAGEBAR_SEL = /\[class\*="_pageBar"\]\[data-natural\]/i
 // 吸顶行 `[data-dshm-stuck="true"]`（市场自己的稳定钩子）由主题挂 backdrop-filter。这是唯一放行的
 // 「元素本体」形态（市场文档承诺的用法）；其它元素级 blur 仍按 A1 判红。选择器必须带 [data-dsh-market-root] 前缀。
 const MARKET_STUCK_SEL = /\[data-dsh-market-root\][^{}]*\[data-dshm-stuck="true"\]/i
-const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source + '|' + PAGEBAR_SEL.source + '|' + MARKET_STUCK_SEL.source, 'i')
+// 实验分支 exp/glass-composer（2026-12-26 追加 3）：论衡开工台卡片（conversation.input.dock 槽位里的
+// lunheng-article-pipeline 插件）。宿主对它重刷了不透明 layer-1 令牌 → 主题在本子树重钉半透明 layer-1 +
+// ::before 轻磨砂垫层（仍走伪元素，A1/A2 常规通过）。只用宿主 slot 契约 + 插件标识，不碰论衡的内联样式写法。
+const LUNHENG_SEL = /\[data-slot="conversation\.input\.dock"\] \[data-plugin="lunheng-article-pipeline"\]/i
+const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source + '|' + PAGEBAR_SEL.source + '|' + MARKET_STUCK_SEL.source + '|' + LUNHENG_SEL.source, 'i')
 const GLASS_FORBIDDEN = /\[class\*=["']?(?:_frame|_centerCol|_mainPanel)/i
 // `html[attr] html …`：html 不可能是 html 的后代，这类选择器永不命中。
 const DEAD_HTML = /^html(\[[^\]]*\])+\s+html\b/

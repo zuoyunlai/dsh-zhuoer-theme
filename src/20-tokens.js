@@ -1235,6 +1235,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + MARKET_GUARD + MARKET_ROOT + ' [data-dshm-stuck="true"]{'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
     : '';
+  // ── 实验分支 exp/glass-composer（2026-12-26 追加 3）：论衡开工台（conversation.input.dock）──
+  // 论衡客户端把开工台卡片写成内联 `background: var(--dsw-alias-bg-layer-1, #ffffff)`。宿主对任何
+  // `[style*="--dsw-alias-"]` 的元素都重刷一遍令牌（不透明 layer-1），而 zhuoer 玻璃只把 layer-1 的
+  // 半透明值挂在 html/body 上 —— 开工台卡片自带这条内联引用 → 命中宿主规则 → 令牌回到不透明。
+  // 稳定钩子：宿主 slot 契约 `[data-slot="conversation.input.dock"]` + 论衡的插件标识
+  // `[data-plugin="lunheng-article-pipeline"]`（register id 'lunheng-workbench'，order 40）。
+  // 做法：给卡片（`> div > div`，当前论衡 DOM：dock→wrap）在本子树重钉一个更透的 layer-1（同色系、
+  // 0.45 alpha，比侧栏实），用 ::before 垫层挂轻磨砂（不进容器本体）；底图关闭时不命中。
+  const LUNHENG_SEL = '[data-slot="conversation.input.dock"] [data-plugin="lunheng-article-pipeline"] > div > div';
+  const lunhengGlass = frostOn
+    ? MARKET_GUARD + LUNHENG_SEL + '{position:relative;isolation:isolate;'
+      + '--dsw-alias-bg-layer-1:rgba(' + (layer1Rgb ? layer1Rgb.join(',') : baseRgb.join(',')) + ',0.45) !important;}'
+      + MARKET_GUARD + LUNHENG_SEL + '::before{content:"";position:absolute;inset:0;z-index:-1;'
+      + 'pointer-events:none;border-radius:inherit;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
   // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
   // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
   return surfacesCss
@@ -1299,6 +1315,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + composerGlass
     + pageBarGlass
     + marketGlass
+    + lunhengGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。

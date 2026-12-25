@@ -466,6 +466,12 @@
         "usedFor": "实验分支 exp/glass-composer：第三方插件 dsh-market 在吸顶行「坐在吸附线上」时挂的稳定状态钩子（THEMING.md 承诺）。主题只对 `[data-dsh-market-root] [data-dshm-stuck=\"true\"]` 挂轻磨砂（市场文档明示的壁纸主题做法）",
         "breaksIfMissing": "吸顶行不会得到磨砂，透明底会被滚动内容穿透；若钩子消失，市场头部在吸顶时仍是透明（可读性变差）而不是实色块",
         "note": "2026-12-26 新增（仅实验分支）。不是宿主 DOM：来源 dsh-market 的 THEMING.md 与 client.js"
+      },
+      {
+        "attribute": "data-plugin",
+        "usedFor": "实验分支 exp/glass-composer（2026-12-26 追加 3）：宿主插槽渲染器给每个 slot 条目挂的归属标记（实机：[data-slot=\"conversation.input.dock\"] 下的条目为 data-plugin=\"lunheng-article-pipeline\"，来自 slot register 的插件名）。主题用它定位论衡开工台卡片，在玻璃模式下重钉半透明 layer-1 + ::before 轻磨砂",
+        "breaksIfMissing": "定位不到论衡开工台 → 开工台保持不透明实色底（用户 2026-12-26 截图里对话框上方那条）；仅实验分支玻璃模式受影响",
+        "note": "2026-12-26 新增（仅实验分支）。实机 DOM 取证：data-slot=conversation.input.dock > data-plugin=lunheng-article-pipeline（display:contents）> dock > wrap（inline background: var(--dsw-alias-bg-layer-1)）"
       }
     ]
   },

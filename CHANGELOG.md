@@ -36,6 +36,14 @@
 **门禁例外**：`verify-glass-layer` A1/A2/A4 与 `verify-host-filter` 对各一条「市场吸顶行元素级 blur」放行（必须带 `[data-dsh-market-root]` 根前缀；不带根仍判红，`verify-host-filter` 增 2 条自证）；`contracts/host-contract.json` 登记 `data-dsh-market-root` / `data-dshm-stuck`（第三方 dsh-market 的钩子，非宿主 DOM）；`css-text-baseline` 只重采 `glass-photo`（57870→58322 B）。
 **验收**：build 23 分片 1007.3 KB；`npm test` exit 0（708 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 6 条 / texture 0；`verify-host-filter` 6 fixture 0 处本体 filter（含 2 条新自证）。
 
+### 同分支追加 3 · 论衡开工台（conversation.input.dock）底色透明度（2026-12-26）
+
+**现象**（用户实拍+提问）：对话框上方的「论衡开工」工作台条子（`wbWrap` 卡片）在玻璃模式下是实色 `rgb(21,19,19)`。
+**根因**（实机 DOM + 论衡 `lib/client.js` 源码）：论衡 `S.wbWrap` 用内联 `background: var(--dsw-alias-bg-layer-1, #ffffff)`；宿主对任何 `[style*="--dsw-alias-"]` 的元素都重刷一遍令牌（不透明 layer-1），zhuoer 玻璃只把 layer-1 的半透明值挂在 html/body → 卡片自身命中宿主规则 → 令牌回到不透明 `#151313`（实测：槽位容器上 token 已是 `rgba(21,19,19,0.935)`，但卡片自身 computed 是 `#151313`）。
+**改动**：`src/20-tokens.js` 新增 `lunhengGlass`（`frostOn` 且底图未关）：以宿主 slot 契约 `[data-slot="conversation.input.dock"]` + 论衡插件标识 `[data-plugin="lunheng-article-pipeline"]` 定位卡片（`> div > div`，当前论衡 DOM：dock → wrap）；`position:relative;isolation:isolate` + 在子树重钉 `--dsw-alias-bg-layer-1: rgba(layer1Rgb, 0.45) !important`（同色系更透、比侧栏实）+ `::before` 垫层（`z-index:-1; pointer-events:none; border-radius:inherit; backdrop-filter:blur(3px) saturate(110%)`）；底图关闭时 `:not()` 不命中。`isolation` 的已知代价同输入框实验（就地浮层 z 序被圈在卡片内）。
+**门禁/契约**：`verify-glass-layer` A4 放行该选择器（仍走 `::before`，A1/A2 常规通过）；`test-glass-layer-gate` 照片玻璃规则 6→7；`contracts/host-contract.json` 登记 `data-plugin`（slot 条目归属标记）；`css-text-baseline` 只重采 `glass-photo`（58322→59009 B）。
+**验收**：build 23 分片 1007.9 KB；`npm test` exit 0（708 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 123≤124；`verify-glass-layer` photo 7 条 / texture 0；同宿主 agent 浏览器新会话实测：卡片 computed `background-color: rgba(21,19,19,0.45)`、token `rgba(21,19,19,0.45)`、`::before` `content:""` + `backdrop-filter blur(3px) saturate(1.1)` + `z-index:-1`、卡片 `position:relative;isolation:isolate`（该页 glass 42 / vis .55）。
+
 ## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
 
 **背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。
