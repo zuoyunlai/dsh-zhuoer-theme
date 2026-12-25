@@ -1337,7 +1337,13 @@
               return;
             }
             const next = existing
-              ? customs.map(function (c) { return c.id === safe.id ? safe : c; })
+              // 覆盖更新：服务端 spec 只有色板，不带 bg；整体替换会把你之前给这套主题
+              // 绑的底图引用抹掉（表现为「重新导入一次，底图丢了」）。所以 bg 沿用旧值。
+              ? customs.map(function (c) {
+                  if (c.id !== safe.id) return c;
+                  const keepBg = c.bg && (c.bg.source === 'image' || c.bg.source === 'theme');
+                  return keepBg ? Object.assign({}, safe, { bg: c.bg }) : safe;
+                })
               : customs.concat([safe]);
             const res2 = set({ customThemes: next, theme: safe.id });
             if (!res2 || !res2.ok) { finish('panel.alert.prefStore'); return; }

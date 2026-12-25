@@ -1126,11 +1126,13 @@ export function apply(ctx, config) {
           handler: (req, res) => {
             if (!isOwnClient(req)) return rejectForeign(res);
             const now = Date.now();
+            // 注意：限流戳打在 URL 校验**之后**——无效请求（外站/格式不对）不占窗口，
+            // 否则用户连贴两次错链接，第二次会看到误导性的「网络不通」而不是链接错误。
+            // 真实抓取（registry + 分享页各一次）仍受 3 秒一次约束。
             if (now - lastZthemeAt < ZTHEME_MIN_INTERVAL_MS) {
               sendJson(res, 429, { error: 'too-many-requests', retryAfterMs: ZTHEME_MIN_INTERVAL_MS - (now - lastZthemeAt) });
               return;
             }
-            lastZthemeAt = now;
             void (async () => {
               let replied = false;
               const send = (code, obj) => {
@@ -1144,6 +1146,7 @@ export function apply(ctx, config) {
                 const raw = u ? (u.searchParams.get('url') || '') : '';
                 const slug = parseZthemeShareUrl(raw);
                 if (!slug) { send(400, { error: 'invalid-url' }); return; }
+                lastZthemeAt = Date.now();
                 const reg = await ztFetchText(ZTHEME_ORIGIN + '/r/themes/' + slug, 2000000);
                 if (reg.status === 404) { send(404, { error: 'not-found' }); return; }
                 if (reg.status !== 200) { send(502, { error: 'fetch-failed', status: reg.status }); return; }
