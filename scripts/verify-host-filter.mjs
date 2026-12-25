@@ -39,6 +39,10 @@ export function zrFilterBodyRules(css) {
     const sel = css.slice(start + 1, open).trim().replace(/\s+/g, ' ')
     if (!sel) continue
     if (/::(before|after)$/i.test(sel)) continue
+    // 2026-12-26 实验分支 exp/glass-composer：dsh-market 的 THEMING.md 明示的壁纸主题做法——
+    // 主题在吸顶行 `[data-dshm-stuck="true"]`（挂 `[data-dsh-market-root]` 之下）上挂 backdrop-filter。
+    // 这是唯一放行的「元素本体」形态（市场自己的稳定钩子与文档约定）；不带动根前缀的同类选择器仍判红。
+    if (/\[data-dsh-market-root\][^{}]*\[data-dshm-stuck="true"\]/i.test(sel)) continue
     if (seen.has(sel)) continue
     seen.add(sel)
     out.push({ sel })
@@ -58,6 +62,8 @@ const cases = [
   ['html::before{backdrop-filter:blur(3px)}', 0, '伪元素不算本体'],
   ['html::after{filter:blur(3px)}', 0, '伪元素 filter'],
   ['html{background:linear-gradient(red,blue)}', 0, '无关声明不误报'],
+  ['[data-dsh-market-root] [data-dshm-stuck="true"]{backdrop-filter:blur(3px)}', 0, 'dsh-market 吸顶行（文档约定的例外）'],
+  ['[data-dshm-stuck="true"]{backdrop-filter:blur(3px)}', 1, '不带市场根的吸顶选择器不算例外'],
 ]
 for (const [css, want, label] of cases) {
   const got = zrFilterBodyRules(css).length

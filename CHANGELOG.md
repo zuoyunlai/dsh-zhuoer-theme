@@ -28,6 +28,14 @@
 **改动**：`src/20-tokens.js` 新增 `pageBarGlass`（`frostOn` 时）：`html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) [class*="_pageBar"][data-natural]::before` → `background: rgba(base, 1−imgOpacity)`（与主栏 overlay 同一档）+ `blur(3px) saturate(110%)`，并重申 `position:absolute;inset:0 0 auto;pointer-events:none` 让规则自足（满足 A2）；底图关闭时 `:not()` 不命中，宿主实色自动回来。`scripts/verify-glass-layer.mjs` 的 A4 放行该选择器；`scripts/test-glass-layer-gate.mjs` 照片规则数 4→5；`contracts/host-contract.json` 登记 `_pageBar` / `data-natural`；`contracts/css-text-baseline.json` 只重采 `glass-photo`（57540→57870 B）。
 **验收**：`node build.mjs` 23 分片 1006.8 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 5 条 / texture 0；`verify-host-contract` / `verify-host-drift` 全过。
 
+### 同分支追加 2 · dsh-market 插件市场头部去实色（2026-12-26）
+
+**现象**（用户实拍）：玻璃模式下插件页的「插件市场」标签，主栏上半部（市场标题条 + 标签/搜索/分类行）是一整块实色（#0a0a0a）。
+**根因**（实机 DOM + 市场文档）：市场头部 `.stickyHead` / `_head` / `_cats` 的背景是 `var(--dshm-sticky-bg, var(--dsw-alias-bg-base,#fff))`；zhuoer 玻璃没有设置市场的两个变量 → 回退到不透明 `--dsw-alias-bg-base`。dsh-market 的 `THEMING.md`「The transparent-base contract」明确：壁纸主题应设 `--dshm-sticky-bg` / `--dshm-stuck-bg`，吸顶行 `[data-dshm-stuck="true"]` 可挂 backdrop-filter。
+**改动**：`src/20-tokens.js` 新增 `marketGlass`（`frostOn` 且底图未关时）：`[data-dsh-market-root]{--dshm-sticky-bg:transparent;--dshm-stuck-bg:rgba(base, 1−imgOpacity)}`（非吸顶时头部透明，直接透出主栏 overlay + 壁纸）；`[data-dsh-market-root] [data-dshm-stuck="true"]{backdrop-filter:blur(3px) saturate(110%)}`（吸顶时轻磨砂）。只用市场文档承诺的稳定钩子，不碰哈希类名；底图关掉时 `:not()` 不命中，市场恢复实色。
+**门禁例外**：`verify-glass-layer` A1/A2/A4 与 `verify-host-filter` 对各一条「市场吸顶行元素级 blur」放行（必须带 `[data-dsh-market-root]` 根前缀；不带根仍判红，`verify-host-filter` 增 2 条自证）；`contracts/host-contract.json` 登记 `data-dsh-market-root` / `data-dshm-stuck`（第三方 dsh-market 的钩子，非宿主 DOM）；`css-text-baseline` 只重采 `glass-photo`（57870→58322 B）。
+**验收**：build 23 分片 1007.3 KB；`npm test` exit 0（708 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 6 条 / texture 0；`verify-host-filter` 6 fixture 0 处本体 filter（含 2 条新自证）。
+
 ## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
 
 **背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。

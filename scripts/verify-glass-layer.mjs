@@ -84,7 +84,11 @@ const COMPOSER_SEL = /\[data-composer-card\]/i
 // 原本用 `var(--dsw-alias-bg-base)` 刷实色（玻璃模式下的主栏顶部黑带），放行它挂同款轻磨砂。
 // 只放行 `[data-natural]` 这一形态；`_frame / _centerCol / _mainPanel` 仍然禁止。
 const PAGEBAR_SEL = /\[class\*="_pageBar"\]\[data-natural\]/i
-const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source + '|' + PAGEBAR_SEL.source, 'i')
+// 实验分支 exp/glass-composer（2026-12-26 追加 2）：dsh-market 的 THEMING.md 明示的壁纸主题用法——
+// 吸顶行 `[data-dshm-stuck="true"]`（市场自己的稳定钩子）由主题挂 backdrop-filter。这是唯一放行的
+// 「元素本体」形态（市场文档承诺的用法）；其它元素级 blur 仍按 A1 判红。选择器必须带 [data-dsh-market-root] 前缀。
+const MARKET_STUCK_SEL = /\[data-dsh-market-root\][^{}]*\[data-dshm-stuck="true"\]/i
+const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source + '|' + PAGEBAR_SEL.source + '|' + MARKET_STUCK_SEL.source, 'i')
 const GLASS_FORBIDDEN = /\[class\*=["']?(?:_frame|_centerCol|_mainPanel)/i
 // `html[attr] html …`：html 不可能是 html 的后代，这类选择器永不命中。
 const DEAD_HTML = /^html(\[[^\]]*\])+\s+html\b/
@@ -104,12 +108,14 @@ export function zrAuditGlassRules(css, opts) {
   const blurRules = rules.filter((r) => /backdrop-filter\s*:/i.test(r.body))
   for (const r of blurRules) {
     const parts = zrSplitSelectorList(r.sel)
-    const elementTargets = parts.filter((p) => !/::before$/.test(p))
+    // 放行的 dsh-market 吸顶元素：market 自己的文档约定（不是给宿主容器挂 blur），跳过 A1/A2 的伪元素垫层要求。
+    const marketStuck = parts.every((p) => MARKET_STUCK_SEL.test(p))
+    const elementTargets = marketStuck ? [] : parts.filter((p) => !/::before$/.test(p))
     if (elementTargets.length) {
       add('A1', r.sel.slice(0, 140), 'backdrop-filter 出现在元素本体上：' + elementTargets[0].slice(0, 90))
     }
     const body = flat(r.body)
-    for (const need of ['position:absolute', 'inset:0', 'pointer-events:none']) {
+    if (!marketStuck) for (const need of ['position:absolute', 'inset:0', 'pointer-events:none']) {
       if (!body.includes(need)) add('A2', r.sel.slice(0, 140), '玻璃规则缺 `' + need + '`')
     }
     if (!GLASS_ALLOWED.test(r.sel)) add('A4', r.sel.slice(0, 140), '玻璃层挂到了侧栏族/右栏之外的选择器上')

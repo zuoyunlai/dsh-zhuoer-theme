@@ -1219,6 +1219,22 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'background:rgba(' + baseRgb.join(',') + ',' + +(1 - imgOpacity).toFixed(3) + ');'
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
     : '';
+  // ── 实验分支 exp/glass-composer（2026-12-26 追加 2）：dsh-market 插件市场头部 ──
+  // dsh-market 的稳定主题契约（其 THEMING.md「The transparent-base contract」）：壁纸主题应把
+  // `--dshm-sticky-bg` / `--dshm-stuck-bg` 交给主题；否则 `.stickyHead/_head/_cats` 回退到不透明的
+  // `--dsw-alias-bg-base`，在玻璃模式里就是插件市场主栏头部一整块实色（用户 2026-12-26 实拍）。
+  // 做法：非吸顶时把 sticky 行底色设透明（直接透出主栏 overlay + 壁纸）；吸顶时（market 给行挂
+  // `[data-dshm-stuck="true"]`）用同档 rgba(base,1−imgOpacity) + 轻磨砂，滚动时后面的内容被糊住。
+  // 只用 dsh-market 文档承诺的稳定钩子（[data-dsh-market-root] / [data-dshm-stuck] / --dshm-* 变量），
+  // 不碰任何构建哈希类名。底图关闭时 :not() 不命中，市场恢复自己的实色头部。
+  const MARKET_ROOT = '[data-dsh-market-root]';
+  const MARKET_GUARD = 'html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) ';
+  const marketGlass = frostOn
+    ? MARKET_GUARD + MARKET_ROOT + '{--dshm-sticky-bg:transparent;'
+      + '--dshm-stuck-bg:rgba(' + baseRgb.join(',') + ',' + +(1 - imgOpacity).toFixed(3) + ');}'
+      + MARKET_GUARD + MARKET_ROOT + ' [data-dshm-stuck="true"]{'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
   // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
   // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
   return surfacesCss
@@ -1282,6 +1298,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + rightGlass
     + composerGlass
     + pageBarGlass
+    + marketGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。

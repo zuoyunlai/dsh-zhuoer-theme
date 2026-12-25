@@ -39,9 +39,10 @@ assert.equal(photo.ok, true, '照片底图的注入 CSS 必须合规：' + JSON.
 // 2026-12-14：右栏里「开始」面板的引导区（[data-sidebar-right-guide]）也单独挂了一层磨砂
 // （挂在 pane 上的那层在那块区域看不出效果）。
 // 实验分支 exp/glass-composer（2026-12-26）：再加输入框 [data-composer-card] 一条 +
-// 插件页顶栏 `[class*="_pageBar"][data-natural]::before` 一条，所以现在是**五**条：
-// 侧栏 + 右栏 pane + 右栏 guide + 输入框 + 插件页顶栏。
-assert.equal(photo.blurRuleCount, 5, '照片底图下应有五条玻璃规则（侧栏 + 右栏 pane + 右栏 guide + 输入框 + 插件页顶栏），实际 ' + photo.blurRuleCount);
+// 插件页顶栏 `[class*="_pageBar"][data-natural]::before` 一条 + dsh-market 吸顶行
+// `[data-dsh-market-root] [data-dshm-stuck="true"]` 一条，所以现在是**六**条：
+// 侧栏 + 右栏 pane + 右栏 guide + 输入框 + 插件页顶栏 + 插件市场吸顶行。
+assert.equal(photo.blurRuleCount, 6, '照片底图下应有六条玻璃规则（侧栏 + 右栏 pane + 右栏 guide + 输入框 + 插件页顶栏 + 插件市场吸顶行），实际 ' + photo.blurRuleCount);
 const texture = zrAuditGlassRules(textureCss, { imageBg: false });
 assert.equal(texture.ok, true, '纹理底图必须合规：' + JSON.stringify(texture.findings));
 assert.equal(texture.blurRuleCount, 0, '纹理底图下不该有玻璃规则，实际 ' + texture.blurRuleCount);

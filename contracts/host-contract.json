@@ -454,6 +454,18 @@
         "usedFor": "实验分支 exp/glass-composer：pageBar 的「自然高度 + sticky」形态标记（宿主 `.pageBar[data-natural]::before` 实色底、`[data-natural][data-compact]::after` 底边线都只在它身上）；主题只对这一形态放行磨砂与半透明底",
         "breaksIfMissing": "选择器命不中 → 页头规则失效，玻璃模式下插件页顶部仍是一整条实色（与 main 的既有玻璃无关，仅实验分支）",
         "note": "2026-12-26 新增（仅实验分支）。本机 app.asar 实测该属性存在"
+      },
+      {
+        "attribute": "data-dsh-market-root",
+        "usedFor": "实验分支 exp/glass-composer（2026-12-26）：第三方插件 dsh-market 的稳定根钩子（其 THEMING.md 承诺的面板根，所有 surface 共用）。玻璃模式给它设 --dshm-sticky-bg / --dshm-stuck-bg 两个市场变量，去掉主栏头部（stickyHead/head/cats）的实色底",
+        "breaksIfMissing": "插件市场的头部退回不透明实色（用户 2026-12-26 实拍的「插件市场主栏头部实色底」）；仅实验分支玻璃模式受影响",
+        "note": "2026-12-26 新增（仅实验分支）。不是宿主 DOM：来源是 dshmarket@1.88.8 的 client.js（实机 DOM 取证）与其仓库 THEMING.md；宿主 asar 里没有它"
+      },
+      {
+        "attribute": "data-dshm-stuck",
+        "usedFor": "实验分支 exp/glass-composer：第三方插件 dsh-market 在吸顶行「坐在吸附线上」时挂的稳定状态钩子（THEMING.md 承诺）。主题只对 `[data-dsh-market-root] [data-dshm-stuck=\"true\"]` 挂轻磨砂（市场文档明示的壁纸主题做法）",
+        "breaksIfMissing": "吸顶行不会得到磨砂，透明底会被滚动内容穿透；若钩子消失，市场头部在吸顶时仍是透明（可读性变差）而不是实色块",
+        "note": "2026-12-26 新增（仅实验分支）。不是宿主 DOM：来源 dsh-market 的 THEMING.md 与 client.js"
       }
     ]
   },
