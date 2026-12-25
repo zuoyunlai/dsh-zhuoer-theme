@@ -4,6 +4,19 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.35（2026-12-26）· issue #8：放宽 DSH 版本走廊，放行 0.4.0-alpha.1
+
+**背景**（GitHub issue #8，报告者 Lartorias）：DSH Desktop `0.4.0-alpha.1`（npm `@deepseek-ai/dsh` 的 `alpha` 标签，2026-12-23 发布）下安装 `0.7.32`，插件被宿主以 `incompatible-version` 拒绝加载：`enabled: true` 但 `fiberPhase: null`、`rows: []`，主题不生效；当时 npm 最新与仓库 main 都还是 `0.7.32`。宿主兼容评估器走 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，而 `package.json` 的声明线与安装走廊上界停在 `<0.4.0-0`，任何 `0.4.0-*` 预发布都不满足。之后发布的 `0.7.33` / `0.7.34` 未触及版本范围，本版一并修掉。
+
+**改动**
+- **版本走廊**：`package.json` 的 `engines.dsh`、`dsh.compatibility.dsh` 与三个 `peerDependencies`（`@deepseek-ai/dsh`、`@deepseek-ai/dsh-client-ui-theme`、`@deepseek-ai/dsh-client-ui-settings`）的 0.2+ 分支统一从 `>=0.2.0-0 <0.4.0-0` 放宽为 `>=0.2.0-0 <0.5.0-0`（peer 保留 `>=0.1.2-rc.1 <0.2.0` 安装走廊）。上界继续带 `-0`，把 `0.5.0-*` 预发布挡在外面；0.2 / 0.3 系列兼容声明不变。报告者建议的补丁漏了 `@deepseek-ai/dsh` 这个 peer，照抄会过不了 `verify:version` 的「每条 peer 必须包含声明线」断言；本轮三条 peer 一次改全。
+- **市场索引**：`market/index.json` 头部新增 `0.7.35` 条目，其 `engines.dsh` 写新走廊；`0.7.34` 及更早条目保持发版当时的原值不改。README 中英版本行、两条安装命令与索引条数（43 → 44）同步。
+- **版本载体**：`package.json` 版本号 `0.7.34` → `0.7.35`（报告者举例的 `0.7.33` 已发布，不能再用）；`src/00-core.js` 的 `PVERSION` 同步并用 `node build.mjs` 重建 `client.js`（23 个分片，1005.2 KB）。未改任何主题渲染逻辑、token 或 CSS，视觉与注入 CSS 基线无需重采。
+
+**证据与边界**：报告者把自己的 `0.7.32` 副本只改 `package.json`（其余 69 个文件 SHA-256 一致）后用本地路径装入 `0.4.0-alpha.1`，实测 `enabled: true`、`fiberPhase: "active"`、`plugin-status.json` 为 `endpoint-mounted`；客户端 `applyTokens` 成功执行并回写 `boot-colors.json`。他同时说明未逐项回归主题编辑器、AI 生成、底图、系统字体扫描，也未做视觉截图。本机当前宿主是 `0.3.0-rc.5`，本轮没有独立在 `0.4.0-alpha.1` 上复跑加载；因此只声明确认「报告者在 0.4.0-alpha.1 上验证了插件加载与主题注入」，不宣称 0.4.x 全功能已回归。宿主契约/字号/快捷键等快照仍对应 `0.3.0-rc.5`，本轮未刷新。
+
+**验收**：`node build.mjs` 重建 `client.js`；`verify-version`（版本号一致：0.7.35）、`verify-market-index --strict`（1 个插件 / 44 个版本）、`verify-claims`、`verify-readme`、`verify-build` 全 exit 0；全量 `npm test` exit 0 / 504 OK / 0 FAIL / 1 WARN（仅既定纹理负债），末尾 `node --test` 21 pass / 0 fail。
+
 ## 0.7.34（2026-12-25）· 从 Ztheme 分享链接导入主题
 
 **背景**：ztheme（tweakcn）站点已上线（此前「面板里从 Ztheme 导入」按 2026-12-01 的台账暂停，等的就是这个）。`/r/themes/<slug>` 公开 registry 与分享页都可用；tweakcn 仓里 `scripts/ztheme-to-dsh.mjs` 的转换链路已验证过。本批把这条链路搬进插件：面板常驻输入框贴链接 → 宿主代理抓取转换 → 走既有 sanitize 落库。
