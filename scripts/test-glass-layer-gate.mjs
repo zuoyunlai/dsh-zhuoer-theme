@@ -43,6 +43,18 @@ const texture = zrAuditGlassRules(textureCss, { imageBg: false });
 assert.equal(texture.ok, true, '纹理底图必须合规：' + JSON.stringify(texture.findings));
 assert.equal(texture.blurRuleCount, 0, '纹理底图下不该有玻璃规则，实际 ' + texture.blurRuleCount);
 
+// ---- 2026-12-26 磨砂门控：可见度 0 时玻璃面已全不透明（paneAlpha=1），滤镜是空操作 ----
+// 规则来自 20-tokens.js 的 frostOn：vis>0 且 paneAlpha<0.999 才输出 sideGlass/rightGlass。
+// 证据：dsh-any-background 上游 wallpaper.ts:3008-3015（不透明面跳过 underlay）。
+const photoNoVisCss = zrCaptureInjectedCss(
+  clientPath,
+  Object.assign({}, ZR_CSS_FIXTURES['glass-photo'], { bgOpacity: 0 }),
+);
+const noVisBlurRules = zrSplitRules(photoNoVisCss).filter((r) => /backdrop-filter\s*:/i.test(r.body));
+assert.equal(noVisBlurRules.length, 0, 'bgOpacity=0 时不该再有任何磨砂规则，实际 ' + noVisBlurRules.length);
+assert.notEqual(photoNoVisCss, photoCss, '门控用例必须真的改变了 CSS 形状（否则断言是假的）');
+assert.ok(/backdrop-filter\s*:/.test(photoCss), '控制组：可见度>0 的照片玻璃 CSS 必须仍有 backdrop-filter');
+
 // ---- A1：把 blur 挪到容器本体 ----
 const onContainer = photoCss + 'html :is([class*="sidebarCol" i]){backdrop-filter:blur(8px)}';
 const a1 = zrAuditGlassRules(onContainer, { imageBg: true });

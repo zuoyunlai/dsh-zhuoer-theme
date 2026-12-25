@@ -7263,7 +7263,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-  const sideGlass = (o.bgIsImage === true && isTexture !== true)
+
+
+
+
+
+  const frostOn = (o.bgIsImage === true && isTexture !== true && vis > 0 && paneAlpha < 0.999);
+  const sideGlass = frostOn
     ? 'html ' + sideSel + '{position:relative;}'
       + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
@@ -7277,7 +7283,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
 
-  const rightGlass = (o.bgIsImage === true && isTexture !== true)
+  const rightGlass = frostOn
 
 
 

@@ -4,6 +4,16 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
+
+**背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。
+
+**改动**：`src/20-tokens.js` 玻璃分支新增 `frostOn = bgIsImage && !isTexture && vis>0 && paneAlpha<0.999`，`sideGlass` / `rightGlass`（含右栏 `[data-sidebar-right-guide]`）统一用它门控；不改 alpha 公式与其余玻璃/非玻璃规则，现有 6 个注入 CSS 夹具文本不变。`scripts/test-glass-layer-gate.mjs` 增 `bgOpacity=0` 断言：0 条 `backdrop-filter` 规则；`photoCss` 对照组仍含 `backdrop-filter`。
+
+**未做 / 边界**：本批不含 CSS 变量化拖动、内容面去自铺底图、输入框/菜单/模态玻璃；输入框实验在分支 `exp/glass-composer` 单独验证。报告属 `docs/feedback-*.md`（本机留存）。未 bump 版本、未发版、未 push。
+
+**验收**：`node build.mjs`（23 分片，1005.3 KB）→ 全量 `npm test` exit 0（706 OK / 0 FAIL / 1 WARN=已知纹理负债；末段 node --test 21 pass / 0 fail）；`verify:css-text` 6 fixture 逐字节一致（基线未重采）、`verify:glass-layer` photo 玻璃 3 条 / texture 0、`verify:important` 120≤124、`verify:host-filter` 0 处本体滤镜。
+
 ## 0.7.35（2026-12-26）· issue #8：放宽 DSH 版本走廊，放行 0.4.0-alpha.1
 
 **背景**（GitHub issue #8，报告者 Lartorias）：DSH Desktop `0.4.0-alpha.1`（npm `@deepseek-ai/dsh` 的 `alpha` 标签，2026-12-23 发布）下安装 `0.7.32`，插件被宿主以 `incompatible-version` 拒绝加载：`enabled: true` 但 `fiberPhase: null`、`rows: []`，主题不生效；当时 npm 最新与仓库 main 都还是 `0.7.32`。宿主兼容评估器走 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，而 `package.json` 的声明线与安装走廊上界停在 `<0.4.0-0`，任何 `0.4.0-*` 预发布都不满足。之后发布的 `0.7.33` / `0.7.34` 未触及版本范围，本版一并修掉。

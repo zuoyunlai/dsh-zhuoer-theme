@@ -1131,7 +1131,13 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // 判据是**素材类型**：照片才糊。isTexture 由 bgKind 决定（'texture'），
   // 而 bgIsImage 只说明「图是从哪来的」（内置资产 / 自定义图片），两者不能互相顶替——
   // 对话生成的主题一律把线稿存成 source='image'，只看 bgIsImage 就会把线稿一起糊掉。
-  const sideGlass = (o.bgIsImage === true && isTexture !== true)
+  // 2026-12-26 反哺（dsh-any-background：不透明面跳过磨砂 underlay，上游 wallpaper.ts:3008-3015）：
+  // 磨砂只对「真正透得出底图」的面才有意义。可见度 vis=0 时 paneAlpha/rightAlpha 已回落到 1
+  // （见 :889-890 的公式与 :902 的 rightAlpha），左右栏全不透明——此时再挂 backdrop-filter
+  // 是视觉空操作，却仍让合成器为整列做光栅化。门控同时看素材类型与「这个面是否真的半透明」：
+  // vis>0 且 paneAlpha<0.999。不改任何 alpha 公式，唯一变化是这几种情况下不再输出磨砂规则。
+  const frostOn = (o.bgIsImage === true && isTexture !== true && vis > 0 && paneAlpha < 0.999);
+  const sideGlass = frostOn
     ? 'html ' + sideSel + '{position:relative;}'
       + 'html ' + sideSel + '::before{content:"";position:absolute;inset:0;'
       + 'pointer-events:none;z-index:0;'
@@ -1145,7 +1151,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
   // 侧栏早就有这套磨砂（sideGlass），右栏漏了。这里照抄同一套：
   // backdrop-filter 只挂 `::before`（挂本体会有 Backdrop Root 与包含块两个坑，见上面那段注释），
   // 子元素提升为定位元素才不会画在 ::before 之下被自己的模糊层盖住。
-  const rightGlass = (o.bgIsImage === true && isTexture !== true)
+  const rightGlass = frostOn
     // `min-height:100%` 是必须的：右栏 pane 的高度只按内容撑开（卡片列表有多高就多高），
     // 底下那一截没有它 → 用户实拍「整个右侧栏并无底色，下面出现了全透」。
     // 加了之后衬底与磨砂才覆盖整列。
