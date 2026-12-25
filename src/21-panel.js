@@ -103,6 +103,15 @@
       '.zp-cus-note{font-size:12px;line-height:1.4;color:var(--dsw-alias-label-secondary);',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.zp-cus-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px;}',
+      // ---- Ztheme 链接导入：常驻输入框 + 确认（flex-wrap 让窄面板把按钮挤到下一行） ----
+      '.zp-zt{display:flex;flex:1 1 220px;align-items:center;gap:6px;min-width:0;}',
+      '.zp-zt-in{flex:1 1 140px;min-width:0;min-height:28px;padding:4px 8px;border-radius:8px;',
+      'border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);',
+      'color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;}',
+      '.zp-zt-in:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
+      '.zp-zt-in:disabled{opacity:.5;}',
+      '.zp-zt-btn:disabled{opacity:.5;}',
+      '.zp-zt-link{color:var(--dsw-alias-link);}',
       // ---- 全局偏好：一条台账 ----
       '.zp-grp{display:flex;flex-direction:column;gap:8px;}',
       // Section 里第一个 PrefGroup 前面还有 .zp-sec-hd（也是 div），所以用兄弟选择器而不是 :first-of-type。

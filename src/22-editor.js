@@ -1016,6 +1016,11 @@
       const [themeBeforeEdit, setThemeBeforeEdit] = useState(null);
       // JSON 导入导出浮层：null = 关闭
       const [jsonIO, setJsonIO] = useState(null);
+      // Ztheme 链接导入：常驻输入框 + 确认。busy 期间禁用输入与按钮；
+      // 出错保留输入不清空（改个链接就能重试），重新输入自动清错误。
+      const [ztUrl, setZtUrl] = useState('');
+      const [ztBusy, setZtBusy] = useState(false);
+      const [ztErr, setZtErr] = useState('');
       // 两步确认的第二态：点「恢复默认设置」后进入待确认，3.5s 没第二下就撤销。
       // 重置会清掉底图（可能是一张用户找不到原图的自定义图），值得多问一次。
       const [resetArmed, setResetArmed] = useState(false);
@@ -1291,6 +1296,57 @@
           return;
         }
         setJsonIO(null);
+      };
+      // ---- 从 Ztheme 分享链接导入（https://www.ztheme.com.cn/themes/<slug>）----
+      // 抓取与转换都在宿主半边做（同源端点代理，避开 dsh-app:// 的 CSP 与跨域限制）；
+      // 客户端只做三件事：轻校验 URL 形态（不对就当场提示，不发请求）→ 调端点 →
+      // 拿到 spec 后走与 JSON 导入同一条 sanitize / 上限 / 落库链路。
+      // id 由 slug 派生（ztheme-<slug>），所以同一链接再导入 = 覆盖更新那份自定义主题。
+      // 只支持「内置 + 已发布到社区」的主题：公开 registry 查不到未发布草稿，
+      // 404 统一提示「链接有误或还没发布」。
+      const doZthemeImport = function () {
+        if (ztBusy) return;
+        const raw = ztUrl.trim();
+        const m = /^https?:\/\/(www\.)?ztheme\.com\.cn\/(r\/)?themes\/([a-z0-9-]{1,64})(\.json)?\/?$/i.exec(raw);
+        if (!raw || !m) {
+          setZtErr(t('panel.zt.errUrl'));
+          return;
+        }
+        setZtBusy(true);
+        setZtErr('');
+        // finish：统一收尾。保留输入（只清 busy），把错误码翻成人话；params 供带 {n} 的文案。
+        const finish = function (errKey, params) {
+          setZtBusy(false);
+          setZtErr(errKey ? t(errKey, params) : '');
+        };
+        fetch('/dsh-zhuoer-theme/api/ztheme-import?url=' + encodeURIComponent(raw), {
+          headers: { 'x-zhuoer-client': '1' }, cache: 'no-store',
+        }).then(function (res) {
+          // 状态码先分流（400/404/429/5xx 的响应体没有 spec，不必读）。
+          if (res.status === 400) { finish('panel.zt.errUrl'); return; }
+          if (res.status === 404) { finish('panel.zt.errMissing'); return; }
+          if (res.status === 429 || res.status >= 502) { finish('panel.zt.errNet'); return; }
+          res.json().then(function (j) {
+            if (!res.ok || !j || !j.spec) { finish('panel.zt.errConvert'); return; }
+            // 与 AI 生成 / JSON 导入同一条校验：token 键白名单 + 六位 hex + 字体字符白名单。
+            const safe = sanitizeCustomSpec(j.spec);
+            if (!safe) { finish('panel.zt.errConvert'); return; }
+            const existing = customs.some(function (c) { return c.id === safe.id; });
+            if (!existing && customs.length >= CUSTOM_MAX) {
+              finish('panel.custom.limitErr', { n: CUSTOM_MAX });
+              return;
+            }
+            const next = existing
+              ? customs.map(function (c) { return c.id === safe.id ? safe : c; })
+              : customs.concat([safe]);
+            const res2 = set({ customThemes: next, theme: safe.id });
+            if (!res2 || !res2.ok) { finish('panel.alert.prefStore'); return; }
+            setZtUrl('');
+            setZtBusy(false);
+            setZtErr('');
+            setLiveMsg(t('panel.zt.done', { label: safe.label }));
+          }, function () { finish('panel.zt.errNet'); });
+        }, function () { finish('panel.zt.errNet'); });
       };
       // ---- 整库导出 / 导入（M1）----
       // 为什么需要：README 一直写着「自定义主题与全部偏好可导出 JSON、导入还原」，
@@ -1629,8 +1685,34 @@
             h('button', {
               type: 'button', className: 'zp-btn',
               onClick: function () { setEditing(null); setJsonIO({ mode: 'import', text: '' }); },
-            }, t('panel.theme.importJson'))
-          )
+            }, t('panel.theme.importJson')),
+            // Ztheme 链接导入：输入框 + 确认。回车等同点「导入」；空输入禁用按钮。
+            h('div', { className: 'zp-zt' },
+              h('input', {
+                type: 'url', className: 'zp-zt-in', spellCheck: false,
+                placeholder: t('panel.zt.placeholder'), 'aria-label': t('panel.zt.aria'),
+                value: ztUrl, disabled: ztBusy,
+                onChange: function (ev) { setZtUrl(ev.target.value); if (ztErr) setZtErr(''); },
+                onKeyDown: function (ev) {
+                  if (ev.key === 'Enter') { ev.preventDefault(); doZthemeImport(); }
+                },
+              }),
+              h('button', {
+                type: 'button', className: 'zp-btn zp-btn-pri zp-zt-btn',
+                disabled: ztBusy || !ztUrl.trim(),
+                onClick: doZthemeImport,
+              }, ztBusy ? t('panel.zt.busy') : t('panel.zt.go'))
+            )
+          ),
+          // 说明文字：带一条示例链接（新标签页打开 Ztheme 主题页，方便复制链接）。
+          h('div', { className: 'zp-hint' },
+            t('panel.zt.hint') + ' ',
+            h('a', {
+              href: 'https://www.ztheme.com.cn/themes/pixel-hellfire',
+              target: '_blank', rel: 'noreferrer', className: 'zp-zt-link',
+            }, t('panel.zt.example'))
+          ),
+          ztErr ? h('div', { className: 'zp-ed-err', role: 'alert' }, ztErr) : null
         ),
 
         // 2. 风格预设：配方签 = 三段色脊（底 / 品牌 / 次色）+ 名称。

@@ -1,6 +1,6 @@
 {
   "$comment": "npm pack 文件清单快照。发布内容变化时跑 node scripts/verify-pack.mjs --update。",
-  "entryCount": 70,
+  "entryCount": 71,
   "files": [
     "CHANGELOG.md",
     "LICENSE",
@@ -71,6 +71,7 @@
     "locale/zh.json",
     "package.json",
     "theme-gen.js",
-    "theme-tool.js"
+    "theme-tool.js",
+    "ztheme-import.js"
   ]
 }

@@ -7,6 +7,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { generateThemeSpec } from './theme-gen.js';
 import { registerThemeTool, zrValidateSvg } from './theme-tool.js';
+// Ztheme 链接导入：转换纯函数 + 内置主题表（挑 base 用；themes.mjs 是主题色唯一真源）。
+import { parseZthemeShareUrl, zthemeToSpec, ZTHEME_ORIGIN } from './ztheme-import.js';
+import { THEMES as ZR_BUILTIN_THEMES, THEME_IDS as ZR_BUILTIN_THEME_IDS } from './themes.mjs';
 
 export const name = 'dsh-zhuoer-theme';
 
@@ -71,6 +74,35 @@ function isOwnClient(req) {
 // 诚实边界（见 SECURITY.md）：同源页面里的**其它脚本**理论上仍能取到它——
 // 浏览器里同源脚本互相无法隔离，nonce 挡的是「外部来源的直连探测」与「误撞」，不是同源恶意脚本。
 let sessionNonce = '';
+// ---- ztheme-import 速率限制 ----
+// 抓的是公开站点不是模型额度，但也不该让同源脚本把它当高频代理用：3 秒一次足够面板用。
+const ZTHEME_MIN_INTERVAL_MS = 3000;
+let lastZthemeAt = 0;
+
+// 抓取 helper：超时 10s + 响应体积上限（只留前 limit 字节），不把任意大的响应整份读进内存。
+// 任何失败都以带 code 的 Error 抛给调用方统一回 JSON，不让 handler 半路挂掉留下空响应。
+async function ztFetchText(url, limit) {
+  const ac = new AbortController();
+  const timer = setTimeout(function () { try { ac.abort(); } catch (e) { /* ignore */ } }, 10000);
+  let res = null;
+  try {
+    res = await fetch(url, { signal: ac.signal, headers: { 'user-agent': 'dsh-zhuoer-theme-theme-import' } });
+  } catch (e) {
+    clearTimeout(timer);
+    const err = new Error('ztheme fetch failed: ' + String((e && e.message) || e));
+    err.code = 'zt-timeout';
+    throw err;
+  }
+  clearTimeout(timer);
+  const status = res.status;
+  let body = '';
+  try {
+    const t = await res.text();
+    body = t.length > limit ? t.slice(0, limit) : t;
+  } catch (e) { body = ''; }
+  try { if (res.body && typeof res.body.cancel === 'function') res.body.cancel(); } catch (e) { /* ignore */ }
+  return { status: status, body: body };
+}
 // 会话随机数：24 字节密码学随机。
 // 这里曾经写的是 `require('node:crypto')`——本文件是 ESM（package.json 里 type=module），
 // require 在模块作用域**不存在**，那行必抛 ReferenceError，于是每次都掉进下面的兜底：
@@ -1075,6 +1107,62 @@ export function apply(ctx, config) {
                 sendJson(res, 500, { error: 'internal', message: String((fatal && fatal.message) || fatal).slice(0, 240) });
               } catch (e2) { /* ignore */ }
             });
+          },
+        });
+      } catch (e) { /* 端点注册失败不影响皮肤 */ }
+      // ---- Ztheme 主题链接导入（GET /api/ztheme-import?url=<分享链接>）----
+      // 客户端面板贴一条 ztheme 主题分享链接，这里抓公开 registry（/r/themes/<slug>），
+      // 用 ztheme-import.js 转成自定义主题 spec 原样返回；落库仍走客户端的 sanitize 链路。
+      // 安全面：只访问 ZTHEME_ORIGIN 的两个枚举路径（parseZthemeShareUrl 收紧），
+      // 不做任意 URL 代理；只回「已发布」的公开主题（404 统一按「未发布或不存在」回）。
+      try {
+        register({
+          kind: 'exact',
+          path: '/dsh-zhuoer-theme/api/ztheme-import',
+          // handler 必须同步返回（同 gen-theme）：async 逻辑放进 IIFE。
+          handler: (req, res) => {
+            if (!isOwnClient(req)) return rejectForeign(res);
+            const now = Date.now();
+            if (now - lastZthemeAt < ZTHEME_MIN_INTERVAL_MS) {
+              sendJson(res, 429, { error: 'too-many-requests', retryAfterMs: ZTHEME_MIN_INTERVAL_MS - (now - lastZthemeAt) });
+              return;
+            }
+            lastZthemeAt = now;
+            void (async () => {
+              let replied = false;
+              const send = (code, obj) => {
+                if (replied) return;
+                replied = true;
+                try { sendJson(res, code, obj); } catch (e) { /* ignore */ }
+              };
+              try {
+                let u = null;
+                try { u = new URL(req.url || '/', 'http://localhost'); } catch (e) { /* ignore */ }
+                const raw = u ? (u.searchParams.get('url') || '') : '';
+                const slug = parseZthemeShareUrl(raw);
+                if (!slug) { send(400, { error: 'invalid-url' }); return; }
+                const reg = await ztFetchText(ZTHEME_ORIGIN + '/r/themes/' + slug, 2000000);
+                if (reg.status === 404) { send(404, { error: 'not-found' }); return; }
+                if (reg.status !== 200) { send(502, { error: 'fetch-failed', status: reg.status }); return; }
+                let item = null;
+                try { item = JSON.parse(reg.body); } catch (e) { item = null; }
+                if (!item || typeof item !== 'object' || (!item.cssVars && !item.styles)) { send(502, { error: 'bad-registry' }); return; }
+                // 标题：分享页 <title> 第一段就是展示名（如「焰芯像素 | Ztheme」）。
+                // 取不到不阻断——label 会回落 registry name / slug。
+                let title = '';
+                try {
+                  const page = await ztFetchText(ZTHEME_ORIGIN + '/themes/' + slug, 400000);
+                  const m = typeof page.body === 'string' ? page.body.match(/<title>([^<]{1,200})<\/title>/i) : null;
+                  if (m) title = m[1];
+                } catch (e) { /* 标题失败不影响导入 */ }
+                const built = zthemeToSpec(item, { title: title, slug: slug, themes: ZR_BUILTIN_THEMES, themeIds: ZR_BUILTIN_THEME_IDS });
+                if (!built || !built.spec) { send(500, { error: 'convert-failed' }); return; }
+                send(200, { ok: true, slug: slug, label: built.spec.label, spec: built.spec });
+              } catch (e) {
+                if (e && e.code === 'zt-timeout') send(504, { error: 'timeout' });
+                else send(500, { error: 'internal', message: String((e && e.message) || e).slice(0, 240) });
+              }
+            })().catch(function () { /* 已在 send 里兜住 */ });
           },
         });
       } catch (e) { /* 端点注册失败不影响皮肤 */ }

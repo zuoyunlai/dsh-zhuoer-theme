@@ -4,6 +4,20 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · 从 Ztheme 分享链接导入主题
+
+**背景**：ztheme（tweakcn）站点已上线（此前「面板里从 Ztheme 导入」按 2026-12-01 的台账暂停，等的就是这个）。`/r/themes/<slug>` 公开 registry 与分享页都可用；tweakcn 仓里 `scripts/ztheme-to-dsh.mjs` 的转换链路已验证过。本批把这条链路搬进插件：面板常驻输入框贴链接 → 宿主代理抓取转换 → 走既有 sanitize 落库。
+
+**改动**
+- **转换模块 `ztheme-import.js`（新增，纯函数）**：tweakcn CLI 的无副作用形态——自包含的 oklch→hex 色彩数学（插件坚持零依赖，不复用 culori）、锚点映射（底/文字/边框/品牌/危险/彩底文字直映，次色/警告/成功按色相从 secondary/accent/chart 推断）、面层同向修补与深色阶梯（4/8/12/16%，与插件 `DEPTH_LADDER` 镜像，测试有对账门）、卡片族跟随作者 card、字体白名单回落 Inter、圆角认 rem 与 px（CLI 只认 rem，`0px` 会被当默认——直角主题就此失真，这里修正）。不搬 CLI 的 `--aa-shift` / `--tint-white`（两者本来就是 opt-in，面板默认不开）。
+- **宿主端点 `GET /dsh-zhuoer-theme/api/ztheme-import?url=<分享链接>`**：`parseZthemeShareUrl` 只认 ztheme.com.cn 的 `/themes/<slug>` 与 `/r/themes/<slug>` 两种形态（不做任意 URL 代理）；抓 registry（2 MB 上限）+ 分享页 `<title>`（400 KB 上限，超时各 10s），转换后返回 spec。`isOwnClient` 来源校验 + 3 秒速率限制。只回「已发布」的公开主题，404 统一按「链接有误或未发布」处理（公开面不区分「不存在」与「无权看」，与站点口径一致）。
+- **面板**：配色主题区「导入 JSON」旁常驻 `zp-zt` 输入框 + 「导入」按钮；说明行带示例链接（`pixel-hellfire`，新标签页打开）；错误红字不清输入。客户端先做 URL 形态轻校验，再走与 AI/JSON 导入同一条 `sanitizeCustomSpec` → 24 套上限 → `set` 落库链路；`id = ztheme-<slug>`，同一链接再导入覆盖更新；成功后清空输入并屏读播报主题名。**主题名一并带过来**：取分享页 `<title>` 第一段剥掉「| Ztheme」后缀（如「焰芯像素」），取不到回落 registry name / slug。
+- **i18n**：`panel.zt.*` 12 条 × 8 语；文案快照重采（351 → 356 条）。
+- **包契约**：`package.json` `files` 加 `ztheme-import.js`，`disclosure.endpoints` 加新端点，`test` 链挂 `test-ztheme-import.mjs`；包清单快照重采（70 → 71 个文件）。
+- **测试 `scripts/test-ztheme-import.mjs`（新增）**：色彩原语（oklch 两端/往返/WCAG）、链接解析（含外站与子域伪造拒绝）、合成 registry 端到端（label 剥站点后缀、`0px` → radiusScale 0、全值 #rrggbb），以及最强的一条——从 `client.js` 抠出真实 `sanitizeCustomSpec` + `buildCustomTokens`，证明转换结果通过校验并派生出完整 224 token 表（手法与 tweakcn CLI 的 runVerify 相同）。
+
+**验收**：`node scripts/test-ztheme-import.mjs` exit 0（33 项全过）；真站端到端（WSL node 实抓 `pixel-hellfire`）：label=焰芯像素、id=ztheme-pixel-hellfire、base=dash、radiusScale=0、深浅两表共 33 个锚点、11 条转换决策；`verify:all` exit 0（文案快照与包清单快照已重采，`docs/engineering{,.en}.md` 字符串计数 351 → 356 回填）；全量 `npm test` exit 0（末尾 `node --test` 21 pass / 0 fail；既定纹理负债 WARN 1 条不变）。`test-routes` 的 API 路由清单 8 → 9 条（双装配回归覆盖新端点）。**真机待办**：面板多出一条输入行 + 说明行，真机重采视觉/注入 CSS 基线时一并覆盖（本轮 `verify:visual --integrity` 仍绿，注入 token 未动）。
+
 ## 0.7.33（2026-12-25）· DSH 0.3.0-rc.5 兼容修复与历史选择器清理
 
 本批把 0.7.32 之后累积的五个批次一次发布（明细见下面五个小节）：
