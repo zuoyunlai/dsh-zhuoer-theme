@@ -7322,6 +7322,21 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     : '';
 
 
+
+
+
+
+
+  const COMPOSER_SEL = '[data-composer-card]';
+  const composerGlass = frostOn
+    ? 'html ' + COMPOSER_SEL + '{position:relative;isolation:isolate;'
+      + 'background-color:rgba(' + baseRgb.join(',') + ',0.66) !important;}'
+      + 'html ' + COMPOSER_SEL + '::before{content:"";position:absolute;inset:0;z-index:-1;'
+      + 'pointer-events:none;border-radius:inherit;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
+
+
   return surfacesCss
 
 
@@ -7381,6 +7396,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
     + sideGlass
     + rightGlass
+    + composerGlass
 
 
 
@@ -7392,6 +7408,8 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + hiddenInEmpty(sideSel)
 
     + hiddenInEmpty('[data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"])')
+
+    + (frostOn ? hiddenInEmpty(COMPOSER_SEL) : '')
 
 
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','
@@ -8037,6 +8055,15 @@ function applyTokens(theme, prefIn) {
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
 
             + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
+
+
+          if (pref.sidebarGlass > 0 && bgUrl && bgKind !== 'texture' && bgOpacity > 0) {
+            fxCss += 'html[data-zr-state="session"] [class*="_centerCol"]::after{background:linear-gradient(180deg,'
+              + 'rgba(' + bandRgb.join(',') + ',0) 0,'
+              + 'rgba(' + bandRgb.join(',') + ',0.03) 40%,'
+              + 'rgba(' + bandRgb.join(',') + ',0.12) 72%,'
+              + 'rgba(' + bandRgb.join(',') + ',0.24) 100%) !important;}';
+          }
         }
 
 

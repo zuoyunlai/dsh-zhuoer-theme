@@ -4,6 +4,23 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 实验分支 exp/glass-composer · 输入框真磨砂原型（未合并，未发版）
+
+> 只在分支 `exp/glass-composer`，不随 main 发布；目的是给「输入框能不能做玻璃」一个可跑的起点。
+
+**背景**：反哺评审核实——输入框背后是 `_centerCol::after` 的 170px 色带（底端 0.95 主题底色），直接加 `backdrop-filter` 只能糊一层近实色；宿主 `data-composer-card` 在本机 app.asar 命中 20 处，可作稳定锚点（已登记进 `contracts/host-contract.json`）。
+
+**改动（分支内）**
+- `src/20-tokens.js`：`frostOn` 时新增 `[data-composer-card]` 磨砂原型——`position:relative;isolation:isolate` + 半透明底色 `rgba(base,0.66)` + `::before` 垫层（`z-index:-1; pointer-events:none; border-radius:inherit; backdrop-filter:blur(3px) saturate(110%)`）；底图关闭时随 `hiddenInEmpty` 同关（只在 `frostOn` 时发）。
+- 同一分支：玻璃照片 session 态把 `_centerCol::after` 色带减弱（0→0.03→0.12→0.24），让输入框背后的壁纸重新可见。
+- `scripts/verify-glass-layer.mjs`：A4 允许集加 `[data-composer-card]`（分支内放宽）；`scripts/test-glass-layer-gate.mjs` 照片玻璃规则数 3→4。
+- `contracts/host-contract.json`：登记 `data-composer-card` 语义与失效后果。
+- `contracts/css-text-baseline.json`：`glass-photo` 夹具重采（56814→57540 B），其余 5 个 fixture 不变。
+
+**未验证 / 已知代价**：无真机视觉验证（未在宿主界面截图或 A/B）；`isolation:isolate` 把胶囊内就地菜单的 z-index 圈在胶囊里；垫层把胶囊提到普通流之上，可能压住同区通知；色带减弱后滚到底部的正文在输入框上方缝隙可能更明显。这些都是原型要付的账。
+
+**验收**：`node build.mjs` 23 分片 1006.3 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 4 条 / texture 0；`test-glass-layer-gate` 全过；`verify-host-contract` / `verify-host-drift` / `verify-anchors` 全过。
+
 ## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
 
 **背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。

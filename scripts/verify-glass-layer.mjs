@@ -77,7 +77,10 @@ const SIDEBAR_SEL = /\[class\*=["']?sidebar(?:Col|Surface)/i
 // 原因就是右栏 pane 只有半透明底、没有 backdrop-filter，照片清晰透出。
 // 所以允许集从「侧栏族」扩到「侧栏族 + [data-rightbar-col]」，_frame / _centerCol 仍然禁止。
 const RIGHTBAR_SEL = /\[data-rightbar-col\]/i
-const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source, 'i')
+// 实验分支 exp/glass-composer（2026-12-26）：允许输入框锚点 [data-composer-card] 挂 ::before 磨砂垫层。
+// 只放行这一个稳定锚点；_frame / _centerCol / _mainPanel 仍然禁止。
+const COMPOSER_SEL = /\[data-composer-card\]/i
+const GLASS_ALLOWED = new RegExp(SIDEBAR_SEL.source + '|' + RIGHTBAR_SEL.source + '|' + COMPOSER_SEL.source, 'i')
 const GLASS_FORBIDDEN = /\[class\*=["']?(?:_frame|_centerCol|_mainPanel)/i
 // `html[attr] html …`：html 不可能是 html 的后代，这类选择器永不命中。
 const DEAD_HTML = /^html(\[[^\]]*\])+\s+html\b/

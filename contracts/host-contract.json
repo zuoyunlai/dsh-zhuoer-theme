@@ -436,6 +436,12 @@
         "usedFor": "宿主启动页（web boot，Loading plugins…）的根节点标记：host `dsh-web-frontend` 把 `data-dsh-boot` 写在启动根 div 上，其卡片 `_card_so0he_24`、字标 `_wordmark_so0he_31` 等类名会被 `[class*=\"_card\"]` 通用玻璃面 / 圆角规则误伤。主题用 `:not([data-dsh-boot] *)` 把整棵启动 DOM 排除在卡片铺底图、首子元素铺底与卡片圆角之外（20-tokens.js bgCssFor / fxCss）",
         "breaksIfMissing": "通用 `[class*=\"_card\"]` 规则会给启动页卡片铺上「半透明底色 + 底图」并由圆角规则裁成 28px 方块，HARNESS 字标背后再叠一层——用户实拍「转圈的方块底色被填充了图片」（2026-12-16）",
         "note": "2026-12-16 新增。不用 `_boot_so0he_3` 类名：CSS Modules hash 随宿主升级会变；`data-dsh-boot` 是宿主启动页 DOM 的稳定语义标记，也用于 renderer 保留启动 DOM 的 hydrate 查询"
+      },
+      {
+        "attribute": "data-composer-card",
+        "usedFor": "实验分支 exp/glass-composer：输入框胶囊的稳定锚点，给它挂 ::before 磨砂垫层与半透明底色（20-tokens.js bgCssFor 的 composerGlass）",
+        "breaksIfMissing": "输入框真磨砂原型失效：胶囊保持宿主实底、无磨砂垫层（不影响 main 的既有玻璃，只在实验分支使用）",
+        "note": "2026-12-26 新增（仅实验分支）。本机 app.asar 字符串扫描命中 20 处；非官方契约，按 data-* 锚点使用"
       }
     ]
   },

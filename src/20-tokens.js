@@ -1188,6 +1188,21 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
       + 'html [data-rightbar-col] [data-sidebar-right-guide] > *{position:relative;}'
     : '';
+  // ── 实验分支 exp/glass-composer（2026-12-26）──────────────────────────────
+  // 输入框真磨砂原型：宿主稳定锚点 [data-composer-card] 上挂 ::before 垫层。
+  // 与侧栏同款：backdrop-filter 只挂 ::before（z-index:-1），容器本体只设
+  // position:relative;isolation:isolate（造层叠上下文，把垫层的 z-index:-1 关在本面内）。
+  // 底色降到 0.66 给磨砂一个可读的底；文字对比由这层底色下限兜底。
+  // 已知代价（未真机验证）：isolation 把就地菜单的 z-index 圈在输入胶囊里；垫层把胶囊提到
+  // 普通流之上、可能压住同区通知——any-background fork wallpaper.ts:445-455 记录过同一笔账。
+  const COMPOSER_SEL = '[data-composer-card]';
+  const composerGlass = frostOn
+    ? 'html ' + COMPOSER_SEL + '{position:relative;isolation:isolate;'
+      + 'background-color:rgba(' + baseRgb.join(',') + ',0.66) !important;}'
+      + 'html ' + COMPOSER_SEL + '::before{content:"";position:absolute;inset:0;z-index:-1;'
+      + 'pointer-events:none;border-radius:inherit;'
+      + 'backdrop-filter:' + glassBlur + ';-webkit-backdrop-filter:' + glassBlur + ';}'
+    : '';
   // 注：曾经这里算过一个 `baseTint` 给 body 叠蒙层（为了让「右栏预留区」不露实色）。
   // 架构改成「底图只铺 body、各栏自己叠遮罩」之后，body 上不再需要蒙层，该项已删。
   return surfacesCss
@@ -1249,6 +1264,7 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + 'html ' + sideSel + ' [class*="scrollFade"]{background-image:none !important;}'
     + sideGlass
     + rightGlass
+    + composerGlass
     // 输入区上方那条「透明 → 底色」渐变（`*_composerSeat`）保留：它让底部有落地的实感。
     // 宿主的版本是 `linear-gradient(0 → 满值 @36px)`，36px 内就拉到实心、且端点斜率突变，
     // 压在照片上就是一条硬边。统一换成 zrSeatCss（二次缓入、顶部斜率 0），玻璃与非玻璃分支共用。
@@ -1260,6 +1276,8 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
     + hiddenInEmpty(sideSel)
     // 右栏磨砂同款：底图关掉时它也必须一起关，否则「底图关了、右栏还是磨砂」。
     + hiddenInEmpty('[data-rightbar-col] :is([class*="_pane "],[class$="_pane"]):not([class*="_paneBody"])')
+    // 实验分支：底图关闭时输入框磨砂同关（只在真有输入框磨砂时发这条，纹理模式不留死规则）。
+    + (frostOn ? hiddenInEmpty(COMPOSER_SEL) : '')
     // 空对话 / 会话态的「底图关闭」开关在非玻璃模式下只影响主栏 ::before；玻璃模式的图挂在 AppFrame 上，
     // 不补这一条的话，勾掉开关在玻璃模式下等于没关。
     + 'html[data-zr-state="empty"][data-zr-bg-empty="0"] ' + appFrame + ','
@@ -1905,6 +1923,15 @@ function applyTokens(theme, prefIn) {
             + 'rgba(' + bandRgb.join(',') + ',0.95) 100%) !important;}'
             // 色带改由整列覆盖层承担后，`_centerCol` 的 background-image 恢复原样（不再叠这条渐变）
             + 'html[data-zr-state] [data-composer-seat]{background-image:none !important;}';
+          // 实验分支 exp/glass-composer：玻璃照片模式下减弱色带，让输入框背后的壁纸重新可见
+          // （原色带底端 0.95 主题底色，磨砂只能糊到色带本身）。只在 session 态生效。
+          if (pref.sidebarGlass > 0 && bgUrl && bgKind !== 'texture' && bgOpacity > 0) {
+            fxCss += 'html[data-zr-state="session"] [class*="_centerCol"]::after{background:linear-gradient(180deg,'
+              + 'rgba(' + bandRgb.join(',') + ',0) 0,'
+              + 'rgba(' + bandRgb.join(',') + ',0.03) 40%,'
+              + 'rgba(' + bandRgb.join(',') + ',0.12) 72%,'
+              + 'rgba(' + bandRgb.join(',') + ',0.24) 100%) !important;}';
+          }
         }
         // 桌面端顶部条 = _frame 顶部露出的部分（frame 铺满整个窗口），侧栏 _sidebarCol 自己刷同色。
         // 两条约束：① 不能改 frame 的 background-color（v33 那样会把整个主栏染色）；
