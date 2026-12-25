@@ -37,8 +37,7 @@
     },
     "empty-state": {
       "uses": [
-        "composerHero",
-        "_empty_"
+        "composerHero"
       ],
       "note": "data-zr-state 的判空依据；缺则底图条件规则静默空转"
     },
@@ -48,6 +47,22 @@
         "data-window-drag-controls"
       ],
       "note": "桌面端标题栏渐变与原生窗口按钮底色"
+    },
+    "process-icon-colors": {
+      "uses": [
+        "data-zr-proc",
+        "data-step-process-icon",
+        "data-process-activity",
+        "data-chat-flow-key",
+        "data-disclosure-header",
+        "data-disclosure-row",
+        "data-variant",
+        "data-tool",
+        "data-icon",
+        "_leading",
+        "_iconIdle"
+      ],
+      "note": "步骤图标语义色：折叠组头用 data-step-process-icon/data-process-activity；DSH 0.3.0-rc.5 起展开后的单步过程行改由 DisclosureRow 渲染，用 data-chat-flow-key 限定对话流，data-disclosure-header/data-disclosure-row 命中单步行，外层 data-variant/data-tool 决定色相（think 紫 / read、search 绿 / bash、code、others 蓝 / edit、write、ask_user_question、todo_write 琥珀），上下文注入行没有 data-variant，按 svg[data-icon] 认领绿色；图标包裹 span 只有类名片段 _leading/_iconIdle 可用，故与 data-* 契约并联。任一项缺失时对应类别的单步行退回 label-tertiary 米黄。"
     }
   },
   "timing": [
@@ -62,9 +77,9 @@
       "check": "apply() 前调 preloadBgImages()，读完后 listeners 再 apply 一次；读不到时按无底图处理"
     },
     {
-      "claim": "data-zr-state 判空依赖 composerHero 与 _empty_ 同时在场",
+      "claim": "data-zr-state 判空依赖 composerHero（宿主 0.3.0-rc.5 起首页大输入框类名 an3WzG_composerHero）",
       "verifiedOn": "2026-11-29",
-      "check": "verify:host-fixture 的空态页统计里两者都命中；任一缺失时规则静默空转（不报错）"
+      "check": "2026-12-25 在线实测新会话页 composerHero 命中 1；旧的 _empty_ 片段在新命名下已是死选择器，已删除"
     }
   ],
   "positives": [
@@ -94,8 +109,8 @@
   ],
   "host": {
     "verifiedAgainst": {
-      "asarBytes": "244857701",
-      "date": "2026-12-18"
+      "asarBytes": "245020499",
+      "date": "2026-12-25"
     },
     "idFragments": [
       {
@@ -129,11 +144,6 @@
         "fragment": "composerHero",
         "usedFor": "首页大输入框；判定「空会话」状态",
         "breaksIfMissing": "data-zr-state 判空失准，底图/蒙层条件错"
-      },
-      {
-        "fragment": "_empty_",
-        "usedFor": "空状态容器；与 composerHero 一起判空",
-        "breaksIfMissing": "同上"
       },
       {
         "fragment": "sidebarCol",
@@ -174,6 +184,18 @@
         "note": "2026-12-14 宿主把 CSS Module 从「_name_<hash>_<n>」改成「<hash>_name」，旧片段（含尾部下划线）在宿主里整段消失；适配只去掉尾部下划线：新命名里仍含这段，旧命名里也含，因此一个片段同时兼容新旧宿主。"
       },
       {
+        "fragment": "_leading",
+        "usedFor": "步骤过程行的图标前导容器（DisclosureRow 的 leading，图标包在其中的 _iconIdle 里）；单步过程图标语义色靠 data-disclosure-row 与它并联命中图标包裹层",
+        "breaksIfMissing": "单步过程行语义色规则整条失配，展开后的图标全部退回 label-tertiary 米黄",
+        "note": "2026-12-25 新增（宿主 0.3.0-rc.5）。宿主只有 hash 类名可锚，故与 [data-disclosure-header]/[data-disclosure-row] 并联；哈希前缀变了只要后缀 _leading 还在仍命中。"
+      },
+      {
+        "fragment": "_iconIdle",
+        "usedFor": "步骤过程行图标包裹 span（DisclosureRow 的 iconIdle，只有 opacity/display，不设 color）；语义色规则把 color 设在它上面，由 svg 继承",
+        "breaksIfMissing": "单步过程行语义色规则整条失配；或颜色落到整行文字而非图标上",
+        "note": "2026-12-25 新增（宿主 0.3.0-rc.5）。与 hover 才出现的 chevron 区分开，避免把展开箭头一起染色或随 hover 变色。"
+      },
+      {
         "fragment": "_card",
         "usedFor": "对话输入卡片容器（DSH 写死 28px 圆角，不读 --dsw-radius-*）",
         "breaksIfMissing": "自定义圆角对对话卡片不生效"
@@ -182,11 +204,6 @@
         "fragment": "_modal",
         "usedFor": "设置面板等弹窗容器（圆角由 --zr-card-radius 接管）",
         "breaksIfMissing": "自定义圆角对设置面板不生效"
-      },
-      {
-        "fragment": "_card_",
-        "usedFor": "同 _card，兼容 hash 前后缀两种写法",
-        "breaksIfMissing": "同上"
       },
       {
         "fragment": "code",
@@ -202,16 +219,6 @@
         "fragment": "_menu",
         "usedFor": "宿主下拉菜单的另一种类名形态（CSS Modules 各组件命名不一致，故 _menu / -menu / [role=menu] 三种都覆盖）",
         "breaksIfMissing": "同 -menu：这一类菜单漏改底色，主题下出现不协调浮层"
-      },
-      {
-        "fragment": "_btn",
-        "usedFor": "可访问性「放大点击区」开关打开时，给按钮/图标按钮一个 44×44 的尺寸下限",
-        "breaksIfMissing": "开关打开后普通按钮与图标按钮仍是小点击区（触屏易误触），其余功能不受影响"
-      },
-      {
-        "fragment": "_iconBtn",
-        "usedFor": "可访问性「放大点击区」开关打开时，给按钮/图标按钮一个 44×44 的尺寸下限",
-        "breaksIfMissing": "开关打开后普通按钮与图标按钮仍是小点击区（触屏易误触），其余功能不受影响"
       },
       {
         "fragment": "sidebarSurface",
@@ -234,9 +241,9 @@
         "breaksIfMissing": "卡片眉头整块不透明，盖住底纹"
       },
       {
-        "fragment": "_header_",
-        "usedFor": "卡片内层眉头（「已编辑 N 个文件」这类卡片）：外层透了之后内层还会再刷一层底色（20-tokens.js:612-614）",
-        "breaksIfMissing": "同类卡片的眉头仍是实色，与外层透出的底色割裂"
+        "fragment": "_header",
+        "usedFor": "卡片内层眉头（已编辑 N 个文件这类卡片，20-tokens.js 的 fxCss surfRule）：外层透了之后内层还会再刷一层底色。片段不带尾下划线，同时兼容旧命名 `_header_<hash>_<n>` 与 0.3.0-rc.5 的 `<hash>_header`；作用域限定在 [class*=\"_card\"] 内",
+        "breaksIfMissing": "同类卡片的眉头仍是实色，与外层透出的底色割裂；修复前 _header_ 带尾下划线在线命中 0，代码块眉头仍由 data-code-block-banner 规则接住"
       },
       {
         "fragment": "_newSession",
@@ -356,6 +363,36 @@
         "attribute": "data-zr-proc",
         "usedFor": "我们自己挂在 html 上的开关标记（1/0），表示是否启用步骤图标语义色",
         "breaksIfMissing": "开关点不动——规则永远不命中或永远命中"
+      },
+      {
+        "attribute": "data-chat-flow-key",
+        "usedFor": "对话流里每个聊天节点的流键（flowItem）；单步过程行语义色规则用它限定作用域，只染对话流里的 DisclosureRow，不误伤设置页等处的同名组件",
+        "breaksIfMissing": "限定失效：要么单步行规则全部失配退回米黄，要么对页面其他披露行误染色"
+      },
+      {
+        "attribute": "data-disclosure-header",
+        "usedFor": "DisclosureRow 的头部容器（值 true）；语义色用 [data-disclosure-header=true]>[data-disclosure-row=true] 只命中组头正下方的单步行，不碰展开体里的嵌套披露行",
+        "breaksIfMissing": "选择器失配，单步过程行退回 label-tertiary 米黄"
+      },
+      {
+        "attribute": "data-disclosure-row",
+        "usedFor": "DisclosureRow 的行本体（值 true）；DSH 0.3.0-rc.5 的单步过程行（思考/读取/搜索/运行/写入/编辑/工具调用/上下文注入）都落在这个稳定属性上",
+        "breaksIfMissing": "单步过程行语义色规则失配，展开后的图标全部退回米黄（这正是 0.3.0-rc.5 升级后用户看到的现象）"
+      },
+      {
+        "attribute": "data-variant",
+        "usedFor": "单步过程行外层根（ToolRow / 思考行）上的活动变体：think、read、search、bash、write、edit、code、others；语义色按它分四色相",
+        "breaksIfMissing": "要么全失配退回米黄，要么无法按活动分类、只剩一种颜色"
+      },
+      {
+        "attribute": "data-tool",
+        "usedFor": "ToolRow 外层根上的工具名；ask_user_question 与 todo_write 的 variant 都是 others，语义色用 [data-tool=…] 把它们从蓝改判为琥珀（同特异性、后写胜出）",
+        "breaksIfMissing": "提问与待办计划行会跟普通工具一样是蓝色，而不是「改动与提问」琥珀"
+      },
+      {
+        "attribute": "data-icon",
+        "usedFor": "宿主图标 SVG 上的图标名（如 dsw-icon-context-injection-outline-regular）；上下文注入单步行没有 data-variant，语义色按 svg[data-icon=…] 把它认领到「查看」绿",
+        "breaksIfMissing": "上下文注入行的图标退回米黄，其余类别不受影响"
       },
       {
         "attribute": "data-slot",

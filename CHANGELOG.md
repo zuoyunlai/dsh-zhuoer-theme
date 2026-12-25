@@ -4,7 +4,76 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布 · 补上宿主自身的 peer 走廊声明
+## 0.7.33（2026-12-25）· DSH 0.3.0-rc.5 兼容修复与历史选择器清理
+
+本批把 0.7.32 之后累积的五个批次一次发布（明细见下面五个小节）：
+
+- **单步过程行图标恢复语义色**：宿主 0.3.0-rc.5 把展开后的过程行改由 `DisclosureRow` 渲染，旧选择器只覆盖折叠组头；按 `data-variant` / `data-tool` / 图标名把紫/蓝/绿/琥珀四色相接回单步行。
+- **兼容性巡检**：静态对账 + 重启后的 9086 在线实测，除单步图标外未发现新的静默失效；重抽宿主字号表（614 条规则不变，仅宿主指纹变为 `245020499`）。
+- **清理 5 个历史失效的宿主选择器**：删掉死的 `_btn` / `_iconBtn` / `_empty_` / `_card_`，`_header_` 改为兼容新旧命名的 `_header`；契约类名片段 41 → 37，结构锚点占比 36% → 38%。
+- **补上宿主自身的 peer 走廊声明**：`peerDependencies` 增加 `@deepseek-ai/dsh`，与 `engines.dsh` / `dsh.compatibility.dsh` 同源。
+- **词典死键清查**：`verify:keys` 判据补齐到赋值形 / 模板串 / 注释剥离后的字面量，删掉 2 个真死键（565 键 × 8 语）；`npm test` 当时 672 OK / 53 PASS / 0 FAIL / 1 WARN。
+
+**版本载体**：`package.json`、`src/00-core.js` 的 `PVERSION`、重建后的 `client.js`、`README.md` / `README.en.md`（版本行、两条安装命令、市场索引条数 41 → 42）、`market/index.json` 头插 `0.7.33`、本文件。
+
+**基线**：`contracts/css-text-baseline.json` 6 个 fixture 已按本批 CSS 重采（base 46,622 B 等）；`contracts/css-snapshot/plugin-{light,dark}.css` 在重启后的新 bundle 宿主上按与上版相同的 `zhuoer` 默认偏好重采 → **68,215 B（浅）/ 68,187 B（深）**，与旧基线的差异只有本批预期的三处（删 `_card_`、删 `_btn` 兜底行、新增 10 条单步过程行规则）；`docs/engineering{,.en}.md` 的字节数已回填；`contracts/host-contract.json` 已标 `verifiedAgainst = 245020499 / 2026-12-25`；9 张视觉截图不重采：本轮只改了过程行图标、点击区兜底与卡片眉头透底规则，没有改 9 张基线覆盖的面板 / 抽屉 / 对话框外观（采集 profile `zr-exp7` 的 `bgSource` 为 `none`，这两条卡片透底规则不生效），`verify-visual --integrity` 仍全绿。
+
+**验收**：`npm test` exit 0（880 行日志：470 OK / 53 PASS / 0 FAIL / 1 条既定纹理负债 WARN，末尾 `node --test` 21 pass / 0 fail）；`verify-version` / `verify-market-index` / `verify-claims` / `verify-readme` / `verify-build` / `verify-css-text` / `verify-csssnap` / `verify-important` / `verify-syntax` / `shot-docs --check` 全部 exit 0。
+
+### 清理 5 个历史失效的宿主选择器
+
+**背景**：兼容性巡检顺手发现 5 个宿主改名后已失效的选择器（`_btn` / `_iconBtn` / `_empty_` / `_header_` / `_card_`）。它们不是 0.3.0-rc.5 新引入的，之前靠兜底规则没出可见故障，但属于同一类「宿主改类名 / 组件名 → 主题规则静默空转」。用户要求一并修订完。
+
+**改动**
+- **可访问性 44px 点击区**：删掉 `[class*="_iconBtn"], [class*="_btn"]` 这条类名兜底。宿主现在是 `_button` / `_iconButton` 且都是原生 `<button>`（当前页 197 个按钮、`[class*="_btn"]` 命中 0），原有 `button, [role=button], a[href]` 已完整覆盖；旧 `_btn` 的 4 次 asar 命中全是 highlight.js 的 `lh-snippet__btn-label-*`，保留只会误伤代码高亮 span。`input[type=range|color]` 兜底不变。
+- **空态判定**：`isEmptyState` 与 `markState` 两处去掉死的 `[class*="_empty_"]`，只留 `[class*="composerHero"]`（新版类名 `an3WzG_composerHero`，2026-12-25 新会话页实测命中 1；`_empty_` 是旧 `_empty_<hash>` 命名的残留，在线命中 0）。
+- **卡片圆角 / 卡片眉头**：去掉冗余的 `[class*="_card_"]`（旧启动页类 `_card_so0he_24` 本身含 `_card`，`_card` 规则已覆盖）；`[class*="_card"] [class*="_header_"]` 改为 `[class*="_card"] [class*="_header"]`——片段不带尾下划线同时兼容旧命名 `_header_<hash>_<n>` 与 0.3.0-rc.5 的 `<hash>_header`。在线 DOM 实测：旧 `_header_` 命中 0，新 `_header` 命中 2（`twcAya_header` 代码块眉头）；玻璃 fixture 下这条 surfRule 已能正常生成，`[data-code-block-banner]` 与卡片首子元素兜底保留。
+- **契约与基线**：`contracts/host-contract.json` 删除上述 5 个旧片段/旧项、新增 `_header`，`empty-state.uses` 去掉 `_empty_`，时序假设「判空依赖 composerHero 与 _empty_」改为「依赖 composerHero」；类名片段 41 → 37，结构锚点占比 36% → 38%。`contracts/css-text-baseline.json` 6 个 fixture 重采（base 46785 → 46622 B 等），`verify-important` 计数 120 ≤ 基线 124，`client.js` 重建（996.4 → 996.2 KB）。`host-drift-baseline.json` 的 4 条保留不动：`sidebarSurface` 是桌面壳专属、`shell-segmented`/`shell-tabs-wrap` 是 dsh-st 插件运行时类名、`_pane ` 带尾随空格是故意用来排除 `_panel`/`_panelBody` 的写法，三都不是失效项。
+
+**验收**：`verify-build` / `verify-host-contract`（37 类名片段 + 23 属性）/ `verify-host-drift` / `verify-host-hooks` / `verify-css-text`（6 fixture 逐字节）/ `verify-important` / `verify-themes` / `verify-version` / `test-boot-surface` / `test-a11y` 全 exit 0；`verify-syntax` 本体在沙箱内报 `spawnSync EPERM`（环境限制，不是语法错误），5 个服务端文件逐文件 `node --check` 全部 exit 0（本次未改服务端文件）。**桌面端需再重启一次才装载新 client.js**；未 bump 版本、未提交。
+
+### 0.3.0-rc.5：单步过程行图标恢复语义色
+
+**背景**：用户反馈「图标原先有语义颜色，现在没有了」。现场核对：用户实时 localStorage（桌面端 origin `dsh-app://app`）里 `procIconColor: true`、主题是「墨韵宣纸」暗色（`savedAt` 2026-12-23T15:00:23Z），设置并未被关掉。宿主 0.3.0-rc.5（安装包 mtime 2026-12-23 16:49）改了过程行结构：`data-step-process-icon` / `data-process-activity` 只剩折叠的组头活动图标在用，而且组头一展开，宿主 CSS 就把 `.activityIcon` 淡出换成 chevron；展开后的每一行改由 `DisclosureRow` 渲染，行上只有 `data-disclosure-row`，图标在 `leading > iconIdle` 里继承行文字色（`--dsw-alias-label-tertiary`）。墨韵宣纸暗色的 `label-tertiary` 折算为 `#c2b18f`（rgb 194,177,143），和用户截图里所有图标的实测像素值一致——所以是主题的旧选择器只覆盖组头、不覆盖单步行，不是颜色变量或主题开关的问题。日志证据：agent 浏览器同宿主下 1 个 `[data-step-process-icon]`（组头），209 个 `[data-disclosure-row]`（单步行）没有活动属性；单步行实测 `color: rgb(194,177,143)`。
+
+**改动**
+- `src/20-tokens.js` 的 `procCss` 在原有组头规则之外新增单步过程行规则：只认宿主 data-* 契约——`[data-chat-flow-key]`（作用域限定对话流）、`[data-disclosure-header="true"]>[data-disclosure-row="true"]`（只命组头正下方的行，展开体里的嵌套披露行不受影响）、`[class*="_leading"]>[class*="_iconIdle"]`（只染图标，不染文字与 hover chevron），再按宿主 `data-variant` 分色：think→紫、read/search→绿、bash/code/others→蓝、edit/write→琥珀；`ask_user_question` / `todo_write` 的 variant 是 others，用后面的 `[data-tool=…]` 规则以同特异性分到琥珀；上下文注入行没有 `data-variant`，按 `svg[data-icon="dsw-icon-context-injection-outline-regular"]` 分到「查看」绿。色相与混色比例复用同一 `hueMix`（55% 色相 + 45% 主题正文色），明暗两档对比度仍 ≥3:1。
+- `scripts/verify-host-hooks.mjs` 增加 5 条宿主钩子核对：`data-chat-flow-key` / `data-disclosure-header` / `data-disclosure-row` / `data-variant` / `context-injection-outline`，下次宿主改结构会先红，而不是静默退回米黄。
+- 重新构建 `client.js`；`contracts/css-text-baseline.json` 的 6 个 fixture 按新注入 CSS 重采（base 46785 B 等）。
+
+**验收**
+- `node scripts/verify-syntax.mjs` 在沙箱里对 5 个服务端文件报 `spawnSync … EPERM`（沙箱内起子进程被拒，非语法错误）；逐文件直接 `node --check` 全部 exit 0。
+- `node scripts/verify-host-hooks.mjs` exit 0；`node scripts/verify-css-text.mjs` exit 0（6 个 fixture 逐字节一致）。
+- 在正在运行的 DSH 0.3.0-rc.5 页面上（agent 浏览器、真实「墨韵宣纸」暗色 + `data-zr-proc="1"`）注入重建后 client.js 实际生成的那 5 条单步行规则，量到：上下文注入绿 rgb(125,212,150)、思考紫 rgb(198,180,236)、工具/运行蓝 rgb(139,175,233)、读取/搜索绿、写入/编辑琥珀 rgb(241,190,104)，每条 SVG 的计算 color 与包裹 span 一致；截图确认列表里紫/蓝/绿/琥珀四色相恢复。组头折叠态仍由原有 `[data-step-process-icon]` 规则着色，未改动。
+- 附带发现（本次未改）：用户实时 localStorage 的 `savedAt` 是 2026-12-23，而宿主端镜像 `profiles/desktop/dsh-zhuoer-theme/pref.json` 停在 2026-12-18（浅色 dash），说明桌面端 `dsh-app://app` origin 的偏好推送已有一段时间没落到镜像；这是另一个同步问题，与图标变米黄无关，待单独排查。
+- 未 bump 版本、未提交。
+
+### 0.3.0-rc.5 兼容性巡检：除单步图标外没有新的静默失效
+
+**背景**：修完单步过程行图标语义色后，继续排查「宿主升级导致主题某条规则静默够不着」的同类问题。宿主里的升级指南只到 `v0.3.0-rc.2`（描述 rc.2→rc.3），没有覆盖 rc.3→rc.5，只能按主题依赖面逐项实测。
+
+**静态对账（对 rc.5 的 app.asar，245020499 B）**
+- `verify-host-contract`：41 个类名片段 + 23 个属性全部有登记且与代码一致；`verify-host-drift`：45/49 命中，缺的 4 个（`sidebarSurface` / `shell-segmented` / `shell-tabs-wrap` / `_pane `）都是基线里早已记账的旧项，没有新增缺失。
+- `token-surface`：宿主 461 个 `--dsw-*` 名字，我们建模 224 个；9 个宿主多出项全是已登记理由（静态色/别名/固定渐变等），未解释缺口 0、幽灵 0。`verify-token-contract`：454 个定义、豁免 232、待解释 0。
+- `gen:hosttext` 重抽：614 条字号规则一条没变，变的只有宿主指纹 `HOST_ASAR_STAMP`（`244857701` → `245020499`）；`contracts/host-contract.json` 的 `verifiedAgainst` 同步改为 `245020499 / 2026-12-25`。重新构建 client.js 后 `verify-css-text` 6 个 fixture 仍逐字节一致。
+
+**在线的 rc.5 页面实测（重启后的 127.0.0.1:9086，agent 浏览器，dash 浅色）**
+- Markdown：`GRA1Wq_markdown ×4`，`.md-code-block ×3`、`[data-code-block-banner] ×3`、表格 5 个、标题 9 个；计算样式：代码块 `1px solid` 边框、表格 `border-collapse: collapse` 且有描边、h2 取品牌混色、段落行高 26.6px —— `_markdown` / `data-code-block-banner` / `bannerWrap` 仍在。
+- 账号菜单：`[role=menu]` 背景 `rgb(230,224,218)` = 主题 `--dsw-specific-menu`；设置 → 左侧「Zhuoer 主题」入口在，面板正文（恢复默认设置 / 构建 0.7.32）正常渲染。
+- 主题速选：`data-zr-pick-mounted=1`，焦点在 body 时按 `Ctrl+Shift+K` 后 `data-zr-pick-open=1`、`.zp-pk-mask` 打开且焦点落到 `.zp-pk-in`（输入框内按设计让路）。
+- 品牌位：`#dsh-wordmark-badge-clip` 在，外层 svg 已铺上 `/plugins/dsh-zhuoer-theme/assets/logo/zhuoer-…`；当前会话行：品牌色 3px inset 竖条 + 28% 底染 + 标题 600；右侧快捷导航 `.dsh-rqn-rail` 挂在 `.an3WzG_tabs` 行、3 个条目。
+- 右栏：`[data-rightbar-col]` 在；`qBtc6G_pane` 被 `[class$="_pane"]` 兜底命中并按主题底色上色；新开空标签页出现 `qBtc6G_emptyTabHost`（命中 `_emptyTabHost` 规则）。`data-sidebar-right-guide` 在新版的空标签页里不再渲染（现在只显示「空面板」），但空态玻璃由 `_emptyTabHost` 规则接住，不是断点。
+- 新会话空态：`composerHero ×1`（`an3WzG_composerHero`）命中，空态判定仍成立。
+- 单步过程行图标：按新规则已恢复紫/蓝/绿/琥珀四色相（详见上一条）。
+
+**顺手发现的历史残留（不是 rc.5 引入，已在本轮后一条『清理 5 个历史失效的宿主选择器』中修订）**
+- `_btn` / `_iconBtn`：当前 197 个 `<button>` 里命中 0 个 —— 宿主现在用 `_button` / `_iconButton`（`_btn` 的 4 次 asar 命中全是 highlight.js 的 `lh-snippet__btn-label-…` 虚假命中，`_iconBtn` 只剩 GoalCommandInputView 一处）。该条只是「放大点击区」的类名兜底；同组规则里的 `button,[role=button],a[href]` 已覆盖所有原生按钮，且用户当前 `a11yHit=false`，所以不造成现实失配；但它属于同一类 hash 漂移漏网。
+- `_empty_` / `_header_` / `_card_`：带尾下划线，匹配的是宿主改名前的 `_local_hash_n` 形态；当前 `<hash>_local` 形态下在线命中 0。三处都有现役兜底：空态用 `composerHero`、代码块眉头用 `[data-code-block-banner]`、卡片用 `_card` 与首子元素规则，所以没有可见缺口。
+- `sidebarSurface` / `shell-segmented` / `shell-tabs-wrap`：`host-drift-baseline.json` 里原本就记着的 3 项缺失（另加 `_pane ` 的 `_pane$` 兜底），与本次无关。
+
+**验收**：`verify-host-contract` exit 0（指纹已 mark，不再 WARN）、`verify-host-drift` / `verify-host-hooks` / `verify-build` / `verify-css-text` / `token-surface` / `verify-token-contract` 均 exit 0。没有新增功能代码改动（只重生成指纹与重采契约标记）；未 bump 版本、未提交。附带仍未闭环的独立问题：桌面端偏好镜像 `pref.json` 仍停在 2026-12-18（实时 localStorage 是 2026-12-23），非本次 DOM 兼容巡检范围。
+
+### 补上宿主自身的 peer 走廊声明
 
 **背景**：`peerDependencies` 里一直只有两个宿主 UI 包（`dsh-client-ui-theme` / `dsh-client-ui-settings`），宿主 `@deepseek-ai/dsh` 本身没有 peer 声明。三处版本门因此只齐了两处：`engines.dsh` 与 `dsh.compatibility.dsh` 一致，第三处永远是空的。宿主在 0.2.1-alpha.4 之后只读 `engines.dsh`，所以这不是运行期故障；但 npm 与第三方工具（如 `dsh-standards` 的 `DSC-02`）只读 peer 范围，读到空等于「任意版本都满足」——版本走廊在这条通道上无人兜，一旦哪天为了兼容旧线临时摘掉 `engines.dsh`，就彻底没有门了。这不是新判断：`dsh-plugin-guide` 的声明面自查（A6）报的就是这一条，报了很久。
 
@@ -16,7 +85,7 @@
 
 **验收**：`verify-version` exit 0（三处同源 + 走廊 ⊇ 声明线）；`verify-syntax` / `verify-claims` / `verify-readme` 三个受影响的门 exit 0；`dsh-plugin-checklist` 的 A6 由 WARN 转 PASS（并标注「走廊比声明线宽，属于有意设计」）。未改任何渲染代码，未 bump 版本。
 
-## 未发布 · 词典死键清查：165 个「未用键」里只有 2 个是真的
+### 词典死键清查：165 个「未用键」里只有 2 个是真的
 
 **背景**：`verify:keys` 一直报「词典里没用到的键 165 个」。清查后发现**只有 2 个是真死键**，其余 163 个是门禁自己的判据盲区误判——它们都通过三种间接写法在用：
 

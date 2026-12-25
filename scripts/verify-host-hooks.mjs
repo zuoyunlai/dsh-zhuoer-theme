@@ -27,6 +27,13 @@ if (existsSync(asar)) {
   const hooks = [
     ['data-step-process-icon', '步骤过程组头的活动图标（我们用它上语义色）'],
     ['data-process-activity', '活动类型（thinking/read/edit/… 决定图标颜色）'],
+    // DSH 0.3.0-rc.5：展开后的单步过程行由 DisclosureRow 渲染，组头钩子不再出现在行上。
+    // 单步行语义色靠下面这组 data-* 契约，缺任何一个都会静默退回 label-tertiary。
+    ['data-chat-flow-key', '对话流作用域（单步行语义色只染对话流里的行）'],
+    ['data-disclosure-header', 'DisclosureRow 头部（单步行的直接父级）'],
+    ['data-disclosure-row', 'DisclosureRow 行（单步过程行本体）'],
+    ['data-variant', '单步行的活动变体（think/read/search/bash/write/edit/code/others）'],
+    ['context-injection-outline', '上下文注入行的图标源 id（渲染成 data-icon=dsw-icon-context-injection-outline-regular；它没有 data-variant）'],
     ['--dsw-static-violet-400', '思考语义色的色相'],
     ['--dsw-static-blue-500', '执行语义色的色相'],
     ['--dsw-static-green-500', '查看语义色的色相'],

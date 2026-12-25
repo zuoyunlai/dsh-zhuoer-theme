@@ -1011,15 +1011,18 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       //   （实测浅色截图里气泡没有底色、白字浮在侧栏上）。按 role 排除，聊天气泡不受影响。
       + surfRule('[class*="_bubble"]:not([role="tooltip"])')
       + surfRule('[class*="bannerWrap"]')
-      // 卡片眉头：真机 DOM 是 `_bannerWrap_<hash>_<n> > div._header_<hash>_<n>[data-code-block-banner="true"]`，
+      // 卡片眉头：真机 DOM 是 `._bannerWrap_<hash>_<n> > div[data-code-block-banner="true"]`（旧命名），
+      // 宿主 0.3.0-rc.5 起类名是 `<hash>_bannerWrap` / `<hash>_header`，属性不变。
       // 外层 bannerWrap 透了不等于它透——内层 header 自己还刷一层底色。用 data 属性锚定（比 hash 类名稳）。
       + surfRule('[data-code-block-banner="true"]')
-      // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 `_header_<hash>_<n>`，没有上面那个 data 属性，
+      // 「已编辑 N 个文件」这类卡片：眉头是卡片内部的 header 类，没有上面那个 data 属性，
       // 所以按「卡片内的 header」兜一层（限定在 _card 里，避免误伤别处的 header）。
+      // 片段用 `_header`（不带尾下划线）：旧命名 `_header_<hash>_<n>` 含这段，0.3.0-rc.5 的
+      // `<hash>_header` 也含这段；带尾下划线只命中旧命名，2026-12-25 实测在线命中 0。
       // 同样排除浮层：账号卡片里「头像 + 名字 + 余额」那一条就是 `_card` 的 header，
       // 只排卡片本身不够 —— 用户实拍时卡片已变实色，但头像那条仍是图底（2026-12-14）。
-      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
-      // 兜底：卡片里的「眉头」不一定是 `_header_` 命名（「已编辑 N 个文件」那张卡就取不到类名）。
+      + surfRule('[class*="_card"] [class*="_header"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
+      // 兜底：卡片里的「眉头」不一定是 `_header` 命名（「已编辑 N 个文件」那张卡就取不到类名）。
       // 结构上它总是卡片的第一个子元素，所以再补一条「卡片首个子元素」——限定在卡片内、只影响首元素，
       // 比「卡片内所有子元素」安全得多。
       // 启动页卡片的首个子元素是 HARNESS 字标（`_wordmark_so0he_31`），同样不能铺底图——否则字标
@@ -1837,7 +1840,7 @@ function applyTokens(theme, prefIn) {
           if (seatEl) seatPx = Math.max(0, Math.round(seatEl.getBoundingClientRect().height));
         } catch (e) { seatPx = 0; }
         try {
-          isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
+          isEmptyState = Boolean(document.querySelector('[class*="composerHero"]'));
         } catch (e) { isEmptyState = false; }
         const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
         // 每次应用都报一次底图解析事实（仅 debug 开关下），用于定位方案级不可见。
@@ -2075,7 +2078,7 @@ function applyTokens(theme, prefIn) {
           // var() 未定义时整条声明失效，所以内置主题不受影响。
           // 宿主启动页的 `_card_so0he_24` 也含 `_card`：圆角只属于应用里的卡片，别把启动画面
           // 的透明卡片裁成 28px 圆角方块（与上面的玻璃面排除同一处启动 DOM，见 bgCssFor 注释）。
-          + '[class*="_card"]:not([data-dsh-boot] *),[class*="_card_"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
+          + '[class*="_card"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
           + 'border-radius:var(--zr-card-radius) !important;}'
         fxCss += 'html svg:has(#dsh-wordmark-badge-clip) [fill^="var(--dsw-alias-label-primary-inverted"]{'
           + 'fill:var(--dsw-alias-bg-base) !important;}'
@@ -2174,8 +2177,11 @@ function applyTokens(theme, prefIn) {
           + 'button:focus:not(:focus-visible),a:focus:not(:focus-visible),input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none;}'
           + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}}'
           + 'html[data-zr-a11y-hit="1"] button,html[data-zr-a11y-hit="1"] [role="button"],html[data-zr-a11y-hit="1"] a[href]{min-height:44px;min-width:44px;}'
-          + 'html[data-zr-a11y-hit="1"] [class*="_iconBtn"],html[data-zr-a11y-hit="1"] [class*="_btn"]{min-height:44px;min-width:44px;}'
-          // 2026-12-08 补：上面两条只认 button / [role=button] / a[href] / _btn 类，
+          // 2026-12-25：原来还有一条 [class*="_iconBtn"], [class*="_btn"] 的类名兜底，但宿主现在用
+          // `<hash>_button` / `<hash>_iconButton` 且都是原生 button（当前 DOM 197 个按钮命中 0 个），
+          // 旧片段只剩 highlight.js 的 `lh-snippet__btn-label-*` 与一处 goal 图标按钮的虚假命中——
+          // 删除它，避免「放大点击区」误伤代码高亮的 span。上面的 button/[role=button]/a[href] 已覆盖。
+          // 2026-12-08 补：上面那条只认 button / [role=button] / a[href]，
           // 而插件自己的两个小控件是**原生 input** —— 滑杆 <input type=range>（盒高 16px、
           // 拇指 12px）与色板 <input type=color>（26×22）。它们原来不在 44px 兜底里，
           // 开关了「44px 点击区」对这两类毫无作用（实测：勾上之后滑杆还是 16px）。
@@ -2286,6 +2292,19 @@ function applyTokens(theme, prefIn) {
           // 55% 时最差 3.37:1，四个色相在明暗两档都 ≥3:1。
           return 'color:var(' + token + ');color:color-mix(in srgb,var(' + token + ') 55%,' + TEXTMIX + ');';
         };
+        // 单步过程行（DSH 0.3.0-rc.5 起的结构）：上面的 data-step-process-icon /
+        // data-process-activity 只存在于折叠的组头活动图标上；展开后的每一行
+        // 由宿主的 DisclosureRow 渲染，行上只有 data-disclosure-row，图标放在
+        // leading > iconIdle 里继承行文字色（label-tertiary），活动类型挪到了
+        // 外层根的 data-variant / data-tool 上（think / read / search / bash /
+        // write / edit / code / others）。所以组头规则一展开就失效、整列退回米黄。
+        // 这里只认 data-* 契约（不碰带构建哈希的类名），作用域限定在对话流
+        // [data-chat-flow-key]，且只命 header 正下方的行——展开体里的嵌套披露行
+        // 不在选择器里，不会被一起染色。
+        const procRowLeaf = '[data-disclosure-header="true"]>[data-disclosure-row="true"]>[class*="_leading"]>[class*="_iconIdle"]';
+        const procRow = function (scope) {
+          return 'html[data-zr-proc="1"] [data-chat-flow-key] ' + scope + ' ' + procRowLeaf;
+        };
         const procCss = pref.procIconColor ? (
           'html[data-zr-proc="1"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="thinking"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
@@ -2302,6 +2321,16 @@ function applyTokens(theme, prefIn) {
           + 'html[data-zr-proc="1"] [data-process-activity="write"] [data-step-process-icon],'
           + 'html[data-zr-proc="1"] [data-process-activity="plan"] [data-step-process-icon],'
           + 'html[data-zr-proc="1"] [data-process-activity="questions"] [data-step-process-icon]{' + hueMix('--dsw-static-amber-500') + '}'
+          // 单步过程行：色相与组头同一套（紫=思考 / 蓝=执行与工具 / 绿=查看与上下文注入 / 琥珀=改动与提问）。
+          // 蓝在前、琥珀在后：ask_user_question / todo_write 的 data-variant 是 others，
+          // 靠后面的 [data-tool=…] 规则以同特异性胜出，分到琥珀。
+          + procRow('[data-variant="think"]') + '{' + hueMix('--dsw-static-violet-400') + '}'
+          + procRow('[data-variant="read"]') + ',' + procRow('[data-variant="search"]') + '{' + hueMix('--dsw-static-green-500') + '}'
+          + procRow('[data-variant="bash"]') + ',' + procRow('[data-variant="code"]') + ',' + procRow('[data-variant="others"]') + '{' + hueMix('--dsw-static-blue-500') + '}'
+          + procRow('[data-variant="edit"]') + ',' + procRow('[data-variant="write"]') + ','
+          + procRow('[data-tool="ask_user_question"]') + ',' + procRow('[data-tool="todo_write"]') + '{' + hueMix('--dsw-static-amber-500') + '}'
+          // 上下文注入行没有 data-variant，只有固定的 context-injection 图标名，用它认领到「查看」绿。
+          + procRow('') + ':has(>svg[data-icon="dsw-icon-context-injection-outline-regular"]){' + hueMix('--dsw-static-green-500') + '}'
         ) : '';
         // ---- Markdown 精细化（0.6.41）----
         // 宿主对助手正文（_markdown 容器）的规则实测：
@@ -2363,7 +2392,7 @@ function applyTokens(theme, prefIn) {
           // A3：变量已经写完了，隔帧回读看有没有被别的插件盖掉（冲突只上报，不改行为）。
           try { scheduleConflictProbe(tokens); } catch (e) { /* ignore */ }
           const markState = function () {
-            const empty = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
+            const empty = Boolean(document.querySelector('[class*="composerHero"]'));
             rootEl.setAttribute('data-zr-state', empty ? 'empty' : 'session');
           };
           // 状态标注与观察器只服务底图相关的 CSS（data-zr-state / bg 开关）；

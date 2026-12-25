@@ -528,7 +528,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    const PVERSION = '0.7.32';
+    const PVERSION = '0.7.33';
 
 
 
@@ -4696,7 +4696,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-const HOST_ASAR_STAMP = '244857701';
+const HOST_ASAR_STAMP = '245020499';
 
 const HOST_TEXT_RULES = [
   ["[class*=\"_accountInfo\"]", 13],
@@ -7145,12 +7145,15 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       + surfRule('[class*="bannerWrap"]')
 
 
+
       + surfRule('[data-code-block-banner="true"]')
 
 
 
 
-      + surfRule('[class*="_card"] [class*="_header_"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
+
+
+      + surfRule('[class*="_card"] [class*="_header"]:not([role="dialog"] *):not([class*="_overlay"] *):not([data-dsh-boot] *)')
 
 
 
@@ -7969,7 +7972,7 @@ function applyTokens(theme, prefIn) {
           if (seatEl) seatPx = Math.max(0, Math.round(seatEl.getBoundingClientRect().height));
         } catch (e) { seatPx = 0; }
         try {
-          isEmptyState = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
+          isEmptyState = Boolean(document.querySelector('[class*="composerHero"]'));
         } catch (e) { isEmptyState = false; }
         const bgCss = bgCssFor({ empty: isEmptyState, seatPx: seatPx, photoCap: photoCap, bgUrl: bgUrl, bgOpacity: bgOpacity, bgStyle: bgStyle, bgIsImage: !!(specBg && specBg.source === 'image') || pref.bgSource === 'image', bgInvert: bgInvert, bgKind: bgKind, tokens: tokens, scheme: scheme, glass: pref.sidebarGlass, glassFloor: glassFloor });
 
@@ -8207,7 +8210,7 @@ function applyTokens(theme, prefIn) {
 
 
 
-          + '[class*="_card"]:not([data-dsh-boot] *),[class*="_card_"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
+          + '[class*="_card"]:not([data-dsh-boot] *),[role="dialog"],[class*="_modal"]{'
           + 'border-radius:var(--zr-card-radius) !important;}'
         fxCss += 'html svg:has(#dsh-wordmark-badge-clip) [fill^="var(--dsw-alias-label-primary-inverted"]{'
           + 'fill:var(--dsw-alias-bg-base) !important;}'
@@ -8306,7 +8309,10 @@ function applyTokens(theme, prefIn) {
           + 'button:focus:not(:focus-visible),a:focus:not(:focus-visible),input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none;}'
           + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}}'
           + 'html[data-zr-a11y-hit="1"] button,html[data-zr-a11y-hit="1"] [role="button"],html[data-zr-a11y-hit="1"] a[href]{min-height:44px;min-width:44px;}'
-          + 'html[data-zr-a11y-hit="1"] [class*="_iconBtn"],html[data-zr-a11y-hit="1"] [class*="_btn"]{min-height:44px;min-width:44px;}'
+
+
+
+
 
 
 
@@ -8418,6 +8424,19 @@ function applyTokens(theme, prefIn) {
 
           return 'color:var(' + token + ');color:color-mix(in srgb,var(' + token + ') 55%,' + TEXTMIX + ');';
         };
+
+
+
+
+
+
+
+
+
+        const procRowLeaf = '[data-disclosure-header="true"]>[data-disclosure-row="true"]>[class*="_leading"]>[class*="_iconIdle"]';
+        const procRow = function (scope) {
+          return 'html[data-zr-proc="1"] [data-chat-flow-key] ' + scope + ' ' + procRowLeaf;
+        };
         const procCss = pref.procIconColor ? (
           'html[data-zr-proc="1"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
           + 'html[data-zr-proc="1"] [data-process-activity="thinking"] [data-step-process-icon]{' + hueMix('--dsw-static-violet-400') + '}'
@@ -8434,6 +8453,16 @@ function applyTokens(theme, prefIn) {
           + 'html[data-zr-proc="1"] [data-process-activity="write"] [data-step-process-icon],'
           + 'html[data-zr-proc="1"] [data-process-activity="plan"] [data-step-process-icon],'
           + 'html[data-zr-proc="1"] [data-process-activity="questions"] [data-step-process-icon]{' + hueMix('--dsw-static-amber-500') + '}'
+
+
+
+          + procRow('[data-variant="think"]') + '{' + hueMix('--dsw-static-violet-400') + '}'
+          + procRow('[data-variant="read"]') + ',' + procRow('[data-variant="search"]') + '{' + hueMix('--dsw-static-green-500') + '}'
+          + procRow('[data-variant="bash"]') + ',' + procRow('[data-variant="code"]') + ',' + procRow('[data-variant="others"]') + '{' + hueMix('--dsw-static-blue-500') + '}'
+          + procRow('[data-variant="edit"]') + ',' + procRow('[data-variant="write"]') + ','
+          + procRow('[data-tool="ask_user_question"]') + ',' + procRow('[data-tool="todo_write"]') + '{' + hueMix('--dsw-static-amber-500') + '}'
+
+          + procRow('') + ':has(>svg[data-icon="dsw-icon-context-injection-outline-regular"]){' + hueMix('--dsw-static-green-500') + '}'
         ) : '';
 
 
@@ -8495,7 +8524,7 @@ function applyTokens(theme, prefIn) {
 
           try { scheduleConflictProbe(tokens); } catch (e) {              }
           const markState = function () {
-            const empty = Boolean(document.querySelector('[class*="composerHero"], [class*="_empty_"]'));
+            const empty = Boolean(document.querySelector('[class*="composerHero"]'));
             rootEl.setAttribute('data-zr-state', empty ? 'empty' : 'session');
           };
 
