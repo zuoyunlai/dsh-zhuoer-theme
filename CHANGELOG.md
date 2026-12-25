@@ -4,16 +4,16 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 实验分支 exp/glass-composer · 输入框真磨砂原型（未合并，未发版）
+## 未发布 · 玻璃增强（2026-12-26，原实验分支 exp/glass-composer，已并入 main）
 
-> 只在分支 `exp/glass-composer`，不随 main 发布；目的是给「输入框能不能做玻璃」一个可跑的起点。
+> 本组改动先在实验分支 `exp/glass-composer` 上验证，2026-12-26 已合并进 main；未 bump 版本、未发版、未 push。以下是四条提交的逐条记录（输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台）。
 
 **背景**：反哺评审核实——输入框背后是 `_centerCol::after` 的 170px 色带（底端 0.95 主题底色），直接加 `backdrop-filter` 只能糊一层近实色；宿主 `data-composer-card` 在本机 app.asar 命中 20 处，可作稳定锚点（已登记进 `contracts/host-contract.json`）。
 
-**改动（分支内）**
+**改动**
 - `src/20-tokens.js`：`frostOn` 时新增 `[data-composer-card]` 磨砂原型——`position:relative;isolation:isolate` + 半透明底色 `rgba(base,0.66)` + `::before` 垫层（`z-index:-1; pointer-events:none; border-radius:inherit; backdrop-filter:blur(3px) saturate(110%)`）；底图关闭时随 `hiddenInEmpty` 同关（只在 `frostOn` 时发）。
-- 同一分支：玻璃照片 session 态把 `_centerCol::after` 色带减弱（0→0.03→0.12→0.24），让输入框背后的壁纸重新可见。
-- `scripts/verify-glass-layer.mjs`：A4 允许集加 `[data-composer-card]`（分支内放宽）；`scripts/test-glass-layer-gate.mjs` 照片玻璃规则数 3→4。
+- 同一批：玻璃照片 session 态把 `_centerCol::after` 色带减弱（0→0.03→0.12→0.24），让输入框背后的壁纸重新可见。
+- `scripts/verify-glass-layer.mjs`：A4 允许集加 `[data-composer-card]`；`scripts/test-glass-layer-gate.mjs` 照片玻璃规则数 3→4。
 - `contracts/host-contract.json`：登记 `data-composer-card` 语义与失效后果。
 - `contracts/css-text-baseline.json`：`glass-photo` 夹具重采（56814→57540 B），其余 5 个 fixture 不变。
 
@@ -21,14 +21,14 @@
 
 **验收**：`node build.mjs` 23 分片 1006.3 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 4 条 / texture 0；`test-glass-layer-gate` 全过；`verify-host-contract` / `verify-host-drift` / `verify-anchors` 全过。
 
-### 同分支追加 · 插件页 / 设置页顶栏去实色（2026-12-26）
+### 追加 · 插件页 / 设置页顶栏去实色（2026-12-26）
 
 **现象**（用户实拍）：玻璃模式下从左侧栏点「插件」，主栏顶部约 130px 是一条实色黑带。
 **根因**（真机 DOM + 宿主 CSS 核到）：宿主 plugin-page 模块的 `.pageBar[data-natural]::before` 写 `background: var(--dsw-alias-bg-base)`（不透明）；主题玻璃只重发了 layer-1/2 / hover/active，没动 `bg-base`，也没碰这条 `::before`。
 **改动**：`src/20-tokens.js` 新增 `pageBarGlass`（`frostOn` 时）：`html:not([data-zr-state="empty"][data-zr-bg-empty="0"]):not([data-zr-state="session"][data-zr-bg-session="0"]) [class*="_pageBar"][data-natural]::before` → `background: rgba(base, 1−imgOpacity)`（与主栏 overlay 同一档）+ `blur(3px) saturate(110%)`，并重申 `position:absolute;inset:0 0 auto;pointer-events:none` 让规则自足（满足 A2）；底图关闭时 `:not()` 不命中，宿主实色自动回来。`scripts/verify-glass-layer.mjs` 的 A4 放行该选择器；`scripts/test-glass-layer-gate.mjs` 照片规则数 4→5；`contracts/host-contract.json` 登记 `_pageBar` / `data-natural`；`contracts/css-text-baseline.json` 只重采 `glass-photo`（57540→57870 B）。
 **验收**：`node build.mjs` 23 分片 1006.8 KB；`npm test` exit 0（706 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 5 条 / texture 0；`verify-host-contract` / `verify-host-drift` 全过。
 
-### 同分支追加 2 · dsh-market 插件市场头部去实色（2026-12-26）
+### 追加 2 · dsh-market 插件市场头部去实色（2026-12-26）
 
 **现象**（用户实拍）：玻璃模式下插件页的「插件市场」标签，主栏上半部（市场标题条 + 标签/搜索/分类行）是一整块实色（#0a0a0a）。
 **根因**（实机 DOM + 市场文档）：市场头部 `.stickyHead` / `_head` / `_cats` 的背景是 `var(--dshm-sticky-bg, var(--dsw-alias-bg-base,#fff))`；zhuoer 玻璃没有设置市场的两个变量 → 回退到不透明 `--dsw-alias-bg-base`。dsh-market 的 `THEMING.md`「The transparent-base contract」明确：壁纸主题应设 `--dshm-sticky-bg` / `--dshm-stuck-bg`，吸顶行 `[data-dshm-stuck="true"]` 可挂 backdrop-filter。
@@ -36,7 +36,7 @@
 **门禁例外**：`verify-glass-layer` A1/A2/A4 与 `verify-host-filter` 对各一条「市场吸顶行元素级 blur」放行（必须带 `[data-dsh-market-root]` 根前缀；不带根仍判红，`verify-host-filter` 增 2 条自证）；`contracts/host-contract.json` 登记 `data-dsh-market-root` / `data-dshm-stuck`（第三方 dsh-market 的钩子，非宿主 DOM）；`css-text-baseline` 只重采 `glass-photo`（57870→58322 B）。
 **验收**：build 23 分片 1007.3 KB；`npm test` exit 0（708 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 122≤124；`verify-glass-layer` photo 6 条 / texture 0；`verify-host-filter` 6 fixture 0 处本体 filter（含 2 条新自证）。
 
-### 同分支追加 3 · 论衡开工台（conversation.input.dock）底色透明度（2026-12-26）
+### 追加 3 · 论衡开工台（conversation.input.dock）底色透明度（2026-12-26）
 
 **现象**（用户实拍+提问）：对话框上方的「论衡开工」工作台条子（`wbWrap` 卡片）在玻璃模式下是实色 `rgb(21,19,19)`。
 **根因**（实机 DOM + 论衡 `lib/client.js` 源码）：论衡 `S.wbWrap` 用内联 `background: var(--dsw-alias-bg-layer-1, #ffffff)`；宿主对任何 `[style*="--dsw-alias-"]` 的元素都重刷一遍令牌（不透明 layer-1），zhuoer 玻璃只把 layer-1 的半透明值挂在 html/body → 卡片自身命中宿主规则 → 令牌回到不透明 `#151313`（实测：槽位容器上 token 已是 `rgba(21,19,19,0.935)`，但卡片自身 computed 是 `#151313`）。
@@ -50,7 +50,7 @@
 
 **改动**：`src/20-tokens.js` 玻璃分支新增 `frostOn = bgIsImage && !isTexture && vis>0 && paneAlpha<0.999`，`sideGlass` / `rightGlass`（含右栏 `[data-sidebar-right-guide]`）统一用它门控；不改 alpha 公式与其余玻璃/非玻璃规则，现有 6 个注入 CSS 夹具文本不变。`scripts/test-glass-layer-gate.mjs` 增 `bgOpacity=0` 断言：0 条 `backdrop-filter` 规则；`photoCss` 对照组仍含 `backdrop-filter`。
 
-**未做 / 边界**：本批不含 CSS 变量化拖动、内容面去自铺底图、输入框/菜单/模态玻璃；输入框实验在分支 `exp/glass-composer` 单独验证。报告属 `docs/feedback-*.md`（本机留存）。未 bump 版本、未发版、未 push。
+**未做 / 边界**：本批不含 CSS 变量化拖动、内容面去自铺底图；输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台四块玻璃增强见上节（已并入 main，属实验性外观，真机反馈再调）。报告属 `docs/feedback-*.md`（本机留存）。未 bump 版本、未发版、未 push。
 
 **验收**：`node build.mjs`（23 分片，1005.3 KB）→ 全量 `npm test` exit 0（706 OK / 0 FAIL / 1 WARN=已知纹理负债；末段 node --test 21 pass / 0 fail）；`verify:css-text` 6 fixture 逐字节一致（基线未重采）、`verify:glass-layer` photo 玻璃 3 条 / texture 0、`verify:important` 120≤124、`verify:host-filter` 0 处本体滤镜。
 
