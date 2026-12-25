@@ -100,7 +100,10 @@ async function ztFetchText(url, limit) {
     const t = await res.text();
     body = t.length > limit ? t.slice(0, limit) : t;
   } catch (e) { body = ''; }
-  try { if (res.body && typeof res.body.cancel === 'function') res.body.cancel(); } catch (e) { /* ignore */ }
+  // 注意：这里**不要**再调 res.body.cancel()。text() 已经把流读干净；
+  // 对已被消费/锁定的流再 cancel 会产生一个被拒绝的 Promise，没人接就是
+  // unhandled rejection——宿主进程按严格模式直接崩（2026-12-25 真机踩到，
+  // 表现为「导入失败 + DSH 整体崩溃弹窗」）。响应读完即完，无需任何收尾。
   return { status: status, body: body };
 }
 // 会话随机数：24 字节密码学随机。

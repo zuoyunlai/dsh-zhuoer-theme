@@ -18,6 +18,16 @@
 
 **验收**：`node scripts/test-ztheme-import.mjs` exit 0（33 项全过）；真站端到端（WSL node 实抓 `pixel-hellfire`）：label=焰芯像素、id=ztheme-pixel-hellfire、base=dash、radiusScale=0、深浅两表共 33 个锚点、11 条转换决策；`verify:all` exit 0（文案快照与包清单快照已重采，`docs/engineering{,.en}.md` 字符串计数 351 → 356 回填）；全量 `npm test` exit 0（末尾 `node --test` 21 pass / 0 fail；既定纹理负债 WARN 1 条不变）。`test-routes` 的 API 路由清单 8 → 9 条（双装配回归覆盖新端点）。**真机待办**：面板多出一条输入行 + 说明行，真机重采视觉/注入 CSS 基线时一并覆盖（本轮 `verify:visual --integrity` 仍绿，注入 token 未动）。
 
+### 真机修复 · ztFetchText 误 cancel 已消费的流导致宿主崩溃
+
+**现象**（2026-12-25 真机，用户首次点「导入」即复现）：面板显示「抓取失败」，随后 DSH 整体崩溃弹窗 `dsh: fatal load failure: TypeError [ERR_INVALID_STATE]: Invalid state: ReadableStream is locked at InternalReadableByteStream.cancel … at ztFetchText`。
+
+**根因**：`ztFetchText` 在 `await res.text()` 读完响应后又调了一次 `res.body.cancel()`。undici 里流已被 `text()` 消费/锁定，此时 `cancel()` 产生一个**被拒绝的 Promise**；调用处没有接住它，就成了 unhandled rejection——宿主按严格未处理拒绝策略直接终止进程。面板看到的「抓取失败」其实是宿主崩溃导致请求悬空后的客户端兜底文案，不是网络问题。
+
+**修法**：删掉这行 `cancel()`（`text()` 已经把流读干净，收尾本来就是多余的），并在原位留注释说明「读完后不要再 cancel」防止回归。修复后用假 webServer + 真 fetch 直接调 handler 复验：`kodama-grove` → HTTP 200、label=林间木灵、id=ztheme-kodama-grove、base=vintage-paper、浅色 17 个锚点。
+
+**验收**：`node --check index.js`、`test-ztheme-import.mjs`、`test-routes.mjs` 全 exit 0。
+
 ## 0.7.33（2026-12-25）· DSH 0.3.0-rc.5 兼容修复与历史选择器清理
 
 本批把 0.7.32 之后累积的五个批次一次发布（明细见下面五个小节）：
