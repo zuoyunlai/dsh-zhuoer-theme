@@ -4,9 +4,9 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布 · 玻璃增强（2026-12-26，原实验分支 exp/glass-composer，已并入 main）
+## 0.7.36（2026-12-26）· 玻璃增强：磨砂门控 + 输入框 / 插件页 / 插件市场 / 论衡开工台
 
-> 本组改动先在实验分支 `exp/glass-composer` 上验证，2026-12-26 已合并进 main；未 bump 版本、未发版、未 push。以下是四条提交的逐条记录（输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台）。
+> 本组改动先在实验分支 `exp/glass-composer` 上验证、并入 main，再随 0.7.36 发布。以下依次为：输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台，以及本次一并发布的磨砂门控。
 
 **背景**：反哺评审核实——输入框背后是 `_centerCol::after` 的 170px 色带（底端 0.95 主题底色），直接加 `backdrop-filter` 只能糊一层近实色；宿主 `data-composer-card` 在本机 app.asar 命中 20 处，可作稳定锚点（已登记进 `contracts/host-contract.json`）。
 
@@ -44,13 +44,13 @@
 **门禁/契约**：`verify-glass-layer` A4 放行该选择器（仍走 `::before`，A1/A2 常规通过）；`test-glass-layer-gate` 照片玻璃规则 6→7；`contracts/host-contract.json` 登记 `data-plugin`（slot 条目归属标记）；`css-text-baseline` 只重采 `glass-photo`（58322→59009 B）。
 **验收**：build 23 分片 1007.9 KB；`npm test` exit 0（708 OK / 0 FAIL / 1 WARN 已知纹理负债；node --test 21 pass）；`verify-important` 123≤124；`verify-glass-layer` photo 7 条 / texture 0；同宿主 agent 浏览器新会话实测：卡片 computed `background-color: rgba(21,19,19,0.45)`、token `rgba(21,19,19,0.45)`、`::before` `content:""` + `backdrop-filter blur(3px) saturate(1.1)` + `z-index:-1`、卡片 `position:relative;isolation:isolate`（该页 glass 42 / vis .55）。
 
-## 未发布 · 玻璃磨砂门控：面已不透明时不再挂 backdrop-filter
+### 磨砂门控 · 面已不透明时不再挂 backdrop-filter
 
 **背景**：借鉴 `dsh-any-background` 的玻璃机制时核实到——`sideGlass` / `rightGlass` 只判 `glass>0 && 照片`，不看可见度；`bgOpacity=0` 时 `paneAlpha` / `rightAlpha` 已回落到 1（左右栏全不透明），`backdrop-filter` 成为视觉空操作，却仍让合成器为整列做光栅化。对方上游 v0.5.6 的同款规则是 `opacity >= 1 ? 0 : blur`（`wallpaper.ts:3008-3015`，issue #36）。
 
 **改动**：`src/20-tokens.js` 玻璃分支新增 `frostOn = bgIsImage && !isTexture && vis>0 && paneAlpha<0.999`，`sideGlass` / `rightGlass`（含右栏 `[data-sidebar-right-guide]`）统一用它门控；不改 alpha 公式与其余玻璃/非玻璃规则，现有 6 个注入 CSS 夹具文本不变。`scripts/test-glass-layer-gate.mjs` 增 `bgOpacity=0` 断言：0 条 `backdrop-filter` 规则；`photoCss` 对照组仍含 `backdrop-filter`。
 
-**未做 / 边界**：本批不含 CSS 变量化拖动、内容面去自铺底图；输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台四块玻璃增强见上节（已并入 main，属实验性外观，真机反馈再调）。报告属 `docs/feedback-*.md`（本机留存）。未 bump 版本、未发版、未 push。
+**未做 / 边界**：本批不含 CSS 变量化拖动、内容面去自铺底图；输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台四块玻璃增强见上节（已并入 main，属实验性外观，真机反馈再调）。报告属 `docs/feedback-*.md`（本机留存）。
 
 **验收**：`node build.mjs`（23 分片，1005.3 KB）→ 全量 `npm test` exit 0（706 OK / 0 FAIL / 1 WARN=已知纹理负债；末段 node --test 21 pass / 0 fail）；`verify:css-text` 6 fixture 逐字节一致（基线未重采）、`verify:glass-layer` photo 玻璃 3 条 / texture 0、`verify:important` 120≤124、`verify:host-filter` 0 处本体滤镜。
 
