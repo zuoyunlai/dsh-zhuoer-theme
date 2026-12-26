@@ -4,6 +4,25 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.38（2026-12-26）· issue #9：发布包补回 themes.mjs，并给 verify-pack 加运行时闭包对账
+
+**背景**（GitHub issue #9，报告者 Lartorias；同作者 PR #10）：0.7.36 / 0.7.37 的 npm 包与 GitHub 安装都缺 `themes.mjs`——`index.js` 第 12 行静态导入 `./themes.mjs`，但 `package.json` 的 `files` 白名单漏了它。宿主加载报 `ERR_MODULE_NOT_FOUND`，插件行 `enabled: true` 但 `fiberPhase: null`，主题不生效；用户从已修好版本走廊的 0.7.35 升到 0.7.36 后即踩中。报告者核对 npm registry 的 `dist.fileCount = 71` 与 GitHub 安装解出的文件数一致，说明 npm 包同样缺文件。
+
+**改动**
+- **白名单**：`package.json` `files` 加 `"themes.mjs"`（采纳 PR #10 的修复；本机实打 tarball 从 71 → 72 个文件，`dist.fileCount` 应为 72）。
+- **快照**：`contracts/pack-files.json` 重采，补入 `themes.mjs`（71 → 72）。
+- **门禁**：`scripts/verify-pack.mjs` 在比对快照**之前**新增两道对账（共用 `scripts/lib/pack-closure.mjs` 纯函数）：① 包内每个 `.js/.mjs/.cjs` 的相对导入（静态 import / 重导出 / 副作用导入 / 动态 `import()` / `require()`，注释里的不算）都必须在包清单里找得到目标；② `package.json` 的 `main` / `exports` / `dsh.bundle.patch` / `icon` 声明的文件都必须进包。闭包红了直接 exit 1，且**不允许 `--update`**——0.7.36 的快照正是从缺文件的清单 `--update` 出来的，旧门「实际清单 == 快照」因此一直是绿的，钉不住「装的文件够不够跑」。
+- **测试**：`scripts/test-pack-closure.mjs`（14 例）挂进 `npm test`：合成夹具覆盖直接 / 传递缺文件、入口缺失、注释误报；并用真实仓库数据还原「71 文件、缺 themes.mjs」的旧清单，断言新对账**只**报 `index.js → ./themes.mjs`，当前 72 文件清单无问题；另在干净临时目录里实跑 `import()`，证实缺文件时确实报 `ERR_MODULE_NOT_FOUND`。
+
+**实测（2026-12-26，本机 Node v26.13.1 / npm 11.20.0）**
+- 修复前：`npm pack` 解出 `dsh-zhuoer-theme@0.7.37` → 71 个文件、无 `themes.mjs`；干净目录 `import('./index.js')` → `IMPORT_FAIL ERR_MODULE_NOT_FOUND Cannot find module ...\themes.mjs`（与 issue 描述一致）。
+- 修复后：本机 `npm pack` → 72 个文件、含 `themes.mjs`；解包后干净目录 `import('./index.js')` → `IMPORT_OK`，导出 16 个符号（`apply` / `name` / 资源与数据目录 helper 等）。
+- 门禁红绿对照：重采快照前 `verify-pack` 报 `FAIL 包清单与快照不一致（快照 71 / 实际 72）ADDED themes.mjs`（闭包已放行 72 文件）；重采后 `OK 发布包清单：72 个文件与快照一致，无源码/构建物混入`；`test-pack-closure` 14 / 14 通过。
+
+**验证边界**：本机只验证了发布包解包后的 Node 入口 import 与全部仓库门禁；未在 DSH `0.4.0-alpha.1` 桌面端独立复跑插件激活与主题渲染（issue/PR 报告者已在 0.4.0-alpha.1 上用「补回 themes.mjs 的 0.7.36」实测 `endpoint-mounted` 且主题生效）。本批只改打包清单、门禁与文档，未动任何主题渲染 / token / CSS，视觉与注入 CSS 基线沿用上一版、无需重采。
+
+**验收**：`npm test` exit 0 / 527 OK / 0 FAIL / 2 条 WARN，末尾 `node --test` 21 pass；轻门禁五连 exit 0；`verify:release` 工作区 == HEAD。
+
 ## 0.7.37（2026-12-26）· Ztheme 2026-12-26 更新适配：字体保真
 
 **背景**：ztheme 2026-12-26 批次（44bf29f8 等）新增公共令牌 `border-width`（默认 1px；neo-brutalism / pixel-hellfire 3px；bubblegum / retro-arcade 2px）并写入 registry 的 `cssVars.theme`；站点组件统一改读主题令牌。对照我们 0.7.34 的导入转换器（与 tweakcn CLI 同源，CLI 自 12-17 未再动）复核保真边界。
