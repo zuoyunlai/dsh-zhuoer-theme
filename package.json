@@ -100,6 +100,7 @@
   },
   "files": [
     "index.js",
+    "themes.mjs",
     "theme-gen.js",
     "theme-tool.js",
     "ztheme-import.js",
