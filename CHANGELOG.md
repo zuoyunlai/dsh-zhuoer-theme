@@ -4,6 +4,24 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布 · Ztheme 2026-12-26 更新适配（保真复核）
+
+**背景**：ztheme 2026-12-26 批次（44bf29f8 等）新增公共令牌 `border-width`（默认 1px；neo-brutalism / pixel-hellfire 3px；bubblegum / retro-arcade 2px）并写入 registry 的 `cssVars.theme`；站点组件统一改读主题令牌。对照我们 0.7.34 的导入转换器（与 tweakcn CLI 同源，CLI 自 12-17 未再动）复核保真边界。
+
+**改动**
+- **字体保真（ztheme-import.js `resolveFont`）**：此前非 14 个随包字体一律回落 Inter，导致 pixel-hellfire 的 Oxanium、bubblegum 的 Poppins、粗野宣言的栈全部丢失。现在：① 作者首选族名**始终保留**——随包的直接写；不认识的写成「作者族, 随包兜底族」（本机装了就用作者字体，没装才回落），兜底族按栈尾 generic 选（serif→Lora，monospace→Geist Mono，其余→Inter）；② CSS 通用族关键字（ui-sans-serif / system-ui 等）不占作者位，直接映射到随包族（neo-brutalism 的 `ui-sans-serif, sans-serif` → Inter）；③ 系统实族（Georgia、Courier New）保留在兜底族前。
+- **测试**：`test-ztheme-import.mjs` 字体用例 5 → 9 条（随包透传 / 未知族接兜底 / serif+mono 兜底 / 通用关键字 / 系统实族 / 空栈），全过。
+
+**实测（2026-12-26 真站 registry）**：pixel-hellfire → font `Oxanium, Inter` / radiusScale 0 / border-width 3px；neo-brutalism → `Inter` / 0 / 3px；retro-arcade → `Inter` / 0.25 / 2px；bubblegum → `Poppins, Inter` / 0.4 / 2px。标题、id、base 选择、锚点映射均不受新字段影响。
+
+**保真边界（DSH 令牌面决定，非转换遗漏）**：
+- `border-width`：DSH 宿主没有全局边框粗细令牌（只有固定 1px 与仅显式读者使用的 `--dsh-hairline-width`），插件注入面无法不靠广泛覆盖宿主组件边框来还原 3px/2px，暂不承接；需要时应在插件侧新增按主题生效的边框粗细机制（另一项功能）。
+- `shadow-*`（偏移/模糊/透明度/13 档）：DSH 自有 elevation 刻度，custom spec 白名单只收 hex，承接不了。
+- `font-mono` / `font-serif`：DSH 代码字体归宿主设置，spec 只有 body/chat 两个槽位，已映射 font-sans → body/chat。
+- `letter-spacing` / `spacing` / `tracking-*`：DSH 无对应字号/字距/间距令牌面。
+- `sidebar-*` 家族：DSH 侧栏底色由插件按底色与标题栏现算，无独立映射槽位。
+
+**验收**：`node scripts/test-ztheme-import.mjs` exit 0（37 项全过，含真实 `sanitizeCustomSpec` 校验与 224 token 派生）；真站 4 例取样通过。未 bump 版本、未推送。
 ## 0.7.36（2026-12-26）· 玻璃增强：磨砂门控 + 输入框 / 插件页 / 插件市场 / 论衡开工台
 
 > 本组改动先在实验分支 `exp/glass-composer` 上验证、并入 main，再随 0.7.36 发布。以下依次为：输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台，以及本次一并发布的磨砂门控。

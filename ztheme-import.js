@@ -458,6 +458,36 @@ export function cleanTitle(title) {
   return s.slice(0, 60);
 }
 
+/**
+ * ztheme 的 font-sans → 插件 spec.font 的族名。
+ * 保真口径（2026-12-26 复核）：作者首选族名**始终保留**——随包内置的 14 个直接写；
+ * 不认识的（如 Oxanium / Montserrat / Poppins）也照写（本机装了就用上它），
+ * 后面再接一个随包兜底族（按作者栈尾的 generic 选：serif → Lora，monospace → Geist Mono，
+ * 其余 → Inter），所以本机没装时不会掉到系统默认的无衬线。插件侧 zrFontStack 会在
+ * 栈尾补 generic 并接 CJK 回退，Select 对未知当前值也有「（当前）」兜底项。
+ */
+function resolveFont(themeBlock, vars) {
+  const stack = String(themeBlock['font-sans'] || (vars.light && vars.light['font-sans']) || '');
+  const parts = stack.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  const first = (parts[0] || '').replace(/^['"]|['"]$/g, '').trim();
+  if (!first) return 'Inter';
+  // CSS 通用族关键字不是「作者字体」：如 neo-brutalism 的栈是 ui-sans-serif, sans-serif，
+  // 把它排在 Inter 前面会让随包兜底永远不生效。通用族直接映射到对应随包族。
+  const generic = first.toLowerCase();
+  const GENERIC_SERIF = ['serif', 'ui-serif'];
+  const GENERIC_MONO = ['monospace', 'ui-monospace'];
+  const GENERIC_SANS = ['sans-serif', 'ui-sans-serif', 'system-ui', '-apple-system', 'blinkmacsystemfont', 'cursive', 'fantasy'];
+  if (GENERIC_SERIF.indexOf(generic) !== -1) return 'Lora';
+  if (GENERIC_MONO.indexOf(generic) !== -1) return 'Geist Mono';
+  if (GENERIC_SANS.indexOf(generic) !== -1) return 'Inter';
+  if (FONTS.has(first)) return first;
+  const last = (parts[parts.length - 1] || '').toLowerCase();
+  let fallback = 'Inter';
+  if (last === 'serif') fallback = 'Lora';
+  else if (last === 'monospace' || last === 'mono') fallback = 'Geist Mono';
+  return first === fallback ? first : first + ', ' + fallback;
+}
+
 function slugToId(slug, sourceKey, themeIds) {
   const base = ('ztheme-' + String(slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '')).slice(0, 32);
   if (!/^[a-z][a-z0-9-]{0,31}$/.test(base)) return base; // 交给 sanitize 拒收，调用方按转换失败处理
@@ -488,9 +518,7 @@ export function zthemeToSpec(item, opts) {
   const dark = buildScheme('dark', vars, {});
   const decisions = light.decisions.concat(dark.decisions);
 
-  const stack = String(themeBlock['font-sans'] || '');
-  const firstFont = stack.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
-  const font = FONTS.has(firstFont) ? firstFont : 'Inter';
+  const font = resolveFont(themeBlock, vars);
 
   // 圆角：认 rem 与 px 两种单位；都不认回落 0.625rem（=插件默认 1 档附近）。
   const radiusRaw = String(themeBlock.radius || (vars.light && vars.light.radius) || '0.625rem');

@@ -112,7 +112,13 @@ if (!spec) { console.error('FAIL  转换失败，后续用例跳过'); process.e
 ok('id 由 slug 派生且合法', eq(spec.id, 'ztheme-pixel-hellfire'), spec.id);
 ok('label 取分享页标题并剥站点后缀', eq(spec.label, '焰芯像素'), spec.label);
 ok('radius 0px → radiusScale 0', eq(spec.radiusScale, 0), String(spec.radiusScale));
-ok('非白名单字体回落 Inter', eq(spec.font.body, 'Inter'), spec.font.body);
+ok('非随包字体保留首选族名并接 Inter 兜底', eq(spec.font.body, 'Oxanium, Inter'), spec.font.body);
+ok('随包字体原样透传', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': 'DM Sans, sans-serif' } } }, { slug: 'x' }).spec.font.body, 'DM Sans'));
+ok('serif 栈兜底选随包衬线 Lora', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': 'Merriweather, serif' } } }, { slug: 'x' }).spec.font.body, 'Merriweather, Lora'));
+ok('monospace 栈兜底选随包等宽 Geist Mono', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': 'Courier New, monospace' } } }, { slug: 'x' }).spec.font.body, 'Courier New, Geist Mono'));
+ok('CSS 通用族关键字不占作者位：ui-sans-serif → Inter', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': 'ui-sans-serif, sans-serif' } } }, { slug: 'x' }).spec.font.body, 'Inter'));
+ok('系统衬线族保留在 Lora 前（装了就用）', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': 'Georgia, serif' } } }, { slug: 'x' }).spec.font.body, 'Georgia, Lora'));
+ok('字体栈为空回落 Inter', eq(mod.zthemeToSpec({ ...fixture, cssVars: { ...fixture.cssVars, theme: { ...fixture.cssVars.theme, 'font-sans': '' } } }, { slug: 'x' }).spec.font.body, 'Inter'));
 ok('base 在内置清单里', THEME_IDS.indexOf(spec.base) !== -1, spec.base);
 const hexOk = (t) => Object.keys(t).every((k) => /^#[0-9a-f]{6}$/.test(t[k]));
 ok('浅色表全为 #rrggbb', hexOk(spec.light));
