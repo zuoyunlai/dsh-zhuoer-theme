@@ -16,7 +16,7 @@
 
 **实测（2026-12-26，本机 Node v26.13.1 / npm 11.20.0）**
 - 修复前：`npm pack` 解出 `dsh-zhuoer-theme@0.7.37` → 71 个文件、无 `themes.mjs`；干净目录 `import('./index.js')` → `IMPORT_FAIL ERR_MODULE_NOT_FOUND Cannot find module ...\themes.mjs`（与 issue 描述一致）。
-- 修复后：本机 `npm pack` → 72 个文件、含 `themes.mjs`；解包后干净目录 `import('./index.js')` → `IMPORT_OK`，导出 16 个符号（`apply` / `name` / 资源与数据目录 helper 等）。
+- 修复后：本机 `npm pack` → 72 个文件、含 `themes.mjs`；解包后干净目录 `import('./index.js')` → `IMPORT_OK`，导出 15 个符号（`apply` / `name` / 资源与数据目录 helper 等）。
 - 门禁红绿对照：重采快照前 `verify-pack` 报 `FAIL 包清单与快照不一致（快照 71 / 实际 72）ADDED themes.mjs`（闭包已放行 72 文件）；重采后 `OK 发布包清单：72 个文件与快照一致，无源码/构建物混入`；`test-pack-closure` 14 / 14 通过。
 
 **验证边界**：本机只验证了发布包解包后的 Node 入口 import 与全部仓库门禁；未在 DSH `0.4.0-alpha.1` 桌面端独立复跑插件激活与主题渲染（issue/PR 报告者已在 0.4.0-alpha.1 上用「补回 themes.mjs 的 0.7.36」实测 `endpoint-mounted` 且主题生效）。本批只改打包清单、门禁与文档，未动任何主题渲染 / token / CSS，视觉与注入 CSS 基线沿用上一版、无需重采。
