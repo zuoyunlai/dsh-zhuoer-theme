@@ -4,7 +4,7 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布 · Ztheme 2026-12-26 更新适配（保真复核）
+## 0.7.37（2026-12-26）· Ztheme 2026-12-26 更新适配：字体保真
 
 **背景**：ztheme 2026-12-26 批次（44bf29f8 等）新增公共令牌 `border-width`（默认 1px；neo-brutalism / pixel-hellfire 3px；bubblegum / retro-arcade 2px）并写入 registry 的 `cssVars.theme`；站点组件统一改读主题令牌。对照我们 0.7.34 的导入转换器（与 tweakcn CLI 同源，CLI 自 12-17 未再动）复核保真边界。
 
@@ -21,7 +21,7 @@
 - `letter-spacing` / `spacing` / `tracking-*`：DSH 无对应字号/字距/间距令牌面。
 - `sidebar-*` 家族：DSH 侧栏底色由插件按底色与标题栏现算，无独立映射槽位。
 
-**验收**：`node scripts/test-ztheme-import.mjs` exit 0（37 项全过，含真实 `sanitizeCustomSpec` 校验与 224 token 派生）；真站 4 例取样通过。未 bump 版本、未推送。
+**验收**：`node scripts/test-ztheme-import.mjs` exit 0（37 项全过，含真实 `sanitizeCustomSpec` 校验与 224 token 派生）；真站 4 例取样通过；`npm test` exit 0 / 510 OK / 0 FAIL / 2 WARN（1 条既定纹理负债 + 1 条采集时间提醒），`node --test` 21 pass。轻门禁五连 exit 0。本批只改转换模块 + 测试 + 文档，未动面板与注入 CSS，视觉 / CSS 基线沿用上一版。
 ## 0.7.36（2026-12-26）· 玻璃增强：磨砂门控 + 输入框 / 插件页 / 插件市场 / 论衡开工台
 
 > 本组改动先在实验分支 `exp/glass-composer` 上验证、并入 main，再随 0.7.36 发布。以下依次为：输入框磨砂、插件页顶栏、dsh-market 头部、论衡开工台，以及本次一并发布的磨砂门控。
