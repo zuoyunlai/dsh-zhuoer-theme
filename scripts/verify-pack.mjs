@@ -6,6 +6,11 @@
  * 包体白胖 0.46 MB；而 CI 只跑 npm test，没有任何东西看 tarball 里到底装了什么。
  * 这里把「装哪些文件」钉成合同：多一个（误收源码/临时物）、少一个（漏发资源）都判红。
  *
+ * 2026-12-26（issue #9）：快照只能钉住「装的文件没变」，钉不住「装的文件够不够跑」——
+ * 0.7.36 / 0.7.37 的包缺 `themes.mjs`，快照也是从缺文件的清单生出来的，门一直绿。
+ * 所以快照之前先做运行时闭包对账：包内每个 JS 的相对导入 + 入口声明都必须落在包清单里。
+ * 闭包红了**不允许** `--update`（否则又会把坏清单盖章成新快照）。
+ *
  * 用法：
  *   node scripts/verify-pack.mjs            # 比对
  *   node scripts/verify-pack.mjs --update   # 重新生成快照（发布内容变化时才跑）
@@ -14,6 +19,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { zrPackEntryProblems, zrPackImportProblems } from './lib/pack-closure.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const snapPath = join(root, 'contracts', 'pack-files.json')
@@ -38,6 +44,20 @@ const leaked = files.filter((p) => FORBIDDEN.some((pre) => p.startsWith(pre)))
 if (leaked.length) {
   console.error('FAIL  包里有不该发布的路径：')
   for (const p of leaked.slice(0, 20)) console.error('  - ' + p)
+  process.exit(1)
+}
+
+// 运行时闭包：包里每个 JS 的相对导入、每条入口声明，目标都必须在包里。
+// 旧清单（0.7.36 / 0.7.37，71 个文件、缺 themes.mjs）在这里就会被拦下。
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const closure = [
+  ...zrPackEntryProblems(pkg, files),
+  ...zrPackImportProblems(files, (p) => readFileSync(join(root, p), 'utf8')),
+]
+if (closure.length) {
+  console.error('FAIL  发布包缺运行时依赖（' + closure.length + ' 项）：')
+  for (const p of closure.slice(0, 20)) console.error('  - ' + p)
+  console.error('把缺的文件加进 package.json 的 files 白名单后重跑；闭包红了不允许 --update。')
   process.exit(1)
 }
 
