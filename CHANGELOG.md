@@ -4,6 +4,24 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2026-12-28）· DSH 0.4.0-rc.1 兼容性快照刷新与真机回归
+
+**背景**：本机桌面端已升级到 DSH `0.4.0-rc.1`（`app.asar` 248,395,180 B）。`0.7.38` 的 `engines.dsh` 与 peer 走廊均已含 `0.4.0-*`，本机实测加载生效；官方升级指南（v0.4.0-alpha.1/2/3）没有命中主题插件的 token、CSS、slot 或接口。本次只刷新仍停在 `0.3.0-rc.5` 以前的宿主兼容快照，不改主题渲染逻辑、不升版本号。
+
+**改动**
+- **宿主字号表**：`npm run gen:hosttext` 重抽，含 `_auxiliary` / `_details` / `_actionDiagnostic` 等 0.4.0-rc.1 新界面规则；[src/15-host-text.js](src/15-host-text.js) 与 [client.js](client.js) 的宿主指纹从 `245020499` 更新为 `248395180`，随后 `node build.mjs` 重建。
+- **宿主契约门禁**：`contracts/host-contract.json` 的 `verifiedAgainst` 更新为 `248395180 / 2026-12-28`；`contracts/host-drift-baseline.json` 宿主指纹同步，46 个契约片段命中 42、缺失 4 条均为既有基线（无新增缺失）。
+- **门禁误报修复**：[scripts/verify-host-contract.mjs](scripts/verify-host-contract.mjs) 在扫描 `client.js` 前剔除生成的 `HOST_TEXT_RULES` 块——新字号表里有一条宿主自己的 `[class*="_auxiliary"][data-plugin-models]` 规则，原逻辑把其中的 `[data-plugin-models]` 误报成插件新增的宿主属性依赖。
+- **快捷键占用快照**：在 DSH `0.4.0-rc.1` 真机 web 运行时读 `ctx.shortcuts.catalog` 重采（ego Chrome CDP），快照 21 → 23 条：新增 `dsh-context.open`（`Ctrl+Alt+X`）与 `design-studio.palette`（`Ctrl+Shift+J`），无删除、旧键位不变；`zhuoer-theme.quickPick` 无冲突，宿主 `session.search`（`Ctrl+Alt+K`）实测未被抢占。
+- **语义锚点清单**：在 0.4.0-rc.1 的同一桌面宿主页面上合并「新会话页 30 个 + 已有会话页 56 个」`[data-slot]` 去重得 61 条（旧 47），`hostVersion` → `0.4.0-rc.1`；插件实际引用的 4 个锚点（`conversation.input.dock` / `main` / `sidebar` / `sidebar.brand.mark`）全部命中。
+
+**验证**
+- 实时页面：`data-dsh-zhuoer`、`data-zr-base`、`data-zr-proc` 与四个 `dsh-zhuoer-theme-*` 样式表已挂载，主题 token 生效；已有会话页上 `data-chat-flow-key` 151 个、`data-disclosure-row` 129 个、`[data-conversation-scroll]` 1 个、`[data-composer-seat]` 1 个、`[data-conversation-tabs]` 1 个。
+- 真机门：`verify-host-fixture` PASS（主题已注入，6 条关键锚点全中；空态页类名片段 19/38、属性 10/28 命中）；`verify-shortcut-claim` PASS；`verify-host-contract --strict`、`verify-host-drift`、`verify-shortcut-defaults`、`verify-anchors` 均 exit 0。
+- 全量：`npm test` exit 0（729 `OK` / 54 `PASS` / 0 `FAIL` / 1 条既有纹理对比度负债 WARN；末尾 `node --test` 21 pass）。
+
+**边界**：未重采像素级视觉基线与注入 CSS 快照（本次未改 token/CSS，仍需时按 `docs/live-verify.md` 单独采集）；AI 生成、主题编辑器与桌面原生标题栏 / 窗口按钮未在 0.4.0-rc.1 上逐项回归。
+
 ## 0.7.38（2026-12-26）· issue #9：发布包补回 themes.mjs，并给 verify-pack 加运行时闭包对账
 
 **背景**（GitHub issue #9，报告者 Lartorias；同作者 PR #10）：0.7.36 / 0.7.37 的 npm 包与 GitHub 安装都缺 `themes.mjs`——`index.js` 第 12 行静态导入 `./themes.mjs`，但 `package.json` 的 `files` 白名单漏了它。宿主加载报 `ERR_MODULE_NOT_FOUND`，插件行 `enabled: true` 但 `fiberPhase: null`，主题不生效；用户从已修好版本走廊的 0.7.35 升到 0.7.36 后即踩中。报告者核对 npm registry 的 `dist.fileCount = 71` 与 GitHub 安装解出的文件数一致，说明 npm 包同样缺文件。

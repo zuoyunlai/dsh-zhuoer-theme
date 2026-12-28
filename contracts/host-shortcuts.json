@@ -8,12 +8,12 @@
     "刷新时 asarBytes 会一起更新，verify-shortcut-defaults 据此判断快照是否过期。"
   ],
   "verifiedAgainst": {
-    "asarBytes": "244850868",
-    "date": "2026-12-17",
+    "asarBytes": "248395180",
+    "date": "2026-12-28",
     "runtime": "web",
     "platform": "windows"
   },
-  "total": 21,
+  "total": 23,
   "commands": [
     {
       "id": "shortcuts.open",
@@ -154,6 +154,24 @@
       "fixed": false
     },
     {
+      "id": "dsh-context.open",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Alt",
+        "+",
+        "X"
+      ],
+      "binding": {
+        "code": "KeyX",
+        "modifiers": [
+          "control",
+          "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
       "id": "browser.new",
       "keys": [
         "Ctrl",
@@ -167,6 +185,24 @@
         "modifiers": [
           "control",
           "alt"
+        ]
+      },
+      "fixed": false
+    },
+    {
+      "id": "design-studio.palette",
+      "keys": [
+        "Ctrl",
+        "+",
+        "Shift",
+        "+",
+        "J"
+      ],
+      "binding": {
+        "code": "KeyJ",
+        "modifiers": [
+          "control",
+          "shift"
         ]
       },
       "fixed": false
@@ -410,8 +446,14 @@
     "KeyR+control+alt": [
       "page.refresh"
     ],
+    "KeyX+control+alt": [
+      "dsh-context.open"
+    ],
     "KeyT+control+alt": [
       "browser.new"
+    ],
+    "KeyJ+control+shift": [
+      "design-studio.palette"
     ],
     "KeyN+control+alt": [
       "session.new"

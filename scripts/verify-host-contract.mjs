@@ -43,6 +43,23 @@ if (at >= 0) {
   if (end > 0) scanSrc = src.slice(0, at) + src.slice(end)
 }
 
+// 排除生成的字号表 HOST_TEXT_RULES：它是从宿主 CSS 抽出的「类名 → px」事实表，
+// 里面的 `[data-*]` 只是宿主自己规则选择器的一部分，不是本插件对宿主的依赖。
+// 0.4.0-rc.1 重抽字号表时新增的 `[class*="_auxiliary"][data-plugin-models]` 就被误报成 ADDED。
+const htAt = scanSrc.indexOf('const HOST_TEXT_RULES = ')
+if (htAt >= 0) {
+  const start = scanSrc.indexOf('[', htAt)
+  let d = 0, end = -1, inS = false, esc = false
+  for (let i = start; i < scanSrc.length; i++) {
+    const c = scanSrc[i]
+    if (inS) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue }
+    if (c === '"') { inS = true; continue }
+    if (c === '[') d++
+    else if (c === ']') { d--; if (d === 0) { end = i + 1; break } }
+  }
+  if (end > 0) scanSrc = scanSrc.slice(0, htAt) + scanSrc.slice(end)
+}
+
 // 剥离注释：注释里出现的 [class*="xxx"] 是文档示例，不是真实依赖。
 // 状态机跳过字符串，避免误伤 CSS 选择器字符串与 URL 里的斜杠。
 // **必须也认正则字面量**：正则字符类里的引号会被当成字符串开头，后面一整段注释就再也剥不掉——
