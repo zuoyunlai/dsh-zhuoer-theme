@@ -18,9 +18,10 @@
 **验证**
 - 实时页面：`data-dsh-zhuoer`、`data-zr-base`、`data-zr-proc` 与四个 `dsh-zhuoer-theme-*` 样式表已挂载，主题 token 生效；已有会话页上 `data-chat-flow-key` 151 个、`data-disclosure-row` 129 个、`[data-conversation-scroll]` 1 个、`[data-composer-seat]` 1 个、`[data-conversation-tabs]` 1 个。
 - 真机门：`verify-host-fixture` PASS（主题已注入，6 条关键锚点全中；空态页类名片段 19/38、属性 10/28 命中）；`verify-shortcut-claim` PASS；`verify-host-contract --strict`、`verify-host-drift`、`verify-shortcut-defaults`、`verify-anchors` 均 exit 0。
+- 交互补测：失焦后按 `Ctrl+Shift+K` 主题速选以 `role=dialog` 打开（`data-zr-pick-open=1`），`Esc` 关闭归 0；设置 → Zhuoer 主题面板渲染 `.zp-root`（4 个分区「配色主题 / 风格预设 / 自定义配色 / 全局偏好」、25 张主题卡、90 个按钮、25 个输入控件，559×3873），关闭后卸载。`tool-status` 为 `tool-registered`（`zhuoer_theme_generate`）；0.4.0-rc.1 宿主 `llm` 服务仍提供 `stream(options: GenerateOptions)` 与 `text-delta` / `finish` chunk 形态。
 - 全量：`npm test` exit 0（729 `OK` / 54 `PASS` / 0 `FAIL` / 1 条既有纹理对比度负债 WARN；末尾 `node --test` 21 pass）。
 
-**边界**：未重采像素级视觉基线与注入 CSS 快照（本次未改 token/CSS，仍需时按 `docs/live-verify.md` 单独采集）；AI 生成、主题编辑器与桌面原生标题栏 / 窗口按钮未在 0.4.0-rc.1 上逐项回归。
+**边界**：未重采像素级视觉基线与注入 CSS 快照（本次未改 token/CSS，仍需时按 `docs/live-verify.md` 单独采集）；AI 生成仅核实 `llm.stream` 接口与工具注册，未实际调用模型消耗额度；主题编辑器仅验证面板渲染，未逐项操作抽屉 / 保存；桌面原生标题栏与窗口按钮未在 0.4.0-rc.1 上回归。
 
 ## 0.7.38（2026-12-26）· issue #9：发布包补回 themes.mjs，并给 verify-pack 加运行时闭包对账
 
