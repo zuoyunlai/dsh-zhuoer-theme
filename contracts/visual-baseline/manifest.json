@@ -6,15 +6,15 @@
   "images": [
     {
       "file": "card-dark.png",
-      "w": 135,
-      "h": 100,
-      "sha256": "71d0172f941ca75cb932cc1ec887fad7af651b60bff5c8c7ed3e43d4c6cd487c"
+      "w": 134,
+      "h": 99,
+      "sha256": "5e4439a002aac07972b7ef045bd4d716eeece175a7dd984e057014eca857dfa9"
     },
     {
       "file": "card-light.png",
-      "w": 135,
-      "h": 100,
-      "sha256": "1bf23f9dcc5b630cbb3a8e023c8df5dbaede4142644999f350d51f0f3b67f0c0"
+      "w": 134,
+      "h": 99,
+      "sha256": "2c78427e8a9ae76abadfa8efa7f2f629bfae5a5a36a9931b21fd5ff5b342b836"
     },
     {
       "file": "dialog-dark.png",
@@ -32,31 +32,31 @@
       "file": "editor-dark.png",
       "w": 392,
       "h": 771,
-      "sha256": "9111fb68b0799e270cd68d94d950f1d7f91ee4f898eda6044b88439ec50e25a7"
+      "sha256": "cb1e4456b89eaf4d7de89841684ffa4a2bdb6e2e5f18cb4b46d13254027ee0e2"
     },
     {
       "file": "editor-light.png",
       "w": 392,
       "h": 771,
-      "sha256": "cfd049dd8d45d0b0937eed7d76369843b0324a96bb9fd1febe80c2c1542f3f2c"
+      "sha256": "33744eda94945e29db4893cf3f59df14274b78a7d782e27a4a494d5456e181de"
     },
     {
       "file": "settings-dark.png",
-      "w": 564,
+      "w": 559,
       "h": 693,
-      "sha256": "e742e836ebc36103f28734c1f085815e3c22805ccf381ed1703dc01e33375e67"
+      "sha256": "c7a88b1fa0b2fb9dcec315c1ccd822613862cd5c5e13feb024c69f26f302d70b"
     },
     {
       "file": "settings-light.png",
-      "w": 564,
+      "w": 559,
       "h": 693,
-      "sha256": "5840b85663e7631b515c7d658c35a353a33a0042762f2b2783ac06341620eb76"
+      "sha256": "809db7325707d262f26a2e340327027226261f8478b08cc3ee1a6a9ee8ccdfe3"
     },
     {
       "file": "settings-narrow.png",
-      "w": 328,
+      "w": 323,
       "h": 666,
-      "sha256": "4b3a25e072864008ec61c45cc764fcaf3a6cbc5ce3e7653d9aaa9e775d1ebd6b",
+      "sha256": "d1d5ecda0d028ed1173e355d7c089ed89b88bebb98ab3ebced24e7b17c2e07ac",
       "viewport": "360x780"
     }
   ]

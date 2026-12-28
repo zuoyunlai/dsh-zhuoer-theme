@@ -4,13 +4,13 @@
   "files": [
     {
       "file": "plugin-dark.css",
-      "bytes": 68187,
-      "sha256": "2f3a1bf5515017f75050686fdd3b49d4eb6b22a80723313e2dcb4cbeffd376e7"
+      "bytes": 64358,
+      "sha256": "d1fd9aff147a9ce24b5c4ffe8c39f787a1ae9ce52caa9b4afc7f3f7431bc579c"
     },
     {
       "file": "plugin-light.css",
-      "bytes": 68215,
-      "sha256": "d161b970659df43e96b56bedab8d3a8065719874439a4f41c21f991f35ac1f0c"
+      "bytes": 64386,
+      "sha256": "857f50954a9d92f52c402976daf85a37dd8c3261cc8cac4e3ef3fdd659921577"
     }
   ]
 }

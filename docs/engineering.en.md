@@ -80,7 +80,7 @@ What replaced the pixel comparison remains these deterministic machine checks:
 
 - `verify:text` — rendered panel copy and attributes as zh/en snapshots, item by item;
 - `verify:keys` — static key and placeholder parity;
-- `verify:csssnap` — injected CSS byte for byte (currently 68,187 / 68,215 B per scheme (dark / light)).
+- `verify:csssnap` — injected CSS byte for byte (currently 64,358 / 64,386 B per scheme (dark / light)).
 
 Refresh snapshots after copy changes:
 
