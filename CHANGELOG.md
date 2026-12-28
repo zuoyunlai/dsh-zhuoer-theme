@@ -20,9 +20,10 @@
 - 真机门：`verify-host-fixture` PASS（主题已注入，6 条关键锚点全中；空态页类名片段 19/38、属性 10/28 命中）；`verify-shortcut-claim` PASS；`verify-host-contract --strict`、`verify-host-drift`、`verify-shortcut-defaults`、`verify-anchors` 均 exit 0。
 - 交互补测：失焦后按 `Ctrl+Shift+K` 主题速选以 `role=dialog` 打开（`data-zr-pick-open=1`），`Esc` 关闭归 0；设置 → Zhuoer 主题面板渲染 `.zp-root`（4 个分区「配色主题 / 风格预设 / 自定义配色 / 全局偏好」、25 张主题卡、90 个按钮、25 个输入控件，559×3873），关闭后卸载。`tool-status` 为 `tool-registered`（`zhuoer_theme_generate`）；0.4.0-rc.1 宿主 `llm` 服务仍提供 `stream(options: GenerateOptions)` 与 `text-delta` / `finish` chunk 形态。
 - 隔离实例编辑器补测：用 `DSH_HOME=<临时目录>` 起一次性 `web` profile（`zr-verify`，安装本仓库 `file:` 依赖）并打开 0.4.0-rc.1；设置 → Zhuoer 主题 → 点「+ 新建主题」后编辑抽屉 `.zp-ed-panel` 渲染（392×771、24 个输入控件 / 26 个按钮 / 实时预览区），点关闭后卸载。该实例已停止并清理，未触碰桌面 profile 偏好。
+- AI 生成实跑：在 0.4.0-rc.1 真机调用 `zhuoer_theme_generate`（`style=极简中性配色`、`texture=no`），宿主模型返回「中性灰冒烟测试」主题 spec（含 light/dark 锚点与 `contrastGate.ok=true`），只生成预览卡、不自动应用，也不写入主题偏好。
 - 全量：`npm test` exit 0（729 `OK` / 54 `PASS` / 0 `FAIL` / 1 条既有纹理对比度负债 WARN；末尾 `node --test` 21 pass）。
 
-**边界**：未重采像素级视觉基线与注入 CSS 快照（本次未改 token/CSS，仍需时按 `docs/live-verify.md` 单独采集）；AI 生成仅核实 `llm.stream` 接口与工具注册，未实际调用模型消耗额度；主题编辑器仅验证面板与抽屉渲染，未保存草稿；桌面原生标题栏与窗口按钮因本机 Computer Use 授权请求超时未做截图回归。
+**边界**：未重采像素级视觉基线与注入 CSS 快照（本次未改 token/CSS，仍需时按 `docs/live-verify.md` 单独采集）；AI 生成仅实跑一次并停在预览卡（未应用到主题偏好）；主题编辑器仅验证面板与抽屉渲染，未保存草稿；桌面原生标题栏与窗口按钮因本机 Computer Use 授权请求超时未做截图回归。
 
 ## 0.7.38（2026-12-26）· issue #9：发布包补回 themes.mjs，并给 verify-pack 加运行时闭包对账
 
