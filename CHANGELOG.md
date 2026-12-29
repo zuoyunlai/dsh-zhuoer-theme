@@ -21,10 +21,11 @@
 - 交互补测：失焦后按 `Ctrl+Shift+K` 主题速选以 `role=dialog` 打开（`data-zr-pick-open=1`），`Esc` 关闭归 0；设置 → Zhuoer 主题面板渲染 `.zp-root`（4 个分区「配色主题 / 风格预设 / 自定义配色 / 全局偏好」、25 张主题卡、90 个按钮、25 个输入控件，559×3873），关闭后卸载。`tool-status` 为 `tool-registered`（`zhuoer_theme_generate`）；0.4.0-rc.1 宿主 `llm` 服务仍提供 `stream(options: GenerateOptions)` 与 `text-delta` / `finish` chunk 形态。
 - 隔离实例编辑器补测：用 `DSH_HOME=<临时目录>` 起一次性 `web` profile（`zr-verify`，安装本仓库 `file:` 依赖）并打开 0.4.0-rc.1；设置 → Zhuoer 主题 → 点「+ 新建主题」后编辑抽屉 `.zp-ed-panel` 渲染（392×771、24 个输入控件 / 26 个按钮 / 实时预览区）；改名为「冒烟测试主题」并点「保存」后抽屉关闭、列表出现对应自定义主题卡（`cmy78sqfa`）且 `pref.json` 落盘；另验证改名为「取消测试」后点「取消」→「放弃改动」不生成卡、不写 `pref.json`、主题回退 `zhuoer:light`；保存「删除测试主题」后两次确认删除（第二下按钮显示「再点一次删除」）卡片回到 13、主题回退 `zhuoer:light`；「导入 JSON」弹层可打开（`textarea.zp-json` 359×270，关闭 / 导入按钮）并关闭。再保存「导出导入测试」后点「导出 JSON」，弹层回显完整 JSON（373 字符，含 `label` / `base` / `light` / `dark`）；把该 JSON 改成 `id=cimporttest01`、`label=导入测试主题` 后经「导入 JSON」提交，弹层关闭、卡片 14→15、`导入测试主题` 出现且成为当前主题（`cimporttest01:light`），`pref.json` 同时包含导出源与导入主题。该实例已停止并清理，未触碰桌面 profile 偏好。
 - 视觉 / 注入 CSS 基线重采：在同一隔离 0.4.0-rc.1 web profile 重采 9 张图（settings-light/dark 559×693、settings-narrow 323×666、editor-light/dark 392×771、dialog-light/dark 359×270、card-light/dark 134×99）；`contracts/visual-baseline/` 与 `docs/images/panel-{light,dark}.png`（559×676）更新，`scripts/shot-docs.mjs` 的 EXPECT 宽度 564→559、328→323；`contracts/css-snapshot/` 两态注入 CSS 重采（64386 / 64358 B，当前实现新增 `.zp-zt*` 等规则、去掉旧过程图标规则）。`verify:visual` 9 张全部 0.000%，`verify:csssnap` 逐字节一致。
+- 桌面原生标题栏核验：用户提供 DSH Desktop 窗口截图（1198×331）采样，标题栏行 y=8..70 在 x=950..1190 恒为 `#EEEADF`，右上最小化 / 最大化 / 关闭按钮区与相邻顶栏同色、无硬边或断线；y=80 以下进入应用区 `#F5F1E6`（正常分区边界）。
 - AI 生成实跑：在 0.4.0-rc.1 真机调用 `zhuoer_theme_generate`（`style=极简中性配色`、`texture=no`），宿主模型返回「中性灰冒烟测试」主题 spec（含 light/dark 锚点与 `contrastGate.ok=true`），只生成预览卡、不自动应用，也不写入主题偏好。
 - 全量：`npm test` exit 0（729 `OK` / 54 `PASS` / 0 `FAIL` / 1 条既有纹理对比度负债 WARN；末尾 `node --test` 21 pass）。
 
-**边界**：AI 生成仅实跑一次并停在预览卡（未应用到主题偏好）；主题编辑器已验证面板、抽屉、保存落盘、取消回退、两段式删除、JSON 导出与 JSON 文本导入，编辑器内 AI 生成 / 图片取色 / 底图上传未逐项操作；桌面原生标题栏与窗口按钮因本机 Computer Use 授权请求超时未做截图回归。
+**边界**：AI 生成仅实跑一次并停在预览卡（未应用到主题偏好）；主题编辑器已验证面板、抽屉、保存落盘、取消回退、两段式删除、JSON 导出与 JSON 文本导入，编辑器内 AI 生成 / 图片取色 / 底图上传未逐项操作。
 
 ## 0.7.38（2026-12-26）· issue #9：发布包补回 themes.mjs，并给 verify-pack 加运行时闭包对账
 
