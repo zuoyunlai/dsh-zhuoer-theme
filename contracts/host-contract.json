@@ -493,6 +493,7 @@
       "data-dsh-zhuoer",
       "data-zr-base",
       "data-zr-state",
+      "data-zr-bg",
       "data-zr-bg-empty",
       "data-zr-bg-session",
       "data-zr-bg-missing",
@@ -518,6 +519,7 @@
       "data-zr-ctx",
       "data-shortcut-modal",
       "data-zr-queue",
+      "data-zr-attn",
       "data-zr-plan",
       "data-zr-goal",
       "data-zr-team",
@@ -537,6 +539,11 @@
         "key": "contextPressure",
         "usedFor": "S4 上下文压力：70% 起压暗 + 红点",
         "breaksIfMissing": "压力提示与压暗同时消失"
+      },
+      {
+        "key": "userQuestions",
+        "usedFor": "等你回应：userQuestions.active 非空 → data-zr-attn=ask + 输入框内短线",
+        "breaksIfMissing": "待答提示消失，其余信号照常"
       }
     ],
     "slots": [

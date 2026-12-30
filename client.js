@@ -528,7 +528,7 @@ window.__ModuleLoader__.load({
     }
 
 
-    const PVERSION = '0.7.39';
+    const PVERSION = '0.7.40';
 
 
 
@@ -4236,13 +4236,38 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
-      + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{'
+
+      + 'html[data-zr-queue="1"] [data-composer-seat] [class*="_card"],html[data-zr-attn="ask"] [data-composer-seat] [class*="_card"]{'
       + 'background-image:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent),color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent));'
-      + 'background-size:64px 2px;background-position:16px 10px;background-repeat:no-repeat;'
+      + 'background-size:64px 2px;background-position:16px 10px;background-repeat:no-repeat;}'
+
+
+      + 'html[data-zr-queue="1"][data-zr-attn="queue"] [data-composer-seat] [class*="_card"]{'
       + 'animation:zr-queue-pulse 2.4s ease-in-out infinite;}'
 
 
-      + '@media (prefers-reduced-motion: reduce){html[data-zr-queue="1"] [data-composer-seat] [class*="_card"]{animation:none;background-size:64px 2px;}}'
+      + 'html[data-zr-attn="ask"] [data-composer-seat] [class*="_card"]{'
+      + 'animation:zr-queue-pulse 2.4s ease-in-out infinite;}'
+
+      + 'html[data-zr-queue="1"][data-zr-attn="queue"] [data-composer-seat]:focus-within [class*="_card"]{animation:none;background-size:64px 2px;}'
+
+
+      + '@media (prefers-reduced-motion: reduce){html[data-zr-queue="1"][data-zr-attn="queue"] [data-composer-seat] [class*="_card"],html[data-zr-attn="ask"] [data-composer-seat] [class*="_card"]{animation:none;background-size:64px 2px;}}'
+
+
+
+
+
+
+
+
+      + 'html[data-zr-bg="off"][data-zr-attn="run"] [data-composer-seat] [class*="_card"]::before{'
+      + 'content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;'
+      + 'box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent),0 0 18px 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 24%,transparent);'
+      + 'opacity:var(--zr-live-amp,1);--zr-live-amp-low:0.45;'
+      + 'animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
+
+      + '@media (prefers-reduced-motion: reduce){html[data-zr-bg="off"][data-zr-attn="run"] [data-composer-seat] [class*="_card"]::before{animation:none;opacity:.6;}}'
 
 
       + 'html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'
@@ -4327,6 +4352,17 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
+    function zrPendingQuestionCount(v) {
+      if (!v || typeof v !== 'object') return 0;
+      return Array.isArray(v.active) ? v.active.length : 0;
+    }
+
+
+
+
+
+
+
     function zrProjectHash(cwd) {
       let s = String(cwd || '').trim().replace(/\\/g, '/').replace(/\/+$/, '');
       if (/^[A-Za-z]:\//.test(s)) s = s.toLowerCase();
@@ -4393,12 +4429,52 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
 
 
+    function zrCtxLevel(p, prevCtx) {
+      if (typeof p !== 'number' || !isFinite(p) || p < 0) return null;
+      if (p >= 0.85) return 'hi';
+      if (prevCtx === 'hi' && p >= 0.80) return 'hi';
+      if (p >= 0.70) return 'warn';
+      if ((prevCtx === 'warn' || prevCtx === 'hi') && p >= 0.65) return 'warn';
+      return 'ok';
+    }
 
 
 
 
 
-    function zrLiveOutput(state, flags) {
+
+
+
+
+    function zrAttention(attrs, state) {
+      const a = attrs || {};
+      if (a['data-zr-offline'] === '1') return 'offline';
+      if (state && state.awaiting === true) return 'ask';
+      const perm = a['data-zr-perm'];
+      if (perm === 'auto' || perm === 'full') return 'perm-danger';
+      const ctx = a['data-zr-ctx'];
+      if (ctx === 'hi') return 'ctx-hi';
+      if (ctx === 'warn') return 'ctx-warn';
+      if (a['data-zr-queue'] === '1') return 'queue';
+      if (a['data-zr-live'] === 'run') return 'run';
+      return null;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function zrLiveOutput(state, flags, prev) {
       const f = flags || { breath: true, perm: true, press: true };
       const running = !!(state && state.running === true);
 
@@ -4415,25 +4491,30 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
                 : 'ok';
 
 
+
       const p = state && typeof state.pressure === 'number' && isFinite(state.pressure) ? state.pressure : -1;
+      const prevCtx = prev && prev.attrs ? prev.attrs['data-zr-ctx'] : undefined;
+      const ctxLevel = (f.press !== false && p >= 0) ? zrCtxLevel(p, prevCtx) : null;
       let dim = 0;
-      if (p >= 0.7) dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
+      if (ctxLevel === 'warn' || ctxLevel === 'hi') dim = Math.min(0.10, 0.06 + Math.max(0, p - 0.85) * 0.27);
       if (state && state.offline === true) dim = Math.max(dim, 0.10);
       const off = !!(state && state.offline === true);
 
 
       const queued = !!(state && zrInboxCount(state.inbox) > 0);
+      const attrs = {
+        'data-zr-live': (f.breath !== false && running) ? 'run' : null,
+        'data-zr-queue': (f.queue !== false && queued) ? '1' : null,
+        'data-zr-perm': f.perm !== false ? permLevel : null,
+        'data-zr-offline': off ? '1' : null,
+        'data-zr-ctx': ctxLevel,
+        'data-zr-plan': (f.badges !== false && state && state.plan === true) ? '1' : null,
+        'data-zr-goal': (f.badges !== false && state && state.goal === true) ? '1' : null,
+        'data-zr-team': (f.badges !== false && state && state.team === true) ? '1' : null,
+      };
+      attrs['data-zr-attn'] = zrAttention(attrs, state);
       return {
-        attrs: {
-          'data-zr-live': (f.breath !== false && running) ? 'run' : null,
-          'data-zr-queue': (f.queue !== false && queued) ? '1' : null,
-          'data-zr-perm': f.perm !== false ? permLevel : null,
-          'data-zr-offline': off ? '1' : null,
-          'data-zr-ctx': (f.press !== false && p >= 0) ? (p >= 0.85 ? 'hi' : (p >= 0.7 ? 'warn' : 'ok')) : null,
-          'data-zr-plan': (f.badges !== false && state && state.plan === true) ? '1' : null,
-          'data-zr-goal': (f.badges !== false && state && state.goal === true) ? '1' : null,
-          'data-zr-team': (f.badges !== false && state && state.team === true) ? '1' : null,
-        },
+        attrs,
         vars: { '--zr-live-press': (f.press !== false && dim > 0) ? dim.toFixed(3) : null },
       };
     }
@@ -4447,6 +4528,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
       const root = document.documentElement;
       let saved = Object.create(null);
       let lastSig = '';
+      let lastAttrs = null;
       let disposed = false;
       const remember = (kind, name) => {
         if (saved[name]) return;
@@ -4468,10 +4550,11 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
 
         set(state, flags) {
           if (disposed) return;
-          const out = zrLiveOutput(state, flags);
+          const out = zrLiveOutput(state, flags, lastAttrs ? { attrs: lastAttrs } : undefined);
           const sig = JSON.stringify([out.attrs, out.vars]);
           if (sig === lastSig) return;
           lastSig = sig;
+          lastAttrs = out.attrs;
 
           for (const k of Object.keys(out.attrs)) write('attr', k, out.attrs[k]);
           for (const k of Object.keys(out.vars)) write('var', k, out.vars[k]);
@@ -4571,12 +4654,16 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         let perm = null;
         let pressure = null;
         let inbox = null;
+        let awaiting = false;
         try {
           if (hasProj) {
             const pv = props.useProjection('permissions');
             if (pv && typeof pv === 'object' && typeof pv.currentValue === 'string') perm = pv.currentValue;
             pressure = zrPressureRatio(props.useProjection('contextPressure'));
             inbox = props.useProjection('inbox');
+
+
+            awaiting = zrPendingQuestionCount(props.useProjection('userQuestions')) > 0;
           }
         } catch (e) {                           }
         const ctxHi = typeof pressure === 'number' && pressure >= 0.7;
@@ -4590,7 +4677,7 @@ const THEMES = {"zhuoer":{"dark":{"--dsw-alias-bg-base":"#0e1015","--dsw-alias-b
         useEffect(function () {
           try { document.documentElement.setAttribute('data-zr-live-hook', hasHook ? '1' : '0'); } catch (e) {              }
         }, []);
-        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure, inbox: inbox }); });
+        useEffect(function () { apply({ running: running, permission: perm, pressure: pressure, inbox: inbox, awaiting: awaiting }); });
         useEffect(function () {
           return function () { apply(null); };
         }, []);
@@ -6990,6 +7077,9 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
 
 
       + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
+
+
+      + 'html[data-zr-live="run"][data-zr-attn]:not([data-zr-attn="run"]) ' + innerSel + '::before{animation:none;}'
       + hiddenInEmpty(sel);
   };
   const glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
@@ -8615,6 +8705,8 @@ function applyTokens(theme, prefIn) {
 
         try {
           const rootEl = document.documentElement;
+
+          rootEl.setAttribute('data-zr-bg', bgUrl ? 'on' : 'off');
           rootEl.setAttribute('data-zr-bg-empty', pref.bgOnEmpty === false ? '0' : '1');
           rootEl.setAttribute('data-zr-bg-session', pref.bgOnSession === false ? '0' : '1');
 

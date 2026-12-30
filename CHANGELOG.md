@@ -4,6 +4,24 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.40（2026-12-30）· 注意力中心：仲裁、待答提示与无底图光环
+
+**背景**：状态联动已有六路提示各自生效（呼吸、队列线、权限描边、压力压暗/红点、断线、事实标签），但同一时刻可能多处同时在动，视线没有主次；上下文压力在 70% / 85% 阈值附近来回波动时提示还会抖。本轮把「注意力中心」第一批落地：统一仲裁、迟滞与聚焦收束；并补上此前标注为「待核实」的「等你回应」信号——宿主 0.4.0-rc.1 的 `userQuestions` 投影（`active` / `settled`）可由标准 `useProjection` 读取，不再靠猜。不改观感基调、不新增开关或文案键。
+
+**改动**
+- **仲裁**：`src/14-live-state.js` 新增纯函数 `zrAttention(attrs, state)` 与根属性 `data-zr-attn`，优先级 断线（`offline`）> 等你回应（`ask`）> 危险权限（`perm-danger`，仅 `auto` / `full`）> 压力高（`ctx-hi`）> 压力轻（`ctx-warn`）> 队列（`queue`）> 运行（`run`），静默不写；逐项开关关掉的那一路不参与仲裁，项目 / 计划 / 目标 / 团队事实标签不进梯子。
+- **让位**：队列脉冲只在 `data-zr-attn="queue"` 时播放，更高级信号在场时退回静态短线（`src/14-live-state.js`）；非玻璃底纹在 `data-zr-live="run"` 且 `data-zr-attn` 非 `run` 时 `animation:none`（`src/20-tokens.js`）。
+- **收束**：`[data-composer-seat]:focus-within` 时队列脉冲停止、静态 64px 短线保留；`prefers-reduced-motion` 的静态兜底随仲裁后的选择器同步更新。
+- **迟滞**：新增纯函数 `zrCtxLevel(p, prevCtx)`（70% 进 warn / 65% 退；85% 进 hi / 80% 退），presenter 把上一份 attrs 传给 `zrLiveOutput`，压暗值随有效档位而不是原始阈值；直接调用（无 prev）仍按原阈值。
+- **等你回应**：`LiveObserver` 读 `useProjection('userQuestions')`，用纯函数 `zrPendingQuestionCount(v)` 取 `active` 长度（读不懂 = 0，不猜）；非空时 `data-zr-attn="ask"`，输入框卡片内短线以同一节奏呼吸（与队列线共用同一条背景图短线），直到回答 / 跳过 / 超时使 `active` 清空；聚焦输入框不收起（打字 ≠ 回答问题）；断线在它之上。按宿主类型，`active` 正是「仍可回答的计时提问」（running 或 agent 已继续但仍可补答的），不是已结算的 `settled`。
+- **无底图 L1 载体**：纯配色 / 无底图时底纹呼吸不存在，`applyTokens` 在根上写 `data-zr-bg`（`on` / `off`）；当 `data-zr-bg="off"` 且 `data-zr-attn="run"` 时，composer 卡片的 `::before` 画一圈品牌色外阴影环 + 光晕，并沿用 `zr-live-breathe` 的 4.2s 呼吸（`opacity` 0.45↔1），有更高注意力时让位。通道取证（真实宿主页）：`outline` 归权限 / 断线、`box-shadow` 归宿主 `var(--dsw-elevation-soft)`，composer 卡片 `::before` 空闲（computed `content:none`，宿主只用 `::after` 画 workspace 虚线）；光环无底色不盖字、`pointer-events:none`、`absolute+inset:0` 不参与布局；reduced-motion 静态 0.6。
+- **契约 / 基线**：`contracts/host-contract.json` 的 `own.attributes` 加入 `data-zr-attn` 与 `data-zr-bg`，`liveSignals.projections` 加入 `userQuestions`；`contracts/css-text-baseline.json` 重采（`base` / `full-photo` 两个 fixture 增加底纹让位规则）；`client.js` 重建。
+- **测试**：`scripts/test-live-state.mjs` 增加仲裁 13 例 + 迟滞 12 例（含 presenter 连续 set 时迟滞生效）+ 待答 13 例 + 无底图光环 3 条 CSS 自守，以及队列仲裁 / focus-within 收束 / 待答线 / 底纹让位自守。
+
+**验证**：`node scripts/test-live-state.mjs` exit 0（仲裁 13 / 迟滞 12 / 待答 13 / 无底图光环 3 例全绿）；`node build.mjs` exit 0；`verify:host-drift` 契约片段 47（`userQuestions` 投影命中，无新增缺失）；全量 `npm test` exit 0（527 `OK` / 54 `PASS` / 0 `FAIL` / 2 条既有 WARN：纹理已知负债、宿主 asar 版本提醒；末尾 `node --test` 21 pass）。真实宿主页（agent browser 新开 `http://127.0.0.1:10711`）实测：`data-zr-live-hook="1"`、`#dsh-zhuoer-theme-tokens-live` 含 `data-zr-attn="ask"` 规则；刷新后该页显示 `data-zr-bg="on"`、`data-zr-live="run"`、`data-zr-attn="perm-danger"`（仲裁在真实会话生效）；临时置 `data-zr-bg="off"` + `data-zr-attn="run"` 读 composer 卡片 `::before`：`content:""`、`position:absolute`、`border-radius:4px`、`pointer-events:none`、`animation: zr-live-breathe 4.2s`、`opacity:0.45`、品牌色环 + 18px 光晕；切回 `perm-danger` 后 `content:none`（让位）；截图目检光环可见且不压字。该页此前还实测：队列失焦 → `zr-queue-pulse`，队列 + `:focus-within` → `none` / 静态 `64px 2px`，待答（ask）聚焦 / 失焦都 → `zr-queue-pulse`，队列 + `data-zr-attn="ctx-warn"` → `none` / 静态 `64px 2px`（属性已还原）。宿主 profile 的安装副本是指向本仓库的符号链接，`client.js` 与仓库哈希一致；改动生效只需刷新窗口。
+
+**边界**：本轮只收拢既有视觉并复用输入框短线通道，不新增独立视觉元素；未在真实会话里做 running → 队列 → 压力 → 断线 → 待答的连续真机切换；`awaiting-approval` 只出现在 Cordis 插件运行状态里，不是会话级「待批准」投影，故未接入；待答没有独立开关（聚焦/断线/开关规则见上），留待总开关批次。
+
 ## 0.7.39（2026-12-29）· DSH 0.4.0-rc.1 兼容性快照刷新与真机回归
 
 **背景**：本机桌面端已升级到 DSH `0.4.0-rc.1`（`app.asar` 248,395,180 B）。`0.7.38` 的 `engines.dsh` 与 peer 走廊均已含 `0.4.0-*`，本机实测加载生效；官方升级指南（v0.4.0-alpha.1/2/3）没有命中主题插件的 token、CSS、slot 或接口。本批只刷新仍停在 `0.3.0-rc.5` 以前的宿主兼容快照，不改主题渲染逻辑；版本号只在发版时统一升。

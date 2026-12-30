@@ -13,7 +13,7 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
 - **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.39**, MIT.
+- Current version **0.7.40**, MIT.
 
 ## At a glance
 
@@ -144,10 +144,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.39
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.40
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.39
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.40
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -183,7 +183,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (48 entries today: 0.7.39 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (49 entries today: 0.7.40 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 
@@ -243,8 +243,13 @@ The theme only **reads state and repaints** — it writes nothing: no injected h
 | Connection lost | A 1 px dashed red composer outline |
 | Project | A chip beside the title: the workspace name (ellipsised) with a per-project coloured border |
 | Plan / goal / team | Neutral chips beside the title; not rendered at all when inactive |
+| Question waiting for an answer | When the host's `userQuestions` projection has a non-empty `active` array, the short line inside the composer breathes (same channel as the queue line) until answering / skipping empties `active`; focusing the composer does not stop it (typing is not answering); it yields to connection lost |
 
-**Settings → Live state** holds **six switches**, not seven: breathing, **queue line**, permission cue,
+**Attention arbitration**: state cues no longer animate independently — `data-zr-attn` merges them into a single primary focus, ordered **connection lost > awaiting your answer > dangerous permission (auto / full) > high context pressure > mild pressure > queue > running > idle**. When a higher-priority signal appears, lower ones step aside: the texture stops breathing for queue / pressure / danger / awaiting / offline, and the queue line becomes static; while the composer has focus (`:focus-within`) the queue pulse stops but the static line stays. Context-pressure levels use hysteresis (70% enters warn / 65% exits, 85% enters hi / 80% exits) so they do not flicker near a threshold. Project / plan / goal / team chips are factual labels and never enter the attention ladder. State changes still write only root attributes and one variable — never `applyTokens`.
+
+**Without a background image / in pure-colour mode**: there is no texture to breathe, so L1 "running" is carried by a soft brand-coloured halo around the composer card instead (`data-zr-bg="off"` with `data-zr-attn="run"` breathes on a 4.2 s rhythm; it yields to queue / awaiting / pressure / dangerous permission / connection lost; static under reduced motion). The halo paints outer shadows only — it never touches `outline` (permission / offline) or `box-shadow` (host elevation); the queue / awaiting line, permission / offline outlines and the pressure dot keep working.
+
+**Settings → Live state** holds **six switches**, not eight: breathing, **queue line**, permission cue,
 context pressure, project chip, and plan/goal/team. All on by default. Three boundaries:
 
 - **Colour never encodes state**: the 12 built-in accents sit as close as 1° apart, so a hue-based state cue would collide with a neighbour. State uses shape, border and lightness; colour is reserved for project identity (9 fixed hues mixed toward the body text colour, so they follow light/dark).

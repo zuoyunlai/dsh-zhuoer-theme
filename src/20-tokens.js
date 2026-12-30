@@ -830,6 +830,9 @@ function bgCssFor(o) {  const bgUrl = o.bgUrl;
       // 选择器必须由这里给（innerSel 是本函数知道的），keyframes 在 14-live-state.js。
       // 4.2s 一个来回：3.2s 在真机上显得忙，而振幅已经加大。
       + 'html[data-zr-live="run"] ' + innerSel + '::before{animation:zr-live-breathe 4.2s ease-in-out infinite alternate;}'
+      // 注意力仲裁：环境心跳（L1）让位给更高的注意力（队列 / 压力 / 危险权限 / 断线），
+      // 否则底纹呼吸与操作提示同时动。data-zr-attn 由 14-live-state 的 zrAttention 写入。
+      + 'html[data-zr-live="run"][data-zr-attn]:not([data-zr-attn="run"]) ' + innerSel + '::before{animation:none;}'
       + hiddenInEmpty(sel);
   };
   const glass = (typeof o.glass === 'number') ? Math.max(0, Math.min(100, o.glass)) : 0;
@@ -2455,6 +2458,8 @@ function applyTokens(theme, prefIn) {
         // 背景显示开关：标注当前是「空态」还是「会话中」，供上面的 CSS 选择器使用
         try {
           const rootEl = document.documentElement;
+          // 无底图（含纯配色）时的状态钩子：live-state 的 L1 光环只在 bg="off" 时接替底纹呼吸。
+          rootEl.setAttribute('data-zr-bg', bgUrl ? 'on' : 'off');
           rootEl.setAttribute('data-zr-bg-empty', pref.bgOnEmpty === false ? '0' : '1');
           rootEl.setAttribute('data-zr-bg-session', pref.bgOnSession === false ? '0' : '1');
           // ⚠️ **底图丢失的可见标记**（2026-12-01 真机坐实）。

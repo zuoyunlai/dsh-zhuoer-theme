@@ -27,6 +27,15 @@ assert.ok(code.includes('background-position:16px 10px'), '队列提示线（卡
 assert.ok(code.includes('@keyframes zr-queue-pulse'), '队列呼吸 keyframes 缺失');
 assert.ok(code.includes('animation:zr-queue-pulse'), '队列呼吸未挂到规则上');
 assert.ok(code.includes('@media (prefers-reduced-motion: reduce){html[data-zr-queue="1"]'), '队列呼吸的静态兜底缺失');
+assert.ok(code.includes('html[data-zr-queue="1"][data-zr-attn="queue"] [data-composer-seat] [class*="_card"]{'), '队列呼吸未按注意力仲裁收窄到主焦点');
+assert.ok(code.includes('[data-composer-seat]:focus-within [class*="_card"]{animation:none'), 'focus-within 收束规则缺失');
+assert.ok(code.includes('html[data-zr-attn="ask"] [data-composer-seat] [class*="_card"]{'), '待答提示线规则缺失');
+assert.ok(code.includes('],html[data-zr-attn="ask"] [data-composer-seat] [class*="_card"]{animation:none'), '待答提示线的静态兜底缺失');
+const tokCode = readFileSync(join(root, 'src', '20-tokens.js'), 'utf8');
+assert.ok(tokCode.includes('[data-zr-live="run"][data-zr-attn]:not([data-zr-attn="run"])'), '底纹呼吸未按注意力让位');
+assert.ok(code.includes('html[data-zr-bg="off"][data-zr-attn="run"] [data-composer-seat] [class*="_card"]::before{'), '无底图 L1 光环规则缺失');
+assert.ok(code.includes('@media (prefers-reduced-motion: reduce){html[data-zr-bg="off"][data-zr-attn="run"]'), '无底图光环的静态兜底缺失');
+assert.ok(tokCode.includes("setAttribute('data-zr-bg', bgUrl ? 'on' : 'off')"), 'data-zr-bg 钩子未写（无底图光环不会出现）');
 assert.ok(code.includes('html[data-zr-offline="1"] [data-composer-seat] [class*="_card"]{'), '断线虚线规则缺失');
 assert.ok(code.includes('@property --zr-live-amp'), '@property 注册缺失（呼吸会退化成跳变）');
 
@@ -36,9 +45,9 @@ function grab(name) {
   if (!m) throw new Error('抽不到函数 ' + name);
   return m[0];
 }
-const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials') + '\n' + grab('zrProjectHueIndex') + '\n' + grab('zrProjectLabel');
+const scope = grab('zrLiveOutput') + '\n' + grab('zrCreateLivePresenter') + '\n' + grab('zrPressureRatio') + '\n' + grab('zrInboxCount') + '\n' + grab('zrPendingQuestionCount') + '\n' + grab('zrProjectHash') + '\n' + grab('zrProjectInitials') + '\n' + grab('zrProjectHueIndex') + '\n' + grab('zrProjectLabel') + '\n' + grab('zrCtxLevel') + '\n' + grab('zrAttention');
 const hues = (code.match(/var ZR_PROJ_HUES = \[[^\]]*\];/) || [''])[0];
-const factory = new Function('document', hues + '\n' + scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrProjectHash, zrProjectInitials, zrProjectHueIndex, zrProjectLabel };');
+const factory = new Function('document', hues + '\n' + scope + '\nreturn { zrLiveOutput, zrCreateLivePresenter, zrPressureRatio, zrInboxCount, zrPendingQuestionCount, zrProjectHash, zrProjectInitials, zrProjectHueIndex, zrProjectLabel, zrCtxLevel, zrAttention };');
 
 /** 假 <html>：只实现 presenter 用到的那几个接口，并把写入次数记下来。 */
 function fakeDoc() {
@@ -207,4 +216,62 @@ assert.equal(zr.zrLiveOutput({ offline: false }).attrs['data-zr-offline'], null)
   assert.equal(sizeFor(NaN), 'contain', '读不到比例时保守');
 }
 
-console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 / 状态簇 6 / 品牌铺法 5 例，全绿');
+// ⑪ 注意力仲裁：同一时刻一个主等级（断线 > 危险权限 > 压力高 > 压力轻 > 队列 > 运行）
+{
+  assert.equal(zr.zrLiveOutput({}).attrs['data-zr-attn'], null, '静默不写 attn');
+  assert.equal(zr.zrLiveOutput({ running: true }).attrs['data-zr-attn'], 'run');
+  assert.equal(zr.zrLiveOutput({ running: true, inbox: { queued: [1] } }).attrs['data-zr-attn'], 'queue', '队列压过运行');
+  assert.equal(zr.zrLiveOutput({ running: true, inbox: { queued: [1] }, pressure: 0.72 }).attrs['data-zr-attn'], 'ctx-warn', '压力轻压过队列');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.9, permission: 'read-only' }).attrs['data-zr-attn'], 'ctx-hi', '安全权限档不参与仲裁');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.9, permission: 'auto' }).attrs['data-zr-attn'], 'perm-danger', '危险权限压过压力高');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.9, permission: 'danger-full-access' }).attrs['data-zr-attn'], 'perm-danger');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.9, permission: 'auto', offline: true }).attrs['data-zr-attn'], 'offline', '断线最高');
+  assert.equal(zr.zrLiveOutput({ running: true, inbox: { queued: [1] } }, { queue: false }).attrs['data-zr-attn'], 'run', '关队列后由次一级接管');
+  assert.equal(zr.zrLiveOutput({ running: true, pressure: 0.9 }, { press: false }).attrs['data-zr-attn'], 'run', '关压力后由次一级接管');
+  assert.equal(zr.zrLiveOutput({ running: true, permission: 'auto' }, { perm: false }).attrs['data-zr-attn'], 'run', '关权限后由次一级接管');
+  assert.equal(zr.zrLiveOutput({ running: true }, { breath: false }).attrs['data-zr-attn'], null, '关呼吸后无主焦点');
+  assert.equal(zr.zrLiveOutput({ plan: true, goal: true, team: true }).attrs['data-zr-attn'], null, '事实标签不进注意力中心');
+}
+
+// ⑫ 上下文压力迟滞：70% 进 warn、65% 退；85% 进 hi、80% 退；经 presenter 生效
+{
+  const prevWarn = { attrs: { 'data-zr-ctx': 'warn' } };
+  assert.equal(zr.zrLiveOutput({ pressure: 0.68 }, undefined, prevWarn).attrs['data-zr-ctx'], 'warn', 'warn 在 65% 以上保持');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.68 }, undefined, prevWarn).vars['--zr-live-press'], '0.060', '保持期仍压暗');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.64 }, undefined, prevWarn).attrs['data-zr-ctx'], 'ok', '跌破 65% 才退');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.64 }, undefined, prevWarn).vars['--zr-live-press'], null, '退档后不再压暗');
+  const prevHi = { attrs: { 'data-zr-ctx': 'hi' } };
+  assert.equal(zr.zrLiveOutput({ pressure: 0.82 }, undefined, prevHi).attrs['data-zr-ctx'], 'hi', 'hi 在 80% 以上保持');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.78 }, undefined, prevHi).attrs['data-zr-ctx'], 'warn', '跌破 80% 降到 warn');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.84 }, undefined, { attrs: { 'data-zr-ctx': 'warn' } }).attrs['data-zr-ctx'], 'warn', '升档不迟滞');
+  assert.equal(zr.zrLiveOutput({ pressure: 0.68 }, { press: false }, prevWarn).attrs['data-zr-ctx'], null, '关压力开关不写档位');
+  const f = fakeDoc();
+  const p = factory(f.document).zrCreateLivePresenter();
+  p.set({ pressure: 0.72 });
+  assert.equal(f.attrs.get('data-zr-ctx'), 'warn');
+  p.set({ pressure: 0.67 });
+  assert.equal(f.attrs.get('data-zr-ctx'), 'warn', 'presenter 应把上一档传给迟滞');
+  p.set({ pressure: 0.63 });
+  assert.equal(f.attrs.get('data-zr-ctx'), 'ok');
+  assert.equal(f.props.has('--zr-live-press'), false, '退档后压暗变量应移除');
+}
+
+// ⑬ 等你回应：userQuestions 投影 active 计数 + 注意力次高（仅低于断线）
+{
+  assert.equal(zr.zrPendingQuestionCount(null), 0);
+  assert.equal(zr.zrPendingQuestionCount({}), 0);
+  assert.equal(zr.zrPendingQuestionCount({ active: [], settled: [] }), 0);
+  assert.equal(zr.zrPendingQuestionCount({ active: [{ callId: 'a' }], settled: [] }), 1);
+  assert.equal(zr.zrPendingQuestionCount({ active: [{ callId: 'a' }, { callId: 'b' }] }), 2);
+  assert.equal(zr.zrPendingQuestionCount({ active: 'x' }), 0, '读不懂不猜');
+  assert.equal(zr.zrPendingQuestionCount([{ callId: 'a' }]), 0, '数组不是投影形态');
+  assert.equal(zr.zrLiveOutput({ awaiting: true }).attrs['data-zr-attn'], 'ask');
+  assert.equal(zr.zrLiveOutput({ awaiting: 'yes' }).attrs['data-zr-attn'], null, '非 true 不算待答');
+  const stack = zr.zrLiveOutput({ awaiting: true, running: true, inbox: { queued: [1] }, pressure: 0.9, permission: 'auto' });
+  assert.equal(stack.attrs['data-zr-attn'], 'ask', '待答压过危险权限 / 压力 / 队列 / 运行');
+  assert.equal(stack.attrs['data-zr-perm'], 'auto', '待答不改写其它事实属性');
+  assert.equal(zr.zrLiveOutput({ awaiting: true, offline: true }).attrs['data-zr-attn'], 'offline', '断线仍最高');
+  assert.equal(zr.zrLiveOutput({ awaiting: false, running: true }).attrs['data-zr-attn'], 'run', 'false 不进入待答');
+}
+
+console.log('OK    live-state：映射 12 / 压力 6 / 断线 2 / 幂等还原 4 / 逐项开关 6 / 队列 9 / 项目 9 / 状态簇 6 / 品牌铺法 5 / 注意力仲裁 13 / 迟滞 12 / 待答 13 / 无底图光环 3 例，全绿');
