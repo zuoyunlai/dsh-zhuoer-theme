@@ -31,7 +31,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `verify:market` | **市场索引门**：按官方 schema 校验 `market/index.json`（LocalizedText 必含 `en`、精确 SemVer、`source.type`、`engines.dsh`），并与本仓 `package.json` 交叉对账 |
 | `verify:locale` | **展示元数据门**：`locale/*.json` 的 `meta.title` 非空、`en` 必存、`exports`/`files` 齐全、`./icon` ≤256 KiB 且与 `icon` 字段指向一致 |
 | `verify:keys` | **词典门**（静态）：源码里 `t('…')` 用到的键必须在 zh/en 都存在，且同名键占位符集合一致；缺键或 `{n}`/`{count}` 不一致即红。审的是「渲染不到」的文案（抽屉、错误、ARIA） |
-| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 356 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
+| `verify:text` | **文案门**（确定性）：Node 端渲染面板，把 361 条文案与属性（`title`/`aria-label`/`placeholder`/`alt`）与 `contracts/text-snapshot/{zh,en}.json` 逐条比对，版本号归一化。改文案要配 `--update`，否则红 |
 | `verify:visual` | 面板截图像素比对（**仍不在 `verify:all`**）：同状态连续两次截 `.zp-root` 在光态下互差 2.3%，无法复现的像素门等于安全错觉。0.6.43 起改成**真机基线**（`contracts/visual-baseline/`，深/浅 559×2757、窄 323×666），用途是「改版前后对照」与裁 docs 图，不是自动门 |
 | `verify:csssnap` | 把插件**实际注入**的 CSS 文本与 `contracts/css-snapshot/` 逐字节比对；差异会报出首个偏移与上下文。没有 `visual/css-current/` 时 SKIP，`--strict` 才硬判。**注意：这是运行时快照，基线里混着采集当时的偏好状态（来源 theme↔none 就差 4 条规则），所以它只当「人工采集的对照」，不做 CI 判据** |
 | `verify:css-text` | **注入 CSS 文本门**（离线、确定性，**在 `verify:all`**）：Node 端最小宿主替身加载 `client.js`、喂固定 fixture、让真实 `applyTokens` 跑一遍，把写进 `dsh-zhuoer-theme-tokens` 的文本与 `contracts/css-text-baseline.json` 逐字节比。两个 fixture：常规（~52 KB）与「纯配色 + 主题自带底图」（~51 KB）。改 CSS 或改 `themes.mjs` 都要 `--update` 重采；`--mutate` 是自毁模式，用来证明门会红 |
@@ -53,7 +53,7 @@ npm run coverage      # token 覆盖率与「刻意不跟锚点」的豁免清�
 | `test-profile-dir` | 数据目录推导：宿主真源 / 环境变量 / 路径反推三级优先、**符号链接安装**、非法名拒绝、两 profile 目录隔离 |
 | `check-nowrap-overflow` | **长译文撑破布局的登记门**（在 `verify:all`）：只查「`white-space:nowrap` 且没有 `overflow` 处理」这一种组合——它才是真的会撑破；`nowrap` + `ellipsis` 只是截断，算安全。德语/西语/法语可达中文的 4–5 倍（实测最长 193px vs 中文 50px），新加一条没登记的规则会判红 |
 
-主题卡预览、AI 与取色逻辑都在真实界面里验；门禁只保证「可机械判定」的那部分。**改完配色请自己切一圈主题**，见「已知边界」。
+主题卡预览、图片取色逻辑都在真实界面里验；门禁只保证「可机械判定」的那部分。**改完配色请自己切一圈主题**，见「已知边界」。
 
 ### 像素：比对不做门，度量要做
 
@@ -80,7 +80,7 @@ p5 = 4.53 / 4.57 / 4.68，p50 = 4.62–4.68。
 
 - `verify:text` —— 面板渲染出的文案与属性存成 zh/en 快照，逐条比对（版本号归一化）；
 - `verify:keys` —— 静态校验 `t('…')` 的键两侧齐全、占位符集合一致；
-- 样式仍由 `verify:csssnap` 逐字节把关（当前两态各 64,358 / 64,386 B（深 / 浅））。
+- 样式仍由 `verify:csssnap` 逐字节把关（当前两态各 65,759 / 65,787 B（深 / 浅））。
 
 改文案后刷新快照：
 
@@ -150,7 +150,7 @@ of type object`）——一个工具不合规，整个请求连同其余一百�
 ```
 README.en.md         English README（与中文版同步维护）
 client.js            构建产物（宿主加载入口，勿手改）
-index.js             服务端一半：/api/report、/api/gen-theme、静态资源路由
+index.js             服务端一半：/api/* 端点、静态资源路由
 themes.mjs           主题色 + 阴影的唯一真源
 src/                 客户端源码五分片（00-core / 05-i18n / 10-themes / 20-panel / 30-quicknav）
 build.mjs            src → client.js 拼接

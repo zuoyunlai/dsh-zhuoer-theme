@@ -297,27 +297,6 @@ window.__ModuleLoader__.load({
       return Math.min(ZR_ED_W_MAX, Math.max(ZR_ED_W_MIN, Math.round(n)));
     }
 
-    // ---- C2：等待态的最小可见时长 ----
-    // 一次生成本来要 1–3 秒，但缓存命中、本地校验先失败、宿主立刻 401 这类情形可能 80ms 就返回，
-    // 按钮上的「生成中…」闪一下等于没有反馈——用户只会再点一次。上游 PTC 的做法是「最短可见 +
-    // 结果原位停留」，这里先取最小可见时长这一半。
-    const ZR_DWELL_MS = 600;
-    function zrDwellDelay(elapsed, min) {
-      const e = Number(elapsed) || 0;
-      const m = Number(min) || 0;
-      if (e >= m) return 0;
-      return Math.max(0, Math.round(m - e));
-    }
-
-    // ---- 会话随机数失效判定 ----
-    // 客户端把 nonce 缓存住（一次会话只取一次），但服务端的 sessionNonce 在**每次插件装载**时
-    // 重新生成（见 index.js 的 makeNonce）。于是：插件重载 / 宿主热更新之后，客户端手里那个
-    // 已经是旧的，服务端一律 403 —— 而客户端会一直拿旧的重试，永远好不了。
-    // 判据：403 = nonce 过期（唯一会返回 403 的原因，见 index.js 的二次门），其它状态码不重试。
-    function zrIsStaleNonce(status) {
-      return Number(status) === 403;
-    }
-
     // ---- CSS 值转义 ----
     // 为什么需要：底图、品牌图、界面字体名都是**用户可控**的字符串，被原样拼进注入的样式表。
     // 一个双引号就能提前闭合 url("...") 并注入任意 CSS（实测可写出 `html{background:url(外部地址)}`）。
@@ -528,7 +507,7 @@ window.__ModuleLoader__.load({
     }
 
     // 版本号唯一源：面板文案与自检回传都用它，别再出现「构建 0.1.101」这种漂移。
-    const PVERSION = '0.7.40';
+    const PVERSION = '0.7.41';
     // 诊断探针总闸：默认关闭，开启方式 localStorage['dsh-zhuoer-theme:debug'] = '1'。
     // 下面若干探针会在每次 apply 时全文档遍历 DOM、逐元素 getComputedStyle、扫 styleSheets，
     // 是「启动 / 切主题卡顿」的主要来源之一，只在排障时打开。

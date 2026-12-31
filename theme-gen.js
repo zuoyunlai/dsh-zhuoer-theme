@@ -1,9 +1,6 @@
-// dsh-zhuoer-theme —— 主题生成的共用逻辑
-// 两处共用：
-//   1. HTTP 端点 /dsh-zhuoer-theme/api/gen-theme（面板里的 AI 生成用）
-//   2. 宿主工具 zhuoer_theme_generate（对话里模型主动出主题用）
-// 抽出来是为了让两条路径的提示词、解析、校验完全一致——
-// 面板能生成的主题，对话里也必须能生成同样的东西。
+// dsh-zhuoer-theme —— 主题生成的逻辑（宿主工具 zhuoer_theme_generate / 对话生成用）
+// 唯一调用方是 theme-tool.js；编辑器里已没有 AI 生成入口（0.7.41 之后只保留对话生成）。
+// 提示词、解析、校验都集中在这里，避免再出现两条路径产出不同主题。
 
 // 模型现在要**同时给出浅色与深色两套锚点**：深色不再由浅色反推（autoDark 只作为缺失时的兜底）。
 export const THEME_SYSTEM_PROMPT = [
@@ -112,7 +109,7 @@ export function zrAnchorGate(spec) {
   return rep;
 }
 // 模型返回的文本 → 主题 spec。
-// 与客户端 src/10-themes.js 的 extractAiTheme 同源同规则：
+// 与客户端侧的锚点白名单 / 六位 hex 规则保持一致：
 // 只收真实存在的 anchor 与 #rrggbb，模型编出来的 key 丢掉并记在 dropped。
 // 至少 4 个锚点才算有效（与客户端一致）。
 export function parseThemeSpec(raw) {
@@ -281,8 +278,7 @@ export async function generateThemeSpec(ctx, prompt, opts) {
       const code = fin && fin.kind === 'error' && fin.failure ? fin.failure.code : 'bad-json';
       throw zrGenParseFailure(code, body, fin);
     }
-    // text 一并返回：调用方（/api/gen-theme）要把它带给客户端做排查展示，
-    // 同时保证「两条路径用的是同一份原文、同一个解析器」。
+    // text 一并返回：调用方（theme-tool.js）要把它带进 tool-status 做排查展示。
     return { spec, text: body, finish: fin, retried };
   })();
   try {

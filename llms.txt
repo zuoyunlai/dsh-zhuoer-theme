@@ -1,7 +1,7 @@
 # dsh-zhuoer-theme (Zhuo'er Theme) — agent-facing summary
 
 DSH client plugin that replaces the whole DSH colour system: 12 built-in themes,
-12 style presets, a custom-theme editor (AI generation / image palette / per-anchor tuning),
+12 style presets, a custom-theme editor (image palette / per-anchor tuning),
 theme background textures, font sizing, transcript width and accent colour.
 
 ## What an agent usually needs
@@ -17,7 +17,7 @@ theme background textures, font sizing, transcript width and accent colour.
 
 ## Facts worth not getting wrong
 
-- The plugin never calls the network by itself; AI generation goes through the host's own model.
+- The plugin never calls the network by itself; chat theme generation goes through the host's own model.
 - UI copy ships in 8 languages (zh/en/ja/es/fr/de/pt/ru); theme and preset **names are not translated** by design.
 - Requires a **host restart** after any code change: the host snapshots `client.js` at startup.
 - Contrast: every text role has a floor; body 7:1 for custom themes, built-in worst cases are measured, and a texture gate judges the worst-case pixel.

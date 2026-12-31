@@ -4,6 +4,24 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 0.7.41（2026-12-30）· 编辑器移除 AI 生成，设置面板增加用法提示
+
+**背景**：新建 / 编辑主题抽屉里的「AI 与取色 → AI 生成」默认折叠，能力又与对话框生成重复（同一套 `theme-gen.js` 提示词与解析），却额外维护 `/api/gen-theme` + `/api/nonce` 两条会消耗模型额度的端点、限流与客户端状态。本轮按约定只保留对话框生成（`zhuoer_theme_generate` 工具 + 预览卡），编辑器只留本地图片取色；并在设置页顶部加常驻「用法提示」，让用户知道可以直接在 DSH 对话框里生成主题，以及 Ctrl/⌘+Shift+K 主题速选可在宿主里重绑。
+
+**改动**
+- **编辑器**：`src/22-editor.js` 删除 AI 生成的状态 / 处理 / JSX（prompt、生成、预览、填入 / 丢弃），第 5 段改名「图片取色」（新增 `panel.ed.pickSection/pickNote/pickShow/pickHide`；删除 `panel.ai.*`、`panel.ed.ai*`、`panel.ed.generate/generating/drop/toolsShow/toolsHide` 共 14 个 i18n 键）；`.zp-ed-ai` → `.zp-ed-pick`、`toolsOpen` → `pickOpen`。图片取色保留（本地 6 主色，不调模型）。
+- **死代码**：删除仅服务编辑器 AI 的 `ZR_DWELL_MS` / `zrDwellDelay` / `zrIsStaleNonce`（`src/00-core.js`）与 `cleanAiLabel` / `extractAiTheme`（`src/12-theme-derive.js`）；删除测试 `test-dwell` / `test-nonce` / `test-gen-parity` / `test-gen-ratelimit`，`test-pure-functions` 去掉 `zrGenThemeRateLimit` 用例；`test-pack-closure` 的 index.js 直连清单去掉 `theme-gen.js`（改由 `theme-tool.js` 传递引入）。
+- **服务端**：`index.js` 删除 `/dsh-zhuoer-theme/api/gen-theme`、`/api/nonce` 路由与 `sessionNonce`/`makeNonce`/`zrGenThemeRateLimit`、`theme-gen.js` import；`package.json` 的 `dsh.disclosure.endpoints` 去掉两条、description 去掉「AI 生成」；`scripts/test-routes.mjs` API 清单 9 → 7。`theme-gen.js` / `theme-tool.js` / `25-chat-card.js` 保留，对话框生成链路不变。
+- **设置面板提示**：`src/22-editor.js` 头部插入 `.zp-tips` 常驻提示（标题 + 对话框生成 + 按图生成 + 主题速选快捷键），`src/21-panel.js` 加配套样式；8 语 i18n 新增 `panel.usage.title/chat/image/shortcut`，`sync-i18n` 回填（键 576 → 570：删 14、加 8）。快捷键提示按宿主 0.4.0-rc.2 的真实入口写：按 Ctrl+/（⌘+/）打开快捷键速查，或在 设置 → 通用设置 → 交互与快捷键 点「编辑快捷键」（没有「键盘快捷键」这个设置项）。
+- **文档 / 基线**：README 中英、SECURITY.md、docs/engineering(.en).md 同步；`contracts/text-snapshot/{zh,en}.json` 重采（361 条）；`docs/engineering(.en).md` 的文案计数按真值 361 更新；`docs/ai-theme-plan.md` 等历史设计文档保留原样。
+- **视觉基线（§2b）**：面板 / 抽屉 / 弹层外观改了，按 §2b 在一次性 profile（`zr-cap`，`--from-default-profile web` + 本仓 `file:` 依赖）重采 9 张：`contracts/visual-baseline/` 全量更新（`settings-light/dark` 559×693、`settings-narrow` 323×666、`editor-light/dark` 392×771、`dialog-light/dark` 359×270、`card-light/dark` 134×99）；`contracts/css-snapshot/` 两态注入 CSS 重采（**65,759 / 65,787 B**，深 / 浅）；`docs/images/panel-{light,dark}.png` 同步（60,836 / 60,828 B）。`card-light.png` 与 `dialog-light.png` 与旧基线**逐字节相同**，说明其余差异都来自本轮改动而不是采集漂移。
+
+**验证**：`node build.mjs` exit 0（client.js 1028127 字节）；`npm run verify:all` exit 0；`npm test` exit 0（523 `OK` / 54 `PASS` / 0 `FAIL` / 2 条既有 WARN：纹理已知负债、宿主 asar 版本提醒；末尾 `node --test` 21 pass）；`verify:claims` 真值 strings=361 / bareChinese=44；`verify:visual` 9 张差异 **0.000%**、`verify:csssnap` 两态逐字节一致、`shot-docs --check` OK。
+
+**采集口径（写在这里，下一个人照着做）**：宿主外观在本机的一次性 web 实例里**切不到显式浅色 / 深色**（`设置 → 通用设置` 的三张外观卡点了没反应，`data-ds-theme-source` 恒为 `system`），因此深色截图改用 CDP `Emulation.setEmulatedMedia` 的 `prefers-color-scheme: dark` 模拟，浅色用 `light`。**副作用**：插件的明暗三态取的是**宿主偏好**（`跟随系统`），所以深色截图里**主题卡预览仍渲染浅色色板**（面板外框是深的），与旧基线（显式深色 → 预览也是深色）在这点上不同——这是采集环境决定的，不是本轮改动。若要回到旧口径，需要一台能切显式深色的宿主。
+
+**未做**：没有做多显示器 / 高缩放回归；没有在真实会话里跑对话生成与按图生成的端到端回归（0.7.40 已验过同一链路，本轮只改了入口位置）。
+
 ## 0.7.40（2026-12-30）· 注意力中心：仲裁、待答提示与无底图光环
 
 **背景**：状态联动已有六路提示各自生效（呼吸、队列线、权限描边、压力压暗/红点、断线、事实标签），但同一时刻可能多处同时在动，视线没有主次；上下文压力在 70% / 85% 阈值附近来回波动时提示还会抖。本轮把「注意力中心」第一批落地：统一仲裁、迟滞与聚焦收束；并补上此前标注为「待核实」的「等你回应」信号——宿主 0.4.0-rc.1 的 `userQuestions` 投影（`active` / `settled`）可由标准 `useProjection` 读取，不再靠猜。不改观感基调、不新增开关或文案键。

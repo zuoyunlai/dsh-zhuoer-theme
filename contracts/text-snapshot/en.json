@@ -5,6 +5,10 @@
     "Follow system",
     "12 palettes",
     "Changes apply instantly",
+    "Quick tips",
+    "Ask in the DSH chat — for example, “Give me a cyberpunk colour theme” — and a theme is generated as a preview card; nothing applies until you click Apply.",
+    "You can also generate from an image: send a picture in the chat (or give a local image path) and ask the assistant to “generate a theme from this image”; colours are sampled from the picture and shown as a preview card first, applied only when you click Apply.",
+    "Press Ctrl+Shift+K (⌘+Shift+K on macOS) to open quick theme pick: switch theme, light/dark, pure colour and font size. To rebind it, press Ctrl+/ (⌘+/ on macOS) to open DSH's keyboard shortcut reference and record a new shortcut.",
     "",
     "Zhuoer Theme has taken over the colours; you are on 「Zhuoer · Vermilion」. Pick another card below to switch, or use 「Restore default settings」 to turn it off entirely.",
     "Got it",
@@ -262,6 +266,7 @@
     "Useful? Star it. Broken? Open an issue."
   ],
   "attrs": [
+    "aria-label=Quick tips",
     "title=Color theme",
     "aria-label=Color theme",
     "aria-label=Color mode",

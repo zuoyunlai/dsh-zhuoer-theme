@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { generateThemeSpec } from './theme-gen.js';
 import { registerThemeTool, zrValidateSvg } from './theme-tool.js';
 // Ztheme 链接导入：转换纯函数 + 内置主题表（挑 base 用；themes.mjs 是主题色唯一真源）。
 import { parseZthemeShareUrl, zthemeToSpec, ZTHEME_ORIGIN } from './ztheme-import.js';
@@ -70,10 +69,6 @@ function isOwnClient(req) {
   }
 }
 
-// 本次插件实例的会话随机数：只有拿到它的调用方才被允许触发 AI 生成（会消耗模型额度）。
-// 诚实边界（见 SECURITY.md）：同源页面里的**其它脚本**理论上仍能取到它——
-// 浏览器里同源脚本互相无法隔离，nonce 挡的是「外部来源的直连探测」与「误撞」，不是同源恶意脚本。
-let sessionNonce = '';
 // ---- ztheme-import 速率限制 ----
 // 抓的是公开站点不是模型额度，但也不该让同源脚本把它当高频代理用：3 秒一次足够面板用。
 const ZTHEME_MIN_INTERVAL_MS = 3000;
@@ -106,42 +101,6 @@ async function ztFetchText(url, limit) {
   // 表现为「导入失败 + DSH 整体崩溃弹窗」）。响应读完即完，无需任何收尾。
   return { status: status, body: body };
 }
-// 会话随机数：24 字节密码学随机。
-// 这里曾经写的是 `require('node:crypto')`——本文件是 ESM（package.json 里 type=module），
-// require 在模块作用域**不存在**，那行必抛 ReferenceError，于是每次都掉进下面的兜底：
-// 兜底是 Date.now() + Math.random()，前 13 位就是毫秒时间戳，任何同源脚本都能在
-// 毫秒级窗口里猜到并直接调 /api/gen-theme 烧宿主模型额度（实测：nonce 前缀 = 时间戳）。
-// 修法：文件顶部 ESM import crypto；兜底也必须是密码学随机的；
-// 再兜不住就**不发** nonce（空串会让服务端拒绝所有生成请求）——宁可不可用，不可被猜。
-// ---- gen-theme 速率限制 ----
-// 同源脚本理论上可以高频调用 /api/gen-theme 烧宿主模型额度。
-// nonce 挡的是外部来源，速率限制挡的是同源高频。
-// 滑动窗口：5 秒内最多 1 次生成请求，超了回 429。
-const GEN_THEME_MIN_INTERVAL_MS = 5000;
-let lastGenThemeAt = 0;
-export function zrGenThemeRateLimit(now) {
-  const t = Number(now) || Date.now();
-  if (t - lastGenThemeAt < GEN_THEME_MIN_INTERVAL_MS) {
-    return { ok: false, retryAfterMs: GEN_THEME_MIN_INTERVAL_MS - (t - lastGenThemeAt) };
-  }
-  lastGenThemeAt = t;
-  return { ok: true };
-}
-
-function makeNonce() {
-  try {
-    return crypto.randomBytes(24).toString('hex');
-  } catch (e) {
-    try {
-      const b = new Uint8Array(24);
-      globalThis.crypto.getRandomValues(b);
-      return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-    } catch (e2) {
-      return '';
-    }
-  }
-}
-
 // ---- 响应助手：JSON 体与空体两种形态各收成一处 ----
 // 为什么抽：同一组端点里「写状态码 + 带 content-type + JSON.stringify」手写了十几遍，
 // 漏一个 content-type 就是客户端按 JSON 解析却收到 text/plain。
@@ -616,13 +575,12 @@ export function apply(ctx, config) {
 
   // 客户端自检回传：client.js 在同源页面里 POST 过来，落盘供事后核对。
   const mount = (injected) => {
-    sessionNonce = makeNonce();
     let ws = null;
     try { ws = typeof injected.get === 'function' ? injected.get('webServer') : null; } catch (e) { return; }
     if (!ws || typeof ws.register !== 'function') return;
     // 同一个 server 里插件可能被装配两次（desktop / web 两份 profile 各注一次）。
     // 宿主的 webServer.register 对同一路径是硬错误（实测 "duplicate exact route"），
-    // 后装配的那次会在第一条路由上就抛，于是它的 nonce / 底纹路由也全没注册上，
+    // 后装配的那次会在第一条路由上就抛，于是它的底纹等路由也全没注册上，
     // 状态文件还被写成 endpoint-failed，看起来像故障。
     // 用进程级路径表把注册收敛成一次：谁先注册谁生效，后来者直接跳过。
     const ROUTE_REGISTRY = Symbol.for('dsh-zhuoer-theme.registered-routes');
@@ -672,19 +630,6 @@ export function apply(ctx, config) {
           }
         },
       });
-      // 会话随机数领取端点：必须带自定义头（跨站请求会先触发预检，宿主不应答）。
-      try {
-        register({
-          kind: 'exact',
-          path: '/dsh-zhuoer-theme/api/nonce',
-          handler: (req, res) => {
-            if (!isOwnClient(req)) return rejectForeign(res);
-            try {
-              sendJson(res, 200, { nonce: sessionNonce });
-            } catch (e) { /* ignore */ }
-          },
-        });
-      } catch (e) { /* ignore */ }
       // ---- 底纹图片回传 ----
       // 工具把模型产出的图片落到 textures 目录，这里按文件名回传字节。
       // 只认 16 位十六进制 basename + 白名单扩展名，路径穿越无从下手。
@@ -986,133 +931,6 @@ export function apply(ctx, config) {
         });
       } catch (e) { /* ignore */ }
 
-      // ---- AI 生成主题 ----
-      // 客户端 POST { prompt } → 用宿主当前配置的模型生成主题 JSON。
-      // 调用方式照抄 dsh-pet（已生产验证）：走高层入口 llm.stream()，chunk 取 text-delta。
-      // 注意不要用 prepareCall：那是 adapter 层的接缝，dispatch 校验会拒绝插件直接调用。
-      try {
-        register({
-          kind: 'exact',
-          path: '/dsh-zhuoer-theme/api/gen-theme',
-          // handler 必须同步返回：宿主在 handler 返回后才把 res 置为可写，
-          // 所以在 async handler 里 await 之后再 res.end() 会写不出去（客户端收到空响应）。
-          // 做法：同步返回，所有逻辑丢进立即执行的 IIFE。
-          handler: (req, res) => {
-            if (!isOwnClient(req)) return rejectForeign(res);
-            // 二次门：AI 生成会消耗宿主模型额度，必须带本次实例的会话随机数。
-            try {
-              const nh = String((req.headers && req.headers['x-zhuoer-nonce']) || '');
-              if (!sessionNonce || nh !== sessionNonce) {
-                sendJson(res, 403, { error: 'forbidden' });
-                return;
-              }
-            } catch (e) { /* ignore */ }
-            // 速率限制：5 秒内最多 1 次，防同源脚本高频烧模型额度。
-            const rl = zrGenThemeRateLimit();
-            if (!rl.ok) {
-              sendJson(res, 429, { error: 'too-many-requests', retryAfterMs: rl.retryAfterMs });
-              return;
-            }
-            void (async () => {
-            // 入口诊断：用来区分「handler 没被调用」和「handler 调用了但响应写不出去」。
-            // 只写元数据，绝不写 prompt：url 的 query string 里带着用户输入的原文，
-            // 落盘就等于在用户机器上留了一份用户数据副本，与 README 的隐私说明不符。
-            // 需要排查时开 DSH_ZHUOER_DEBUG=1（服务端）或 localStorage debug 键（客户端）。
-            if (process.env.DSH_ZHUOER_DEBUG === '1') {
-              const u0 = new URL(req.url || '/', 'http://localhost');
-              writeJson('gen-request.json', {
-                at: new Date().toISOString(),
-                method: req.method, path: u0.pathname,
-                hasPrompt: u0.searchParams.has('prompt'),
-                promptLength: (u0.searchParams.get('prompt') || '').length,
-                readableEnded: req.readableEnded, complete: req.complete,
-                destroyed: req.destroyed, headers: req.headers && {
-                  'content-type': req.headers['content-type'],
-                  'content-length': req.headers['content-length'],
-                  'transfer-encoding': req.headers['transfer-encoding'],
-                },
-              });
-            }
-            // 实测：POST body 在 handler 里读不到（宿主提前截走/消费），
-            // 一度表现为客户端拿到空响应。改为从 query string 取参数，绕开请求体。
-            let rawBody = '';
-            try {
-              const u = new URL(req.url || '/', 'http://localhost');
-              const qp = u.searchParams.get('prompt');
-              if (qp) rawBody = JSON.stringify({ prompt: qp, provider: u.searchParams.get('provider') || undefined, model: u.searchParams.get('model') || undefined });
-            } catch (e) { rawBody = ''; }
-            let replied = false;
-            const send = (code, obj) => {
-              if (replied) return;
-              replied = true;
-              try {
-                sendJson(res, code, obj);
-              } catch (e) { /* ignore */ }
-            };
-            // 这些状态在 try 之外也要可见：成功分支的 send(200) 位于 catch 之后
-            let text = '';
-            let finish = null;
-            const chunksSeen = [];
-            const route = {};
-            try {
-            if (rawBody.length > 200000) { send(413, { error: 'body-too-large' }); return; }
-            const body = rawBody;
-            let payload = {};
-            try { payload = JSON.parse(body || '{}'); } catch (e) { send(400, { error: 'bad-json' }); return; }
-            const prompt = typeof payload.prompt === 'string' ? payload.prompt.trim().slice(0, 4000) : '';
-            if (!prompt) { send(400, { error: 'empty-prompt' }); return; }
-            let llm = null;
-            try { llm = typeof ctx.get === 'function' ? ctx.get('llm') : null; } catch (e) { llm = null; }
-            if (!llm || typeof llm.stream !== 'function') { send(503, { error: 'llm-unavailable' }); return; }
-
-            // 生成路径**只有一条**：走 theme-gen.js 的 generateThemeSpec。
-            // 原来这里是内联复制的另一份 prompt（「不要输出深色，深色由系统自动反推」），
-            // 与 theme-gen.js 那份（「必须同时覆盖浅色与深色」）互相矛盾，而且不走
-            // 锚点白名单、不走 zrAnchorGate 体检、没有自动重试 —— 面板能生成的主题，
-            // 对话里生成不出来（评审 M4 / 架构 R1）。
-            let built = null;
-            try {
-              built = await generateThemeSpec(ctx, prompt, { provider: payload.provider, model: payload.model });
-              text = built.text || '';
-              finish = built.finish || null;
-            } catch (e) {
-              const code = String((e && e.code) || 'gen-failed');
-              // 硬超时回 504（网关语义），其余失败仍是 502。
-              send(code === 'timeout' ? 504 : 502, { error: code, message: String((e && e.message) || e).slice(0, 300) });
-              return;
-            }
-            send(200, {
-              ok: true,
-              // 直接给解析+体检后的 spec：客户端不用再自己解析一遍（两条路径同一个解析器）。
-              spec: built.spec,
-              retried: built.retried === true,
-              // 原文也带上：老客户端/排查时仍可读，且失败时能看出模型说了什么。
-              text: text,
-              chars: text.length,
-              finish: (function () {
-                try {
-                  return finish ? {
-                    kind: finish.kind,
-                    code: finish.failure && finish.failure.code,
-                    message: finish.message || (finish.failure && finish.failure.message),
-                  } : null;
-                } catch (e) { return 'unserializable'; }
-              })(),
-              chunksSeen,
-              route,
-            });
-            } catch (outer) {
-              // 任何未捕获异常都必须回一个 JSON，否则客户端只会看到空响应。
-              send(500, { error: 'internal', message: String((outer && outer.message) || outer).slice(0, 300) });
-            }
-            })().catch(function (fatal) {
-              try {
-                sendJson(res, 500, { error: 'internal', message: String((fatal && fatal.message) || fatal).slice(0, 240) });
-              } catch (e2) { /* ignore */ }
-            });
-          },
-        });
-      } catch (e) { /* 端点注册失败不影响皮肤 */ }
       // ---- Ztheme 主题链接导入（GET /api/ztheme-import?url=<分享链接>）----
       // 客户端面板贴一条 ztheme 主题分享链接，这里抓公开 registry（/r/themes/<slug>），
       // 用 ztheme-import.js 转成自定义主题 spec 原样返回；落库仍走客户端的 sanitize 链路。
@@ -1122,7 +940,7 @@ export function apply(ctx, config) {
         register({
           kind: 'exact',
           path: '/dsh-zhuoer-theme/api/ztheme-import',
-          // handler 必须同步返回（同 gen-theme）：async 逻辑放进 IIFE。
+          // handler 必须同步返回：async 逻辑放进 IIFE。
           handler: (req, res) => {
             if (!isOwnClient(req)) return rejectForeign(res);
             const now = Date.now();

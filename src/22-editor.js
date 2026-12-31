@@ -150,8 +150,8 @@
       const [confirmDiscard, setConfirmDiscard] = useState(false);
       // 撤销栈：只存草稿快照，不碰已保存的主题。最多 30 步，够覆盖一次连续微调。
       const [history, setHistory] = useState([]);
-      // AI 与取色是「先给一组起点」的次要入口，默认收起，不抢锚点的注意力。
-      const [toolsOpen, setToolsOpen] = useState(false);
+      // 图片取色是「先给一组起点」的次要入口，默认收起，不抢锚点的注意力。
+      const [pickOpen, setPickOpen] = useState(false);
       // 显示「这一套实际算出来的值」而不是 base 主题原值：
       // autoDark 时深色格子里显示的就是反推结果，用户可以直接在它基础上调。
       const baseTokens = React.useMemo(function () { return buildCustomTokens(draft, editScheme); }, [draft, editScheme]);
@@ -259,13 +259,9 @@
       };
       const anchors = draft[editScheme] || {};
 
-      // 编辑器内的 AI 生成与图片取色：结果直接填进当前 draft，不新建主题。
+      // 编辑器内的图片取色：结果直接填进当前 draft，不新建主题。
       // 用户的实际流程是"新建 → 打开编辑器 → 填色 → 微调 → 保存"，
       // 所以这两件事本来就该发生在编辑器里，而不是设置面板。
-      const [aiPrompt, setAiPrompt] = useState('');
-      const [aiBusy, setAiBusy] = useState(false);
-      const [aiResult, setAiResult] = useState(null);
-      const [aiErr, setAiErr] = useState('');
       const [palette, setPalette] = useState(null);
       const [paletteBusy, setPaletteBusy] = useState(false);
       const [paletteErr, setPaletteErr] = useState('');
@@ -323,91 +319,6 @@
         const next = JSON.parse(JSON.stringify(draft));
         next[editScheme] = {};
         commit(next);
-      };
-      // AI 生成的锚点一律落进 light（模型只给浅色），并强制打开 autoDark，
-      // 否则深色模式下这些值不参与计算，用户会看到"只变了一点点"。
-      const applyAiToDraft = function () {
-        if (!aiResult) return;
-        const n = JSON.parse(JSON.stringify(draft));
-        n.light = { ...(n.light || {}), ...aiResult.light };
-        if (aiResult.font) {
-          n.font = {
-            ...(n.font || {}),
-            body: aiResult.font.body || (n.font && n.font.body) || '',
-            chat: aiResult.font.chat || (n.font && n.font.chat) || '',
-          };
-        }
-        if (typeof aiResult.radiusScale === 'number') n.radiusScale = aiResult.radiusScale;
-        // 名称：system 提示本来就要求模型给 label，但此前只把它显示在预览里，没写回 draft，
-        // 于是「名称」输入框一直停在「自定义 N」。只在用户还没自己命名时采用建议名，
-        // 避免把已经手输的名字覆盖掉。
-        const suggested = cleanAiLabel(aiResult.label, aiPrompt);
-        if (suggested && (!n.label || /^自定义\s*\d*$/.test(String(n.label).trim()))) n.label = suggested;
-        // 模型给了显式深色锚点就用它，否则退回「由浅色反推」。
-        // 原来这里无条件 `autoDark = true`，于是服务端/提示词辛苦给出的深色被就地丢弃，
-        // 生成出来的深色永远是反推的（评审 M4：两条路径产出不同）。
-        const hasDark = aiResult.dark && typeof aiResult.dark === 'object' && Object.keys(aiResult.dark).length >= 4;
-        if (hasDark) {
-          n.dark = { ...(n.dark || {}), ...aiResult.dark };
-          n.autoDark = false;
-        } else {
-          n.autoDark = true;
-        }
-        // AI 给的是浅色锚点；autoDark 下必须切到浅色预览，否则深色模式下看不到变化。
-        commitWith(n, 'light');
-        if (props.onSwitchToLight) props.onSwitchToLight();
-        setAiResult(null); setAiPrompt('');
-      };
-      // 会话随机数：AI 生成会消耗宿主模型额度，服务端要求带上它。取一次缓存住即可。
-      let aiNonce = '';
-      const fetchAiNonce = function (force) {
-        if (aiNonce && !force) return Promise.resolve(aiNonce);
-        return fetch('/dsh-zhuoer-theme/api/nonce', { headers: { 'x-zhuoer-client': '1' } })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { aiNonce = (d && d.nonce) || ''; return aiNonce; });
-      };
-      // 一次生成 = 领 nonce → 请求 → 解析。403 说明 nonce 过期（插件重载过），
-      // 这时丢掉缓存重领一次再试——只重试这一次，避免和服务端互相踢皮球。
-      const callGenTheme = function (prompt, nonce) {
-        return fetch('/dsh-zhuoer-theme/api/gen-theme?prompt=' + encodeURIComponent(prompt), { method: 'GET', headers: { 'x-zhuoer-client': '1', 'x-zhuoer-nonce': nonce } })
-          .then(function (resp) {
-            return resp.json().then(function (data) { return { status: resp.status, data: data }; });
-          });
-      };
-      const aiGenerate = function () {
-        const prompt = String(aiPrompt || '').trim();
-        if (!prompt) return;
-        setAiBusy(true); setAiErr(''); setAiResult(null);
-        // C2：记下起点，收尾时按最小可见时长补齐（见 00-core 的 zrDwellDelay）。
-        const aiStartedAt = Date.now();
-        // query string 传参：宿主会在 handler 之前截走 POST body。
-        fetchAiNonce()
-          .then(function (nonce) { return callGenTheme(prompt, nonce); })
-          .then(function (r1) {
-            if (!zrIsStaleNonce(r1.status)) return r1;
-            // nonce 过期：清掉缓存重领一次（服务端每次装载插件都会换 sessionNonce）。
-            aiNonce = '';
-            return fetchAiNonce(true).then(function (nonce2) { return callGenTheme(prompt, nonce2); });
-          })
-          .then(function (r) {
-            const data = r && r.data;
-            if (!data || !data.ok) {
-              throw new Error((data && (data.message || data.error)) || t('panel.ai.failed'));
-            }
-            // 服务端现在直接给「解析 + 体检后」的 spec（两条路径同一个解析器）。
-            // 老宿主/老响应只有 text，仍走客户端解析兜底。
-            const parsed = (data.spec && typeof data.spec === 'object' && data.spec.light)
-              ? data.spec
-              : extractAiTheme(data.text);
-            if (!parsed || !parsed.light) throw new Error(t('panel.ai.badJson'));
-            setAiResult(parsed);
-          })
-          .catch(function (e) { setAiErr((e && e.message) || t('panel.ai.failed')); })
-          .then(function () {
-            const wait = zrDwellDelay(Date.now() - aiStartedAt, ZR_DWELL_MS);
-            if (wait > 0) setTimeout(function () { setAiBusy(false); }, wait);
-            else setAiBusy(false);
-          });
       };
       const pickPalette = function (ev) {
         const file = ev.target.files && ev.target.files[0];
@@ -762,65 +673,21 @@
             )
           ),
 
-          // 5. AI 与取色：次要入口，默认收起。结果仍是先预览、点「填入」才改草稿。
+          // 5. 图片取色：本地从图片提取主色填入锚点；默认收起，结果先预览、点「填入」才改草稿。
           h('div', { className: 'zp-ed-sec' },
             h('div', { className: 'zp-sec-hd' },
-              h('h3', { className: 'zp-sec-t' }, t('panel.ed.aiSection')),
-              h('div', { className: 'zp-sec-n' }, t('panel.ed.aiNote'))
+              h('h3', { className: 'zp-sec-t' }, t('panel.ed.pickSection')),
+              h('div', { className: 'zp-sec-n' }, t('panel.ed.pickNote'))
             ),
             h('button', {
               type: 'button', className: 'zp-adv-toggle',
-              'aria-expanded': toolsOpen ? 'true' : 'false',
-              onClick: function () { setToolsOpen(!toolsOpen); },
-            }, toolsOpen ? t('panel.ed.toolsHide') : t('panel.ed.toolsShow')),
-            toolsOpen
+              'aria-expanded': pickOpen ? 'true' : 'false',
+              onClick: function () { setPickOpen(!pickOpen); },
+            }, pickOpen ? t('panel.ed.pickHide') : t('panel.ed.pickShow')),
+            pickOpen
               ? h('div', { className: 'zp-ed-list' },
-                  h(Row, { label: t('panel.ed.aiRow') },
-                    h('div', { className: 'zp-ed-ai' },
-                      h('textarea', {
-                        className: 'zp-json', rows: 3, 'aria-label': t('panel.ed.aiPromptAria'),
-                        placeholder: t('panel.ed.aiPromptPh'),
-                        value: aiPrompt,
-                        onChange: function (ev) { setAiPrompt(ev.target.value); },
-                      }),
-                      h('div', { className: 'zp-cus-acts' },
-                        h('button', {
-                          type: 'button', className: 'zp-btn zp-btn-pri',
-                          disabled: aiBusy,
-                          onClick: function () { aiGenerate(); },
-                        }, aiBusy ? t('panel.ed.generating') : t('panel.ed.generate')),
-                        aiErr ? h('span', { className: 'zp-ed-err', role: 'alert' }, aiErr) : null
-                      ),
-                      aiResult
-                        ? h('div', null,
-                            h('div', { className: 'zp-hint' }, t('panel.ed.aiPreview', { label: aiResult.label }) +
-                              (aiResult.dropped && aiResult.dropped.length ? t('panel.ed.aiDropped', { n: aiResult.dropped.length }) : '')),
-                            h('div', { className: 'zp-pal' },
-                              Object.keys(aiResult.light).map(function (k) {
-                                const grp = ANCHOR_GROUPS.filter(function (g) { return g.anchor === k; })[0];
-                                return h('div', { className: 'zp-pal-item', key: k },
-                                  h('span', { className: 'zp-pal-sw', style: { background: aiResult.light[k] } }),
-                                  h('span', { className: 'zp-pal-name' }, grp ? t('anchor.' + grp.key) : k.replace('--dsw-alias-', '')),
-                                  h('span', { className: 'zp-pal-hex' }, aiResult.light[k])
-                                );
-                              })
-                            ),
-                            h('div', { className: 'zp-cus-acts' },
-                              h('button', {
-                                type: 'button', className: 'zp-btn zp-btn-pri',
-                                onClick: function () { applyAiToDraft(); },
-                              }, t('panel.ed.applyCurrent')),
-                              h('button', {
-                                type: 'button', className: 'zp-btn',
-                                onClick: function () { setAiResult(null); },
-                              }, t('panel.ed.drop'))
-                            )
-                          )
-                        : null
-                    )
-                  ),
                   h(Row, { label: t('panel.ed.pickFromImage') },
-                    h('div', { className: 'zp-ed-ai' },
+                    h('div', { className: 'zp-ed-pick' },
                       h('label', { className: 'zp-btn zp-file' }, paletteBusy ? t('panel.ed.picking') : t('panel.ed.pickImage'),
                         h('input', { type: 'file', accept: 'image/*', onChange: function (ev) { pickPalette(ev); } })
                       ),
@@ -1586,7 +1453,7 @@
               // sharp 是全局偏好，编辑器只读它、并把开关结果交回面板写入（别让编辑器直接碰 pref/set）。
               sharp: pref.sharp === true,
               onSharp: function (v) { set({ sharp: v }); },
-              // 填入取色/AI 结果时把应用明暗切到浅色，
+              // 填入取色结果时把应用明暗切到浅色，
               // 否则深色系统下用户看到的是反推结果，会以为"取色取错了"。
               // 只改宿主与本地 state，不落盘：modeBeforeEdit 保持「进编辑器前」的值，
               // 取消时才能回到原样（以前这里改写 modeBeforeEdit，取消后停在浅色）。
@@ -1606,6 +1473,14 @@
             h('span', null, t('panel.header.count', { n: THEME_IDS.length })),
             h('span', { className: 'zp-live' }, t('panel.header.live'))
           )
+        ),
+        // 用法提示（常驻）：对话框里可以直接生成主题；主题速选有快捷键且可在宿主里重绑。
+        // 用户反馈「设置里不说就不知道」——这里是设置页唯一一处常驻说明。
+        h('div', { className: 'zp-tips', role: 'note', 'aria-label': t('panel.usage.title') },
+          h('div', { className: 'zp-tips-t' }, t('panel.usage.title')),
+          h('div', null, t('panel.usage.chat')),
+          h('div', null, t('panel.usage.image')),
+          h('div', null, t('panel.usage.shortcut'))
         ),
         // 视觉隐藏的播报区：只在内容变化时被屏读读出。
         h('div', { className: 'zp-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, liveMsg),

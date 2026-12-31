@@ -1,6 +1,6 @@
 # dsh-zhuoer-theme (Zhu'er Theme)
 
-A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style presets + a custom-theme editor (AI generation / image palette extraction / per-anchor tuning)** — and you can generate a whole theme **straight from the chat box**.
+A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style presets + a custom-theme editor (image palette extraction / per-anchor tuning)** — and you can generate a whole theme **straight from the chat box**.
 
 > **English** ｜ [中文](README.md)
 >
@@ -11,9 +11,9 @@ A skin plugin that recolours the whole DSH UI: **12 built-in themes + 12 style p
 > **If it works for you, [star it](https://github.com/zuoyunlai/dsh-zhuoer-theme); if it breaks, [open an issue](https://github.com/zuoyunlai/dsh-zhuoer-theme/issues)** — it is free, account-less and telemetry-less, so nothing reaches me otherwise: stars decide whether anyone else tries it, issues decide whether I can fix it.
 
 - Colours go through the host theme service: `ctx.theme.overrideTokens()` maps each theme onto DSH's `--dsw-alias-*` tokens (224 per theme). No DOM hijacking, no injected host components.
-- **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you press "Generate" in the editor.
+- **Fully local**: no account, no telemetry, no external network calls. The only network activity is the host's own model when you ask the assistant in chat to generate a theme.
 - Light / dark / follow-system is **two-way synced** with the host's Settings → Appearance: changing either side updates the other.
-- Current version **0.7.40**, MIT.
+- Current version **0.7.41**, MIT.
 
 ## At a glance
 
@@ -83,8 +83,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Built-in themes | 12, each with light and dark token sets (224 tokens each) |
 | Style presets | 12 (Glassmorphism, Neo-brutalism, Swiss International, Editorial, Luxury minimal, Organic, Morandi, Paper, Cyber terminal, Aurora, Developer terminal, Deep space) — one click fills anchors + radius + fonts |
 | Custom themes | Clone a built-in theme and tune only 8 anchor colours; everything else is derived by relative offset. Adds two relationship multipliers (layer separation / scrim strength, 0.7.9). Only anchors are stored, not the full token set |
-| AI generation | Turns a style description into anchors using the host's current model; the returned theme name pre-fills the Name field |
-| Chat-box generation | Say "give me a cyberpunk palette" in the composer, get a preview card, apply on confirm (the Settings entry stays) |
+| Chat-box generation | Say "give me a cyberpunk palette" in the composer, get a preview card, apply on confirm; this is the only AI generation entry point (the Settings page shows a usage hint) |
 | Paired light/dark | 8 light and 8 dark anchors are authored **independently** — dark is not derived from light |
 | Paired textures | You are asked first; when yes, both a dark and a light texture are produced |
 | Spot overrides | Beyond the 8 anchors, up to 4 extra `--dsw-*` keys are allowed |
@@ -104,7 +103,7 @@ The UI shown is the Chinese one (same components in English; see [README.md](REA
 | Market icon | `assets/icon-180.png` (180×180, rasterised from `assets/logo/zhuoer.svg`) |
 | Brand slot | Replaces the deepseek HARNESS wordmark; off by default. When on it uses the theme's own logo unless you upload an image (downscaled to 512px on the long edge) |
 | Text size | Five steps (90 / 100 / 110 / 125 / 140). **The host's three-role font model (text / code / terminal) is the single source of truth**: the plugin reads the host's current values, scales them by the chosen step, clamps them into the host's own ranges, and writes them back to the body inline variables (`--dsh-content-font-size` / `--dsh-code-font-size` / `--dsh-terminal-font-size`) — so both directions work: changing the plugin's step moves bubbles and code blocks, and changing the size in DSH settings moves the plugin's markdown too. **100% means "hands off"**: nothing is written if the plugin never took over, and values are only restored to the host's own after it did; if the host values cannot be read, the inline declarations are removed instead of writing a possibly-wrong default (which would silently overwrite the user's setting). **Known boundary: text inside the terminal is not affected by this step** — the host's xterm takes its size from the JS value `theme.fontSizes.terminal` when the instance is created (`new Terminal({ fontSize })`, deps `[fontFamily, fontSize, model]`), not from the CSS variable; this plugin only writes the CSS variable, so the terminal follows the host's own "terminal font size" setting only. This is deliberate: a body-text step should not reach into the terminal. No geometric zoom is injected — `body{zoom}` breaks the host's sidebar-drag coordinate math and is banned by the gate |
-| Quick theme picker | **Cmd / Ctrl + Shift + K** opens an overlay: 12 built-in themes + custom themes + light/dark/system + colour-only + the five text-size steps, with search (subsequence matching, works for Chinese), arrow keys, Enter to apply, Esc to close. Mounted on the host's `shell.overlay`, and the shortcut is **registered through the host's official `ctx.shortcuts` service** (command id `zhuoer-theme.quickPick`): it therefore shows up under Settings → General → Keyboard shortcuts, **can be rebound**, and takes part in the host's conflict checking. Versions up to 0.7.5 listened on `document` directly, which stole the host's `Cmd/Ctrl+K` (session search) — 0.7.6 moves the picker to its own key and hands `Cmd/Ctrl+K` back |
+| Quick theme picker | **Cmd / Ctrl + Shift + K** opens an overlay: 12 built-in themes + custom themes + light/dark/system + colour-only + the five text-size steps, with search (subsequence matching, works for Chinese), arrow keys, Enter to apply, Esc to close. Mounted on the host's `shell.overlay`, and the shortcut is **registered through the host's official `ctx.shortcuts` service** (command id `zhuoer-theme.quickPick`): it therefore shows up in the keyboard shortcut reference (Settings → General → Interaction and shortcuts → Edit shortcuts, or press Ctrl/⌘+/), **can be rebound**, and takes part in the host's conflict checking. Versions up to 0.7.5 listened on `document` directly, which stole the host's `Cmd/Ctrl+K` (session search) — 0.7.6 moves the picker to its own key and hands `Cmd/Ctrl+K` back |
 | Markdown rhythm | Line height and paragraph spacing are **two independent axes** (compact / standard / roomy each): line height only changes body line spacing; paragraph spacing also owns list, quote and table gaps and padding. The old single "reading rhythm" setting migrates to both axes on the same step, and the three diagonal combos stay field-for-field identical to before |
 | Transcript width | Empty = follow the host's own adaptive width (narrows on small windows); 640–1600 writes **the host's** transcript-width preference (`localStorage['dsh.conversation.contentWidth']`), which the host turns into the real width with its own formula (`min(max(w,640), max(640, column−176))`). It shares **one channel** with the drag handle on the conversation column's right edge, so the number in the panel follows a drag (since 0.7.23; before that the plugin overrode the host's inline variable with an `!important` stylesheet rule — a stylesheet `!important` beats a non-important inline value, so the handle showed a ↔ cursor but would not drag, springing back each frame) |
 | Accent colour | Candidate colours per theme plus a free colour picker; button foregrounds are derived to stay readable |
@@ -144,10 +143,10 @@ Use DSH's own plugin command. It forwards arguments to pnpm inside the profile *
 dsh plugin --profile <profile> add dsh-zhuoer-theme@latest
 
 # Pin an exact version when you need reproducibility
-dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.40
+dsh plugin --profile <profile> add dsh-zhuoer-theme@0.7.41
 
 # From GitHub (pinned to a release tag with provenance)
-dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.40
+dsh plugin --profile <profile> add github:zuoyunlai/dsh-zhuoer-theme#v0.7.41
 ```
 
 Replace `<profile>` with the profile you actually use, e.g. `desktop` or `web` (each is a directory under `~/.dsh/profiles/<profile>`). **Restart DSH** afterwards.
@@ -183,7 +182,7 @@ Usage: **Plugins → Experimental plugins → enable “Custom plugin index” �
 
 Fallback: mirror [`market/index.json`](market/index.json) to any static host you can reach (object storage, your own server, a LAN http server; plain HTTP is fine) and add that URL instead.
 
-The index lists the published versions (49 entries today: 0.7.40 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
+The index lists the published versions (50 entries today: 0.7.41 → 0.6.29) and **deliberately skips 0.6.11**, which shipped a broken settings panel. The host picks “which version to install by default” from the highest version in `versions[]`, so ordering does not matter — but the index **must contain the current `package.json` version**, and `verify:market` now fails (it used to only warn) when it does not. Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json` (versions are compared as semver, not as strings).
 
 Run `npm run verify:market` after editing — it checks the official schema (LocalizedText must contain `en`, exact SemVer, `source.type`, `engines.dsh`) and cross-checks it against this package’s `package.json`.
 
@@ -225,6 +224,7 @@ A few things worth knowing:
 
 Settings → **Zhuoer 主题**.
 
+- **Usage tips**: the note at the top of the settings page explains that you can ask the assistant in the chat to generate a theme (preview card first; only Apply writes it), or send a picture (or give a local image path) and ask it to "generate a theme from this image"; Ctrl+Shift+K (⌘+Shift+K on macOS) opens quick theme pick — rebind it via Ctrl+/ (⌘+/ on macOS) in DSH's keyboard shortcut reference, or Settings → General → Interaction and shortcuts → Edit shortcuts.
 - **Colour themes**: 12 built-in cards plus a "New theme" card. Each preview block is painted with that theme's own tokens, so the difference is visible at a glance.
 - **Mode**: light / dark / follow system — the same preference as the host's Settings → Appearance, synced both ways.
 - **Message text size / accent colour / UI font / right-sidebar quick nav**: apply immediately, no restart.
@@ -299,12 +299,11 @@ Beyond the 8 colour values, the bottom of the anchors section has two **relation
 
 Both default to 1×, so **older saved themes stay byte-for-byte unchanged**; light themes previously had no layer-separation control at all (the depth ladder only applied to dark).
 
-The editor is a **left** 392px drawer; the right half is fully transparent and click-through — **the real UI is the preview**. Six sections (Appearance / Color anchors / Style presets / AI & color picking / Background image / Shape & fonts), sticky header and footer, and a confirmation before closing with unsaved edits.
+The editor is a **left** 392px drawer; the right half is fully transparent and click-through — **the real UI is the preview**. Six sections (Appearance / Color anchors / Style presets / Image palette / Background image / Shape & fonts), sticky header and footer, and a confirmation before closing with unsaved edits.
 
 - Light and dark are edited separately; switching the editing scheme only affects the preview, not the app preference.
 - Every swatch shows live contrast; below 4.5 it warns but does not block saving.
 - Only anchors are stored (about 20 hex values per theme), so hundreds of themes still fit in localStorage.
-- **AI generation**: describe a style, review the returned name and palette, then press "Apply to current theme" to touch the draft. The name pre-fills unless you already typed one.
 - **Image palette**: 6 dominant colours extracted locally; because photos are often bright, applying them switches to the light preview so dark derivation does not hide the effect.
 
 ### Theme background images
@@ -357,7 +356,7 @@ The gate list, host contract, layout and release process live on their own page 
 
 ## Known limits
 
-- **AI generation needs a configured host model.** No embedded key, no direct external requests; a missing model is an explicit error, never a silent fallback to random colours.
+- **Chat-box theme generation needs a configured host model.** No embedded key, no direct external requests; a missing model is an explicit error, never a silent fallback to random colours.
 - **No unicode-range splitting for CJK fonts.** The three CJK faces are already ~4,400-glyph subsets; splitting by frequency saves only 11–12% while inlining ~22k characters of disjoint ranges and turning "download once" into "maybe twice". The real first-paint cost is not putting a serif CJK face on the default path — already the case.
 - **Shadow scales**: `themes.mjs` `--dsw-elevation-*` and the plugin's own `shadow` are two different scales (the latter scales with light/dark). Merging them needs a new visual scale, which is data design rather than cleanup.
 - **Colours and shapes need human eyes**: gates prove contrast and completeness, not that a radius looks good on your display.
@@ -375,7 +374,7 @@ Endpoint trust boundary, on-disk artefacts and diagnostic switches: see [SECURIT
 
 - Preferences (theme id, mode mirror, font size, accent colour, background reference keys) live in the browser’s `localStorage` and are mirrored into the **host data directory** at `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/pref.json` (or `$DSH_HOME/dsh-zhuoer-theme/` for a global install), so switching instances or clearing browser data does not lose them; **the background images themselves stay in browser IndexedDB and are not mirrored** — re-upload them after switching instances.
 - Diagnostic logging is **off** by default. To reproduce an issue, run `localStorage['dsh-zhuoer-theme:debug'] = '1'` in the console and reload; logs go to the plugin data directory. Remove the key afterwards.
-- The only action that sends your description anywhere is "Generate", which goes through the host model service — the same channel as normal chat.
+- The only action that sends your description anywhere is asking the assistant in chat to generate a theme (tool `zhuoer_theme_generate`), which goes through the host model service — the same channel as normal chat.
 
 ## Licence
 

@@ -34,7 +34,7 @@
     }
 
     // 把工具结果的 meta 收成一份可渲染的 spec。
-    // 只认 ANCHOR_GROUPS 里真实存在的锚点与 6 位 hex —— 与面板侧 extractAiTheme 同规则。
+    // 只认 ANCHOR_GROUPS 里真实存在的锚点与 6 位 hex —— 与宿主侧 parseThemeSpec 同规则。
     function zrSpecFromMeta(meta) {
       const m = zrRec(meta);
       if (!m || m.kind !== THEME_META_KIND) return null;

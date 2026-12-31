@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 // ---- index.js 纯函数 ----
-import { assetEtag, assetResponse, zrBodyCollector, zrLastThemeShape, zrGenThemeRateLimit, zrProfileFromEnv } from '../index.js';
+import { assetEtag, assetResponse, zrBodyCollector, zrLastThemeShape, zrProfileFromEnv } from '../index.js';
 
 describe('assetEtag', () => {
   it('生成弱 ETag（W/"size-mtime"）', () => {
@@ -143,22 +143,6 @@ describe('zrLastThemeShape', () => {
     const r = zrLastThemeShape({ light }, { maxBytes: 100 });
     assert.equal(r.ok, false);
     assert.equal(r.reason, 'too-big');
-  });
-});
-
-describe('zrGenThemeRateLimit', () => {
-  it('首次调用通过', () => {
-    // 新 import 的模块 lastGenThemeAt=0，传大时间戳必通过
-    const r = zrGenThemeRateLimit(100000);
-    assert.equal(r.ok, true);
-  });
-
-  it('紧接着被拒', () => {
-    zrGenThemeRateLimit(200000);
-    const r = zrGenThemeRateLimit(200000);
-    assert.equal(r.ok, false);
-    assert.equal(typeof r.retryAfterMs, 'number');
-    assert.ok(r.retryAfterMs > 0);
   });
 });
 

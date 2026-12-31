@@ -45,16 +45,14 @@ try {
 
 assert.equal(threw, null, '第二次装配不应抛错：' + (threw && threw.message))
 
-// 注册集合 = 9 条 API + 磁盘上现有的每一个字体文件（不许多、不许少）。
+// 注册集合 = 7 条 API + 磁盘上现有的每一个字体文件（不许多、不许少）。
 const API_PATHS = [
   '/dsh-zhuoer-theme/api/report',
-  '/dsh-zhuoer-theme/api/nonce',
   '/dsh-zhuoer-theme/api/texture',
   '/dsh-zhuoer-theme/api/user-image',
   '/dsh-zhuoer-theme/api/last-theme',
   '/dsh-zhuoer-theme/api/pref',
   '/dsh-zhuoer-theme/api/boot-colors',
-  '/dsh-zhuoer-theme/api/gen-theme',
   '/dsh-zhuoer-theme/api/ztheme-import',
 ]
 const fontDir = path.join('assets', 'fonts')
@@ -74,5 +72,5 @@ const statusPath = path.join(home, 'dsh-zhuoer-theme', 'plugin-status.json')
 const status = JSON.parse(fs.readFileSync(statusPath, 'utf8'))
 assert.equal(status.phase, 'endpoint-mounted', '状态应为 endpoint-mounted，实际 ' + status.phase)
 
-console.log('OK    双装配：第二次不抛、' + seen.size + ' 条路由各注册一次（9 API + '
+console.log('OK    双装配：第二次不抛、' + seen.size + ' 条路由各注册一次（7 API + '
   + fontPaths.length + ' 字体）、状态 endpoint-mounted；DSH_HOME 已隔离')

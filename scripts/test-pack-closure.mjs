@@ -68,8 +68,8 @@ ok('包清单为空直接报错（扫描失效不能静默绿）',
 const realIndex = readFileSync(join(root, 'index.js'), 'utf8')
 const onlyIndex = { 'index.js': realIndex }
 const viaRealIndex = zrPackImportProblems(['index.js'], (p) => onlyIndex[p] || '')
-ok('真实 index.js 在只有 index.js 的包里必须报出 themes.mjs / theme-gen / theme-tool / ztheme-import',
-  ['theme-gen.js', 'theme-tool.js', 'ztheme-import.js', 'themes.mjs'].every((f) => viaRealIndex.some((x) => x.includes('./' + f))),
+ok('真实 index.js 在只有 index.js 的包里必须报出 themes.mjs / theme-tool / ztheme-import',
+  ['theme-tool.js', 'ztheme-import.js', 'themes.mjs'].every((f) => viaRealIndex.some((x) => x.includes('./' + f))),
   viaRealIndex.join(' | '))
 
 // ---------- 3. 入口声明 ----------

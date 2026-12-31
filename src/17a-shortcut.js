@@ -34,7 +34,7 @@
     //   isWebBindingAllowed 也放行「含 primary 且带 shift 的双修饰键」。
     //
     //   Cmd/Ctrl+K 因此**还给宿主**（会话搜索）。用户想用旧键，可以在
-    //   「设置 → 通用 → 键盘快捷键」里改——官方会标出与 session.search 冲突，
+    //   快捷键速查（Ctrl/⌘+/，或 设置 → 通用设置 → 交互与快捷键 → 编辑快捷键）里改——官方会标出与 session.search 冲突，
     //   冲突的绑定不执行，所以机制上不会有人把宿主功能抢回来。
     const ZR_SHORTCUT_ID = 'zhuoer-theme.quickPick';
     // 速选浮层自己的 modal 标识（官方快捷键服务按 data-shortcut-modal 命名模态）。
