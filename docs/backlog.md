@@ -18,6 +18,8 @@
 | 独立仓 `dsh-rightbar-quicknav` 的同步机制 | 本文件 §0b 末段「遗留的同步机制」 | 文档约定，非阻塞 |
 | README 首屏 GIF | [`external-actions-2026-12-02.md`](external-actions-2026-12-02.md) E3b | 等作者出图 |
 
+> 2027-01-02 新增一项，登记在 §11：数据目录声明的 profile 级覆盖缺口（暂时不做，等协议支持）。
+
 ## 0d. 0.7.7 玻璃批（2026-11-30）
 
 依据 `docs/report-ui-appearance-glass-borrowing-2026-11-30.md`。
@@ -627,3 +629,32 @@ rightbar-quicknav / theme-palette）写法一致：根目录 `icon.svg` + `"icon
 4. ~~断线的信号源~~ **已解决（2026-12-03）**：`ctx.connection.state`（ConnectionStateSource）
    有 `getSnapshot()`/`subscribe()`，客户端可直接读；已接线为 `data-zr-offline` + 红色虚线描边。
    注意这是宿主说的「非 Remote」公开面，只该由负责恢复的消费方读——我们只读不改。
+
+## 11. 数据目录声明的 profile 级覆盖缺口（2027-01-02，issue #11）—— **暂时不做，等协议**
+
+**背景**：本仓按第三方协议 `dsh.dataDirs` 在 `package.json` 里声明了插件数据目录，
+让备份 / 迁移工具能自动发现（CHANGELOG「未发布（2027-01-02）」那条；真源是 `index.js` 导出的
+`DATA_DIRS_CONTRACT`，对账门是 `scripts/verify-data-dirs.mjs`）。声明落在
+`$DSH_HOME/dsh-zhuoer-theme/`（**全局安装**那一路径），覆盖不到 profile 安装——
+本插件 0.7.5 起按 profile 分目录（`$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/`），
+而协议 §5.13 把 `profiles` 列为宿主控制面保留路径，插件不能认领（第三方校验器实测判
+`reserved-dsh-path`）。
+
+**结论：暂时不改存储布局。** 两条理由：
+
+1. 改布局 = 放弃 0.7.5 起的按 profile 隔离（一次性测试 profile 的偏好流回日常实例，
+   是当时真机 P0 的根因）。为「工具能发现」推翻隔离设计，代价与收益不成比例。
+2. 协议侧本来就该先给 profile 级声明的口子——那是全生态的问题，不该由单个插件改布局去绕。
+
+**触发条件**（满足其一就回来做）：协议支持 profile-scoped 声明（`dsh-data-dirs` 给了对应的
+root 语义或保留清单豁免），或宿主提供官方「插件数据目录」服务接口。
+
+**验收方式**（届时照着做）：
+
+- `package.json` 增一条 profile 级 area（path 里的 `<profile>` 语义取决于协议最终口径）；
+- `scripts/verify-data-dirs.mjs` 的两条断言要跟着改口径——「声明 ↔ 代码不符」与「命中保留路径」；
+  代码侧 `DATA_DIRS_CONTRACT` 不变，声明侧变；
+- 门禁绿 **且** 对方工具 `dcm doctor` 绿，双条件才算数（后者是真实消费路径，只认已安装插件）。
+
+**已就绪的部分**：真源（`DATA_DIRS_CONTRACT`）与对账门都已到位，补声明只是加一个 area，
+不必再动任何存储逻辑——这也是当初把布局抽成契约的原因。
