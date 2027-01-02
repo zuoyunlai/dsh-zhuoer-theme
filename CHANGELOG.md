@@ -4,7 +4,7 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
-## 未发布（2027-01-02）· 数据目录按 `dsh.dataDirs` 协议声明（issue #11）
+## 0.7.42（2027-01-02）· 数据目录按 `dsh.dataDirs` 协议声明（issue #11）
 
 **背景**：社区的 `dsh-config-manager` 等备份 / 迁移工具提出（issue #11）：插件若在 `package.json` 里声明自己的持久化数据目录，工具就能自动发现这些数据，不必各自硬编码路径。核对后确认可行且无副作用——声明是**纯静态元数据**，宿主（DSH 本体）目前并未实现该协议（`app.asar` 全文检索 `dataDirs` 命中 0），宿主自己的 `dsh-package-manifest` 明确写着「兼容性仅作声明」、加载器不校验 `package.json` 里 `dsh` 对象的未知键（本仓已在用 `capabilities` / `disclosure` 等键）。所以这份声明只对第三方工具生效，**不改变宿主行为，也不授予任何额外权限**。
 
