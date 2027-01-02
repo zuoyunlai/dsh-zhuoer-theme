@@ -67,6 +67,15 @@ AI 生成走的是**宿主已配置的模型通道**（与你在 DSH 里正常�
 存在 localStorage + 服务端镜像 —— 换 origin（换浏览器、web profile 换端口、清站点数据）就只剩键、没了图。
 现在上传的底图**额外**写一份到 `…/user-images/`（只在本机 `~/.dsh/` 下，不出网）。
 
+**备份工具可见性（2027-01-02，issue #11）**：本插件按第三方协议 `dsh.dataDirs` 在 `package.json` 里声明了自己的数据目录，
+外部备份 / 迁移工具据此自动发现，无需各自硬编码路径。声明内容与上面的落盘清单一致：
+`pref.json` / `last-theme.json` / `boot-colors.json` / `user-images.json` 属配置区，
+`textures/` 与 `user-images/` 属资源区；诊断 / 留痕日志（`client-report.log` / `user-image.log` 及其轮转档）
+与原子写临时文件（`*.tmp`）**明确排除**，运行时状态文件（`plugin-status.json` / `tool-status.json`）也不在声明内。
+声明只描述位置与分类，**不授予任何额外访问权限，也不会触发静默备份**。
+覆盖范围是全局安装那一路径（`$DSH_HOME/dsh-zhuoer-theme/`）——profile 安装的数据目录在宿主控制面保留路径下，
+协议不允许插件声明。
+
 **偏好镜像有体积上限**：`/api/pref` 只收 **512 KiB**，超了回 `413` 且**不写盘**（盘上留旧值）。
 大于上限的镜像（通常是全局底图的 data URL）只在本机生效、不会同步；面板页脚会明说这件事，
 不再静默（2026-12-02 修）。

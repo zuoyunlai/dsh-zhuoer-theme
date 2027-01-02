@@ -13,7 +13,32 @@ import { THEMES as ZR_BUILTIN_THEMES, THEME_IDS as ZR_BUILTIN_THEME_IDS } from '
 export const name = 'dsh-zhuoer-theme';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
-const STATUS_DIR = 'dsh-zhuoer-theme';
+
+// 数据目录契约：插件落盘布局的**唯一真源**。
+// 为什么单列一份：package.json 里的 `dsh.dataDirs` 声明（给备份 / 迁移工具看的静态元数据）
+// 与这里的实际写法是两处独立信息；任何一处改了另一处就会悄悄漂移——
+// 备份工具照着声明去收，收到的却是「目录名变了 / 多了一个子目录 / 白名单少了一个文件」。
+// scripts/verify-data-dirs.mjs 按这份契约对账声明，漂移即红。
+//
+// 这里的 `dirName` 同时用于两处：
+//   ① 实际落盘目录（全局安装 $DSH_HOME/<dirName>/，profile 安装 $DSH_HOME/profiles/<p>/<dirName>/）；
+//   ② package.json 声明的 path（dshHome 根下）。
+// 所以「声明的 path」必须等于这里的 dirName，两边由 STATUS_DIR 同一个常量兜住。
+export const DATA_DIRS_CONTRACT = {
+  /** 数据目录名（相对 $DSH_HOME 或 profile 目录） */
+  dirName: 'dsh-zhuoer-theme',
+  /** 子目录：各自在声明里单列为一个 area（图片字节走 assets 区，不混进 config 区） */
+  subdirs: ['textures', 'user-images'],
+  /** 用户数据文件：配置区 include 白名单（换机 / 换实例后要接上的就是这些） */
+  configFiles: ['pref.json', 'last-theme.json', 'boot-colors.json', 'user-images.json'],
+  /** 运行时状态文件：每次启动重写，不是用户数据，不进备份 */
+  runtimeFiles: ['plugin-status.json', 'tool-status.json'],
+  /** 原子写临时文件后缀（writeJsonAtomic 写完即 rename，中途崩溃会留下） */
+  tempSuffix: '.tmp',
+  /** 诊断 / 留痕日志：轮转保留两份，不进备份 */
+  logFiles: ['client-report.log', 'user-image.log'],
+};
+const STATUS_DIR = DATA_DIRS_CONTRACT.dirName;
 // 资源目录契约：url 是对外 URL 前缀，disk 是包内目录，ext 是要服务的扩展名。
 // 唯一声明处 —— index.js 按它注册路由，scripts/verify-assets.mjs 按它对账。
 // 改这里之前先看客户端请求的路径：客户端 URL 必须等于 url + 文件名。

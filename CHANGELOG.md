@@ -4,6 +4,20 @@
 
 **约定**：`docs/` 下的借鉴报告（`report-*-borrowing-*.md`）与反哺报告（`feedback-*.md`）只在本机留存、不入库；文中出现这两类路径时指本地文件，仓库里没有。
 
+## 未发布（2027-01-02）· 数据目录按 `dsh.dataDirs` 协议声明（issue #11）
+
+**背景**：社区的 `dsh-config-manager` 等备份 / 迁移工具提出（issue #11）：插件若在 `package.json` 里声明自己的持久化数据目录，工具就能自动发现这些数据，不必各自硬编码路径。核对后确认可行且无副作用——声明是**纯静态元数据**，宿主（DSH 本体）目前并未实现该协议（`app.asar` 全文检索 `dataDirs` 命中 0），宿主自己的 `dsh-package-manifest` 明确写着「兼容性仅作声明」、加载器不校验 `package.json` 里 `dsh` 对象的未知键（本仓已在用 `capabilities` / `disclosure` 等键）。所以这份声明只对第三方工具生效，**不改变宿主行为，也不授予任何额外权限**。
+
+**改动**
+- **声明**：`package.json` 新增 `dsh.dataDirsVersion: 2` 与 `dsh.dataDirs`（`root: "dshHome"`，`path: "dsh-zhuoer-theme"`）。配置白名单 `pref.json` / `last-theme.json` / `boot-colors.json` / `user-images.json`；子区 `textures/`（AI 生成底纹）与 `user-images/`（用户上传底图）单列为 `role: "assets"`；排除 `*.tmp`（原子写临时文件）、`*.log` 与 `*.log.*`（诊断 / 留痕日志及其轮转档）。运行时状态文件 `plugin-status.json` / `tool-status.json` 不进白名单。
+- **真源**：`index.js` 新增导出的 `DATA_DIRS_CONTRACT`（目录名、子目录、用户数据文件、运行时状态文件、临时文件后缀、日志文件），实际落盘目录名 `STATUS_DIR` 改为由它派生——声明与代码从此只有一处真源。
+- **门禁**：新增 `scripts/verify-data-dirs.mjs`（`npm run verify:data-dirs`，已接入 `verify:all`）：声明 ↔ `index.js` 真实落盘布局**双向**对账（新增用户数据文件却没进白名单 → 红；目录名漂移 → 红），并按协议核对保留路径（§5.13 的 `profiles` 等）、`id` 全树唯一、`label` 必须含 `en`。
+- **文档**：README 中英「隐私」节、SECURITY.md「本机落盘」节、`docs/engineering(.en).md` 门禁表同步。
+
+**已知边界（这条例外要说清楚）**：协议 §5.13 把 `$DSH_HOME/profiles` 列为宿主控制面保留路径，插件**不能**声明 `profiles/<profile>/dsh-zhuoer-theme/`（用第三方校验器实测判 `reserved-dsh-path`），因此这份声明只覆盖**全局安装**那一路径；profile 安装时数据仍在宿主控制面路径下，不在声明覆盖范围内。协议若将来支持 profile 级声明，再补一条即可（届时 `verify:data-dirs` 会指出该补什么）。
+
+**验证**：`node scripts/verify-data-dirs.mjs` exit 0；第三方校验器（`dsh-data-dirs` v1.2.0）`validate package.json --json` 与 `--strict` 均 `ok: true`、0 error / 0 warning；负向自证四种漂移（白名单少一项 / 目录名漂移 / 声明保留路径 / 代码新增未登记的 json 写入）全部让门禁 exit 1；`npm run verify:all` exit 0；`npm test` exit 0。
+
 ## 0.7.41（2026-12-30）· 编辑器移除 AI 生成，设置面板增加用法提示
 
 **背景**：新建 / 编辑主题抽屉里的「AI 与取色 → AI 生成」默认折叠，能力又与对话框生成重复（同一套 `theme-gen.js` 提示词与解析），却额外维护 `/api/gen-theme` + `/api/nonce` 两条会消耗模型额度的端点、限流与客户端状态。本轮按约定只保留对话框生成（`zhuoer_theme_generate` 工具 + 预览卡），编辑器只留本地图片取色；并在设置页顶部加常驻「用法提示」，让用户知道可以直接在 DSH 对话框里生成主题，以及 Ctrl/⌘+Shift+K 主题速选可在宿主里重绑。

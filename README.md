@@ -379,6 +379,7 @@ npm test                      # 全部门禁 + 派生纯函数测试
 端点信任边界、本机落盘清单与诊断开关见 [SECURITY.md](SECURITY.md)。
 
 - 偏好（主题 id、模式镜像、字号、强调色、底图引用键等）存在浏览器 `localStorage`，并在**宿主数据目录**留一份镜像 `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/pref.json`（全局安装时为 `$DSH_HOME/dsh-zhuoer-theme/`），这样换实例、清缓存都能接上；**底图本体只在浏览器 IndexedDB 里，不随镜像同步**（换实例后要重新上传底图）。
+- **数据目录已按 `dsh.dataDirs` 协议声明**：`package.json` 里声明了 `$DSH_HOME/dsh-zhuoer-theme/` —— 配置白名单是 `pref.json` / `last-theme.json` / `boot-colors.json` / `user-images.json`，`textures/` 与 `user-images/` 两个图片子区单列为资源区，诊断日志与原子写临时文件明确排除，备份 / 迁移工具据此自动发现即可，不必硬编码路径。**声明只覆盖全局安装那一路径**：profile 安装时数据在 `$DSH_HOME/profiles/<profile>/dsh-zhuoer-theme/`，而 `profiles/` 属宿主控制面保留路径，协议不允许插件认领。
 - 诊断日志默认**关闭**。需要复现时在控制台执行 `localStorage['dsh-zhuoer-theme:debug'] = '1'` 再刷新，日志会写到插件数据目录；用完删掉这个键即可。
 - 唯一会把你的描述发出去的动作是在对话框里让助手生成主题（工具 `zhuoer_theme_generate`），走宿主模型服务，与你在 DSH 里正常对话是同一通道。
 
